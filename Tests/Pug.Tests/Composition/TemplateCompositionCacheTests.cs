@@ -10,6 +10,7 @@ using NUnit.Framework;
 namespace Pug.Composition.Tests
 {
     using Lexer;
+    using TestUtilities;
 
     [TestFixture]
     internal sealed class TemplateCompositionCacheTests
@@ -30,7 +31,7 @@ namespace Pug.Composition.Tests
             (
                 source,
                 new DiagnosticBag(),
-                null,
+                TestLexer.Default,
                 default
             );
         }

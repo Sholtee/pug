@@ -12,6 +12,7 @@ using NUnit.Framework;
 namespace Pug.Composition.Tests
 {
     using Lexer;
+    using TestUtilities;
 
     [TestFixture]
     internal sealed class BodyIndexerTests
@@ -19,7 +20,7 @@ namespace Pug.Composition.Tests
         private static TokenizedTemplate CreateTemplate(string text)
         {
             using SourceReader source = new(new StringReader(text));
-            return TokenizedTemplate.Create(source, new DiagnosticBag(), null, default);
+            return TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, default);
         }
 
         [TestCase("include")]

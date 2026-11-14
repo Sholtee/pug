@@ -17,6 +17,7 @@ using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
 
 namespace Pug.Compilation.Tests
 {
+    using CodeAnalysis;
     using ASTLowerer;
     using Composition;
     using Parser;
@@ -28,12 +29,28 @@ namespace Pug.Compilation.Tests
         private static Document ParseTemplate(string name)
         {
             DiagnosticBag diagnostics = new();
-            ComposedTemplate composition = TemplateComposer.Compose
-            (
-                Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"),
-                CompilationOptions.Default.SourceFactory,
-                diagnostics
-            );
+            ComposedTemplate composition = new TemplateComposer(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest)
+                .Compose
+                (
+                    new CompositionRequest
+                    (
+                        new TemplateReference
+                        (
+                            new SourceDocument
+                            (
+                                Path.GetFileName
+                                (
+                                    Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug")
+                                ),
+                                Path.GetFullPath
+                                (
+                                    Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug")
+                                )
+                            )
+                        ),
+                        diagnostics
+                    )
+                );
             Assert.That(Parser.TryParse(composition, diagnostics, out Document? document), Is.True);
 
             Assert.That(diagnostics, Is.Empty);

@@ -14,6 +14,7 @@ namespace Pug.Composition.Tests
 {
     using Lexer;
     using Properties;
+    using TestUtilities;
 
     [TestFixture]
     internal sealed class InheritanceComposerTests
@@ -24,7 +25,7 @@ namespace Pug.Composition.Tests
             using StringReader textReader = new(text);
             using SourceReader source = new(textReader, new SourceDocument(documentName));
 
-            return TokenizedTemplate.Create(source, new DiagnosticBag(), null, CancellationToken.None);
+            return TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, CancellationToken.None);
         }
 
         private static TokenizedTemplate Compose(TokenizedTemplate root, params TokenizedTemplate[] layers)
@@ -338,7 +339,7 @@ namespace Pug.Composition.Tests
         {
             TokenizedTemplate root = Tokenize("block content\n  p Body\np After");
             using SourceReader source = new(new StringReader("block content\n  p Body\np After"), root.Blocks[0].Declaration.SourceSpan.Document);
-            OutdentToken boundary = Lexer.Tokenize(source, new DiagnosticBag()).OfType<OutdentToken>().Single();
+            OutdentToken boundary = TestLexer.Default.Tokenize(source, new DiagnosticBag()).OfType<OutdentToken>().Single();
 
             Assert.That
             (
@@ -353,7 +354,7 @@ namespace Pug.Composition.Tests
         {
             TokenizedTemplate root = Tokenize("block outer\n  block inner\n    p Root\np After");
             using SourceReader source = new(new StringReader("block outer\n  block inner\n    p Root\np After"), root.Blocks[0].Declaration.SourceSpan.Document);
-            OutdentToken boundary = Lexer.Tokenize(source, new DiagnosticBag()).OfType<OutdentToken>().Single(static token => token.Width == 0);
+            OutdentToken boundary = TestLexer.Default.Tokenize(source, new DiagnosticBag()).OfType<OutdentToken>().Single(static token => token.Width == 0);
 
             Assert.That
             (

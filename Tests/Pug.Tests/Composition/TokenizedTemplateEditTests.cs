@@ -14,6 +14,7 @@ using NUnit.Framework;
 namespace Pug.Composition.Tests
 {
     using Lexer;
+    using TestUtilities;
 
     [TestFixture]
     internal sealed class TokenizedTemplateEditTests
@@ -22,7 +23,7 @@ namespace Pug.Composition.Tests
         private static TokenizedTemplate Create(string text)
         {
             using SourceReader source = new(new StringReader(text), new SourceDocument("Page.pug"));
-            return TokenizedTemplate.Create(source, new DiagnosticBag(), null, CancellationToken.None);
+            return TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, CancellationToken.None);
         }
 
         private static string Render(TokenizedTemplate template) => TokenWriter.Stringify(template.GetBody());
