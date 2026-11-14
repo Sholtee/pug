@@ -284,6 +284,17 @@ namespace Pug.Composition
             ImmutableArray<IncludeSlot> Includes,
             ImmutableArray<BlockSlot> Blocks,
             ImmutableArray<MixinSlot> TopLevelMixins,
+            // Token offsets where a fresh indexer can resume at top level, with no
+            // pending or open block/mixin. Edits use these to limit how much is rescanned.
+            // Example:
+            //   include header
+            //   block content
+            //     p Original
+            //   include footer
+            // Changing p Original to p Updated rescans from block content through the
+            // outdent before include footer, since the enclosing block must be tracked.
+            // The slots for include header and include footer are reused.
+            // Offsets count tokens, not source characters or lines.
             ImmutableArray<int> Boundaries
         ) Build() =>
             (_includes.DrainToImmutable(), _blocks.DrainToImmutable(), _mixins.DrainToImmutable(), _boundaries.DrainToImmutable());

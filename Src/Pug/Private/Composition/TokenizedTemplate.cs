@@ -270,8 +270,21 @@ namespace Pug.Composition
         public IReadOnlyList<Token> Tokens => _tokens;
 
         /// <summary>
-        /// Gets positions at which indexing can resume without open declarations or indentation state.
+        /// Gets token offsets at which indexing can resume without open declarations or indentation state.
         /// </summary>
+        /// <example>
+        /// <code language="pug">
+        /// include header
+        /// block content
+        ///   p Original
+        /// include footer
+        /// </code>
+        /// Changing <c>p Original</c> to <c>p Updated</c> reindexes from <c>block content</c>
+        /// through the outdent before <c>include footer</c>. It cannot start directly at
+        /// <c>p Original</c> because the enclosing block must be tracked. The slots for
+        /// <c>include header</c> and <c>include footer</c> are reused.
+        /// Boundaries store the token offsets of these safe restart points, not line numbers.
+        /// </example>
         public IReadOnlyList<int> IndexBoundaries => _indexBoundaries;
 
         /// <summary>
