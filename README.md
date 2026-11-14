@@ -35,7 +35,6 @@ pug/
 |       |   |-- CodeAnalysis/              Shared Roslyn syntax, symbol, and diagnostic helpers
 |       |   |-- Compilation/               Runtime compilation and assembly reference collection
 |       |   |-- Composition/               Template resolution and eager token composition
-|       |   |   `-- Slots/                 Snapshot ranges and composition operations
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
 |       |   |-- Parser/                    Parser design and implementation
 |       |   |-- Polyfills/                 Language support and runtime compatibility types
