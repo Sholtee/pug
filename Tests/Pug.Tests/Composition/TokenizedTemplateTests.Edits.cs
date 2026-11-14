@@ -1,11 +1,10 @@
 /********************************************************************************
-* TokenizedTemplateEditTests.cs                                                 *
+* TokenizedTemplateTests.Edits.cs                                               *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
 using System.Collections.Immutable;
-using System.IO;
 using System.Linq;
 using System.Threading;
 
@@ -14,20 +13,10 @@ using NUnit.Framework;
 namespace Pug.Composition.Tests
 {
     using Lexer;
-    using TestUtilities;
 
-    [TestFixture]
-    internal sealed class TokenizedTemplateEditTests
+    internal sealed partial class TokenizedTemplateTests
     {
         #region Private
-        private static TokenizedTemplate Create(string text)
-        {
-            using SourceReader source = new(new StringReader(text), new SourceDocument("Page.pug"));
-            return TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, CancellationToken.None);
-        }
-
-        private static string Render(TokenizedTemplate template) => TokenWriter.Stringify(template.GetBody());
-
         private static void AssertIndexesMatchFreshScan(TokenizedTemplate template)
         {
             BodyIndexer indexer = new(template);

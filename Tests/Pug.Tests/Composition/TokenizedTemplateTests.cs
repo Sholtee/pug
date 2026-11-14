@@ -16,7 +16,7 @@ namespace Pug.Composition.Tests
     using TestUtilities;
 
     [TestFixture]
-    internal sealed class TokenizedTemplateTests
+    internal sealed partial class TokenizedTemplateTests
     {
         private static TokenizedTemplate Create(string text)
         {
@@ -312,9 +312,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void GetBody_ShouldRemainUsableAfterCanceledNormalization()
         {
-            const string c_source = "block content\n  p Body";
-            const string c_expected = "p Body\n";
-            TokenizedTemplate template = Create(c_source);
+            TokenizedTemplate template = Create("block content\n  p Body");
             CancellationToken cancellation = new(canceled: true);
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => template.GetBody(cancellation))!;
@@ -324,10 +322,9 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
-                    Assert.That(Render(template), Is.EqualTo(c_expected));
+                    Assert.That(Render(template), Is.EqualTo("p Body\n"));
                 }
             );
         }
-
     }
 }
