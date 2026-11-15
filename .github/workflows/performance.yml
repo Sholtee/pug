@@ -39,14 +39,14 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       # Cache resvg to avoid recurring HTTP 504 failures from GitHub release downloads.
       - name: Setup resvg
         uses: ./.github/actions/setup-resvg
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: |
              10.0.x

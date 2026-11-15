@@ -11,7 +11,7 @@ description: Restore and cache project and local-tool packages before builds run
 runs:
   using: composite
   steps:
-    # Floating package versions can advance without a project-file change.
+    # Periodically refresh the package cache even when dependency inputs are unchanged.
     - name: Select cache refresh date
       id: date
       shell: pwsh
@@ -19,7 +19,7 @@ runs:
 
     - name: Restore NuGet packages
       id: cache
-      uses: actions/cache/restore@v6
+      uses: actions/cache/restore@v6.1.0
       with:
         path: |
           PACKAGES
@@ -29,7 +29,7 @@ runs:
           nuget-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', '**/NuGet.Config', 'Scripts/*.NuGet.Config', 'dotnet-tools.json', 'global.json', 'Pug.slnx', '.github/actions/setup-nuget/action.yml') }}-
           nuget-v1-${{ runner.os }}-${{ runner.arch }}-
 
-    # Always resolve dependencies, including floating versions and NuGet audits.
+    # Always restore declared dependencies and run NuGet audits.
     # The solution excludes the integration consumer: its Pug package must be
     # built by the integration runner and must never enter this shared cache.
     - name: Restore project and tool dependencies
@@ -47,7 +47,7 @@ runs:
     # Save before builds or tests can fail and prevent an end-of-job cache upload.
     - name: Save NuGet packages
       if: steps.cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v6
+      uses: actions/cache/save@v6.1.0
       with:
         path: |
           PACKAGES

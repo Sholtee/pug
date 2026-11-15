@@ -22,7 +22,7 @@ runs:
     # executable across hosted runners, invalidating it when its pinned config changes.
     - name: Restore resvg
       id: cache
-      uses: actions/cache/restore@v6
+      uses: actions/cache/restore@v6.1.0
       with:
         path: ${{ steps.path.outputs.path }}
         key: resvg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Scripts/resvg.json') }}
@@ -38,7 +38,7 @@ runs:
     # Save before builds or tests can fail and prevent an end-of-job cache upload.
     - name: Save resvg
       if: steps.cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v6
+      uses: actions/cache/save@v6.1.0
       with:
         path: ${{ steps.path.outputs.path }}
         key: ${{ steps.cache.outputs.cache-primary-key }}
