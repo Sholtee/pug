@@ -14,7 +14,7 @@ The launcher builds the image, starts the container, and streams its logs.
 
 1. Open [the desktop viewer](http://127.0.0.1:6080/vnc.html?resize=remote), click **Connect**, and enter your password (default: `codexdev`).
 2. Sign in with ChatGPT using the browser inside the displayed desktop.
-3. Select Codex. **PUG** (`/workspace`) is registered and selected by default.
+3. Select Codex and add `/workspace` as a project.
 
 Override the viewer password with `-Password 'my-pass'` or `$env:VNC_PASSWORD` (6–8 printable ASCII characters; do not reuse an account password).
 

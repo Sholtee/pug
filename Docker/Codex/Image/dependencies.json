@@ -17,8 +17,7 @@
     "openbox": null, // Window manager for the desktop application and browser.
     "patch": null, // Applies source patches in the workspace.
     "procps": null, // Process inspection tools for development and diagnostics.
-    "python3": null, // Interpreter for Serena and startup configuration updates.
-    "python3-tomlkit": null, // Adds Serena's configuration while preserving existing TOML formatting.
+    "python3": null, // Interpreter for Serena.
     "libgssapi-krb5-2": null, // Kerberos/GSSAPI native support for .NET.
     "libicu76": null, // Unicode and globalization support for .NET.
     "libssl3t64": null, // TLS and cryptography support for .NET.
