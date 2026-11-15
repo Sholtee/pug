@@ -25,7 +25,9 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    pids_limit: 512
+    # Linux counts threads toward this limit; leave room for the desktop,
+    # language servers, and builds to run together.
+    pids_limit: 4096
     mem_limit: 24g
     cpus: 4.0
     shm_size: 512m
