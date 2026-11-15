@@ -31,11 +31,11 @@ On Linux, the checkout must be writable by UID/GID 1000. External Git worktree m
 
 ## Development
 
-Includes .NET 10, PowerShell, Git, Python, uv, and Serena with its C# language server. Inside the desktop terminal, target .NET 10 because the older runtimes are not installed:
+Includes .NET 11, PowerShell, Git, Python, uv, and Serena with its C# language server. The image exposes `dotnet` and `serena` in `/usr/local/bin` so they remain available when desktop login shells reset `PATH`. Inside the desktop terminal, target .NET 11 because the older runtimes are not installed:
 
 ```powershell
-./Scripts/Watch-Command.ps1 { ./Scripts/Run-Tests.ps1 -Framework net10.0 }
-./Scripts/Watch-Command.ps1 { ./Scripts/Run-IntegrationTests.ps1 -Framework net10.0 }
+./Scripts/Watch-Command.ps1 { ./Scripts/Run-Tests.ps1 -Framework net11.0 }
+./Scripts/Watch-Command.ps1 { ./Scripts/Run-IntegrationTests.ps1 -Framework net11.0 }
 ```
 
 Initial restores need network access. Package builds currently require Linux x64.

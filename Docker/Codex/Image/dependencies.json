@@ -1,6 +1,6 @@
 {
   "debian": "trixie-slim", // Base operating system for the desktop image.
-  "dotnet": "10.0", // SDK and runtime for building and testing the workspace.
+  "dotnet": "11.0", // SDK and runtime for building and testing the workspace.
   "uv": "0.13.7", // Creates and installs Serena's Python environment.
   "powershell": "7.6.9", // Runs image setup, desktop supervision, and workspace commands.
   "serena": "2.1.0", // Provides code navigation and editing through its MCP server.
