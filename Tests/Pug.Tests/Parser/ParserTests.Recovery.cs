@@ -56,59 +56,34 @@ namespace Pug.Parser.Tests
 
         #endregion
 
-        // Internal helper contract: successful parsing passes its result through unchanged.
-        // The mocked callback result does not represent a separate Pug recovery scenario.
+        // Reading the next token fails inside the node parser's recovery callback, before syntax diagnostics.
         [Test]
-        public static void TryParseWithRecovery_ShouldReturnCallbackResult()
+        public static void TryParse_ShouldPropagateCancellationFromNodeParsing()
         {
-            ComposedTemplate source = Compose("p Content");
-            DiagnosticBag diagnostics = CreateDiagnostics(source);
-            Parser parser = new(source, diagnostics);
-            object expected = new();
-            Mock<Func<Parser, object>> parse = new(MockBehavior.Strict);
-            parse.Setup(callback => callback(parser)).Returns(expected);
-
-            Assert.That(parser.TryParseWithRecovery(parse.Object, null, out object? result), Is.True);
-            Assert.That(result, Is.SameAs(expected));
-
-            parse.Verify(callback => callback(parser), Times.Once);
-            Assert.That(diagnostics.ToReadOnlyList(), Is.Empty);
-        }
-
-        // A host can cancel compilation while a construct is being parsed.
-        // This helper-level test injects cancellation and expects the same exception, with no syntax diagnostic.
-        [Test]
-        public static void TryParseWithRecovery_ShouldPropagateCallbackCancellation()
-        {
-            ComposedTemplate source = Compose("p Content");
-            DiagnosticBag diagnostics = CreateDiagnostics(source);
-            Parser parser = new(source, diagnostics);
             using CancellationTokenSource cancellation = new();
             cancellation.Cancel();
             OperationCanceledException failure = new(cancellation.Token);
-            Mock<Func<Parser, object>> parse = new(MockBehavior.Strict);
-            parse.Setup(callback => callback(parser)).Throws(failure);
+            Mock<IReadOnlyList<Token>> tokens = new(MockBehavior.Strict);
+            tokens
+                .SetupGet(value => value.Count)
+                .Returns(2);
+            tokens
+                .Setup(value => value[0])
+                .Returns
+                (
+                    new ElseToken
+                    {
+                        SourceSpan = Source(1)
+                    }
+                );
+            tokens
+                .Setup(value => value[1])
+                .Throws(failure);
+            ComposedTemplate source = new(tokens.Object, [], [], []);
+            DiagnosticBag diagnostics = new();
 
-            Assert.That(Assert.Throws<OperationCanceledException>(() => parser.TryParseWithRecovery(parse.Object, null, out _)), Is.SameAs(failure));
-
-            Assert.That(diagnostics.ToReadOnlyList(), Is.Empty);
-        }
-
-        // Internal failure contract: a bug in a construct parser must escape recovery unchanged.
-        // No Pug fragment should cause this injected implementation failure.
-        [Test]
-        public static void TryParseWithRecovery_ShouldPropagateCallbackInvariantFailure()
-        {
-            ComposedTemplate source = Compose("p Content");
-            DiagnosticBag diagnostics = CreateDiagnostics(source);
-            Parser parser = new(source, diagnostics);
-            InvalidOperationException failure = new("Callback failed");
-            Mock<Func<Parser, object>> parse = new(MockBehavior.Strict);
-            parse.Setup(callback => callback(parser)).Throws(failure);
-
-            Assert.That(Assert.Throws<InvalidOperationException>(() => parser.TryParseWithRecovery(parse.Object, null, out _)), Is.SameAs(failure));
-
-            Assert.That(diagnostics.ToReadOnlyList(), Is.Empty);
+            Assert.That(Assert.Throws<OperationCanceledException>(() => Parser.TryParse(source, diagnostics, out _)), Is.SameAs(failure));
+            Assert.That(diagnostics, Is.Empty);
         }
 
         // else
@@ -867,15 +842,14 @@ namespace Pug.Parser.Tests
         [TestCase("else\nhtml")]
         [TestCase("html\n?")]
         [TestCase("html\nelse")]
-        public static void TryParse_ShouldNotInferDoctypeWhenErrorsExist(string input)
+        public static void TryParse_ShouldRejectHtmlRootWhenErrorsExist(string input)
         {
             ComposedTemplate source = Compose(input);
             DiagnosticBag diagnostics = CreateDiagnostics(source);
-            Parser parser = new(source, diagnostics);
 
-            Assert.That(parser.TryParse(out Document? document), Is.False);
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
             Assert.That(document, Is.Null);
-            Assert.That(parser.DocumentType, Is.Null);
+            Assert.That(diagnostics.HasErrors, Is.True);
         }
 
         // else
@@ -913,6 +887,7 @@ namespace Pug.Parser.Tests
             DiagnosticBag diagnostics = new();
 
             Assert.That(Assert.Throws<InvalidOperationException>(() => Parser.TryParse(source, diagnostics, out _)), Is.SameAs(failure));
+            Assert.That(diagnostics, Is.Empty);
         }
     }
 }

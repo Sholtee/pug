@@ -193,27 +193,6 @@ namespace Pug.Parser.Tests
             Assert.That(document!.DocType, Is.SameAs(DocType.Xml));
         }
 
-        [Test]
-        public static void DocumentType_ShouldBeInitializedBeforeParsing()
-        {
-            using StringReader source = new("doctype xml\nimg Body");
-            ComposedTemplate template = TemplateComposer.Compose
-            (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
-                new CompositionRequest
-                (
-                    new TemplateReference(null),
-                    new DiagnosticBag()
-                )
-                {
-                    SourceReader = source
-                }
-            );
-            Parser parser = new(template, new DiagnosticBag());
-
-            Assert.That(parser.DocumentType, Is.SameAs(DocType.Xml));
-        }
-
         // Inheritance prepends descendant mixins ahead of the root declaration token. XML mode
         // must already apply when their bodies are parsed, including HTML void names with content.
         [Test]
