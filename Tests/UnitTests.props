@@ -1,14 +1,14 @@
 <Project>
 
   <PropertyGroup>
-    <TargetFrameworks>net48;netcoreapp3.1;net10.0</TargetFrameworks>
+    <TargetFrameworks>net48;netcoreapp3.1;net10.0;net11.0</TargetFrameworks>
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
     <Configurations>Debug</Configurations>
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
   </PropertyGroup>
 
   <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <TargetFrameworks>netcoreapp3.1;net10.0</TargetFrameworks>
+    <TargetFrameworks>netcoreapp3.1;net10.0;net11.0</TargetFrameworks>
   </PropertyGroup>
 
   <PropertyGroup>

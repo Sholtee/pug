@@ -47,6 +47,7 @@ jobs:
           dotnet-version: |
              3.1.x
              10.0.x
+             11.0.x
 
       - name: Setup NuGet
         uses: ./.github/actions/setup-nuget
@@ -126,6 +127,7 @@ jobs:
           dotnet-version: |
              3.1.x
              10.0.x
+             11.0.x
 
       - name: Setup NuGet
         uses: ./.github/actions/setup-nuget
@@ -158,7 +160,9 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: |
+             10.0.x
+             11.0.x
 
       - name: Setup NuGet
         uses: ./.github/actions/setup-nuget
