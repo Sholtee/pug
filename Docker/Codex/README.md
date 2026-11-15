@@ -25,7 +25,7 @@ Press **Ctrl+C** in the launcher to stop. Quitting the app also stops the contai
 - Edit [Image/dependencies.json](Image/dependencies.json) to change dependency versions, then restart the launcher to rebuild.
 - Settings, login, and browser data persist in `pug-codex_desktop-home`. Avoid `down --volumes` unless you intend to erase them.
 - `/workspace` is the writable host checkout: edits, including Git operations, immediately affect host files.
-- The viewer listens only on `127.0.0.1:6080`. The container runs non-root, but nested app/browser sandboxes are disabled and Codex uses `danger-full-access` with `on-request` approvals. Credentials are stored in the home volume; outbound networking can reach host/LAN services.
+- The viewer listens only on `127.0.0.1:6080`. The container runs non-root, but nested app/browser sandboxes are disabled and Codex defaults to Full access (`sandbox_mode = "danger-full-access"`, `approval_policy = "never"`), without command approval prompts. Credentials are stored in the home volume; outbound networking can reach host/LAN services.
 
 On Linux, the checkout must be writable by UID/GID 1000. External Git worktree metadata is not mounted.
 
