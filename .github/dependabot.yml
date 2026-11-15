@@ -1,0 +1,31 @@
+#############################################################################
+#                                                                           #
+# dependabot.yml                                                            #
+#                                                                           #
+# Author: Denes Solti                                                       #
+#                                                                           #
+#############################################################################
+version: 2
+
+updates:
+  # The solution imports the shared .props files; local tools use the same ecosystem.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    # This consumer must restore the freshly packed Pug package through its runner.
+    # Its external test dependencies are also imported by Pug.Tests.
+    exclude-paths:
+      - Tests/Pug.IntegrationTests/**
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      # Root discovery covers workflows, but composite actions need explicit paths.
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
