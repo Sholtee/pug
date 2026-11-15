@@ -194,7 +194,7 @@ namespace Pug.Composition
 
                 IncludeSlot include = _template.Includes[0];
 
-                if (!_request.TryForDirective(include.Declaration, out CompositionRequest includeRequest))
+                if (!_request.TryForDirective(include.Declaration, out CompositionRequest? includeRequest))
                 {
                     _template = include.Error(_request.CancellationToken);
                     continue;
@@ -255,7 +255,7 @@ namespace Pug.Composition
 
                 if
                 (
-                    !_request.TryForDirective(extends, out CompositionRequest parentRequest) ||
+                    !_request.TryForDirective(extends, out CompositionRequest? parentRequest) ||
                     !TryAddReference(parentRequest) ||
                     !TryTokenizeSource(parentRequest, out TokenizedTemplate? parentTemplate)
                 )

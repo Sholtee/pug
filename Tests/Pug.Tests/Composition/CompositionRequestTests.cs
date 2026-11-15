@@ -41,14 +41,14 @@ namespace Pug.Composition.Tests
                 SourceSpan = new SourceSpan(entry, new SourceLocation(1, 1), new SourceLocation(1, 18))
             };
 
-            Assert.That(request.TryForDirective(directive, out CompositionRequest referenced), Is.True);
+            Assert.That(request.TryForDirective(directive, out CompositionRequest? referenced), Is.True);
             cancellation.Cancel();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(referenced.Diagnostics, Is.SameAs(diagnostics));
+                    Assert.That(referenced!.Diagnostics, Is.SameAs(diagnostics));
                     Assert.That(referenced.ReferenceValidator, Is.SameAs(request.ReferenceValidator));
                     Assert.That(referenced.CancellationToken.IsCancellationRequested, Is.True);
                     Assert.That(referenced.Directive?.Token, Is.SameAs(directive));
@@ -89,14 +89,14 @@ namespace Pug.Composition.Tests
                 _ => new ExtendsToken { Value = "Leaf", SourceSpan = span }
             };
 
-            Assert.That(request.TryForDirective(childDirective, out CompositionRequest referenced), Is.True);
-            Assert.That(referenced.TryForDirective(nestedDirective, out CompositionRequest nested), Is.True);
+            Assert.That(request.TryForDirective(childDirective, out CompositionRequest? referenced), Is.True);
+            Assert.That(referenced!.TryForDirective(nestedDirective, out CompositionRequest? nested), Is.True);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(nested.Source.Document, Is.EqualTo(new SourceDocument("Leaf.pug", Path.GetFullPath("Parts/Leaf.pug"))));
+                    Assert.That(nested!.Source.Document, Is.EqualTo(new SourceDocument("Leaf.pug", Path.GetFullPath("Parts/Leaf.pug"))));
                     Assert.That(nested.Source.IsLiteral, Is.EqualTo(literal));
                     Assert.That(nested.Directive?.Token, Is.SameAs(nestedDirective.Token));
                     Assert.That(diagnostics, Is.Empty);
@@ -122,7 +122,7 @@ namespace Pug.Composition.Tests
                 SourceSpan = new SourceSpan(document, new SourceLocation(3, 5), new SourceLocation(3, 18))
             };
 
-            bool resolved = request.TryForDirective(directive, out CompositionRequest referenced);
+            bool resolved = request.TryForDirective(directive, out CompositionRequest? referenced);
 
             Assert.That(diagnostics, Has.Count.EqualTo(1));
             Diagnostic diagnostic = diagnostics.Single();
@@ -294,7 +294,7 @@ namespace Pug.Composition.Tests
                 _ => new ExtendsToken { Value = referencePath, SourceSpan = span }
             };
 
-            Assert.That(request.TryForDirective(reference, out CompositionRequest referenced), Is.True);
+            Assert.That(request.TryForDirective(reference, out CompositionRequest? referenced), Is.True);
 
             Assert.Multiple
             (
@@ -302,7 +302,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That
                     (
-                        referenced.Source.Document,
+                        referenced!.Source.Document,
                         Is.EqualTo
                         (
                             new SourceDocument

@@ -18,8 +18,21 @@ namespace Pug.Composition
     /// </summary>
     /// <remarks>
     /// Create a request for each top-level composition and derive nested requests with <see cref="TryForDirective"/>.
+    /// Derived requests share diagnostics and reference validation; they must not run concurrently.
     /// </remarks>
-    internal readonly struct CompositionRequest(TemplateReference source, DiagnosticBag diagnostics)
+    /// <param name="Source">The resolved source's diagnostic document, physical identity, and template or literal usage.</param>
+    /// <param name="Diagnostics">The diagnostic bag shared with the surrounding pipeline and all derived requests.</param>
+    /// <param name="SourceReader">An optional caller-owned entry reader, left open by composition and cleared in derived requests.</param>
+    /// <param name="Directive">The include or extends directive requesting this source; null for an entry request.</param>
+    /// <param name="CancellationToken">The cancellation token propagated throughout nested traversals.</param>
+    internal sealed record CompositionRequest
+    (
+        TemplateReference Source,
+        DiagnosticBag Diagnostics,
+        TextReader? SourceReader = null,
+        CompositionDirective? Directive = null,
+        CancellationToken CancellationToken = default
+    )
     {
         /// <summary>
         /// Reports source-access failures at the requesting directive, or at the start of an entry document.
@@ -63,9 +76,9 @@ namespace Pug.Composition
         /// <summary>
         /// Resolves a referenced source without opening a reader and retains this traversal's shared state.
         /// </summary>
-        public bool TryForDirective(CompositionDirective directive, out CompositionRequest request)
+        public bool TryForDirective(CompositionDirective directive, [NotNullWhen(true)] out CompositionRequest? request)
         {
-            request = default;
+            request = null;
 
             try
             {
@@ -149,38 +162,9 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Gets the resolved source's diagnostic document, physical identity, and template or literal usage.
-        /// </summary>
-        /// <remarks>The reference is present even when an entry has no document or physical path.</remarks>
-        public TemplateReference Source { get; private init; } = source;
-
-        /// <summary>
-        /// Gets an optional caller-owned reader for the entry source.
-        /// </summary>
-        /// <remarks>
-        /// Composition leaves this reader open. Derived requests clear it and use the source factory.
-        /// </remarks>
-        public TextReader? SourceReader { get; init; }
-
-        /// <summary>
-        /// Gets the diagnostic bag shared with the surrounding pipeline and all derived requests.
-        /// </summary>
-        public DiagnosticBag Diagnostics { get; } = diagnostics;
-
-        /// <summary>
-        /// Gets the cancellation token propagated throughout this composition's nested traversals.
-        /// </summary>
-        public CancellationToken CancellationToken { get; init; }
-
-        /// <summary>
         /// Gets the validator for this top-level composition's active reference chain.
         /// </summary>
         /// <remarks>Derived requests share this instance.</remarks>
-        public ReferenceValidator ReferenceValidator { get; } = new(diagnostics);
-
-        /// <summary>
-        /// Gets the include or extends directive that requested this source; null for an entry request.
-        /// </summary>
-        public CompositionDirective? Directive { get; private init; }
+        public ReferenceValidator ReferenceValidator { get; } = new(Diagnostics);
     }
 }

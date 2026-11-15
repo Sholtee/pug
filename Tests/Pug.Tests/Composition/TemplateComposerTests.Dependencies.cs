@@ -72,13 +72,13 @@ namespace Pug.Composition.Tests
                 SourceSpan = new SourceSpan(entry.Document, new SourceLocation(1, 1), new SourceLocation(1, 18))
             };
             Assert.That(request.ReferenceValidator.TryAddReference(entry, null), Is.True);
-            Assert.That(request.TryForDirective(directive, out CompositionRequest referenced), Is.True);
+            Assert.That(request.TryForDirective(directive, out CompositionRequest? referenced), Is.True);
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
 
             ComposedTemplate result = TemplateComposer.Compose
             (
                 new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
-                referenced
+                referenced!
             );
 
             Diagnostic diagnostic = result.Diagnostics.Single();
