@@ -51,12 +51,11 @@ pug/
     `-- Pug.Tests/                         Unit tests
         |-- ASTLowerer/                    AST lowering tests
         |   |-- CSharpFiles/               Expected generated C# snapshots
-        |   |-- PugFiles/                  Complete templates for C# generation and compilation tests
         |   `-- Rules/                     Concrete lowering rule tests
         |-- CodeAnalysis/                  Shared Roslyn helper tests
         |-- Compilation/                   Generated-code compilation, runtime compilation, and reference collection tests
         |   |-- CSharpFiles/               Expected generated C# snapshots
-        |   `-- PugFiles/
+        |   `-- PugFiles/                  Complete templates for C# generation and compilation tests
         |       `-- SourceMapping/         Source-mapping inputs and expected diagnostic snapshots
         |-- Composition/                   Template source composition tests
         |   `-- PugFiles/                  Physical-file resolver and template-composition fixtures

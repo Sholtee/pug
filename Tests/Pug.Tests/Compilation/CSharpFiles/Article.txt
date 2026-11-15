@@ -7,7 +7,7 @@ namespace Pug.Generated
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug", "{{PUG_VERSION}}")]
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
     [global::Pug.TemplateSourceAttribute("Views/Article.pug")]
-    internal static class Template_5FCB45A1744945340C149BA5BA23A25E
+    internal static class Template_2ABDD8B6348AE91A0C5745CE1435A943968DE02EB3103080671DD42F8BE5D94A
     {
         public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::Pug.RenderRequest<global::Pug.Compilation.Tests.TemplateData> __pug_request, global::Pug.RenderOptions __pug_options)
         {
@@ -121,10 +121,10 @@ string author = "Ada";
 
 #line (11, 5) - (15, 6) "Article.pug"
 async ValueTask<string> LoadSummaryAsync()
-        {
-          await Task.Yield();
-          return author + " on " + Title;
-        }
+    {
+      await Task.Yield();
+      return author + " on " + Title;
+    }
 #line default
 #line hidden
 

@@ -8,7 +8,7 @@ namespace Pug.Generated
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug", "{{PUG_VERSION}}")]
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
     [global::Pug.TemplateSourceAttribute("Views/Catalog.pug")]
-    internal static class Template_03C72AD339ECC0CA014EEBDFB6EDE501
+    internal static class Template_AB042B33AF9D7DCA9FEB16F5677B274888045603BB05E53E2BB931211BA1ADF6
     {
         public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::Pug.RenderRequest<global::Pug.Compilation.Tests.TemplateData> __pug_request, global::Pug.RenderOptions __pug_options)
         {
