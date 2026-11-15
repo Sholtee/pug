@@ -63,7 +63,7 @@ namespace Pug.Compilation
 
         private readonly CSharpCompilationOptions _compilationOptions = Compiler.CreateOptions(options.IgnoreAccessibility);
 
-        private readonly TemplateComposer _composer = new
+        private readonly TemplateCompositionContext _compositionContext = new
         (
             options.SourceFactory,
             new CSharpParseOptions(options.ParsedLanguageVersion)
@@ -80,8 +80,9 @@ namespace Pug.Compilation
             CancellationToken cancellationToken
         ) where TModel : notnull
         {
-            ComposedTemplate composition = _composer.Compose
+            ComposedTemplate composition = TemplateComposer.Compose
             (
+                _compositionContext,
                 new CompositionRequest
                 (
                     new TemplateReference(document),
@@ -123,7 +124,7 @@ namespace Pug.Compilation
                 unit,
                 $"Pug.Generated.{Guid.NewGuid():N}",
                 dependencyCollector.MetadataReferences,
-                _composer.ParseOptions,
+                _compositionContext.ParseOptions,
                 _compilationOptions
             );
 
@@ -172,7 +173,7 @@ namespace Pug.Compilation
                 return new CompilationResult<TModel>(diagnostics, null);
 
             if (Options.IgnoreAccessibility)
-                compilation = AccessCheckAttributes.AddTo(compilation, dependencyCollector.AssemblyNames, _composer.ParseOptions);
+                compilation = AccessCheckAttributes.AddTo(compilation, dependencyCollector.AssemblyNames, _compositionContext.ParseOptions);
 
             Assembly assembly;
 

@@ -1,6 +1,6 @@
 # Composition by example
 
-Follow one call to `TemplateComposer.Compose` from five input files to the tokens
+Follow one call to `TemplateComposer.Compose(context, request)` from five input files to the tokens
 handed to the parser. Each step shows **who runs**, **what changes**, and **what
 content remains**.
 
@@ -10,7 +10,7 @@ Blank lines and individual layout tokens are omitted from these views.
 
 ## 1. The input files
 
-Assume a fresh `TemplateComposer`, an empty diagnostic bag, physical paths, and a
+Assume a fresh `TemplateCompositionContext`, an empty diagnostic bag, physical paths, and a
 source factory that opens the requested file. Use two spaces per indentation level.
 For the exact token offsets below, preserve the shown blank lines and end each
 file with one LF newline. Offsets are zero-based; ranges `[start, end)` exclude `end`.
@@ -100,16 +100,16 @@ physical paths. `{...}` denotes a set; its display order is not significant.
 
 | Type | Lifetime | State to watch |
 | --- | --- | --- |
-| [TemplateComposer](TemplateComposer.cs) | Reusable across calls | Source factory, configured `_lexer`, `_compositionCache` |
+| [TemplateCompositionContext](TemplateCompositionContext.cs) | Reusable across calls | `SourceFactory`, `ParseOptions`, `Lexer`, `Cache` |
 | [CompositionRequest](CompositionRequest.cs) (struct) | One source request; copied for references | `Source`, `Directive`, optional `SourceReader`; shared `Diagnostics` and `ReferenceValidator` |
 | [TemplateReference](TemplateReference.cs) (struct) | One source description | Diagnostic document, physical identity, `IsLiteral` |
-| [SourceComposer](SourceComposer.cs) | One composition of an entry or included Pug fragment | `_template`, `_dependencies`, `_diagnosticCheckpoint` |
+| [TemplateComposer](TemplateComposer.cs) | One composition of an entry or included Pug fragment | `_template`, `_dependencies`, `_diagnosticCheckpoint` |
 | [TokenizedTemplate](TokenizedTemplate.cs) | Immutable source/intermediate snapshot | `Tokens`, `Extends`, `Usings`, `DeclaredDoctype`, `Includes`, `Blocks`, `TopLevelMixins`, `IndexBoundaries` |
 | [BodyIndexer](BodyIndexer.cs) | One indexing operation | Pending/open blocks, current indentation, growing slot lists, `_boundaries`, `IsStable` |
 | [InheritanceComposer](InheritanceComposer.cs) | One inheritance chain | `_layers`, a stack of descendant snapshots |
 | [BlockSlot](BlockSlot.cs), [MixinSlot](MixinSlot.cs), [IncludeSlot](IncludeSlot.cs) (structs) | Belong to a particular snapshot | Owner, token positions, declaration, placement information |
 | [ReferenceValidator](ReferenceValidator.cs) | Shared by a top-level request and its child requests | `_references`, the active template chain |
-| [TemplateCompositionCache](TemplateCompositionCache.cs) | Owned by `TemplateComposer` | `_sources`: tokenized sources; `_fragments`: finished includes |
+| [TemplateCompositionCache](TemplateCompositionCache.cs) | Owned by `TemplateCompositionContext` | `_sources`: tokenized sources; `_fragments`: finished includes |
 | [ComposedTemplate](ComposedTemplate.cs) | Returned result | Effective tokens, imports, diagnostics, dependencies, doctype, validity |
 
 The three collections that are easy to confuse:
@@ -122,8 +122,8 @@ The three collections that are easy to confuse:
 
 ## 3. Enter composition and tokenize the entry
 
-**Runs:** `TemplateComposer.Compose` → new `SourceComposer` →
-`SourceComposer.Compose` → `TryAddReference` → `TryTokenizeSource`.
+**Runs:** `TemplateComposer.Compose(context, request)` creates a worker, whose
+composition starts with `TryAddReference` and `TryTokenizeSource`.
 
 | State | Before | After entry tokenization |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ boundaries to `[0]` as well. No boundary keeps an offset into the discarded prea
 
 ## 4. Walk upward: page → article → base
 
-**Runs:** `SourceComposer.TryComposeInheritance`.
+**Runs:** `TemplateComposer.TryComposeInheritance`.
 
 Each `extends` pushes the current snapshot into `InheritanceComposer._layers`,
 derives a parent request, validates the reference, and tokenizes the parent.
@@ -221,7 +221,7 @@ still waiting in `_layers`.
 | `_template.IndexBoundaries` | `[0, 2, 16]`: base's body is selected; merging imports does not change its offsets |
 | Cache `_sources` | Original tokenized snapshots of `article` and `base` |
 | Cache `_fragments` | Empty |
-| Number of `SourceComposer` workers so far | **One**: parents are loaded by the entry's worker |
+| Number of `TemplateComposer` workers so far | **One**: parents are loaded by the entry's worker |
 
 Paths resolve from the **directive token's original document**:
 
@@ -296,7 +296,7 @@ new snapshot T1 = retained prefix + inserted tokens + retained suffix
 
 | Piece | Change |
 | --- | --- |
-| `SourceComposer._template` | Reassigned to the returned snapshot after inheritance completes |
+| `TemplateComposer._template` | Reassigned to the returned snapshot after inheritance completes |
 | `InheritanceComposer.Compose` local `template` | Reassigned after each individual mixin/block edit |
 | Existing snapshots, including cached sources | Remain unchanged |
 | Slots in the new snapshot | Bound to the new owner and updated token positions |
@@ -351,11 +351,11 @@ old end of source, it stops even without a stable boundary; no suffix remains.
 
 ## 6. Expand the first card include
 
-**Runs:** `SourceComposer.ComposeIncludes` selects `_template.Includes[0]` →
+**Runs:** `TemplateComposer.ComposeIncludes` selects `_template.Includes[0]` →
 `ComposeTemplateInclude` → `TemplateComposer.ComposeFragment`.
 
 The fragment cache misses. `ComposeFragment` calls `Compose`, creating a **new
-`SourceComposer` for card**, with its own snapshot, dependencies, and checkpoint.
+`TemplateComposer` for card**, with its own snapshot, dependencies, and checkpoint.
 
 | Event | Active references | Card worker dependencies | Entry worker dependencies |
 | --- | --- | --- | --- |
@@ -463,7 +463,7 @@ exists. Original source spans are preserved; source columns are not rewritten.
 
 ## 8. Remove block wrappers and return the result
 
-**Runs:** `TokenizedTemplate.GetBody` → `SourceComposer.CreateResult`.
+**Runs:** `TokenizedTemplate.GetBody` → `TemplateComposer.CreateResult`.
 
 `GetBody` produces the effective token list. It removes the `block content`
 declaration and its extra indentation level, moving its contents from width `8`
@@ -524,7 +524,7 @@ C# expressions, or render HTML.
 
 **Actual file opens:** `page → article → base → card → badge`.
 
-For a second call with a fresh request and diagnostic bag but the **same composer**:
+For a second call with a fresh request and diagnostic bag but the **same context**:
 
 | Work | What happens |
 | --- | --- |
@@ -534,13 +534,13 @@ For a second call with a fresh request and diagnostic bag but the **same compose
 | Active references and worker dependencies | Built afresh for this call |
 | File opens | Only `page` |
 
-Referenced sources must stay unchanged for the composer's lifetime. There is no
+Referenced sources must stay unchanged for the context's lifetime. There is no
 automatic cache invalidation. Cache keys use normalized physical identity and the
 diagnostic document name; the short names above only make the tables readable.
 
 ## 10. Change one line: see the failure state
 
-Use a **fresh composer** for each variation, so the original successful fragments
+Use a **fresh context** for each variation, so the original successful fragments
 cannot hide an edited input.
 
 ### A. Badge includes card: a cycle
@@ -597,7 +597,7 @@ Replace `include badge` in `card.pug` with `include badge.txt`, with this extra 
 | Stage | Ordinary `include badge.txt` | `include:markdown badge.txt` |
 | --- | --- | --- |
 | Request | `IsLiteral = true` | `IsLiteral = true`, even for a `.pug` path |
-| Worker | `SourceComposer.ComposeLiteralInclude` | Same method |
+| Worker | `TemplateComposer.ComposeLiteralInclude` | Same method |
 | Source reading | Capture the complete text | Capture the complete text |
 | Lexer / recursive composition for this file | Neither | Neither |
 | Active references | No literal reference pushed | No literal reference pushed |
@@ -613,15 +613,15 @@ card insertion reuses the captured text as part of that fragment.
 
 | Breakpoint | Inspect |
 | --- | --- |
-| `SourceComposer.Compose`, after entry tokenization | `_template.Extends`, `_template.Blocks`, `_template.IndexBoundaries`, `_dependencies` |
-| `SourceComposer.TryComposeInheritance`, before `inheritance.Compose` | `_template` is base; `_layers` contains page and article |
+| `TemplateComposer.Compose`, after entry tokenization | `_template.Extends`, `_template.Blocks`, `_template.IndexBoundaries`, `_dependencies` |
+| `TemplateComposer.TryComposeInheritance`, before `inheritance.Compose` | `_template` is base; `_layers` contains page and article |
 | `InheritanceComposer.Compose`, after each `Apply` | Local `template`; watch block body and include slots change |
-| `SourceComposer.ComposeIncludes`, start of each iteration | `_template.Includes[0]`, especially its `Owner` and source document |
+| `TemplateComposer.ComposeIncludes`, start of each iteration | `_template.Includes[0]`, especially its `Owner` and source document |
 | `TokenizedTemplate` new-snapshot constructor | `delta`, `windowStart`, `sourceWindowEnd`, `tokenIndex`, `indexer.IsStable`, resulting `_indexBoundaries` |
 | `TemplateComposer.ComposeFragment` | First card misses `_fragments`; second card hits |
 | `ReferenceValidator.TryAddReference` | `_references` grows through parent loading and nested includes |
-| `SourceComposer.CreateResult` | `_diagnosticCheckpoint`, `_dependencies`, returned `tokens` |
+| `TemplateComposer.CreateResult` | `_diagnosticCheckpoint`, `_dependencies`, returned `tokens` |
 
-With the unmodified files, there are three `SourceComposer` workers: entry, first
+With the unmodified files, there are three `TemplateComposer` workers: entry, first
 card, and badge. There is one shared `ReferenceValidator` and one reusable
-`TemplateComposer` throughout the call.
+`TemplateCompositionContext` throughout the call.

@@ -11,6 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 using Moq;
@@ -18,6 +19,7 @@ using NUnit.Framework;
 
 namespace Pug.SourceGeneration.Tests
 {
+    using CodeAnalysis;
     using Composition;
     using Lexer;
 
@@ -236,7 +238,21 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(sources.TryGet("Views/Entry.pug", out AdditionalTemplateFile entry), Is.True);
 
             using TextReader reader = new SourceTextReader(entry.Text!);
-            ComposedTemplate template = TemplateComposer.Compose(new SourceDocument("Views/Entry.pug", entry.FullPath), reader, sources.Open, new DiagnosticBag());
+            ComposedTemplate template = TemplateComposer.Compose
+            (
+                new TemplateCompositionContext(sources.Open, CSharpParseOptions.Latest),
+                new CompositionRequest
+                (
+                    new TemplateReference
+                    (
+                        new SourceDocument("Views/Entry.pug", entry.FullPath)
+                    ),
+                    new DiagnosticBag()
+                )
+                {
+                    SourceReader = reader
+                }
+            );
 
             Assert.Multiple
             (

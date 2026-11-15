@@ -20,7 +20,7 @@ namespace Pug.Perf
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class ParserBenchmarks
     {
-        private readonly TemplateComposer _composer = new(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest);
+        private readonly TemplateCompositionContext _compositionContext = new(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest);
 
         private string _source = null!;
 
@@ -41,8 +41,9 @@ namespace Pug.Perf
         {
             using StringReader source = new(_source);
             DiagnosticBag diagnostics = new();
-            ComposedTemplate tokens = _composer.Compose
+            ComposedTemplate tokens = TemplateComposer.Compose
             (
+                _compositionContext,
                 new CompositionRequest
                 (
                     new TemplateReference(null),

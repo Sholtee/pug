@@ -20,6 +20,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
+    using CodeAnalysis;
     using Compilation;
     using Composition;
     using Lexer;
@@ -108,7 +109,22 @@ namespace Pug.Parser.Tests
         private static JsonNode? CreateSnapshot(string pugFile)
         {
             DiagnosticBag diagnostics = new();
-            ComposedTemplate composition = TemplateComposer.Compose(pugFile, CompilationOptions.Default.SourceFactory, diagnostics);
+            ComposedTemplate composition = TemplateComposer.Compose
+            (
+                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionRequest
+                (
+                    new TemplateReference
+                    (
+                        new SourceDocument
+                        (
+                            Path.GetFileName(pugFile),
+                            Path.GetFullPath(pugFile)
+                        )
+                    ),
+                    diagnostics
+                )
+            );
             if (!Parser.TryParse(composition, diagnostics, out Document? document))
             {
                 Assert.That(document, Is.Null);

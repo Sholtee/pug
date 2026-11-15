@@ -29,28 +29,28 @@ namespace Pug.Compilation.Tests
         private static Document ParseTemplate(string name)
         {
             DiagnosticBag diagnostics = new();
-            ComposedTemplate composition = new TemplateComposer(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest)
-                .Compose
+            ComposedTemplate composition = TemplateComposer.Compose
+            (
+                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionRequest
                 (
-                    new CompositionRequest
+                    new TemplateReference
                     (
-                        new TemplateReference
+                        new SourceDocument
                         (
-                            new SourceDocument
+                            Path.GetFileName
                             (
-                                Path.GetFileName
-                                (
-                                    Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug")
-                                ),
-                                Path.GetFullPath
-                                (
-                                    Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug")
-                                )
+                                Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug")
+                            ),
+                            Path.GetFullPath
+                            (
+                                Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug")
                             )
-                        ),
-                        diagnostics
-                    )
-                );
+                        )
+                    ),
+                    diagnostics
+                )
+            );
             Assert.That(Parser.TryParse(composition, diagnostics, out Document? document), Is.True);
 
             Assert.That(diagnostics, Is.Empty);

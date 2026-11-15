@@ -10,10 +10,12 @@ using System.Linq;
 using System.Threading;
 
 using Moq;
+using Microsoft.CodeAnalysis.CSharp;
 using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
+    using CodeAnalysis;
     using Compilation;
     using Composition;
     using Lexer;
@@ -25,7 +27,18 @@ namespace Pug.Parser.Tests
         private static bool TryParse(string template, out DiagnosticBag diagnostics, out Document? document)
         {
             using StringReader source = new(template);
-            return TryParse(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag()), out diagnostics, out document);
+            return TryParse(TemplateComposer.Compose
+            (
+                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionRequest
+                (
+                    new TemplateReference(null),
+                    new DiagnosticBag()
+                )
+                {
+                    SourceReader = source
+                }
+            ), out diagnostics, out document);
         }
 
         private static bool TryParse(ComposedTemplate template, out DiagnosticBag diagnostics, out Document? document, CancellationToken cancellationToken = default)
@@ -86,7 +99,18 @@ namespace Pug.Parser.Tests
         public static void TryParse_ShouldRejectUnsupportedRootToken()
         {
             using StringReader source = new("else");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
+            ComposedTemplate tokens = TemplateComposer.Compose
+            (
+                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionRequest
+                (
+                    new TemplateReference(null),
+                    new DiagnosticBag()
+                )
+                {
+                    SourceReader = source
+                }
+            );
             Assert.That(tokens.IsValid, Is.True);
 
             Assert.That(TryParse(tokens, out DiagnosticBag diagnostics, out Document? result), Is.False);
@@ -173,7 +197,18 @@ namespace Pug.Parser.Tests
         public static void DocumentType_ShouldBeInitializedBeforeParsing()
         {
             using StringReader source = new("doctype xml\nimg Body");
-            ComposedTemplate template = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
+            ComposedTemplate template = TemplateComposer.Compose
+            (
+                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionRequest
+                (
+                    new TemplateReference(null),
+                    new DiagnosticBag()
+                )
+                {
+                    SourceReader = source
+                }
+            );
             Parser parser = new(template, new DiagnosticBag());
 
             Assert.That(parser.DocumentType, Is.SameAs(DocType.Xml));
@@ -190,7 +225,18 @@ namespace Pug.Parser.Tests
             using StringReader entry = new("extends Layout.pug\nmixin image()\n  img Body");
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(layoutDocument)).Returns(() => new StringReader("doctype xml\nhtml"));
-            ComposedTemplate template = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
+            ComposedTemplate template = TemplateComposer.Compose
+            (
+                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionRequest
+                (
+                    new TemplateReference(entryDocument),
+                    new DiagnosticBag()
+                )
+                {
+                    SourceReader = entry
+                }
+            );
 
             Assert.That(TryParse(template, out DiagnosticBag diagnostics, out Document? document), Is.True);
 

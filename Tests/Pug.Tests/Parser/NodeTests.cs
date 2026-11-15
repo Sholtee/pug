@@ -6,10 +6,12 @@
 using System.IO;
 using System.Linq;
 
+using Microsoft.CodeAnalysis.CSharp;
 using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
+    using CodeAnalysis;
     using Compilation;
     using Composition;
     using Lexer;
@@ -29,7 +31,18 @@ namespace Pug.Parser.Tests
         {
             using StringReader source = new(input);
             DiagnosticBag diagnostics = new();
-            ComposedTemplate composition = TemplateComposer.Compose(TestDocument, source, CompilationOptions.Default.SourceFactory, diagnostics);
+            ComposedTemplate composition = TemplateComposer.Compose
+            (
+                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionRequest
+                (
+                    new TemplateReference(TestDocument),
+                    diagnostics
+                )
+                {
+                    SourceReader = source
+                }
+            );
             Assert.That(Parser.TryParse(composition, diagnostics, out Document? document), Is.True);
 
             Assert.That(diagnostics, Is.Empty);
@@ -59,7 +72,18 @@ namespace Pug.Parser.Tests
         {
             using StringReader source = new(input);
             DiagnosticBag diagnostics = new();
-            ComposedTemplate composition = TemplateComposer.Compose(TestDocument, source, CompilationOptions.Default.SourceFactory, diagnostics);
+            ComposedTemplate composition = TemplateComposer.Compose
+            (
+                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionRequest
+                (
+                    new TemplateReference(TestDocument),
+                    diagnostics
+                )
+                {
+                    SourceReader = source
+                }
+            );
 
             Assert.That(Parser.TryParse(composition, diagnostics, out Document? document), Is.False);
             Assert.That(document, Is.Null);
