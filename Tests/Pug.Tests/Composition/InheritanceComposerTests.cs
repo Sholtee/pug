@@ -604,5 +604,22 @@ namespace Pug.Composition.Tests
                 Is.EqualTo("p Before\np Second\np After\n")
             );
         }
+
+        // Nested body boundaries must remain distinct from the following sibling or end of source.
+        [TestCase("p After", "p Before\np First\n\np Last\np After")]
+        [TestCase("section\n  p After", "p Before\np First\n\np Last\nsection\n  p After")]
+        [TestCase("", "p Before\np First\n\np Last")]
+        public static void Compose_ShouldSeparateNestedBlockBodiesFromFollowingContent(string following, string expected)
+        {
+            Assert.That
+            (
+                Compose
+                (
+                    "p Before\nblock outer\n  block inner\n  block empty\n" + following,
+                    "block prepend inner\n  p First\nblock append outer\n  p Last"
+                ),
+                Is.EqualTo(expected + "\n")
+            );
+        }
     }
 }
