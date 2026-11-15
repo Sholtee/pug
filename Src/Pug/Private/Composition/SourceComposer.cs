@@ -17,14 +17,26 @@ namespace Pug.Composition
     /// <summary>
     /// Owns the evolving snapshot and result state for one source's composed subtree.
     /// </summary>
-    internal sealed class SourceComposer(TemplateComposer composer, CompositionRequest request)
+    internal sealed class SourceComposer
     {
         #region Private
+        private readonly TemplateComposer _composer;
+
+        private readonly CompositionRequest _request;
+
         private readonly HashSet<TemplateReference> _dependencies = [];
 
-        private readonly int _diagnosticCheckpoint = request.Diagnostics.Count;
+        private readonly int _diagnosticCheckpoint;
 
         private TokenizedTemplate _template = null!;
+
+        // Private so each composition starts with fresh mutable state and the instance cannot escape.
+        private SourceComposer(TemplateComposer composer, CompositionRequest request)
+        {
+            _composer = composer;
+            _request = request;
+            _diagnosticCheckpoint = request.Diagnostics.Count;
+        }
 
         /// <summary>
         /// Captures only this subtree's diagnostics and dependencies, including on failure.
@@ -33,7 +45,7 @@ namespace Pug.Composition
         (
             tokens,
             _template?.Usings ?? [],
-            request.Diagnostics.ToReadOnlyList(_diagnosticCheckpoint),
+            _request.Diagnostics.ToReadOnlyList(_diagnosticCheckpoint),
             _dependencies,
             _template?.DeclaredDoctype
         );
@@ -46,8 +58,8 @@ namespace Pug.Composition
             // Literal dependencies do not enter the active template reference chain.
             _dependencies.Add(includeRequest.Source);
 
-            if (!includeRequest.TryOpenSource(composer.SourceFactory, out SourceReader? reader))
-                return include.Error(request.CancellationToken);
+            if (!includeRequest.TryOpenSource(_composer.SourceFactory, out SourceReader? reader))
+                return include.Error(_request.CancellationToken);
 
             IReadOnlyList<Token> content;
             using (reader)
@@ -84,7 +96,7 @@ namespace Pug.Composition
                 ];
             }
 
-            return include.Replace(content, request.CancellationToken);
+            return include.Replace(content, _request.CancellationToken);
         }
 
         /// <summary>
@@ -92,7 +104,7 @@ namespace Pug.Composition
         /// </summary>
         private TokenizedTemplate ComposeTemplateInclude(CompositionRequest includeRequest, IncludeSlot include)
         {
-            ComposedTemplate composedTemplate = composer.ComposeFragment(includeRequest);
+            ComposedTemplate composedTemplate = _composer.ComposeFragment(includeRequest);
 
             // Failed traversals retain encountered dependencies, including missing sources, so
             // source generation can invalidate cached failures when those inputs change.
@@ -100,20 +112,20 @@ namespace Pug.Composition
 
             if (composedTemplate.DeclaredDoctype is { } doctype)
             {
-                request.Diagnostics.AddCompositionError
+                _request.Diagnostics.AddCompositionError
                 (
                     DiagnosticCode.UnexpectedIncludedDoctype,
                     Resources.TemplateTokenReader_UnexpectedIncludedDoctype,
                     doctype.SourceSpan.Start,
                     doctype.SourceSpan.Document
                 );
-                return include.Error(request.CancellationToken);
+                return include.Error(_request.CancellationToken);
             }
 
             if (composedTemplate.Tokens is null)
-                return include.Error(request.CancellationToken);
+                return include.Error(_request.CancellationToken);
 
-            return include.Replace(composedTemplate, request.CancellationToken);
+            return include.Replace(composedTemplate, _request.CancellationToken);
         }
 
         /// <summary>
@@ -123,13 +135,13 @@ namespace Pug.Composition
         {
             while (_template.Includes.Count > 0)
             {
-                request.CancellationToken.ThrowIfCancellationRequested();
+                _request.CancellationToken.ThrowIfCancellationRequested();
 
                 IncludeSlot include = _template.Includes[0];
 
-                if (!request.TryForDirective(include.Declaration, out CompositionRequest includeRequest))
+                if (!_request.TryForDirective(include.Declaration, out CompositionRequest includeRequest))
                 {
-                    _template = include.Error(request.CancellationToken);
+                    _template = include.Error(_request.CancellationToken);
                     continue;
                 }
 
@@ -146,10 +158,10 @@ namespace Pug.Composition
         {
             while (_template.Blocks.Count > 0)
             {
-                request.CancellationToken.ThrowIfCancellationRequested();
+                _request.CancellationToken.ThrowIfCancellationRequested();
 
                 BlockSlot block = _template.Blocks[0];
-                request.Diagnostics.AddCompositionError
+                _request.Diagnostics.AddCompositionError
                 (
                     DiagnosticCode.UnexpectedBlock,
                     Resources.TemplateTokenReader_UnexpectedBlock,
@@ -157,7 +169,7 @@ namespace Pug.Composition
                     block.Declaration.SourceSpan.Document
                 );
 
-                _template = block.Error(request.CancellationToken);
+                _template = block.Error(_request.CancellationToken);
             }
         }
 
@@ -178,42 +190,41 @@ namespace Pug.Composition
         /// </summary>
         private bool TryComposeInheritance()
         {
-            InheritanceComposer inheritance = new(request.Diagnostics);
+            InheritanceComposer inheritance = new(_request.Diagnostics);
 
             while (_template.Extends is { } extends)
             {
-                request.CancellationToken.ThrowIfCancellationRequested();
+                _request.CancellationToken.ThrowIfCancellationRequested();
 
                 inheritance.AddLayer(_template);
 
                 if
                 (
-                    !request.TryForDirective(extends, out CompositionRequest parentRequest) ||
+                    !_request.TryForDirective(extends, out CompositionRequest parentRequest) ||
                     !TryAddReference(parentRequest) ||
-                    !composer.TryTokenizeSource(parentRequest, out TokenizedTemplate? parentTemplate)
+                    !_composer.TryTokenizeSource(parentRequest, out TokenizedTemplate? parentTemplate)
                 )
                     return false;
 
                 // Merge the parent's imports while resolving the inheritance chain.
-                _template = _template.Inherit(parentTemplate, request.CancellationToken);
+                _template = _template.Inherit(parentTemplate, _request.CancellationToken);
             }
 
             // Parent lexer diagnostics do not make the layout unavailable. Only failures
             // applying inheritance operations invalidate this composition boundary.
-            int errorCheckpoint = request.Diagnostics.ErrorCount;
-            _template = inheritance.Compose(_template, request.CancellationToken);
-            return request.Diagnostics.ErrorCount == errorCheckpoint;
+            int errorCheckpoint = _request.Diagnostics.ErrorCount;
+            _template = inheritance.Compose(_template, _request.CancellationToken);
+            return _request.Diagnostics.ErrorCount == errorCheckpoint;
         }
-        #endregion
 
         /// <summary>
         /// Composes this source while retaining active ancestors through include expansion.
         /// </summary>
-        public ComposedTemplate Compose()
+        private ComposedTemplate Compose()
         {
-            using IDisposable referenceScope = request.ReferenceValidator.BeginScope();
+            using IDisposable referenceScope = _request.ReferenceValidator.BeginScope();
 
-            if (!TryAddReference(request) || !composer.TryTokenizeSource(request, out TokenizedTemplate? template))
+            if (!TryAddReference(_request) || !_composer.TryTokenizeSource(_request, out TokenizedTemplate? template))
                 return CreateResult();
 
             _template = template;
@@ -231,8 +242,15 @@ namespace Pug.Composition
 
             return CreateResult
             (
-                _template.GetBody(request.CancellationToken)
+                _template.GetBody(_request.CancellationToken)
             );
         }
+        #endregion
+
+        /// <summary>
+        /// Composes one source's subtree using fresh, single-use composition state.
+        /// </summary>
+        public static ComposedTemplate Compose(TemplateComposer composer, CompositionRequest request) =>
+            new SourceComposer(composer, request).Compose();
     }
 }

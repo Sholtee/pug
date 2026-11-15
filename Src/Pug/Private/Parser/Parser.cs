@@ -29,12 +29,8 @@ namespace Pug.Parser
 
         private DoctypeToken? _declaredDoctype;
 
-#if DEBUG
-        internal
-#else
-        private
-#endif
-        Parser(ComposedTemplate source, DiagnosticBag diagnostics, CancellationToken cancellationToken = default)
+        // Private so each operation starts with fresh mutable state and the instance cannot escape.
+        private Parser(ComposedTemplate source, DiagnosticBag diagnostics, CancellationToken cancellationToken = default)
         {
             _source = source;
             _tokens = new TokenCursor(source.Tokens!, cancellationToken);

@@ -96,10 +96,6 @@ namespace Pug.Composition
         /// Composes the requested source while caching referenced sources and completed fragments.
         /// </summary>
         /// <remarks>Factory-opened readers are closed and caller-supplied readers remain open, including on failure.</remarks>
-        public ComposedTemplate Compose(CompositionRequest request)
-        {
-            SourceComposer composition = new(this, request);
-            return composition.Compose();
-        }
+        public ComposedTemplate Compose(CompositionRequest request) => SourceComposer.Compose(this, request);
     }
 }
