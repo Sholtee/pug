@@ -1,1 +1,0 @@
-The "extends" directive must appear at the template's top level.
