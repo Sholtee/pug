@@ -1,7 +1,7 @@
 # Docker supplies the outer boundary; nested Linux sandboxes need privileges
 # that this container deliberately does not receive.
 sandbox_mode = "danger-full-access"
-approval_policy = "on-request"
+approval_policy = "never"
 cli_auth_credentials_store = "file"
 
 [mcp_servers.serena]

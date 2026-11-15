@@ -23,18 +23,25 @@ if (!(Test-Path -LiteralPath (Join-Path $Workspace 'Pug.slnx'))) {
   throw "Mount the Pug checkout at $Workspace before running this check."
 }
 
-Write-Host 'Checking the .NET 10 SDK and runtimes...'
+Write-Host 'Checking the .NET 11 SDK and runtimes...'
 $sdks = @(dotnet --list-sdks)
 $runtimes = @(dotnet --list-runtimes)
 $sdks + $runtimes | Write-Host
-if (!($sdks -match '^10\.')) { throw 'The .NET 10 SDK is missing.' }
+if (!($sdks -match '^11\.')) { throw 'The .NET 11 SDK is missing.' }
 foreach ($runtime in @('Microsoft.NETCore.App', 'Microsoft.AspNetCore.App')) {
-  if (!($runtimes -match "^$([regex]::Escape($runtime)) 10\.")) {
-    throw "The .NET 10 $runtime runtime is missing."
+  if (!($runtimes -match "^$([regex]::Escape($runtime)) 11\.")) {
+    throw "The .NET 11 $runtime runtime is missing."
   }
 }
 uv --version
-serena --version
+
+Write-Host 'Checking development tools in a desktop login shell...'
+pwsh -Login -NoProfile -NonInteractive -Command {
+  $ErrorActionPreference = 'Stop'
+  $PSNativeCommandUseErrorActionPreference = $true
+  dotnet --version
+  serena --version
+}
 
 Push-Location -LiteralPath $Workspace
 try {
@@ -44,8 +51,8 @@ try {
   dotnet tool run dotnet-coverage -- --version
   dotnet tool run reportgenerator -- -help
 
-  Write-Host 'Building the .NET 10 unit-test project without running the suite...'
-  dotnet build ./Tests/Pug.Tests/Pug.Tests.csproj --framework net10.0 --configuration Debug --verbosity normal --disable-build-servers -p:UseSharedCompilation=false
+  Write-Host 'Building the .NET 11 unit-test project without running the suite...'
+  dotnet build ./Tests/Pug.Tests/Pug.Tests.csproj --framework net11.0 --configuration Debug --verbosity normal --disable-build-servers -p:UseSharedCompilation=false
 
   Write-Host 'Checking Serena C# symbol lookup and references in the mounted checkout...'
   serena project health-check $Workspace

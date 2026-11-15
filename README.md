@@ -95,7 +95,7 @@ Run `dotnet build Pug.slnx --configuration Debug` to build the solution in Debug
 
 Builds and the existing test, benchmark, packaging, and documentation runners reuse root `BIN`, `OBJ`, and `PACKAGES`.
 
-GitHub Actions caches `PACKAGES` and the local tools' NuGet packages by operating system, architecture, dependency inputs, and UTC date. Each job restores the solution and tool manifest before saving the cache, so later build or test failures do not discard downloaded dependencies. Older caches supply unchanged packages when inputs or the date change; restore still resolves floating versions and runs NuGet audits. The `master` workflow seeds Linux as well as Windows caches for pull requests. The integration runner builds and restores its own fresh Pug package after cache setup.
+GitHub Actions caches `PACKAGES` and the local tools' NuGet packages by operating system, architecture, and dependency inputs. Concrete external dependency versions allow unchanged inputs to reuse the same cache across days. Each job restores the solution and tool manifest before saving the cache, so later build or test failures do not discard downloaded dependencies. Older caches supply unchanged packages when inputs change; restore still resolves declared dependencies and runs NuGet audits on cache hits. The `master` workflow seeds Linux as well as Windows caches for pull requests. The integration runner builds and restores its own fresh Pug package after cache setup.
 
 Run helpers sequentially within a checkout. Results use stable paths under `Artifacts` and may be replaced by later invocations; copy results you need to preserve before rerunning a helper.
 

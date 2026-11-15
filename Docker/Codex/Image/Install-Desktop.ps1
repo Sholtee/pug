@@ -28,6 +28,9 @@ apt-get install -y --no-install-recommends @packages
 # existing profiles. Seed Roslyn's writable cache at startup, without downloads.
 uv venv --python /usr/bin/python3 /opt/serena
 uv pip install --python /opt/serena/bin/python "serena-agent==$($versions.serena)"
+# Desktop login shells reset PATH, so expose both tools in a standard directory.
+ln --symbolic /usr/share/dotnet/dotnet /usr/local/bin/dotnet
+ln --symbolic /opt/serena/bin/serena /usr/local/bin/serena
 serena download-ls-dependencies csharp
 Move-Item -LiteralPath /root/.serena/language_servers/static -Destination /opt/serena-language-servers
 uv cache clean

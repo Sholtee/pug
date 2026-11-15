@@ -21,8 +21,7 @@ ARG POWERSHELL_VERSION
 ENV POWERSHELL_TELEMETRY_OPTOUT=true \
     POWERSHELL_UPDATECHECK=Off \
     DOTNET_ROOT=/usr/share/dotnet \
-    DOTNET_CLI_TELEMETRY_OPTOUT=true \
-    PATH=/opt/serena/bin:/usr/share/dotnet:${PATH}
+    DOTNET_CLI_TELEMETRY_OPTOUT=true
 
 COPY --from=dotnet /usr/share/dotnet /usr/share/dotnet
 COPY --from=uv /uv /uvx /usr/local/bin/

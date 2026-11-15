@@ -23,56 +23,6 @@ function Initialize-DBusSession {
   }
 }
 
-function Initialize-CodexConfiguration {
-  # A persistent home hides files supplied by a rebuilt image. Merge defaults
-  # before the app starts, retaining custom settings and disabled servers.
-  New-Item -ItemType Directory -Path $env:CODEX_HOME -Force | Out-Null
-  $configPath = Join-Path $env:CODEX_HOME 'config.toml'
-  if (!(Test-Path -LiteralPath $configPath)) {
-    Copy-Item -LiteralPath /etc/codex/config.toml -Destination $configPath
-  }
-  & /usr/bin/python3 -c @'
-import json
-import pathlib
-import sys
-import time
-import tomlkit
-import uuid
-
-path = pathlib.Path(sys.argv[1])
-original = path.read_text(encoding="utf-8")
-config = tomlkit.parse(original)
-state_path = path.with_name(".codex-global-state.json")
-state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
-servers = config.setdefault("mcp_servers", tomlkit.table())
-if "serena" not in servers:
-    defaults = tomlkit.parse(pathlib.Path("/etc/codex/config.toml").read_text(encoding="utf-8"))
-    servers["serena"] = defaults["mcp_servers"]["serena"]
-config.setdefault("desktop", tomlkit.table()).setdefault("appearanceTheme", state.get("appearanceTheme", "dark"))
-if tomlkit.dumps(config) != original:
-    path.write_text(tomlkit.dumps(config), encoding="utf-8")
-
-# Seed the pinned app build's project format once, including an existing login.
-# Later project selections, renames, and removals remain under the user's control.
-if not state.get("pug-docker-project-initialized"):
-    projects = state.setdefault("local-projects", {})
-    project_id = next((key for key, value in projects.items() if value["rootPaths"] == ["/workspace"]), None)
-    if project_id is None:
-        project_id = str(uuid.uuid4())
-        now = int(time.time() * 1000)
-        projects[project_id] = dict(id=project_id, name="PUG", rootPaths=["/workspace"], createdAt=now, updatedAt=now)
-        state.setdefault("project-order", []).append(project_id)
-    owner = state.get("electron-renderer-content-owner")
-    selection_key = "selected-project" if owner is None else f"electron-owner-value:selected-project:{owner}"
-    if state.get(selection_key) is None:
-        state[selection_key] = dict(type="local", projectId=project_id)
-    state["pug-docker-project-initialized"] = True
-    temporary = state_path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(state_path)
-'@ $configPath
-}
-
 function Initialize-SerenaCache {
   $resources = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.serena/language_servers/static'
   New-Item -ItemType Directory -Path $resources -Force | Out-Null
@@ -103,22 +53,15 @@ public static class DesktopSignals
 }
 
 function Start-DesktopProcess {
-  param([string] $FileName, [string[]] $Arguments = @(), [switch] $Quiet)
+  param([string] $FileName, [string[]] $Arguments = @())
 
   # ArgumentList preserves empty arguments, spaces, and sign-in callback URLs.
   $startInfo = [Diagnostics.ProcessStartInfo]@{
     FileName = $FileName
     UseShellExecute = $false
-    RedirectStandardOutput = [bool]$Quiet
-    RedirectStandardError = [bool]$Quiet
   }
   foreach ($argument in $Arguments) { $startInfo.ArgumentList.Add($argument) }
-  $process = [Diagnostics.Process]::Start($startInfo)
-  if ($Quiet) {
-    $null = $process.StandardOutput.BaseStream.CopyToAsync([IO.Stream]::Null)
-    $null = $process.StandardError.BaseStream.CopyToAsync([IO.Stream]::Null)
-  }
-  return $process
+  return [Diagnostics.Process]::Start($startInfo)
 }
 
 function Initialize-VncPassword {
@@ -137,24 +80,20 @@ function Initialize-VncPassword {
 function Wait-DesktopDisplay {
   param([Diagnostics.Process] $DisplayProcess)
 
+  # Failed probes are expected while the display starts; bound each attempt.
+  $PSNativeCommandUseErrorActionPreference = $false
   $readiness = [Diagnostics.Stopwatch]::StartNew()
-  $ready = $false
   while ($readiness.Elapsed.TotalSeconds -lt 10 -and ![DesktopSignals]::ExitCode) {
-    $probe = Start-DesktopProcess 'xdpyinfo' -Quiet
-    try {
-      if ($probe.WaitForExit(1000)) { $ready = $probe.ExitCode -eq 0 }
-      else { $probe.Kill($true); $probe.WaitForExit() }
-    } finally { $probe.Dispose() }
-    if ($ready) { break }
+    & timeout --signal=KILL 1s xdpyinfo *> $null
+    if ($LASTEXITCODE -eq 0) { return }
     if ($DisplayProcess.HasExited) { throw 'The virtual display failed to start.' }
     Start-Sleep -Milliseconds 100
   }
-  if (!$ready -and ![DesktopSignals]::ExitCode) { throw 'Timed out waiting for the virtual display.' }
+  if (![DesktopSignals]::ExitCode) { throw 'Timed out waiting for the virtual display.' }
 }
 
 Initialize-DBusSession -Arguments $args
 Initialize-DesktopSignals
-Initialize-CodexConfiguration
 Initialize-SerenaCache
 
 $services = [Collections.Generic.List[Diagnostics.Process]]::new()
