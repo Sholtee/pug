@@ -35,7 +35,6 @@ pug/
 |       |   |-- CodeAnalysis/              Shared Roslyn syntax, symbol, and diagnostic helpers
 |       |   |-- Compilation/               Runtime compilation and assembly reference collection
 |       |   |-- Composition/               Template resolution and eager token composition
-|       |   |   `-- Slots/                 Snapshot ranges and composition operations
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
 |       |   |-- Parser/                    Parser design and implementation
 |       |   |-- Polyfills/                 Language support and runtime compatibility types
@@ -52,12 +51,11 @@ pug/
     `-- Pug.Tests/                         Unit tests
         |-- ASTLowerer/                    AST lowering tests
         |   |-- CSharpFiles/               Expected generated C# snapshots
-        |   |-- PugFiles/                  Complete templates for C# generation and compilation tests
         |   `-- Rules/                     Concrete lowering rule tests
         |-- CodeAnalysis/                  Shared Roslyn helper tests
         |-- Compilation/                   Generated-code compilation, runtime compilation, and reference collection tests
         |   |-- CSharpFiles/               Expected generated C# snapshots
-        |   `-- PugFiles/
+        |   `-- PugFiles/                  Complete templates for C# generation and compilation tests
         |       `-- SourceMapping/         Source-mapping inputs and expected diagnostic snapshots
         |-- Composition/                   Template source composition tests
         |   `-- PugFiles/                  Physical-file resolver and template-composition fixtures

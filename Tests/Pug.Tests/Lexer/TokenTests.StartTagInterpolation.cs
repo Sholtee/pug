@@ -11,6 +11,8 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using TestUtilities;
+
     [TestFixture]
     internal sealed class StartTagInterpolationTokenTests : TokenTest
     {
@@ -117,7 +119,8 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("span content]"));
 
-            Type[] tokenTypes = Lexer
+            Type[] tokenTypes = TestLexer
+                .Default
                 .Tokenize(source, LexerMode.TagInterpolation, new DiagnosticBag())
                 .Select(static token => token.GetType())
                 .ToArray();
@@ -213,7 +216,7 @@ namespace Pug.Lexer.Tests
             SourceLocation lineEnd = source.GetLocation(input.IndexOfAny(['\r', '\n']));
             DiagnosticBag diagnostics = new();
 
-            _ = Lexer.Tokenize(source, diagnostics).ToArray();
+            _ = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
 
             Assert.That(diagnostics.First().Location, Is.EqualTo(lineEnd));
         }
@@ -227,7 +230,7 @@ namespace Pug.Lexer.Tests
             SourceLocation closerLocation = source.GetLocation(input.Length - 1);
             DiagnosticBag diagnostics = new();
 
-            ErrorToken[] errors = Lexer.Tokenize(source, diagnostics).OfType<ErrorToken>().ToArray();
+            ErrorToken[] errors = TestLexer.Default.Tokenize(source, diagnostics).OfType<ErrorToken>().ToArray();
 
             Assert.Multiple
             (

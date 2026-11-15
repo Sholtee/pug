@@ -97,8 +97,7 @@ namespace Pug.SourceGeneration
         /// <param name="declaration">A valid declaration whose template path has been resolved.</param>
         /// <param name="templateFiles">The additional files available for composition and diagnostic mapping.</param>
         /// <param name="options">The valid generator configuration.</param>
-        /// <param name="parseOptions">The consuming project's options for parsing embedded C#.</param>
-        /// <param name="compositionCache">The source and fragment cache shared by this generation iteration.</param>
+        /// <param name="compositionContext">The composition resources shared by templates in this generation batch.</param>
         /// <param name="cancellationToken">The token used to cancel composition.</param>
         /// <returns>The composed template or diagnostics, together with its input fingerprints.</returns>
 #if DEBUG
@@ -111,8 +110,7 @@ namespace Pug.SourceGeneration
             TemplateDeclaration declaration,
             AdditionalTemplateFiles templateFiles,
             GeneratorOptions options,
-            CSharpParseOptions parseOptions,
-            TemplateCompositionCache compositionCache,
+            TemplateCompositionContext compositionContext,
             CancellationToken cancellationToken
         )
         {
@@ -122,7 +120,7 @@ namespace Pug.SourceGeneration
             TemplateGeneration generation = new
             (
                 templateFiles,
-                parseOptions,
+                compositionContext.ParseOptions,
                 LoweringRequest.CreateForSourceGeneration(declaration.DataType!, declaration.TemplatePath!, options),
                 declaration.GenerationKey
             );
@@ -140,12 +138,18 @@ namespace Pug.SourceGeneration
             {
                 ComposedTemplate composition = TemplateComposer.Compose
                 (
-                    new SourceDocument(generation.Request.TemplatePath!, file.FullPath),
-                    templateFiles.Open,
-                    compositionCache,
-                    new DiagnosticBag(),
-                    parseOptions,
-                    cancellationToken
+                    compositionContext,
+                    new CompositionRequest
+                    (
+                        new TemplateReference
+                        (
+                            new SourceDocument(generation.Request.TemplatePath!, file.FullPath)
+                        ),
+                        new DiagnosticBag()
+                    )
+                    {
+                        CancellationToken = cancellationToken
+                    }
                 );
 
                 foreach (TemplateReference dependency in composition.Dependencies)
@@ -305,7 +309,8 @@ namespace Pug.SourceGeneration
                     yield break;
 
                 HashSet<string> inputs = new(StringComparer.Ordinal);
-                TemplateCompositionCache compositionCache = new();
+
+                TemplateCompositionContext compositionContext = new(sources.Open, parseOptions);
 
                 foreach (TemplateDeclaration declaration in declarations)
                 {
@@ -315,7 +320,7 @@ namespace Pug.SourceGeneration
                         continue;
 
                     if (inputs.Add(declaration.GenerationKey))
-                        yield return Create(declaration, sources, options, parseOptions, compositionCache, cancellationToken);
+                        yield return Create(declaration, sources, options, compositionContext, cancellationToken);
                 }
             }
         }

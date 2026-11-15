@@ -27,7 +27,17 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(" text"));
             List<Token> tokens = [];
 
-            TokenizationResult result = registrations.TryTokenize(new LexerState(source, new DiagnosticBag()), tokens, out LexerMode nextMode);
+            TokenizationResult result = registrations.TryTokenize
+            (
+                new LexerState
+                (
+                    source,
+                    new DiagnosticBag(),
+                    new StringBuilderPool()
+                ),
+                tokens,
+                out LexerMode nextMode
+            );
 
             Assert.Multiple
             (
@@ -48,7 +58,17 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(".example"));
             List<Token> tokens = [];
 
-            TokenizationResult result = mode.TryTokenize(new LexerState(source, new DiagnosticBag()), tokens, out LexerMode nextMode);
+            TokenizationResult result = mode.TryTokenize
+            (
+                new LexerState
+                (
+                    source,
+                    new DiagnosticBag(),
+                    new StringBuilderPool()
+                ),
+                tokens,
+                out LexerMode nextMode
+            );
 
             Assert.Multiple
             (
@@ -71,7 +91,17 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(".example"));
             List<Token> tokens = [];
 
-            TokenizationResult result = mode.TryTokenize(new LexerState(source, new DiagnosticBag()), tokens, out LexerMode nextMode);
+            TokenizationResult result = mode.TryTokenize
+            (
+                new LexerState
+                (
+                    source,
+                    new DiagnosticBag(),
+                    new StringBuilderPool()
+                ),
+                tokens,
+                out LexerMode nextMode
+            );
 
             Assert.Multiple
             (
@@ -204,7 +234,17 @@ namespace Pug.Lexer.Tests
                 .Register<ClassToken>(ClassToken.TryTokenize, new LexerMode())
                 .Register<IdToken>(IdToken.TryTokenize, new LexerMode());
             using SourceReader source = new(new StringReader("?"));
-            TokenizationResult result = registrations.TryTokenize(new LexerState(source, new DiagnosticBag()), [], out _);
+            TokenizationResult result = registrations.TryTokenize
+            (
+                new LexerState
+                (
+                    source,
+                    new DiagnosticBag(),
+                    new StringBuilderPool()
+                ),
+                [],
+                out _
+            );
 
             Assert.That(result, Is.EqualTo(TokenizationResult.NoMatch));
         }
@@ -236,7 +276,17 @@ namespace Pug.Lexer.Tests
                 );
             LexerMode mode = new LexerMode().Register(tryTokenize.Object);
 
-            mode.TryTokenize(new LexerState(source, diagnostics), [], out _);
+            mode.TryTokenize
+            (
+                new LexerState
+                (
+                    source,
+                    diagnostics,
+                    new StringBuilderPool()
+                ),
+                [],
+                out _
+            );
 
             Assert.That
             (
@@ -264,7 +314,17 @@ namespace Pug.Lexer.Tests
             LexerMode mode = new LexerMode().Register(tokenize.Object);
             List<Token> tokens = [];
 
-            mode.TryTokenize(new LexerState(source, new DiagnosticBag()), tokens, out _);
+            mode.TryTokenize
+            (
+                new LexerState
+                (
+                    source,
+                    new DiagnosticBag(),
+                    new StringBuilderPool()
+                ),
+                tokens,
+                out _
+            );
 
             Assert.That(tokens, Is.Empty);
         }

@@ -8,9 +8,11 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 using BenchmarkDotNet.Attributes;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Pug.Perf
 {
+    using CodeAnalysis;
     using ASTLowerer;
     using Compilation;
     using Composition;
@@ -20,6 +22,8 @@ namespace Pug.Perf
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class DocumentLowererBenchmarks
     {
+        private readonly TemplateCompositionContext _compositionContext = new(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest);
+
         private Document _document = null!;
 
         private LoweringRequest _request = null!;
@@ -38,7 +42,18 @@ namespace Pug.Perf
             using StringReader source = new(reader.ReadToEnd());
 
             DiagnosticBag diagnostics = new();
-            ComposedTemplate composition = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, diagnostics);
+            ComposedTemplate composition = TemplateComposer.Compose
+            (
+                _compositionContext,
+                new CompositionRequest
+                (
+                    new TemplateReference(null),
+                    diagnostics
+                )
+                {
+                    SourceReader = source
+                }
+            );
             if (!Parser.TryParse(composition, diagnostics, out Document? document))
                 throw new InvalidOperationException();
 

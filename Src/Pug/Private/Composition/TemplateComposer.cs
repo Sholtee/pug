@@ -6,9 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.IO;
 using System.Linq;
-using System.Threading;
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -19,155 +17,69 @@ namespace Pug.Composition
     using Properties;
 
     /// <summary>
-    /// Coordinates source loading, inheritance, and includes into a complete token sequence and namespace list.
+    /// Owns the evolving snapshot and result state for one source's composed subtree.
     /// </summary>
-    /// <remarks>
-    /// Referenced tokens and completed fragments share the source snapshot's lifetime.
-    /// All referenced sources, including literal includes, must remain stable for that lifetime.
-    /// </remarks>
     internal sealed class TemplateComposer
-    (
-        Func<SourceDocument, TextReader> sourceFactory,
-        TemplateCompositionCache compositionCache,
-        CSharpParseOptions? parseOptions,
-        DiagnosticBag diagnostics,
-        CancellationToken cancellationToken
-    )
     {
         #region Private
-        private readonly ReferenceValidator _referenceValidator = new(diagnostics);
+        private readonly TemplateCompositionContext _context;
 
-        /// <summary>
-        /// Reports source-access failures at the requesting directive, or at the start of an entry document.
-        /// </summary>
-        private void ReportSourceResolutionFailure(string filePath, SourceDocument? document, ValueToken<string>? reference)
+        private readonly CompositionRequest _request;
+
+        private readonly HashSet<TemplateReference> _dependencies = [];
+
+        private readonly int _diagnosticCheckpoint;
+
+        private TokenizedTemplate _template = null!;
+
+        // Private so each composition starts with fresh mutable state and the instance cannot escape.
+        private TemplateComposer(TemplateCompositionContext context, CompositionRequest request)
         {
-            (DiagnosticCode code, string messageFormat) = reference switch
-            {
-                null => (DiagnosticCode.SourceResolutionFailed, Resources.TemplateComposer_SourceResolutionFailed),
-                ExtendsToken => (DiagnosticCode.ExtendsSourceResolutionFailed, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed),
-                _ => (DiagnosticCode.IncludeSourceResolutionFailed, Resources.TemplateTokenReader_IncludeSourceResolutionFailed)
-            };
-
-            diagnostics.AddCompositionError
-            (
-                code,
-                string.Format
-                (
-                    Resources.Culture,
-                    messageFormat,
-                    reference?.Value ?? Path.GetFileName(filePath)
-                ),
-                reference?.SourceSpan.Start ?? new SourceLocation(1, 1),
-                reference is null ? document : reference.SourceSpan.Document
-            );
+            _context = context;
+            _request = request;
+            _diagnosticCheckpoint = request.Diagnostics.Count;
         }
 
         /// <summary>
-        /// Resolves a source identity without opening a reader, so cache lookups can precede source I/O.
+        /// Captures only this subtree's diagnostics and dependencies, including on failure.
         /// </summary>
-        private bool TryResolveSource(string filePath, ValueToken<string>? reference, out TemplateReference source)
-        {
-            source = default;
-
-            try
-            {
-                // Normalize references before source identity and cache lookup; entry paths stay exact.
-                if (reference is not null && !Path.HasExtension(filePath))
-                    filePath += ".pug";
-
-                if (!Path.IsPathRooted(filePath) && reference is not null)
-                {
-                    if (reference.SourceSpan.Document?.FilePath is not { } referringPath)
-                    {
-                        ReportSourceResolutionFailure(filePath, null, reference);
-                        return false;
-                    }
-
-                    filePath = Path.Combine
-                    (
-                        Path.GetDirectoryName
-                        (
-                            Path.GetFullPath(referringPath)
-                        ),
-                        filePath
-                    );
-                }
-
-                source = new TemplateReference
-                (
-                    new SourceDocument
-                    (
-                        Path.GetFileName(filePath),
-                        Path.GetFullPath(filePath)
-                    ),
-                    reference is IncludePathToken || reference is IncludeToken && Path.GetExtension(filePath) is not ".pug"
-                );
-
-                return true;
-            }
-            catch (Exception)
-            {
-                ReportSourceResolutionFailure(filePath, null, reference);
-                return false;
-            }
-        }
-
-        /// <summary>
-        /// Opens a resolved source and transfers ownership of the returned reader to the caller.
-        /// </summary>
-        /// <remarks>Disposing the returned reader also closes the factory's reader.</remarks>
-        private bool TryOpenSource(TemplateReference source, ValueToken<string>? reference, [NotNullWhen(true)] out SourceReader? reader)
-        {
-            try
-            {
-                reader = new SourceReader(sourceFactory(source.Document!), source.Document);
-                return true;
-            }
-            // The factory may capture a cancellation token even though its signature has none.
-            // Propagate cancellation instead of reporting it as a source resolution failure.
-            catch (Exception exception) when (exception is not OperationCanceledException)
-            {
-                ReportSourceResolutionFailure(source.Identity.FilePath!, source.Document, reference);
-                reader = null;
-                return false;
-            }
-        }
+        private ComposedTemplate CreateResult(IReadOnlyList<Token>? tokens = null) => new
+        (
+            tokens,
+            _template?.Usings ?? [],
+            _request.Diagnostics.ToReadOnlyList(_diagnosticCheckpoint),
+            _dependencies,
+            _template?.DeclaredDoctype
+        );
 
         /// <summary>
         /// Eagerly tokenizes a source at zero indentation and extracts its preamble.
         /// </summary>
-        private bool TryTokenizeSource(TemplateReference source, TextReader? entryReader, KeywordValueToken? reference, [NotNullWhen(true)] out TokenizedTemplate? template)
+        private bool TryTokenizeSource(CompositionRequest request, [NotNullWhen(true)] out TokenizedTemplate? template)
         {
             template = null;
 
-            if (reference is not null && compositionCache.TryFindSource(source, out TokenizedTemplate? cached))
+            if (request.Directive is not null && _context.Cache.TryFindSource(request.Source, out TokenizedTemplate? cached))
             {
-                diagnostics.AddRange(cached.Diagnostics);
+                request.Diagnostics.AddRange(cached.Diagnostics);
                 template = cached;
                 return true;
             }
 
-            SourceReader? reader;
-            if (entryReader is null)
-            {
-                if (!TryOpenSource(source, reference, out reader))
-                    return false;
-            }
-            else
-                reader = new SourceReader(entryReader, source.Document, leaveOpen: true);
+            if (!request.TryOpenSource(_context.SourceFactory, out SourceReader? reader))
+                return false;
 
             using (reader)
             {
-                TokenizedTemplate result = TokenizedTemplate.Create(reader, diagnostics, parseOptions, cancellationToken);
+                TokenizedTemplate result = TokenizedTemplate.Create(reader, request.Diagnostics, _context.Lexer, request.CancellationToken);
 
                 // Lexer damage is structurally bounded. Invalid inheritance declarations are not:
                 // never choose a parent or reinterpret the fragment after a composition error.
                 if (!result.IsValid && result.Diagnostics.Any(static diagnostic => diagnostic is { Origin: DiagnosticOrigin.Composition, Severity: DiagnosticSeverity.Error }))
                     return false;
 
-                if (reference is not null && result.IsValid)
-                    compositionCache.StoreSource(source, result);
+                if (request.Directive is not null && result.IsValid)
+                    _context.Cache.StoreSource(request.Source, result);
 
                 template = result;
                 return true;
@@ -175,300 +87,226 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Expands includes or marks their diagnosed failures, retaining independent content and the terminal token.
+        /// Composes an include fragment or replays a cached subtree's diagnostics.
         /// </summary>
-        private void ComposeIncludes(ref TokenizedTemplate template, ISet<TemplateReference> dependencies)
+        private ComposedTemplate ComposeFragment(CompositionRequest request)
         {
-            while (template.Includes.Count > 0)
+            if (_context.Cache.TryFindFragment(request.Source, out ComposedTemplate? composedTemplate) && request.ReferenceValidator.CanReuseFragment(composedTemplate))
+                request.Diagnostics.AddRange(composedTemplate.Diagnostics);
+            else
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                // Cache only this fragment's subtree; caller dependencies can include ancestors and siblings.
+                composedTemplate = Compose(_context, request);
 
-                IncludeSlot include = template.Includes[0];
-                ValueToken<string> declaration = include.Declaration.Token;
+                if (composedTemplate.IsValid && composedTemplate.DeclaredDoctype is null)
+                    _context.Cache.StoreFragment(request.Source, composedTemplate);
+            }
 
-                if (!TryResolveSource(declaration.Value, declaration, out TemplateReference source))
+            return composedTemplate;
+        }
+
+        /// <summary>
+        /// Replaces a raw or filtered include with captured literal text.
+        /// </summary>
+        private TokenizedTemplate ComposeLiteralInclude(CompositionRequest includeRequest, IncludeSlot include)
+        {
+            // Literal dependencies do not enter the active template reference chain.
+            _dependencies.Add(includeRequest.Source);
+
+            if (!includeRequest.TryOpenSource(_context.SourceFactory, out SourceReader? reader))
+                return include.Error(_request.CancellationToken);
+
+            IReadOnlyList<Token> content;
+            using (reader)
+            {
+                SourceLocation start = reader.Location;
+                // Read before constructing SourceSpan: ReadToEnd advances reader.Location.
+                string text = reader.ReadToEnd();
+                bool filtered = include.Declaration is IncludePathToken;
+
+                // Filter bodies consume pipeless text; ordinary raw includes are trusted output statements.
+                content =
+                [
+                    filtered
+                        ? new StartPipelessTextToken { SourceSpan = include.Declaration.Token.SourceSpan }
+                        : new PipeToken { SourceSpan = include.Declaration.Token.SourceSpan },
+                    new TextInterpolationToken
+                    {
+                        SourceSpan = new SourceSpan(reader.Document, start, reader.Location),
+                        Expression = new CSharpSyntax<ExpressionSyntax>
+                        (
+                            SyntaxFactory.LiteralExpression
+                            (
+                                SyntaxKind.StringLiteralExpression,
+                                SyntaxFactory.Literal(text)
+                            ),
+                            null
+                        ),
+                        MustEscape = filtered
+                    },
+                    new EosToken
+                    {
+                        SourceSpan = new SourceSpan(reader.Document, reader.Location, reader.Location)
+                    }
+                ];
+            }
+
+            return include.Replace(content, _request.CancellationToken);
+        }
+
+        /// <summary>
+        /// Replaces an ordinary PUG include with a composed or reusable cached fragment.
+        /// </summary>
+        private TokenizedTemplate ComposeTemplateInclude(CompositionRequest includeRequest, IncludeSlot include)
+        {
+            ComposedTemplate composedTemplate = ComposeFragment(includeRequest);
+
+            // Failed traversals retain encountered dependencies, including missing sources, so
+            // source generation can invalidate cached failures when those inputs change.
+            _dependencies.UnionWith(composedTemplate.Dependencies);
+
+            if (composedTemplate.DeclaredDoctype is { } doctype)
+            {
+                _request.Diagnostics.AddCompositionError
+                (
+                    DiagnosticCode.UnexpectedIncludedDoctype,
+                    Resources.TemplateTokenReader_UnexpectedIncludedDoctype,
+                    doctype.SourceSpan.Start,
+                    doctype.SourceSpan.Document
+                );
+                return include.Error(_request.CancellationToken);
+            }
+
+            if (composedTemplate.Tokens is null)
+                return include.Error(_request.CancellationToken);
+
+            return include.Replace(composedTemplate, _request.CancellationToken);
+        }
+
+        /// <summary>
+        /// Expands includes or marks their diagnosed failures, retaining independent content.
+        /// </summary>
+        private void ComposeIncludes()
+        {
+            while (_template.Includes.Count > 0)
+            {
+                _request.CancellationToken.ThrowIfCancellationRequested();
+
+                IncludeSlot include = _template.Includes[0];
+
+                if (!_request.TryForDirective(include.Declaration, out CompositionRequest? includeRequest))
                 {
-                    template = include.Error(cancellationToken);
+                    _template = include.Error(_request.CancellationToken);
                     continue;
                 }
 
-                IncludeToken? ordinaryInclude = declaration as IncludeToken;
-
-                if (ordinaryInclude is null || source.IsLiteral)
-                {
-                    // Record literal dependencies before opening, without adding them to the active reference chain.
-                    dependencies.Add(source);
-
-                    if (!TryOpenSource(source, declaration, out SourceReader? reader))
-                    {
-                        template = include.Error(cancellationToken);
-                        continue;
-                    }
-
-                    IReadOnlyList<Token> content;
-                    using (reader)
-                    {
-                        SourceLocation start = reader.Location;
-                        // Read before constructing SourceSpan: ReadToEnd advances reader.Location to the end of the content.
-                        string text = reader.ReadToEnd();
-
-                        // Filter bodies consume pipeless text; ordinary raw includes are trusted output statements.
-                        content =
-                        [
-                            ordinaryInclude is null
-                                ? new StartPipelessTextToken { SourceSpan = declaration.SourceSpan }
-                                : new PipeToken { SourceSpan = declaration.SourceSpan },
-                            new TextInterpolationToken
-                            {
-                                SourceSpan = new SourceSpan(reader.Document, start, reader.Location),
-                                Expression = new CSharpSyntax<ExpressionSyntax>
-                                (
-                                    SyntaxFactory.LiteralExpression
-                                    (
-                                        SyntaxKind.StringLiteralExpression,
-                                        SyntaxFactory.Literal(text)
-                                    ),
-                                    null
-                                ),
-                                MustEscape = ordinaryInclude is null
-                            },
-                            new EosToken
-                            {
-                                SourceSpan = new SourceSpan(reader.Document, reader.Location, reader.Location)
-                            }
-                        ];
-                    }
-
-                    template = include.Replace(content, cancellationToken);
-                }
-                else
-                {
-                    if (compositionCache.TryFindFragment(source, out ComposedTemplate? composedTemplate) && _referenceValidator.CanReuseFragment(composedTemplate))
-                        diagnostics.AddRange(composedTemplate.Diagnostics);
-                    else
-                    {
-                        // Cache only this fragment's subtree; caller dependencies can include ancestors and siblings.
-                        composedTemplate = ComposeSource(source, null, ordinaryInclude);
-
-                        if (composedTemplate.IsValid && composedTemplate.DeclaredDoctype is null)
-                            compositionCache.StoreFragment(source, composedTemplate);
-                    }
-
-                    // Failed traversals must retain encountered dependencies, including missing sources.
-                    // Source generation fingerprints these inputs in TemplateGeneration.Create so changes
-                    // to broken or missing dependencies invalidate previously cached generation failures.
-                    dependencies.UnionWith(composedTemplate.Dependencies);
-
-                    if (composedTemplate.DeclaredDoctype is { } doctype)
-                    {
-                        diagnostics.AddCompositionError
-                        (
-                            DiagnosticCode.UnexpectedIncludedDoctype,
-                            Resources.TemplateTokenReader_UnexpectedIncludedDoctype,
-                            doctype.SourceSpan.Start,
-                            doctype.SourceSpan.Document
-                        );
-                        template = include.Error(cancellationToken);
-                        continue;
-                    }
-
-                    if (composedTemplate.Tokens is null)
-                    {
-                        template = include.Error(cancellationToken);
-                        continue;
-                    }
-
-                    template = include.Replace(composedTemplate, cancellationToken);
-                }
+                _template = includeRequest.Source.IsLiteral
+                    ? ComposeLiteralInclude(includeRequest, include)
+                    : ComposeTemplateInclude(includeRequest, include);
             }
+        }
+
+        /// <summary>
+        /// Marks standalone blocks as damaged before expanding surviving includes.
+        /// </summary>
+        private void RejectStandaloneBlocks()
+        {
+            while (_template.Blocks.Count > 0)
+            {
+                _request.CancellationToken.ThrowIfCancellationRequested();
+
+                BlockSlot block = _template.Blocks[0];
+                _request.Diagnostics.AddCompositionError
+                (
+                    DiagnosticCode.UnexpectedBlock,
+                    Resources.TemplateTokenReader_UnexpectedBlock,
+                    block.Declaration.SourceSpan.Start,
+                    block.Declaration.SourceSpan.Document
+                );
+
+                _template = block.Error(_request.CancellationToken);
+            }
+        }
+
+        /// <summary>
+        /// Records physical dependencies before validation so failed references remain in the result.
+        /// </summary>
+        private bool TryAddReference(CompositionRequest sourceRequest)
+        {
+            if (sourceRequest.Source.Identity.FilePath is null)
+                return true;
+
+            _dependencies.Add(sourceRequest.Source);
+            return sourceRequest.ReferenceValidator.TryAddReference(sourceRequest.Source, sourceRequest.Directive?.Token);
         }
 
         /// <summary>
         /// Applies inheritance at zero indentation before expanding surviving includes.
         /// </summary>
-        private bool TryComposeInheritance(ref TokenizedTemplate template, ISet<TemplateReference> dependencies)
+        private bool TryComposeInheritance()
         {
-            InheritanceComposer composer = new(diagnostics);
+            InheritanceComposer inheritance = new(_request.Diagnostics);
 
-            while (template.Extends is { } extends)
+            while (_template.Extends is { } extends)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                _request.CancellationToken.ThrowIfCancellationRequested();
 
-                composer.AddLayer(template);
+                inheritance.AddLayer(_template);
 
-                if (!TryResolveSource(extends.Value, extends, out TemplateReference parent) || !_referenceValidator.TryAddReference(parent, extends, dependencies))
-                    return false;
-
-                if (!TryTokenizeSource(parent, null, extends, out TokenizedTemplate? parentTemplate))
+                if
+                (
+                    !_request.TryForDirective(extends, out CompositionRequest? parentRequest) ||
+                    !TryAddReference(parentRequest) ||
+                    !TryTokenizeSource(parentRequest, out TokenizedTemplate? parentTemplate)
+                )
                     return false;
 
                 // Merge the parent's imports while resolving the inheritance chain.
-                template = template.Inherit(parentTemplate, cancellationToken);
+                _template = _template.SelectParentLayout(parentTemplate, _request.CancellationToken);
             }
 
             // Parent lexer diagnostics do not make the layout unavailable. Only failures
             // applying inheritance operations invalidate this composition boundary.
-            int errorCheckpoint = diagnostics.ErrorCount;
-            template = composer.Compose(template, cancellationToken);
-            return diagnostics.ErrorCount == errorCheckpoint;
-        }
-
-        /// <summary>
-        /// Composes a source at zero indentation, retaining its active references through include expansion.
-        /// </summary>
-        private ComposedTemplate ComposeSource(TemplateReference source, TextReader? entryReader, KeywordValueToken? reference)
-        {
-            int diagnosticCheckpoint = diagnostics.Count;
-            HashSet<TemplateReference> dependencies = [];
-            TokenizedTemplate? template = null;
-
-            using ReferenceValidator.Scope referenceScope = _referenceValidator.BeginScope();
-
-            if (!_referenceValidator.TryAddReference(source, reference, dependencies) || !TryTokenizeSource(source, entryReader, reference, out template))
-                return CreateResult();
-
-            // Resolve inheritance before expanding includes, retaining ancestors in the active chain.
-            if (template.Extends is not null)
-            {
-                if (!TryComposeInheritance(ref template, dependencies))
-                    return CreateResult();
-            }
-            else
-                while (template.Blocks.Count > 0)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-
-                    BlockSlot block = template.Blocks[0];
-                    diagnostics.AddCompositionError
-                    (
-                        DiagnosticCode.UnexpectedBlock,
-                        Resources.TemplateTokenReader_UnexpectedBlock,
-                        block.Declaration.SourceSpan.Start,
-                        block.Declaration.SourceSpan.Document
-                    );
-
-                    template = block.Error(cancellationToken);
-                }
-
-            ComposeIncludes(ref template, dependencies);
-
-            return CreateResult
-            (
-                template.GetBody(cancellationToken)
-            );
-
-            ComposedTemplate CreateResult(IReadOnlyList<Token>? tokens = null) => new
-            (
-                tokens,
-                template?.Usings ?? [],
-                diagnostics.ToReadOnlyList(diagnosticCheckpoint),
-                dependencies,
-                template?.DeclaredDoctype
-            );
+            int errorCheckpoint = _request.Diagnostics.ErrorCount;
+            _template = inheritance.Compose(_template, _request.CancellationToken);
+            return _request.Diagnostics.ErrorCount == errorCheckpoint;
         }
         #endregion
 
         /// <summary>
-        /// Composes a physical entry template and closes all sources opened by the factory before returning.
+        /// Composes this source while retaining active ancestors through include expansion.
         /// </summary>
-        public static ComposedTemplate Compose
-        (
-            string filePath,
-            Func<SourceDocument, TextReader> sourceFactory,
-            DiagnosticBag diagnostics,
-            CSharpParseOptions? parseOptions = null,
-            CancellationToken cancellationToken = default
-        )
+        public ComposedTemplate Compose()
         {
-            int diagnosticCheckpoint = diagnostics.Count;
+            using IDisposable referenceScope = _request.ReferenceValidator.BeginScope();
 
-            TemplateComposer composer = new
+            if (!TryAddReference(_request) || !TryTokenizeSource(_request, out TokenizedTemplate? template))
+                return CreateResult();
+
+            _template = template;
+
+            // Resolve inheritance before expanding includes, retaining ancestors in the active chain.
+            if (_template.Extends is not null)
+            {
+                if (!TryComposeInheritance())
+                    return CreateResult();
+            }
+            else
+                RejectStandaloneBlocks();
+
+            ComposeIncludes();
+
+            return CreateResult
             (
-                sourceFactory,
-                new TemplateCompositionCache(),
-                parseOptions,
-                diagnostics,
-                cancellationToken
-            );
-
-            return composer.TryResolveSource(filePath, null, out TemplateReference source)
-                ? composer.ComposeSource(source, null, null)
-                : new ComposedTemplate
-                (
-                    null,
-                    [],
-                    diagnostics.ToReadOnlyList(diagnosticCheckpoint),
-                    []
-                );
-        }
-
-        /// <summary>
-        /// Composes a registered source, retaining dependencies on both success and failure.
-        /// </summary>
-        public static ComposedTemplate Compose
-        (
-            SourceDocument document,
-            Func<SourceDocument, TextReader> sourceFactory,
-            TemplateCompositionCache compositionCache,
-            DiagnosticBag diagnostics,
-            CSharpParseOptions? parseOptions = null,
-            CancellationToken cancellationToken = default
-        )
-        {
-            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, diagnostics, cancellationToken);
-
-            return composer.ComposeSource
-            (
-                new TemplateReference(document),
-                null,
-                null
+                _template.GetBody(_request.CancellationToken)
             );
         }
 
         /// <summary>
-        /// Composes caller-owned template text and closes all included and extended sources before returning.
+        /// Composes one source's subtree using fresh, single-use composition state.
         /// </summary>
-        public static ComposedTemplate Compose
-        (
-            SourceDocument? document,
-            TextReader sourceReader,
-            Func<SourceDocument, TextReader> sourceFactory,
-            DiagnosticBag diagnostics,
-            CSharpParseOptions? parseOptions = null,
-            CancellationToken cancellationToken = default
-        ) => Compose
-        (
-            document,
-            sourceReader,
-            sourceFactory,
-            new TemplateCompositionCache(),
-            diagnostics,
-            parseOptions,
-            cancellationToken
-        );
-
-        /// <summary>
-        /// Composes caller-owned template text while caching its referenced sources and completed fragments.
-        /// </summary>
-        public static ComposedTemplate Compose
-        (
-            SourceDocument? document,
-            TextReader sourceReader,
-            Func<SourceDocument, TextReader> sourceFactory,
-            TemplateCompositionCache compositionCache,
-            DiagnosticBag diagnostics,
-            CSharpParseOptions? parseOptions = null,
-            CancellationToken cancellationToken = default
-        )
-        {
-            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, diagnostics, cancellationToken);
-
-            return composer.ComposeSource
-            (
-                new TemplateReference(document),
-                sourceReader,
-                null
-            );
-        }
+        /// <remarks>Factory-opened readers are closed and caller-supplied readers remain open, including on failure.</remarks>
+        public static ComposedTemplate Compose(TemplateCompositionContext context, CompositionRequest request) =>
+            new TemplateComposer(context, request).Compose();
     }
 }

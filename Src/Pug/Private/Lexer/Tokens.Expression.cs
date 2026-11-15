@@ -26,7 +26,7 @@ namespace Pug.Lexer
         /// <summary>
         /// Reads C# input from the specified offset, including explicitly continued lines.
         /// </summary>
-        /// <param name="source">The source containing the C# input.</param>
+        /// <param name="state">The tokenization context containing the source and temporary buffer pool.</param>
         /// <param name="start">The offset where the input starts.</param>
         /// <returns>The input up to the first non-continued line break or the end of the source.</returns>
         /// <remarks>
@@ -37,41 +37,50 @@ namespace Pug.Lexer
 #if DEBUG
         internal
 #endif
-        protected static string ReadExpressionInput(SourceReader source, int start)
+        protected static string ReadExpressionInput(LexerState state, int start)
         {
+            SourceReader source = state.Source;
             StringBuilder? normalized = null;
 
-            for (int expressionEnd, lineBreakLength, lineStart = start; ; lineStart = expressionEnd + lineBreakLength)
+            try
             {
-                ReadOnlySpan<char> line = source.ReadUntil(lineStart, c_lineBreakCharacters);
-
-                expressionEnd = lineStart + line.Length;
-
-                lineBreakLength = !line.IsEmpty && line[^1] is '`'
-                    ? source.GetLineBreakLength(expressionEnd)
-                    : 0;
-
-                if (lineBreakLength is 0)
+                for (int expressionEnd, lineBreakLength, lineStart = start; ; lineStart = expressionEnd + lineBreakLength)
                 {
-                    if (normalized is null)
-                        return line.ToString();
+                    ReadOnlySpan<char> line = source.ReadUntil(lineStart, c_lineBreakCharacters);
 
-                    source.AppendTo(normalized, lineStart, line.Length);
-                    return normalized.ToString();
+                    expressionEnd = lineStart + line.Length;
+
+                    lineBreakLength = !line.IsEmpty && line[^1] is '`'
+                        ? source.GetLineBreakLength(expressionEnd)
+                        : 0;
+
+                    if (lineBreakLength is 0)
+                    {
+                        if (normalized is null)
+                            return line.ToString();
+
+                        source.AppendTo(normalized, lineStart, line.Length);
+                        return normalized.ToString();
+                    }
+
+                    normalized ??= state.StringBuilderPool.Rent();
+                    source.AppendTo(normalized, lineStart, line.Length - 1);
+
+                    // Roslyn does not recognize PUG's continuation marker. Replace it with a
+                    // same-width whitespace placeholder instead of removing it so syntax spans,
+                    // token boundaries, and diagnostic offsets stay aligned with the source.
+                    source.AppendTo
+                    (
+                        normalized.Append(' '),
+                        expressionEnd,
+                        lineBreakLength
+                    );
                 }
-
-                normalized ??= new StringBuilder(line.Length + lineBreakLength);
-                source.AppendTo(normalized, lineStart, line.Length - 1);
-
-                // Roslyn does not recognize PUG's continuation marker. Replace it with a
-                // same-width whitespace placeholder instead of removing it so syntax spans,
-                // token boundaries, and diagnostic offsets stay aligned with the source.
-                source.AppendTo
-                (
-                    normalized.Append(' '),
-                    expressionEnd,
-                    lineBreakLength
-                );
+            }
+            finally
+            {
+                if (normalized is not null)
+                    state.StringBuilderPool.Return(normalized);
             }
         }
     }
@@ -116,7 +125,7 @@ namespace Pug.Lexer
         )
         {
             SourceReader source = state.Source;
-            string input = ReadExpressionInput(source, start);
+            string input = ReadExpressionInput(state, start);
             inputEnd = start + input.Length;
 
             node = SyntaxFactory.ParseExpression

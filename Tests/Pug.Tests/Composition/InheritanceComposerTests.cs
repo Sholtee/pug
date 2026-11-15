@@ -14,6 +14,7 @@ namespace Pug.Composition.Tests
 {
     using Lexer;
     using Properties;
+    using TestUtilities;
 
     [TestFixture]
     internal sealed class InheritanceComposerTests
@@ -24,7 +25,7 @@ namespace Pug.Composition.Tests
             using StringReader textReader = new(text);
             using SourceReader source = new(textReader, new SourceDocument(documentName));
 
-            return TokenizedTemplate.Create(source, new DiagnosticBag(), null, CancellationToken.None);
+            return TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, CancellationToken.None);
         }
 
         private static TokenizedTemplate Compose(TokenizedTemplate root, params TokenizedTemplate[] layers)
@@ -47,7 +48,7 @@ namespace Pug.Composition.Tests
             return TokenWriter.Stringify(result.GetBody());
         }
 
-        private static void AssertSourceError(TestDelegate action, DiagnosticBag diagnostics, Token declaration, string message)
+        private static void AssertSourceError(Action action, DiagnosticBag diagnostics, Token declaration, string message)
         {
             action();
             Diagnostic error = diagnostics.Single();
@@ -338,7 +339,7 @@ namespace Pug.Composition.Tests
         {
             TokenizedTemplate root = Tokenize("block content\n  p Body\np After");
             using SourceReader source = new(new StringReader("block content\n  p Body\np After"), root.Blocks[0].Declaration.SourceSpan.Document);
-            OutdentToken boundary = Lexer.Tokenize(source, new DiagnosticBag()).OfType<OutdentToken>().Single();
+            OutdentToken boundary = TestLexer.Default.Tokenize(source, new DiagnosticBag()).OfType<OutdentToken>().Single();
 
             Assert.That
             (
@@ -353,7 +354,7 @@ namespace Pug.Composition.Tests
         {
             TokenizedTemplate root = Tokenize("block outer\n  block inner\n    p Root\np After");
             using SourceReader source = new(new StringReader("block outer\n  block inner\n    p Root\np After"), root.Blocks[0].Declaration.SourceSpan.Document);
-            OutdentToken boundary = Lexer.Tokenize(source, new DiagnosticBag()).OfType<OutdentToken>().Single(static token => token.Width == 0);
+            OutdentToken boundary = TestLexer.Default.Tokenize(source, new DiagnosticBag()).OfType<OutdentToken>().Single(static token => token.Width == 0);
 
             Assert.That
             (
@@ -601,6 +602,23 @@ namespace Pug.Composition.Tests
                     "block first\nblock prepend second\n"
                 ),
                 Is.EqualTo("p Before\np Second\np After\n")
+            );
+        }
+
+        // Nested body boundaries must remain distinct from the following sibling or end of source.
+        [TestCase("p After", "p Before\np First\n\np Last\np After")]
+        [TestCase("section\n  p After", "p Before\np First\n\np Last\nsection\n  p After")]
+        [TestCase("", "p Before\np First\n\np Last")]
+        public static void Compose_ShouldSeparateNestedBlockBodiesFromFollowingContent(string following, string expected)
+        {
+            Assert.That
+            (
+                Compose
+                (
+                    "p Before\nblock outer\n  block inner\n  block empty\n" + following,
+                    "block prepend inner\n  p First\nblock append outer\n  p Last"
+                ),
+                Is.EqualTo(expected + "\n")
             );
         }
     }

@@ -13,14 +13,15 @@ using NUnit.Framework;
 namespace Pug.Composition.Tests
 {
     using Lexer;
+    using TestUtilities;
 
     [TestFixture]
-    internal sealed class TokenizedTemplateTests
+    internal sealed partial class TokenizedTemplateTests
     {
         private static TokenizedTemplate Create(string text)
         {
             using SourceReader source = new(new StringReader(text), new SourceDocument("Page.pug"));
-            return TokenizedTemplate.Create(source, new DiagnosticBag(), null, CancellationToken.None);
+            return TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, CancellationToken.None);
         }
 
         private static string Render(TokenizedTemplate template) => TokenWriter.Stringify(template.GetBody());
@@ -32,7 +33,7 @@ namespace Pug.Composition.Tests
         public static void Create_ShouldPreserveLexerTokensWithoutPreamble(string text)
         {
             using SourceReader source = new(new StringReader(text), new SourceDocument("Page.pug"));
-            Token[] expected = [.. Lexer.Tokenize(source, new DiagnosticBag())];
+            Token[] expected = [.. TestLexer.Default.Tokenize(source, new DiagnosticBag())];
 
             TokenizedTemplate template = Create(text);
 
@@ -172,7 +173,7 @@ namespace Pug.Composition.Tests
             SourceDocument document = new("LogicalPage.pug", Path.GetFullPath("Page.pug"));
             using SourceReader source = new(new StringReader("using System.Text\nextends Layout.pug\np Body"), document);
 
-            TokenizedTemplate template = TokenizedTemplate.Create(source, new DiagnosticBag(), null, CancellationToken.None);
+            TokenizedTemplate template = TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, CancellationToken.None);
 
             Assert.Multiple
             (
@@ -194,7 +195,7 @@ namespace Pug.Composition.Tests
             CancellationToken cancellation = new(canceled: true);
             using SourceReader source = new(new StringReader("using System.Text\np Body"));
 
-            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => TokenizedTemplate.Create(source, new DiagnosticBag(), null, cancellation))!;
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, cancellation))!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
         }
@@ -206,7 +207,7 @@ namespace Pug.Composition.Tests
             using SourceReader source = new(new StringReader("using System..Text\nusing System.Linq\nusing\np Body"), document);
 
             DiagnosticBag diagnostics = new();
-            TokenizedTemplate template = TokenizedTemplate.Create(source, diagnostics, null, CancellationToken.None);
+            TokenizedTemplate template = TokenizedTemplate.Create(source, diagnostics, TestLexer.Default, CancellationToken.None);
 
             Assert.Multiple
             (
@@ -239,7 +240,7 @@ namespace Pug.Composition.Tests
             using SourceReader source = new(new StringReader(input), document);
             DiagnosticBag diagnostics = new();
 
-            TokenizedTemplate template = TokenizedTemplate.Create(source, diagnostics, null, CancellationToken.None);
+            TokenizedTemplate template = TokenizedTemplate.Create(source, diagnostics, TestLexer.Default, CancellationToken.None);
             Diagnostic diagnostic = template.Diagnostics.Single();
 
             Assert.Multiple
@@ -280,12 +281,12 @@ namespace Pug.Composition.Tests
             SourceDocument document = new("Invalid.pug");
             using SourceReader source = new(new StringReader(input), document);
 
-            TokenizedTemplate template = TokenizedTemplate.Create(source, new DiagnosticBag(), null, CancellationToken.None);
+            TokenizedTemplate template = TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, CancellationToken.None);
             Diagnostic diagnostic = template.Diagnostics.Single();
 
             using SourceReader expectedSource = new(new StringReader(input), document);
             DiagnosticBag expectedDiagnostics = new();
-            _ = Lexer.Tokenize(expectedSource, expectedDiagnostics).ToArray();
+            _ = TestUtilities.TestLexer.Default.Tokenize(expectedSource, expectedDiagnostics).ToArray();
 
             Assert.Multiple
             (
@@ -311,9 +312,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void GetBody_ShouldRemainUsableAfterCanceledNormalization()
         {
-            const string c_source = "block content\n  p Body";
-            const string c_expected = "p Body\n";
-            TokenizedTemplate template = Create(c_source);
+            TokenizedTemplate template = Create("block content\n  p Body");
             CancellationToken cancellation = new(canceled: true);
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => template.GetBody(cancellation))!;
@@ -323,10 +322,9 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
-                    Assert.That(Render(template), Is.EqualTo(c_expected));
+                    Assert.That(Render(template), Is.EqualTo("p Body\n"));
                 }
             );
         }
-
     }
 }

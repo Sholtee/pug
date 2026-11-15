@@ -16,6 +16,8 @@ using NUnit.Framework;
 
 namespace Pug.SourceGeneration.Tests
 {
+    using TestUtilities;
+
     internal sealed partial class PugSourceGeneratorTests
     {
         #region Private
@@ -61,43 +63,43 @@ namespace Pug.SourceGeneration.Tests
         #endregion
 
         [Test]
-        public static void GeneratedRenderAsync_ShouldRejectDefaultRequest()
+        public static async Task GeneratedRenderAsync_ShouldRejectDefaultRequest()
         {
             AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer("p text");
 
-            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
+            ArgumentNullException? exception = await Assert.ThrowsTaskAsync<ArgumentNullException>
             (
                 () => render(default, new RenderOptions()).AsTask()
-            );
+            ).ConfigureAwait(false);
 
             Assert.That(exception!.ParamName, Is.EqualTo("__pug_request.Output"));
         }
 
         // A with initializer can populate only Output on a default struct, bypassing required-member checks.
         [Test]
-        public static void GeneratedRenderAsync_ShouldRejectMissingModelBeforeUsingOutput()
+        public static async Task GeneratedRenderAsync_ShouldRejectMissingModelBeforeUsingOutput()
         {
             AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer("p text");
             Mock<Stream> output = new(MockBehavior.Strict);
             RenderRequest<EmptyModel> request = default(RenderRequest<EmptyModel>) with { Output = output.Object };
 
-            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
+            ArgumentNullException? exception = await Assert.ThrowsTaskAsync<ArgumentNullException>
             (
                 () => render(request, new RenderOptions()).AsTask()
-            );
+            ).ConfigureAwait(false);
 
             Assert.That(exception!.ParamName, Is.EqualTo("__pug_request.Model"));
             output.VerifyNoOtherCalls();
         }
 
         [Test]
-        public static void GeneratedRenderAsync_ShouldPreserveTemplateFailureWithCanceledToken()
+        public static async Task GeneratedRenderAsync_ShouldPreserveTemplateFailureWithCanceledToken()
         {
             AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer("- throw new System.InvalidOperationException(\"template failure\");");
             CancellationToken token = new(true);
             using MemoryStream output = new();
 
-            InvalidOperationException exception = Assert.ThrowsAsync<InvalidOperationException>
+            InvalidOperationException exception = (await Assert.ThrowsTaskAsync<InvalidOperationException>
             (
                 () => render
                 (
@@ -110,7 +112,7 @@ namespace Pug.SourceGeneration.Tests
                     new RenderOptions()
                 )
                 .AsTask()
-            )!;
+            ).ConfigureAwait(false))!;
 
             Assert.That(exception.Message, Is.EqualTo("template failure"));
         }
@@ -135,7 +137,7 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void GeneratedRenderAsync_ShouldForwardFilterCancellationAndDiscardBufferedOutput()
+        public static async Task GeneratedRenderAsync_ShouldForwardFilterCancellationAndDiscardBufferedOutput()
         {
             AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer("p buffered\n:cancel");
             using CancellationTokenSource source = new();
@@ -154,7 +156,7 @@ namespace Pug.SourceGeneration.Tests
                 .WithFilter("cancel", filter.Object);
             using MemoryStream output = new();
 
-            OperationCanceledException exception = Assert.ThrowsAsync<OperationCanceledException>
+            OperationCanceledException exception = (await Assert.ThrowsTaskAsync<OperationCanceledException>
             (
                 () => render
                 (
@@ -167,7 +169,7 @@ namespace Pug.SourceGeneration.Tests
                     options
                 )
                 .AsTask()
-            )!;
+            ).ConfigureAwait(false))!;
 
             Assert.Multiple
             (

@@ -8,9 +8,11 @@ using System.IO;
 using System.Text;
 
 using BenchmarkDotNet.Attributes;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Pug.Perf
 {
+    using CodeAnalysis;
     using Composition;
     using Lexer;
 
@@ -19,6 +21,8 @@ namespace Pug.Perf
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class InheritanceComposerBenchmarks
     {
+        private readonly Lexer _lexer = new(CSharpParseOptions.Latest);
+
         #region Private
         private TokenizedTemplate
             _root = null!,
@@ -26,10 +30,10 @@ namespace Pug.Perf
             _replacement = null!,
             _emptyReplacement = null!;
 
-        private static TokenizedTemplate Tokenize(string source)
+        private TokenizedTemplate Tokenize(string source)
         {
             using SourceReader reader = new(new StringReader(source));
-            return TokenizedTemplate.Create(reader, new DiagnosticBag(), null, default);
+            return TokenizedTemplate.Create(reader, new DiagnosticBag(), _lexer, default);
         }
         #endregion
 

@@ -8,7 +8,7 @@ using System.IO;
 using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -121,8 +121,10 @@ namespace Pug.Lexer.Tests
         {
             string expressionText = $"items +`{lineBreak}    other.";
             using SourceReader source = new(new StringReader("value=" + expressionText));
+            Mock<IStringBuilderPool> pool = CreatePool();
+            LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
 
-            ExpressionToken.ReadLineExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
+            ExpressionToken.ReadLineExpression(state, 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
 
             Assert.Multiple
             (
@@ -133,6 +135,25 @@ namespace Pug.Lexer.Tests
                     Assert.That(expression.SourceSpan!.Value.End, Is.EqualTo(new SourceLocation(2, 11)));
                 }
             );
+            pool.Verify();
+        }
+
+        [Test]
+        public static void ReadLineExpression_ShouldReturnBufferAfterSourceFailure()
+        {
+            IOException failure = new();
+            Mock<TextReader> reader = CreateFailingReader("1 + `\n", failure);
+            using SourceReader source = new(reader.Object, leaveOpen: true);
+            Mock<IStringBuilderPool> pool = CreatePool();
+            LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
+
+            IOException actual = Assert.Throws<IOException>
+            (
+                () => ExpressionToken.ReadLineExpression(state, 0, out _, out _)
+            )!;
+
+            Assert.That(actual, Is.SameAs(failure));
+            pool.Verify();
         }
 
         [TestCase("\n")]
@@ -379,7 +400,8 @@ namespace Pug.Lexer.Tests
         public static void TryReadExpression_ShouldReadValidExpression(string input, string expectedExpression, bool consumeFullText)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = CreateStateFor(source);
+            Mock<IStringBuilderPool> pool = new(MockBehavior.Strict);
+            LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
 
             Assert.That
             (
@@ -395,6 +417,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
+            pool.VerifyNoOtherCalls();
         }
 
         [TestCase("\n")]

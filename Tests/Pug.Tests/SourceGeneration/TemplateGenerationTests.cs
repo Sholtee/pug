@@ -15,6 +15,7 @@ using NUnit.Framework;
 namespace Pug.SourceGeneration.Tests
 {
     using Compilation;
+    using Composition;
 
     [TestFixture]
     internal sealed partial class TemplateGenerationTests : SourceGenerationTestsBase
@@ -46,8 +47,7 @@ namespace Pug.SourceGeneration.Tests
                     ProjectDirectory = projectDirectory,
                     InternalVariableNamePrefix = prefix
                 },
-                CSharpParseOptions.Default,
-                new(),
+                new TemplateCompositionContext(templateFiles.Open, CSharpParseOptions.Default),
                 CancellationToken.None
             );
         }

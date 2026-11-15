@@ -63,9 +63,11 @@ namespace Pug.Compilation
 
         private readonly CSharpCompilationOptions _compilationOptions = Compiler.CreateOptions(options.IgnoreAccessibility);
 
-        private readonly TemplateCompositionCache _compositionCache = new();
-
-        private readonly CSharpParseOptions _parseOptions = new(options.ParsedLanguageVersion);
+        private readonly TemplateCompositionContext _compositionContext = new
+        (
+            options.SourceFactory,
+            new CSharpParseOptions(options.ParsedLanguageVersion)
+        );
 
         private bool TryPrepare<TModel>
         (
@@ -74,26 +76,29 @@ namespace Pug.Compilation
             DiagnosticBag diagnostics,
             [NotNullWhen(true)] out CSharpCompilation? compilation,
             [NotNullWhen(true)] out DependencyCollector? dependencyCollector,
-            [NotNullWhen(true)] out LoweringRequest? request,
+            [NotNullWhen(true)] out string? generatedTypeName,
             CancellationToken cancellationToken
         ) where TModel : notnull
         {
             ComposedTemplate composition = TemplateComposer.Compose
             (
-                document,
-                source,
-                Options.SourceFactory,
-                _compositionCache,
-                diagnostics,
-                _parseOptions,
-                cancellationToken
+                _compositionContext,
+                new CompositionRequest
+                (
+                    new TemplateReference(document),
+                    diagnostics
+                )
+                {
+                    SourceReader = source,
+                    CancellationToken = cancellationToken
+                }
             );
 
             if (composition.Tokens is null || !Parser.TryParse(composition, diagnostics, out Document? parsed, cancellationToken))
             {
                 compilation = null;
                 dependencyCollector = null;
-                request = null;
+                generatedTypeName = null;
 
                 return false;
             }
@@ -103,7 +108,7 @@ namespace Pug.Compilation
             foreach (Assembly reference in Options.References)
                 dependencyCollector.AddAssembly(reference);
 
-            request = LoweringRequest.CreateForRuntime
+            LoweringRequest request = LoweringRequest.CreateForRuntime
             (
                 typeof(TModel),
                 document?.Name,
@@ -119,10 +124,11 @@ namespace Pug.Compilation
                 unit,
                 $"Pug.Generated.{Guid.NewGuid():N}",
                 dependencyCollector.MetadataReferences,
-                _parseOptions,
+                _compositionContext.ParseOptions,
                 _compilationOptions
             );
 
+            generatedTypeName = $"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}";
             return true;
         }
         #endregion
@@ -160,14 +166,14 @@ namespace Pug.Compilation
                     diagnostics,
                     out CSharpCompilation? compilation,
                     out DependencyCollector? dependencyCollector,
-                    out LoweringRequest? request,
+                    out string? generatedTypeName,
                     cancellationToken
                 )
             )
                 return new CompilationResult<TModel>(diagnostics, null);
 
             if (Options.IgnoreAccessibility)
-                compilation = AccessCheckAttributes.AddTo(compilation, dependencyCollector.AssemblyNames, _parseOptions);
+                compilation = AccessCheckAttributes.AddTo(compilation, dependencyCollector.AssemblyNames, _compositionContext.ParseOptions);
 
             Assembly assembly;
 
@@ -189,11 +195,7 @@ namespace Pug.Compilation
                 (AsyncRenderDelegate<TModel>) Delegate.CreateDelegate
                 (
                     typeof(AsyncRenderDelegate<TModel>),
-                    assembly.GetType
-                    (
-                        $"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}",
-                        throwOnError: true
-                    ),
+                    assembly.GetType(generatedTypeName, throwOnError: true),
                     DocumentLowerer.RenderMethodName.Text,
                     ignoreCase: false,
                     throwOnBindFailure: true

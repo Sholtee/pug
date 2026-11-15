@@ -12,6 +12,8 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using TestUtilities;
+
     [TestFixture]
     internal sealed class TokenizationResultTests
     {
@@ -45,7 +47,17 @@ namespace Pug.Lexer.Tests
             LexerMode mode = new();
             mode.RegisterComposite(LayoutToken.TryTokenize, mode);
 
-            TokenizationResult result = mode.TryTokenize(new(source, new DiagnosticBag()), [], out _);
+            TokenizationResult result = mode.TryTokenize
+            (
+                new LexerState
+                (
+                    source,
+                    new DiagnosticBag(),
+                    new StringBuilderPool()
+                ),
+                [],
+                out _
+            );
 
             Assert.That(result, Is.EqualTo(expected));
         }
@@ -58,7 +70,17 @@ namespace Pug.Lexer.Tests
             mode.RegisterComposite(EosToken.TryTokenize, new LexerMode());
             mode.RegisterComposite(LayoutToken.TryTokenize, mode);
 
-            TokenizationResult result = mode.TryTokenize(new(source, new DiagnosticBag()), [], out _);
+            TokenizationResult result = mode.TryTokenize
+            (
+                new LexerState
+                (
+                    source,
+                    new DiagnosticBag(),
+                    new StringBuilderPool()
+                ),
+                [],
+                out _
+            );
 
             Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
         }
@@ -73,7 +95,17 @@ namespace Pug.Lexer.Tests
             mode.RegisterComposite(LayoutToken.TryTokenize, mode);
             mode.RegisterComposite(fallback.Object, mode);
 
-            mode.TryTokenize(new(source, new DiagnosticBag()), [], out _);
+            mode.TryTokenize
+            (
+                new LexerState
+                (
+                    source,
+                    new DiagnosticBag(),
+                    new StringBuilderPool()
+                ),
+                [],
+                out _
+            );
 
             fallback.Verify(static tokenize => tokenize(It.IsAny<LexerState>(), It.IsAny<IList<Token>>()), Times.Never);
         }
@@ -86,7 +118,17 @@ namespace Pug.Lexer.Tests
             mode.RegisterComposite(EosToken.TryTokenize, new LexerMode());
             mode.RegisterComposite(LayoutToken.TryTokenize, continuation);
 
-            mode.TryTokenize(new(source, new DiagnosticBag()), [], out LexerMode nextMode);
+            mode.TryTokenize
+            (
+                new LexerState
+                (
+                    source,
+                    new DiagnosticBag(),
+                    new StringBuilderPool()
+                ),
+                [],
+                out LexerMode nextMode
+            );
 
             // A declined rule's continuation must not replace the successful rule's continuation.
             Assert.That(nextMode, Is.SameAs(continuation));
@@ -100,7 +142,17 @@ namespace Pug.Lexer.Tests
             LexerMode mode = new();
             mode.RegisterComposite(LayoutToken.TryTokenize, new LexerMode());
 
-            mode.TryTokenize(new(source, new DiagnosticBag()), [], out LexerMode nextMode);
+            mode.TryTokenize
+            (
+                new LexerState
+                (
+                    source,
+                    new DiagnosticBag(),
+                    new StringBuilderPool()
+                ),
+                [],
+                out LexerMode nextMode
+            );
 
             Assert.That(nextMode, Is.Null);
         }
@@ -125,7 +177,7 @@ namespace Pug.Lexer.Tests
                 );
             LexerMode mode = new LexerMode().RegisterComposite(tokenize.Object, LexerMode.Statement);
 
-            Token[] tokens = Lexer.Tokenize(source, mode, new DiagnosticBag()).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, mode, new DiagnosticBag()).ToArray();
 
             // A matched composite keeps all its output, even when it also reports an error.
             Assert.That
@@ -158,7 +210,7 @@ namespace Pug.Lexer.Tests
             continuation.RegisterComposite(continuationRule.Object, continuation);
             LexerMode mode = CreateCompositeMode(TokenizationResult.Matched, continuation);
 
-            _ = Lexer.Tokenize(source, mode, new DiagnosticBag()).ToArray();
+            _ = TestLexer.Default.Tokenize(source, mode, new DiagnosticBag()).ToArray();
 
             continuationRule.Verify(static tokenize => tokenize(It.IsAny<LexerState>(), It.IsAny<IList<Token>>()), Times.Once);
         }
@@ -169,7 +221,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("broken"));
             LexerMode mode = CreateCompositeMode(TokenizationResult.Error, new LexerMode());
 
-            Token[] tokens = Lexer.Tokenize(source, mode, new DiagnosticBag()).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, mode, new DiagnosticBag()).ToArray();
 
             // The composite produced a TextToken before requesting recovery.
             Assert.That(tokens.OfType<TextToken>(), Is.Empty);
@@ -181,7 +233,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("broken\np ok"));
             LexerMode mode = CreateCompositeMode(TokenizationResult.Error, new LexerMode());
 
-            Token[] tokens = Lexer.Tokenize(source, mode, new DiagnosticBag()).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, mode, new DiagnosticBag()).ToArray();
 
             // Recovery resumes with the normal statement mode, not the registered continuation.
             Assert.That(tokens.OfType<TagToken>().Single().Value, Is.EqualTo("p"));
@@ -194,7 +246,7 @@ namespace Pug.Lexer.Tests
             DiagnosticBag diagnostics = new();
             LexerMode mode = CreateCompositeMode(TokenizationResult.Error, new LexerMode());
 
-            _ = Lexer.Tokenize(source, mode, diagnostics).ToArray();
+            _ = TestLexer.Default.Tokenize(source, mode, diagnostics).ToArray();
 
             Diagnostic diagnostic = diagnostics.Single();
             Assert.Multiple

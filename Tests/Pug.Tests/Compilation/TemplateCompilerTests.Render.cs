@@ -27,31 +27,31 @@ namespace Pug.Compilation.Tests
     internal static partial class TemplateCompilerTests
     {
         [Test]
-        public static void RenderAsync_ShouldRejectDefaultRequest()
+        public static async Task RenderAsync_ShouldRejectDefaultRequest()
         {
             AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
                 .CompileText<EmptyModel>("p text")
                 .RenderDelegate!;
 
-            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
+            ArgumentNullException? exception = await Assert.ThrowsTaskAsync<ArgumentNullException>
             (
                 () => render(default, new RenderOptions()).AsTask()
-            );
+            ).ConfigureAwait(false);
 
             Assert.That(exception!.ParamName, Is.EqualTo("__pug_request.Output"));
         }
 
         [Test]
-        public static void RenderAsync_ShouldAcceptEmptyRequest()
+        public static async Task RenderAsync_ShouldAcceptEmptyRequest()
         {
             AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
                 .CompileText<EmptyModel>("p Discarded")
                 .RenderDelegate!;
 
-            Assert.DoesNotThrowAsync
+            await Assert.DoesNotThrowTaskAsync
             (
                 () => render(RenderRequest.Empty, RenderOptions.Default).AsTask()
-            );
+            ).ConfigureAwait(false);
         }
 
         [Test]
@@ -77,7 +77,7 @@ namespace Pug.Compilation.Tests
 
         // A with initializer can populate only Output on a default struct, bypassing required-member checks.
         [Test]
-        public static void RenderAsync_ShouldRejectMissingModelBeforeUsingOutput()
+        public static async Task RenderAsync_ShouldRejectMissingModelBeforeUsingOutput()
         {
             AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
                 .CompileText<EmptyModel>("p text")
@@ -85,17 +85,17 @@ namespace Pug.Compilation.Tests
             Mock<Stream> output = new(MockBehavior.Strict);
             RenderRequest<EmptyModel> request = default(RenderRequest<EmptyModel>) with { Output = output.Object };
 
-            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
+            ArgumentNullException? exception = await Assert.ThrowsTaskAsync<ArgumentNullException>
             (
                 () => render(request, new RenderOptions()).AsTask()
-            );
+            ).ConfigureAwait(false);
 
             Assert.That(exception!.ParamName, Is.EqualTo("__pug_request.Model"));
             output.VerifyNoOtherCalls();
         }
 
         [Test]
-        public static void RenderAsync_ShouldPropagateModelGetterFailureBeforeUsingOutput()
+        public static async Task RenderAsync_ShouldPropagateModelGetterFailureBeforeUsingOutput()
         {
             InvalidOperationException expected = new();
             Mock<IRenderCancellationModel> model = new();
@@ -107,7 +107,7 @@ namespace Pug.Compilation.Tests
                 .RenderDelegate!;
             Mock<Stream> output = new(MockBehavior.Strict);
 
-            InvalidOperationException? actual = Assert.ThrowsAsync<InvalidOperationException>
+            InvalidOperationException? actual = await Assert.ThrowsTaskAsync<InvalidOperationException>
             (
                 () => render
                 (
@@ -119,14 +119,14 @@ namespace Pug.Compilation.Tests
                     new RenderOptions()
                 )
                 .AsTask()
-            );
+            ).ConfigureAwait(false);
 
             Assert.That(actual, Is.SameAs(expected));
             output.VerifyNoOtherCalls();
         }
 
         [Test]
-        public static void RenderAsync_ShouldObserveCancellationWhenCompletingEmptyTemplate()
+        public static async Task RenderAsync_ShouldObserveCancellationWhenCompletingEmptyTemplate()
         {
             AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
                 .CompileText<EmptyModel>(string.Empty)
@@ -134,7 +134,7 @@ namespace Pug.Compilation.Tests
             CancellationToken token = new(true);
             using MemoryStream output = new();
 
-            OperationCanceledException exception = Assert.ThrowsAsync<OperationCanceledException>
+            OperationCanceledException exception = (await Assert.ThrowsTaskAsync<OperationCanceledException>
             (
                 () => render
                 (
@@ -146,7 +146,7 @@ namespace Pug.Compilation.Tests
                     new RenderOptions()
                 )
                 .AsTask()
-            )!;
+            ).ConfigureAwait(false))!;
 
             Assert.Multiple
             (
@@ -161,7 +161,7 @@ namespace Pug.Compilation.Tests
 
         [TestCase("p buffered\n- Work();")]
         [TestCase("p buffered\n- Work();\np after")]
-        public static void RenderAsync_ShouldDiscardBufferedOutputWhenCanceled(string template)
+        public static async Task RenderAsync_ShouldDiscardBufferedOutputWhenCanceled(string template)
         {
             using CancellationTokenSource source = new();
             Mock<Action> step = new();
@@ -177,7 +177,7 @@ namespace Pug.Compilation.Tests
                 .RenderDelegate!;
             using MemoryStream output = new();
 
-            OperationCanceledException exception = Assert.ThrowsAsync<OperationCanceledException>
+            OperationCanceledException exception = (await Assert.ThrowsTaskAsync<OperationCanceledException>
             (
                 () => render
                 (
@@ -190,7 +190,7 @@ namespace Pug.Compilation.Tests
                     new RenderOptions()
                 )
                 .AsTask()
-            )!;
+            ).ConfigureAwait(false))!;
 
             Assert.Multiple
             (
@@ -205,7 +205,7 @@ namespace Pug.Compilation.Tests
 
         // A template failure must survive cleanup even when writing the buffered markup would fail too.
         [Test]
-        public static void RenderAsync_ShouldPreserveTemplateFailureWithoutFlushingBufferedOutput()
+        public static async Task RenderAsync_ShouldPreserveTemplateFailureWithoutFlushingBufferedOutput()
         {
             InvalidOperationException expected = new();
             Mock<Action> step = new();
@@ -230,7 +230,7 @@ namespace Pug.Compilation.Tests
                 )
                 .Throws(new IOException());
 
-            InvalidOperationException actual = Assert.ThrowsAsync<InvalidOperationException>
+            InvalidOperationException actual = (await Assert.ThrowsTaskAsync<InvalidOperationException>
             (
                 () => render
                 (
@@ -242,7 +242,7 @@ namespace Pug.Compilation.Tests
                     new RenderOptions()
                 )
                 .AsTask()
-            )!;
+            ).ConfigureAwait(false))!;
 
             Assert.That(actual, Is.SameAs(expected));
             output.Verify
@@ -263,7 +263,7 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void RenderAsync_ShouldPreserveFilterFailureWithoutFlushingBufferedOutput()
+        public static async Task RenderAsync_ShouldPreserveFilterFailureWithoutFlushingBufferedOutput()
         {
             InvalidOperationException expected = new();
             Mock<AsyncFilterDelegate> filter = new();
@@ -277,7 +277,7 @@ namespace Pug.Compilation.Tests
                 .RenderDelegate!;
             using MemoryStream output = new();
 
-            InvalidOperationException actual = Assert.ThrowsAsync<InvalidOperationException>
+            InvalidOperationException actual = (await Assert.ThrowsTaskAsync<InvalidOperationException>
             (
                 () => render
                 (
@@ -289,7 +289,7 @@ namespace Pug.Compilation.Tests
                     options
                 )
                 .AsTask()
-            )!;
+            ).ConfigureAwait(false))!;
 
             Assert.Multiple
             (
@@ -304,7 +304,7 @@ namespace Pug.Compilation.Tests
 
         // Returning from template C# leaves the element open for writer disposal to complete.
         [Test]
-        public static void RenderAsync_ShouldPropagateCompletionFailureAfterEarlyReturn()
+        public static async Task RenderAsync_ShouldPropagateCompletionFailureAfterEarlyReturn()
         {
             IOException expected = new();
             Mock<Stream> output = new();
@@ -320,7 +320,7 @@ namespace Pug.Compilation.Tests
                 .RenderDelegate!;
             RenderOptions options = new();
 
-            IOException actual = Assert.ThrowsAsync<IOException>
+            IOException actual = (await Assert.ThrowsTaskAsync<IOException>
             (
                 () => render
                 (
@@ -332,7 +332,7 @@ namespace Pug.Compilation.Tests
                     options
                 )
                 .AsTask()
-            )!;
+            ).ConfigureAwait(false))!;
 
             Assert.That(actual, Is.SameAs(expected));
             output.Verify

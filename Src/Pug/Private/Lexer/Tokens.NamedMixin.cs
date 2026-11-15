@@ -43,7 +43,7 @@ namespace Pug.Lexer
 
             syntax = parse
             (
-                ReadExpressionInput(source, start),
+                ReadExpressionInput(state, start),
                 offset: 0,
                 options: state.ParseOptions,
                 consumeFullText: false

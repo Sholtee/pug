@@ -4,7 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 
 namespace Pug.Composition
@@ -34,7 +34,7 @@ namespace Pug.Composition
         /// Restores the enclosing reference chain when disposed.
         /// </summary>
         /// <remarks>Scopes must be disposed once, in reverse creation order.</remarks>
-        public readonly struct Scope(ReferenceValidator validator, int checkpoint) : IDisposable
+        private sealed class Scope(ReferenceValidator validator, int checkpoint) : IDisposable
         {
             public void Dispose() => validator.RestoreReferences(checkpoint);
         }
@@ -42,19 +42,16 @@ namespace Pug.Composition
         /// <summary>
         /// Begins a scope that keeps new references active until disposal.
         /// </summary>
-        public Scope BeginScope() => new(this, _references.Count);
+        public IDisposable BeginScope() => new Scope(this, _references.Count);
 
         /// <summary>
-        /// Records a physical dependency and adds it to the active reference chain after checking for cycles.
+        /// Adds a physical source to the active reference chain after checking for cycles.
         /// </summary>
-        /// <remarks>Sources without physical paths are accepted without dependency or cycle tracking.</remarks>
+        /// <remarks>The source must have a physical path.</remarks>
         /// <returns>Whether composition may proceed. A cycle is reported to the diagnostic bag without changing the chain.</returns>
-        public bool TryAddReference(TemplateReference source, KeywordValueToken? reference, ISet<TemplateReference> dependencies)
+        public bool TryAddReference(TemplateReference source, ValueToken<string>? reference)
         {
-            if (source.Identity.FilePath is null)
-                return true;
-
-            dependencies.Add(source);
+            Debug.Assert(source.Identity.FilePath is not null, "Invalid source identity");
 
             if (_references.Contains(source.Identity))
             {

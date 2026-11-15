@@ -21,27 +21,37 @@ namespace Pug.Lexer
     /// Tokenization accumulates source errors and recovers to subsequent statements during enumeration.
     /// Consumers must check the diagnostic collection before using the recovered token sequence.
     /// Existing diagnostics do not affect token recognition.
+    /// Independent enumerations may run concurrently with separate readers and diagnostic bags.
+    /// Only immutable configuration and the thread-safe buffer pool are shared; enumerators own their working state.
     /// </remarks>
-    internal static class Lexer
+    internal sealed class Lexer(CSharpParseOptions parseOptions)
     {
+        /// <summary>
+        /// Gets the temporary buffer pool shared by this lexer's tokenizations.
+        /// </summary>
+#if DEBUG
+        internal
+#else
+        private
+#endif
+        StringBuilderPool StringBuilderPool { get; } = new();
+
+        /// <summary>
+        /// Gets the immutable C# options shared by tokenization and its owner.
+        /// </summary>
+        public CSharpParseOptions ParseOptions => parseOptions;
+
         /// <summary>
         /// Extracts tokens from the supplied source using <see cref="LexerMode.Preamble"/> registrations.
         /// </summary>
         /// <param name="source">The source text being tokenized.</param>
         /// <param name="diagnostics">The collection receiving tokenization diagnostics.</param>
         /// <param name="indentationOffset">The indentation width added to structural indentation tokens.</param>
-        /// <param name="parseOptions">The options used to parse embedded C#, or the latest supported language version when omitted.</param>
         /// <param name="cancellationToken">A token that can cancel tokenization.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled during enumeration.</exception>
-        public static IEnumerable<Token> Tokenize
-        (
-            SourceReader source,
-            DiagnosticBag diagnostics,
-            int indentationOffset = 0,
-            CSharpParseOptions? parseOptions = null,
-            CancellationToken cancellationToken = default
-        ) => Tokenize(source, LexerMode.Preamble, diagnostics, indentationOffset, parseOptions, cancellationToken);
+        public IEnumerable<Token> Tokenize(SourceReader source, DiagnosticBag diagnostics, int indentationOffset = 0, CancellationToken cancellationToken = default) =>
+            Tokenize(source, LexerMode.Preamble, diagnostics, indentationOffset, cancellationToken);
 
         /// <summary>
         /// Extracts tokens from the supplied source using the specified registrations.
@@ -49,18 +59,11 @@ namespace Pug.Lexer
         /// <param name="source">The source text being tokenized.</param>
         /// <param name="mode">The initial lexer mode.</param>
         /// <param name="diagnostics">The collection receiving tokenization diagnostics.</param>
-        /// <param name="parseOptions">The options used to parse embedded C#, or the latest supported language version when omitted.</param>
         /// <param name="cancellationToken">A token that can cancel tokenization.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled during enumeration.</exception>
-        public static IEnumerable<Token> Tokenize
-        (
-            SourceReader source,
-            LexerMode mode,
-            DiagnosticBag diagnostics,
-            CSharpParseOptions? parseOptions = null,
-            CancellationToken cancellationToken = default
-        ) => Tokenize(source, mode, diagnostics, indentationOffset: 0, parseOptions: parseOptions, cancellationToken: cancellationToken);
+        public IEnumerable<Token> Tokenize(SourceReader source, LexerMode mode, DiagnosticBag diagnostics, CancellationToken cancellationToken = default) =>
+            Tokenize(source, mode, diagnostics, indentationOffset: 0, cancellationToken: cancellationToken);
 
         /// <summary>
         /// Extracts tokens from the supplied source using the specified registrations and indentation offset.
@@ -69,21 +72,19 @@ namespace Pug.Lexer
         /// <param name="mode">The initial lexer mode.</param>
         /// <param name="diagnostics">The collection receiving tokenization diagnostics.</param>
         /// <param name="indentationOffset">The indentation width added to structural indentation tokens.</param>
-        /// <param name="parseOptions">The options used to parse embedded C#, or the latest supported language version when omitted.</param>
         /// <param name="cancellationToken">A token that can cancel tokenization.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled during enumeration.</exception>
-        public static IEnumerable<Token> Tokenize
+        public IEnumerable<Token> Tokenize
         (
             SourceReader source,
             LexerMode mode,
             DiagnosticBag diagnostics,
             int indentationOffset,
-            CSharpParseOptions? parseOptions = null,
             CancellationToken cancellationToken = default
         )
         {
-            LexerState state = new(source, diagnostics, indentationOffset, parseOptions);
+            LexerState state = new(source, diagnostics, StringBuilderPool, indentationOffset, parseOptions);
             List<Token> tokens = [];
 
             while (true)
@@ -93,10 +94,8 @@ namespace Pug.Lexer
                 tokens.Clear();
 
                 SourceLocation errorStart = source.Location;
-                int recoveryIndent = state.Indentation.CurrentIndent;
-                TokenizationResult result = mode.TryTokenize(state, tokens, out LexerMode nextMode);
 
-                switch (result)
+                switch (mode.TryTokenize(state, tokens, out LexerMode nextMode))
                 {
                     case TokenizationResult.NoMatch:
                         diagnostics.AddLexerError
@@ -118,7 +117,7 @@ namespace Pug.Lexer
                         (
                             state,
                             errorStart,
-                            recoveryIndent,
+                            state.Indentation.CurrentIndent,
                             cancellationToken
                         );
                         mode = LexerMode.Statement;
@@ -134,7 +133,7 @@ namespace Pug.Lexer
                         mode = nextMode;
                         break;
 
-                    default:
+                    case TokenizationResult result:
                         Debug.Fail($"Unknown {nameof(TokenizationResult)}: {result}");
                         break;
                 }

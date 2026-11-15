@@ -12,8 +12,20 @@ namespace Pug.Lexer
     /// <summary>
     /// Holds state, diagnostics, and C# parsing options for one lexer run.
     /// </summary>
-    internal sealed class LexerState(SourceReader source, DiagnosticBag diagnostics, int indentationOffset = 0, CSharpParseOptions? parseOptions = null)
+    internal sealed class LexerState
+    (
+        SourceReader source,
+        DiagnosticBag diagnostics,
+        IStringBuilderPool stringBuilderPool,
+        int indentationOffset = 0,
+        CSharpParseOptions? parseOptions = null
+    )
     {
+        /// <summary>
+        /// Gets the shared pool for temporary tokenizer buffers.
+        /// </summary>
+        public IStringBuilderPool StringBuilderPool { get; } = stringBuilderPool;
+
         /// <summary>
         /// Gets the diagnostics collected during this compilation.
         /// </summary>

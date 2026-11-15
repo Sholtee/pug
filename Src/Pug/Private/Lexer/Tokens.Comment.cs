@@ -16,17 +16,42 @@ namespace Pug.Lexer
     {
         protected static bool TryReadValue(LexerState state, int valueStart, [NotNullWhen(true)] out string? value, out SourceLocation end)
         {
-            string firstLine = state
-                .Source
+            SourceReader source = state.Source;
+            string firstLine = source
                 .ReadUntil(valueStart, c_lineBreakCharacters)
                 .ToString();
 
             StringBuilder? lines = null;
             int tokenEnd = valueStart + firstLine.Length;
 
-            while (true)
+            try
             {
-                TokenizationResult result = LineIndentation.TryRead(state, tokenEnd, out LineIndentation lineIndentation);
+                TokenizationResult result;
+
+                while ((result = LineIndentation.TryRead(state, tokenEnd, out LineIndentation lineIndentation)) is TokenizationResult.Matched)
+                {
+                    if (!source.IsEndOfLine(tokenEnd + lineIndentation.PrefixLength) /*not blank line*/ && lineIndentation.Indents <= state.Indentation.CurrentIndent)
+                        break;
+
+                    int
+                        contentStart = tokenEnd + lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent),
+                        contentLength = source.ReadUntil(contentStart, c_lineBreakCharacters).Length;
+
+                    if (lines is null)
+                    {
+                        lines = state.StringBuilderPool.Rent();
+                        lines.Append(firstLine);
+                    }
+
+                    source.AppendTo
+                    (
+                        lines.Append('\n'),
+                        contentStart,
+                        contentLength
+                    );
+
+                    tokenEnd = contentStart + contentLength;
+                }
 
                 if (result is TokenizationResult.Error)
                 {
@@ -35,32 +60,15 @@ namespace Pug.Lexer
                     return false;
                 }
 
-                if (result is TokenizationResult.NoMatch)
-                    break;
-
-                bool blankLine = state.Source.IsEndOfLine(tokenEnd + lineIndentation.PrefixLength);
-
-                if (!blankLine && lineIndentation.Indents <= state.Indentation.CurrentIndent)
-                    break;
-
-                int contentStart = tokenEnd + lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent);
-                ReadOnlySpan<char> content = state.Source.ReadUntil(contentStart, c_lineBreakCharacters);
-
-                lines ??= new StringBuilder(firstLine);
-                
-                state.Source.AppendTo
-                (
-                    lines.Append('\n'),
-                    contentStart,
-                    content.Length
-                );
-
-                tokenEnd = contentStart + content.Length;
+                end = source.Consume(tokenEnd);
+                value = lines?.ToString() ?? firstLine;
+                return true;
             }
-
-            end = state.Source.Consume(tokenEnd);
-            value = lines?.ToString() ?? firstLine;
-            return true;
+            finally
+            {
+                if (lines is not null)
+                    state.StringBuilderPool.Return(lines);
+            }
         }
     }
 

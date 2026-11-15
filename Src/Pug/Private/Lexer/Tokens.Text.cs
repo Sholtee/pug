@@ -29,7 +29,7 @@ namespace Pug.Lexer
             textEnd = 0;
 
             StringBuilder? valueBuilder = null;
-            int valueStart = 0;
+            int segmentStart = 0;
 
             const string c_stopCharacters = c_lineBreakCharacters + c_interpolationMarkers;
 
@@ -37,56 +37,66 @@ namespace Pug.Lexer
                 ? [.. c_stopCharacters, terminatorCharacter]
                 : c_stopCharacters;
 
-            while (true)
+            try
             {
-                textEnd += source.ReadUntil(textEnd, stopCharacters).Length;
-
-                if (source.IsEndOfLine(textEnd))
-                    break;
-
-                if (source.Peek(textEnd) is '\r')
+                while (true)
                 {
-                    state.Diagnostics.AddLexerError
-                    (
-                        DiagnosticCode.UnsupportedLineEnding,
-                        Resources.TextToken_UnsupportedLineEnding,
-                        source.GetLocation(textEnd),
-                        source.Document
-                    );
-                    return TokenizationResult.Error;
+                    textEnd += source.ReadUntil(textEnd, stopCharacters).Length;
+
+                    if (source.IsEndOfLine(textEnd))
+                        break;
+
+                    int current = source.Peek(textEnd);
+
+                    if (current is '\r')
+                    {
+                        state.Diagnostics.AddLexerError
+                        (
+                            DiagnosticCode.UnsupportedLineEnding,
+                            Resources.TextToken_UnsupportedLineEnding,
+                            source.GetLocation(textEnd),
+                            source.Document
+                        );
+                        return TokenizationResult.Error;
+                    }
+
+                    if (current == terminator)
+                        break;
+
+                    if (!IsTokenStart(current, source.Peek(textEnd + 1)))
+                    {
+                        textEnd++;
+                        continue;
+                    }
+
+                    if (textEnd is 0 || source.Peek(textEnd - 1) is not '\\')
+                        break;
+
+                    // An escaped token start is text content, without its escape character.
+                    valueBuilder ??= state.StringBuilderPool.Rent();
+                    source.AppendTo(valueBuilder, segmentStart, textEnd - segmentStart - 1);
+                    segmentStart = textEnd;
+                    textEnd += 2;
                 }
 
-                if (terminator is { } end && source.Peek(textEnd) == end)
-                    break;
+                if (textEnd is 0)
+                    return TokenizationResult.NoMatch;
 
-                if (!IsTokenStart(source.Peek(textEnd), source.Peek(textEnd + 1)))
+                if (valueBuilder is null)
+                    value = source.Read(0, textEnd).ToString();
+                else
                 {
-                    textEnd++;
-                    continue;
+                    source.AppendTo(valueBuilder, segmentStart, textEnd - segmentStart);
+                    value = valueBuilder.ToString();
                 }
 
-                if (textEnd is 0 || source.Peek(textEnd - 1) is not '\\')
-                    break;
-
-                // An escaped token start is text content, without its escape character.
-                valueBuilder ??= new StringBuilder();
-                source.AppendTo(valueBuilder, valueStart, textEnd - valueStart - 1);
-                valueStart = textEnd;
-                textEnd += 2;
+                return TokenizationResult.Matched;
             }
-
-            if (textEnd is 0)
-                return TokenizationResult.NoMatch;
-
-            if (valueBuilder is null)
-                value = source.Read(0, textEnd).ToString();
-            else
+            finally
             {
-                source.AppendTo(valueBuilder, valueStart, textEnd - valueStart);
-                value = valueBuilder.ToString();
+                if (valueBuilder is not null)
+                    state.StringBuilderPool.Return(valueBuilder);
             }
-
-            return TokenizationResult.Matched;
         }
 
         public static TokenizationResult TryTokenize(LexerState state, out TextToken token)

@@ -20,6 +20,8 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using TestUtilities;
+
     internal sealed partial class LexerTests
     {
         #region Private
@@ -96,10 +98,13 @@ namespace Pug.Lexer.Tests
                     TypeDiscriminatorPropertyName = c_typeName
                 };
 
-                foreach (Type derivedType in typeof(Token)
-                    .Assembly
-                    .GetTypes()
-                    .Where(static type => !type.IsAbstract && typeof(Token).IsAssignableFrom(type)))
+                foreach 
+                (
+                    Type derivedType in typeof(Token)
+                        .Assembly
+                        .GetTypes()
+                        .Where(static type => !type.IsAbstract && typeof(Token).IsAssignableFrom(type))
+                )
                 {
                     typeInfo.PolymorphismOptions.DerivedTypes.Add
                     (
@@ -135,7 +140,7 @@ namespace Pug.Lexer.Tests
             using TextReader reader = new StreamReader(pugFile);
             using SourceReader source = new(reader, new SourceDocument(Path.GetFileNameWithoutExtension(pugFile), pugFile));
             DiagnosticBag diagnostics = new();
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
 
             if (diagnostics.HasErrors)
             {

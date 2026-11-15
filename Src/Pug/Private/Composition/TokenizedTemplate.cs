@@ -10,7 +10,6 @@ using System.Diagnostics;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Composition
@@ -38,6 +37,13 @@ namespace Pug.Composition
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly ImmutableArray<int> _indexBoundaries;
 
+        /// <summary>
+        /// Finds a candidate end for reindexing at or after the token index, or the token count if no boundary remains.
+        /// </summary>
+        /// <remarks>
+        /// A structural boundary is a top-level token position with no pending block, open block, or open mixin.
+        /// Unchanged suffix indexes can be reused only if the edited tokens also leave the indexer in this state.
+        /// </remarks>
         private int FindBoundaryAtOrAfter(int index)
         {
             int boundaryIndex = _indexBoundaries.BinarySearch(index);
@@ -49,6 +55,13 @@ namespace Pug.Composition
             return boundaryIndex < _indexBoundaries.Length ? _indexBoundaries[boundaryIndex] : _tokens.Length;
         }
 
+        /// <summary>
+        /// Finds the nearest structural boundary at or before the token index from which to reindex an edited range.
+        /// </summary>
+        /// <remarks>
+        /// A structural boundary is a top-level token position with no pending block, open block, or open mixin,
+        /// allowing indexing to restart without retaining state from earlier tokens.
+        /// </remarks>
         private int FindBoundaryBeforeOrAt(int index)
         {
             int boundaryIndex = _indexBoundaries.BinarySearch(index);
@@ -58,7 +71,7 @@ namespace Pug.Composition
             return _indexBoundaries[boundaryIndex];
         }
 
-        private TokenizedTemplate(SourceReader source, DiagnosticBag diagnostics, CSharpParseOptions? parseOptions, CancellationToken cancellationToken)
+        private TokenizedTemplate(SourceReader source, DiagnosticBag diagnostics, Lexer lexer, CancellationToken cancellationToken)
         {
             int
                 diagnosticCheckpoint = diagnostics.Count,
@@ -78,7 +91,7 @@ namespace Pug.Composition
 
             bool inPreamble = true;
 
-            foreach (Token token in Lexer.Tokenize(source, diagnostics, 0, parseOptions, cancellationToken))
+            foreach (Token token in lexer.Tokenize(source, diagnostics, 0, cancellationToken))
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
@@ -97,7 +110,10 @@ namespace Pug.Composition
                         case UsingToken @using when extends is null:
                             tokens.Clear();
                             indexer.ResetPreamble();
-                            usings.Add(@using.Value.WithoutTrivia().NormalizeWhitespace());
+                            usings.Add
+                            (
+                                @using.Value.WithoutTrivia().NormalizeWhitespace()
+                            );
                             continue;
 
                         case ExtendsToken parent when extends is null:
@@ -111,7 +127,13 @@ namespace Pug.Composition
                 }
 
                 if (token is ExtendsToken invalidExtends)
-                    diagnostics.AddCompositionError(DiagnosticCode.InvalidExtends, Resources.TemplateTokenReader_InvalidExtends, invalidExtends.SourceSpan.Start, invalidExtends.SourceSpan.Document);
+                    diagnostics.AddCompositionError
+                    (
+                        DiagnosticCode.InvalidExtends,
+                        Resources.TemplateTokenReader_InvalidExtends,
+                        invalidExtends.SourceSpan.Start,
+                        invalidExtends.SourceSpan.Document
+                    );
 
                 Add(token);
             }
@@ -248,8 +270,21 @@ namespace Pug.Composition
         public IReadOnlyList<Token> Tokens => _tokens;
 
         /// <summary>
-        /// Gets positions at which indexing can resume without open declarations or indentation state.
+        /// Gets token offsets at which indexing can resume without open declarations or indentation state.
         /// </summary>
+        /// <example>
+        /// <code language="pug">
+        /// include header
+        /// block content
+        ///   p Original
+        /// include footer
+        /// </code>
+        /// Changing <c>p Original</c> to <c>p Updated</c> reindexes from <c>block content</c>
+        /// through the outdent before <c>include footer</c>. It cannot start directly at
+        /// <c>p Original</c> because the enclosing block must be tracked. The slots for
+        /// <c>include header</c> and <c>include footer</c> are reused.
+        /// Boundaries store the token offsets of these safe restart points, not line numbers.
+        /// </example>
         public IReadOnlyList<int> IndexBoundaries => _indexBoundaries;
 
         /// <summary>
@@ -316,7 +351,7 @@ namespace Pug.Composition
         /// Imports contribute even when a descendant has no slots. The parent retains its tokens, source
         /// diagnostics, and inheritance header; neither input snapshot is changed.
         /// </remarks>
-        public TokenizedTemplate Inherit(TokenizedTemplate parent, CancellationToken cancellationToken = default) => parent.WithAdditionalImports
+        public TokenizedTemplate SelectParentLayout(TokenizedTemplate parent, CancellationToken cancellationToken = default) => parent.WithAdditionalImports
         (
             _imports,
             cancellationToken
@@ -394,11 +429,11 @@ namespace Pug.Composition
         /// <summary>
         /// Reports source diagnostics, extracts trustworthy headers, and indexes the recovered body.
         /// </summary>
-        public static TokenizedTemplate Create(SourceReader source, DiagnosticBag diagnostics, CSharpParseOptions? parseOptions, CancellationToken cancellation) => new
+        public static TokenizedTemplate Create(SourceReader source, DiagnosticBag diagnostics, Lexer lexer, CancellationToken cancellation) => new
         (
             source,
             diagnostics,
-            parseOptions,
+            lexer,
             cancellation
         );
     }

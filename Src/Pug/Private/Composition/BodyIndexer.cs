@@ -18,18 +18,16 @@ namespace Pug.Composition
     /// Construction-local state; the owner must remain unpublished until indexing completes.
     /// Reference identity keeps builders and scanner state together; value copies could diverge.
     /// </remarks>
-    internal sealed class BodyIndexer
+    internal sealed class BodyIndexer(TokenizedTemplate owner)
     {
         #region Private
-        private readonly TokenizedTemplate _owner;
-
         private readonly ImmutableArray<IncludeSlot>.Builder _includes = ImmutableArray.CreateBuilder<IncludeSlot>();
 
         private readonly ImmutableArray<BlockSlot>.Builder _blocks = ImmutableArray.CreateBuilder<BlockSlot>(0);
 
         private readonly ImmutableArray<MixinSlot>.Builder _mixins = ImmutableArray.CreateBuilder<MixinSlot>(0);
 
-        private readonly ImmutableArray<int>.Builder _boundaries = ImmutableArray.CreateBuilder<int>();
+        private readonly ImmutableArray<int>.Builder _boundaries = ImmutableArray.CreateRange([0]).ToBuilder();
 
         private readonly Stack<int> _openBlocks = [];
 
@@ -44,11 +42,11 @@ namespace Pug.Composition
 
         private bool _atTopLevel = true;
 
-        private void AddInclude(IncludeDeclaration declaration, int index) => _includes.Add
+        private void AddInclude(CompositionDirective declaration, int index) => _includes.Add
         (
             new IncludeSlot
             (
-                _owner,
+                owner,
                 declaration,
                 declaration.Token is IncludePathToken ? _filteredIncludeStartIndex : index,
                 index,
@@ -56,12 +54,6 @@ namespace Pug.Composition
             )
         );
         #endregion
-
-        public BodyIndexer(TokenizedTemplate owner)
-        {
-            _owner = owner;
-            _boundaries.Add(0);
-        }
 
         /// <summary>
         /// Restores the initial layout state when source headers discard leading trivia.
@@ -81,6 +73,8 @@ namespace Pug.Composition
         /// </summary>
         public void Add(Token token, int index)
         {
+            // Leave a block pending across blank lines. The next non-newline token opens its
+            // body if it is an indent; otherwise, the block keeps its declaration-only range.
             if (_pendingBlock >= 0 && token is not NewlineToken)
             {
                 if (token is IndentToken indent)
@@ -94,16 +88,6 @@ namespace Pug.Composition
                 }
                 _pendingBlock = -1;
             }
-
-            if (token is OutdentToken outdent)
-                while (_openBlocks.Count > 0 && _blocks[_openBlocks.Peek()].BodyIndentationWidth > outdent.Width)
-                {
-                    int blockIndex = _openBlocks.Pop();
-                    _blocks[blockIndex] = _blocks[blockIndex] with
-                    {
-                        EndIndex = index + 1
-                    };
-                }
 
             switch (token)
             {
@@ -123,7 +107,7 @@ namespace Pug.Composition
                     _pendingBlock = _blocks.Count;
                     _blocks.Add
                     (
-                        new BlockSlot(_owner, block, index, index + 1, _indentationWidth, _indentationWidth)
+                        new BlockSlot(owner, block, index, index + 1, _indentationWidth, _indentationWidth)
                     );
                     break;
 
@@ -131,22 +115,35 @@ namespace Pug.Composition
                     _openMixin = _mixins.Count;
                     _mixins.Add
                     (
-                        new MixinSlot(_owner, mixin, index, index + 1)
+                        new MixinSlot(owner, mixin, index, index + 1)
                     );
                     break;
 
-                case IndentationToken indentation:
-                    _indentationWidth = indentation.Width;
+                case LayoutToken layout:
+                    // An outdent ends every open block whose body is deeper than the new level.
+                    // Include the closing outdent in each completed block's range.
+                    if (layout is OutdentToken outdent)
+                        while (_openBlocks.Count > 0 && _blocks[_openBlocks.Peek()].BodyIndentationWidth > outdent.Width)
+                        {
+                            int blockIndex = _openBlocks.Pop();
+                            _blocks[blockIndex] = _blocks[blockIndex] with
+                            {
+                                EndIndex = index + 1
+                            };
+                        }
+
+                    // Both indents and outdents set the indentation used by subsequent declarations.
+                    if (layout is IndentationToken indentation)
+                        _indentationWidth = indentation.Width;
+
+                    // The saved header belongs only to the current statement; a layout boundary ends that scope.
+                    _filteredIncludeStartIndex = -1;
                     break;
             }
 
             // Zero indentation alone is insufficient: colon expansion still belongs to its parent.
             // The switch above uses the preceding token's scope when opening a mixin slot.
             _atTopLevel = _indentationWidth is 0 && token is LayoutToken;
-
-            // The saved header belongs only to the current statement; a layout boundary ends that scope.
-            if (token is LayoutToken)
-                _filteredIncludeStartIndex = -1;
 
             // Only top-level declarations need slots. The boundary before the next declaration
             // closes the current range; nested declarations remain within its tokens.
@@ -160,6 +157,8 @@ namespace Pug.Composition
                 _openMixin = -1;
             }
 
+            // At a stable top-level boundary, no pending block or open block/mixin spans
+            // the next token position, so edits can reuse the indexed slots on either side.
             if (IsStable)
                 _boundaries.Add(index + 1);
         }
@@ -182,7 +181,7 @@ namespace Pug.Composition
                 cancellationToken.ThrowIfCancellationRequested();
 
                 if (include.Index < endIndex)
-                    _includes.Add(include with { Owner = _owner });
+                    _includes.Add(include with { Owner = owner });
             }
 
             foreach (BlockSlot block in source.Blocks)
@@ -190,7 +189,7 @@ namespace Pug.Composition
                 cancellationToken.ThrowIfCancellationRequested();
 
                 if (block.EndIndex <= endIndex)
-                    _blocks.Add(block with { Owner = _owner });
+                    _blocks.Add(block with { Owner = owner });
             }
 
             foreach (MixinSlot mixin in source.TopLevelMixins)
@@ -198,7 +197,7 @@ namespace Pug.Composition
                 cancellationToken.ThrowIfCancellationRequested();
 
                 if (mixin.EndIndex <= endIndex)
-                    _mixins.Add(mixin with { Owner = _owner });
+                    _mixins.Add(mixin with { Owner = owner });
             }
 
             // The prefix supplies the scan's starting boundary exactly once.
@@ -229,7 +228,7 @@ namespace Pug.Composition
                     (
                         include with
                         {
-                            Owner = _owner,
+                            Owner = owner,
                             StartIndex = include.StartIndex + delta,
                             Index = include.Index + delta
                         }
@@ -245,7 +244,7 @@ namespace Pug.Composition
                     (
                         block with
                         {
-                            Owner = _owner,
+                            Owner = owner,
                             StartIndex = block.StartIndex + delta,
                             EndIndex = block.EndIndex + delta
                         }
@@ -261,7 +260,7 @@ namespace Pug.Composition
                     (
                         mixin with
                         {
-                            Owner = _owner,
+                            Owner = owner,
                             StartIndex = mixin.StartIndex + delta,
                             EndIndex = mixin.EndIndex + delta
                         }
@@ -292,6 +291,17 @@ namespace Pug.Composition
             ImmutableArray<IncludeSlot> Includes,
             ImmutableArray<BlockSlot> Blocks,
             ImmutableArray<MixinSlot> TopLevelMixins,
+            // Token offsets where a fresh indexer can resume at top level, with no
+            // pending or open block/mixin. Edits use these to limit how much is rescanned.
+            // Example:
+            //   include header
+            //   block content
+            //     p Original
+            //   include footer
+            // Changing p Original to p Updated rescans from block content through the
+            // outdent before include footer, since the enclosing block must be tracked.
+            // The slots for include header and include footer are reused.
+            // Offsets count tokens, not source characters or lines.
             ImmutableArray<int> Boundaries
         ) Build() =>
             (_includes.DrainToImmutable(), _blocks.DrainToImmutable(), _mixins.DrainToImmutable(), _boundaries.DrainToImmutable());
