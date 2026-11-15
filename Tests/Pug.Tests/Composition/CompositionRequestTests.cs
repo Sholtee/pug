@@ -256,5 +256,66 @@ namespace Pug.Composition.Tests
             sourceFactory.Verify(factory => factory(document), Times.Once);
             sourceFactory.VerifyNoOtherCalls();
         }
+
+        [TestCase("include", "Child", "Child.pug", false, false)]
+        [TestCase("include", "../Shared.v1/Child", "../Shared.v1/Child.pug", false, false)]
+        [TestCase("include", "Child", "Child.pug", true, false)]
+        [TestCase("include", "Child.pug", "Child.pug", false, false)]
+        [TestCase("include", "Child.template", "Child.template", false, true)]
+        [TestCase("include", ".Child", ".Child", false, true)]
+        [TestCase("include", "Child.", "Child..pug", false, false)]
+        [TestCase("extends", "Child", "Child.pug", false, false)]
+        [TestCase("extends", "Child", "Child.pug", true, false)]
+        [TestCase("include:plain", "Child", "Child.pug", false, true)]
+        [TestCase("include:plain", "Child.txt", "Child.txt", false, true)]
+        public static void TryForDirective_ShouldResolveReferencePathExtensions
+        (
+            string directive,
+            string referencePath,
+            string expectedPath,
+            bool absolute,
+            bool literal
+        )
+        {
+            SourceDocument entry = new("Entry.pug", Path.GetFullPath("Views/Entry.pug"));
+            DiagnosticBag diagnostics = new();
+            CompositionRequest request = new
+            (
+                new TemplateReference(entry),
+                diagnostics
+            );
+            if (absolute)
+                referencePath = Path.GetFullPath(Path.Combine("Views", referencePath));
+            SourceSpan span = new(entry, new SourceLocation(1, 1), new SourceLocation(1, 20));
+            CompositionDirective reference = directive switch
+            {
+                "include" => new IncludeToken { Value = referencePath, SourceSpan = span },
+                "include:plain" => new IncludePathToken { Value = referencePath, SourceSpan = span },
+                _ => new ExtendsToken { Value = referencePath, SourceSpan = span }
+            };
+
+            Assert.That(request.TryForDirective(reference, out CompositionRequest referenced), Is.True);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        referenced.Source.Document,
+                        Is.EqualTo
+                        (
+                            new SourceDocument
+                            (
+                                Path.GetFileName(expectedPath),
+                                Path.GetFullPath(Path.Combine("Views", expectedPath))
+                            )
+                        )
+                    );
+                    Assert.That(referenced.Source.IsLiteral, Is.EqualTo(literal));
+                    Assert.That(diagnostics, Is.Empty);
+                }
+            );
+        }
     }
 }
