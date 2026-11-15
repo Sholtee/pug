@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <Import Project="..\UnitTests.props" />
 
@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Moq" Version="4.20.*" />
-    <PackageReference Include="System.Text.Json" Version="10.0.*" />
+    <PackageReference Include="Moq" Version="4.21.*" />
+    <PackageReference Include="System.Text.Json" Version="11.0.*" />
   </ItemGroup>
 
   <ItemGroup>
@@ -19,6 +19,12 @@
   <ItemGroup>
     <Compile Update="Compilation\TemplateCompilerTests.*.cs">
       <DependentUpon>TemplateCompilerTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Composition\TemplateComposerTests.*.cs">
+      <DependentUpon>TemplateComposerTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Composition\TokenizedTemplateTests.*.cs">
+      <DependentUpon>TokenizedTemplateTests.cs</DependentUpon>
     </Compile>
     <Compile Update="Lexer\TokenTests.*.cs">
       <DependentUpon>TokenTests.cs</DependentUpon>

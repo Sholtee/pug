@@ -48,7 +48,7 @@ namespace Pug.Composition.Tests
             return TokenWriter.Stringify(result.GetBody());
         }
 
-        private static void AssertSourceError(TestDelegate action, DiagnosticBag diagnostics, Token declaration, string message)
+        private static void AssertSourceError(Action action, DiagnosticBag diagnostics, Token declaration, string message)
         {
             action();
             Diagnostic error = diagnostics.Single();

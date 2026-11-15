@@ -14,6 +14,8 @@ using NUnit.Framework;
 
 namespace Pug.Tests
 {
+    using TestUtilities;
+
     [TestFixture]
     internal sealed class AsyncRenderDelegateExtensionsTests
     {
@@ -55,7 +57,7 @@ namespace Pug.Tests
         }
 
         [Test]
-        public void RenderStringAsync_ShouldPropagateRendererException([Values] bool faultedTask)
+        public async Task RenderStringAsync_ShouldPropagateRendererException([Values] bool faultedTask)
         {
             InvalidOperationException expected = new();
             Mock<AsyncRenderDelegate<string>> renderer = new(MockBehavior.Strict);
@@ -66,10 +68,10 @@ namespace Pug.Tests
             else
                 invocation.Throws(expected);
 
-            InvalidOperationException? actual = Assert.ThrowsAsync<InvalidOperationException>
+            InvalidOperationException? actual = await Assert.ThrowsTaskAsync<InvalidOperationException>
             (
                 () => renderer.Object.RenderStringAsync("data", new RenderOptions()).AsTask()
-            );
+            ).ConfigureAwait(false);
 
             Assert.That(actual, Is.SameAs(expected));
         }
@@ -83,7 +85,7 @@ namespace Pug.Tests
                 .Returns(fails ? new ValueTask(Task.FromException(new InvalidOperationException())) : default);
 
             if (fails)
-                Assert.ThrowsAsync<InvalidOperationException>(() => renderer.Object.RenderStringAsync("data", new RenderOptions()).AsTask());
+                await Assert.ThrowsTaskAsync<InvalidOperationException>(() => renderer.Object.RenderStringAsync("data", new RenderOptions()).AsTask()).ConfigureAwait(false);
             else
                 await renderer.Object.RenderStringAsync("data", new RenderOptions()).ConfigureAwait(false);
 
@@ -95,25 +97,25 @@ namespace Pug.Tests
         }
 
         [Test]
-        public void RenderStringAsync_ShouldRejectNullRenderer()
+        public async Task RenderStringAsync_ShouldRejectNullRenderer()
         {
-            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
+            ArgumentNullException? exception = await Assert.ThrowsTaskAsync<ArgumentNullException>
             (
                 async () =>
                 {
                     await ((AsyncRenderDelegate<string>) null!).RenderStringAsync("unused", new RenderOptions()).ConfigureAwait(false);
                 }
-            );
+            ).ConfigureAwait(false);
 
             Assert.That(exception!.ParamName, Is.EqualTo("del"));
         }
 
         [Test]
-        public void RenderStringAsync_ShouldRejectNullOptionsBeforeInvokingRenderer()
+        public async Task RenderStringAsync_ShouldRejectNullOptionsBeforeInvokingRenderer()
         {
             Mock<AsyncRenderDelegate<string>> renderer = new();
 
-            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>(() => renderer.Object.RenderStringAsync("data", null!).AsTask());
+            ArgumentNullException? exception = await Assert.ThrowsTaskAsync<ArgumentNullException>(() => renderer.Object.RenderStringAsync("data", null!).AsTask()).ConfigureAwait(false);
 
             Assert.That(exception!.ParamName, Is.EqualTo("options"));
             renderer.VerifyNoOtherCalls();
@@ -145,7 +147,7 @@ namespace Pug.Tests
         }
 
         [Test]
-        public void RenderStringAsync_ShouldPropagateRendererCancellation()
+        public async Task RenderStringAsync_ShouldPropagateRendererCancellation()
         {
             CancellationToken rendererCancellation = new(canceled: true);
             Mock<AsyncRenderDelegate<string>> renderer = new();
@@ -163,7 +165,7 @@ namespace Pug.Tests
                     async (request, _) => request.CancellationToken.ThrowIfCancellationRequested()
                 );
 
-            OperationCanceledException? exception = Assert.CatchAsync<OperationCanceledException>
+            OperationCanceledException? exception = await Assert.CatchTaskAsync<OperationCanceledException>
             (
                 () => renderer.Object.RenderStringAsync
                 (
@@ -172,20 +174,20 @@ namespace Pug.Tests
                     rendererCancellation
                 )
                 .AsTask()
-            );
+            ).ConfigureAwait(false);
 
             Assert.That(exception!.CancellationToken, Is.EqualTo(rendererCancellation));
         }
 
         [Test]
-        public static void RenderStringAsync_ShouldRejectNullModelBeforeInvokingRenderer()
+        public static async Task RenderStringAsync_ShouldRejectNullModelBeforeInvokingRenderer()
         {
             Mock<AsyncRenderDelegate<string>> renderer = new();
 
-            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
+            ArgumentNullException? exception = await Assert.ThrowsTaskAsync<ArgumentNullException>
             (
                 () => renderer.Object.RenderStringAsync(null!, new RenderOptions()).AsTask()
-            );
+            ).ConfigureAwait(false);
 
             Assert.That(exception!.ParamName, Is.EqualTo("model"));
             renderer.VerifyNoOtherCalls();

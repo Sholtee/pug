@@ -16,18 +16,20 @@ using NUnit.Framework;
 
 namespace Pug.Runtime.Tests
 {
+    using TestUtilities;
+
     [TestFixture]
     internal sealed class FilterHelpersTests
     {
         [Test]
-        public static void WriteAsync_ShouldThrowForMissingFilter()
+        public static async Task WriteAsync_ShouldThrowForMissingFilter()
         {
             using HtmlWriter htmlWriter = new(Stream.Null);
 
-            KeyNotFoundException exception = Assert.ThrowsAsync<KeyNotFoundException>
+            KeyNotFoundException exception = (await Assert.ThrowsTaskAsync<KeyNotFoundException>
             (
                 async () => await FilterHelpers.WriteAsync(htmlWriter, new Dictionary<string, AsyncFilterDelegate>(0), "markdown").ConfigureAwait(false)
-            )!;
+            ).ConfigureAwait(false))!;
 
             Assert.That(exception.Message, Is.EqualTo("Filter \"markdown\" is not registered."));
         }
@@ -209,7 +211,7 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
-        public static void WriteAsync_ShouldRejectResultWhenFilterCancelsInvocation()
+        public static async Task WriteAsync_ShouldRejectResultWhenFilterCancelsInvocation()
         {
             using CancellationTokenSource source = new();
             Mock<AsyncFilterDelegate> filter = new();
@@ -229,7 +231,7 @@ namespace Pug.Runtime.Tests
             using MemoryStream output = new();
             using HtmlWriter writer = new(output, source.Token);
 
-            OperationCanceledException exception = Assert.ThrowsAsync<OperationCanceledException>
+            OperationCanceledException exception = (await Assert.ThrowsTaskAsync<OperationCanceledException>
             (
                 async () => await FilterHelpers.WriteAsync
                 (
@@ -241,7 +243,7 @@ namespace Pug.Runtime.Tests
                     "plain"
                 )
                 .ConfigureAwait(false)
-            )!;
+            ).ConfigureAwait(false))!;
             writer.Abort();
 
             Assert.Multiple

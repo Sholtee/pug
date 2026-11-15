@@ -414,7 +414,7 @@ namespace Pug.Composition.Tests
 
             Assert.That(result.IsValid, Is.EqualTo(expectedError is null));
             Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Code), Is.EqualTo(expectedError is null ? Array.Empty<string>() : new[] { expectedError }));
-            Assert.That(sourceFactory.Invocations.Select(static invocation => ((SourceDocument) invocation.Arguments[0]).Name), Is.EquivalentTo(expectedSources));
+            Assert.That(sourceFactory.Invocations.Select(static invocation => ((SourceDocument) invocation.Arguments[0]!).Name), Is.EquivalentTo(expectedSources));
             mocks.Verify();
         }
 

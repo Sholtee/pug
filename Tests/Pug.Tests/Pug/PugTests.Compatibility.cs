@@ -346,14 +346,14 @@ namespace Pug.Tests
 
         // Filters resolve during rendering in .NET, so the upstream missing-filter anti-case fails there.
         [Test]
-        public static void RenderStringAsync_ShouldRejectPugJsUnknownFilter()
+        public static async Task RenderStringAsync_ShouldRejectPugJsUnknownFilter()
         {
             AsyncRenderDelegate<EmptyModel> template = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>(":not-a-valid-filter\n  foo bar").RenderDelegate!;
 
-            KeyNotFoundException error = Assert.ThrowsAsync<KeyNotFoundException>
+            KeyNotFoundException error = (await Assert.ThrowsTaskAsync<KeyNotFoundException>
             (
                 async () => await template.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false)
-            )!;
+            ).ConfigureAwait(false))!;
 
             Assert.That(error.Message, Does.Contain("not-a-valid-filter"));
         }

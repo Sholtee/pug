@@ -30,7 +30,7 @@ namespace Pug.Compilation.Tests
                 Assert.Ignore("Framework reference assemblies are not installed.");
 
             Assert.That(provider.FrameworkReferences, Is.Not.Empty);
-            Assert.That(provider.FrameworkReferences!.Values, Has.All.Matches<AssemblyReferenceEntry>(entry => File.Exists(entry.Reference.FilePath)));
+            Assert.That(provider.FrameworkReferences!.Values, Has.All.Matches<AssemblyReferenceEntry>(entry => entry is not null && File.Exists(entry.Reference.FilePath)));
         }
 
         [Test]
