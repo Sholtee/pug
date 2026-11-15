@@ -11,12 +11,6 @@ description: Restore and cache project and local-tool packages before builds run
 runs:
   using: composite
   steps:
-    # Periodically refresh the package cache even when dependency inputs are unchanged.
-    - name: Select cache refresh date
-      id: date
-      shell: pwsh
-      run: '"date=$(Get-Date -AsUTC -Format yyyyMMdd)" >> $env:GITHUB_OUTPUT'
-
     - name: Restore NuGet packages
       id: cache
       uses: actions/cache/restore@v6.1.0
@@ -24,9 +18,8 @@ runs:
         path: |
           PACKAGES
           ~/.nuget/packages
-        key: nuget-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', '**/NuGet.Config', 'Scripts/*.NuGet.Config', 'dotnet-tools.json', 'global.json', 'Pug.slnx', '.github/actions/setup-nuget/action.yml') }}-${{ steps.date.outputs.date }}
+        key: nuget-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', '**/NuGet.Config', 'Scripts/*.NuGet.Config', 'dotnet-tools.json', 'global.json', 'Pug.slnx', '.github/actions/setup-nuget/action.yml') }}
         restore-keys: |
-          nuget-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', '**/NuGet.Config', 'Scripts/*.NuGet.Config', 'dotnet-tools.json', 'global.json', 'Pug.slnx', '.github/actions/setup-nuget/action.yml') }}-
           nuget-v1-${{ runner.os }}-${{ runner.arch }}-
 
     # Always restore declared dependencies and run NuGet audits.
