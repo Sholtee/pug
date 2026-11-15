@@ -262,7 +262,7 @@ namespace Pug.Composition
                     return false;
 
                 // Merge the parent's imports while resolving the inheritance chain.
-                _template = _template.Inherit(parentTemplate, _request.CancellationToken);
+                _template = _template.SelectParentLayout(parentTemplate, _request.CancellationToken);
             }
 
             // Parent lexer diagnostics do not make the layout unavailable. Only failures

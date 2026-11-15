@@ -351,7 +351,7 @@ namespace Pug.Composition
         /// Imports contribute even when a descendant has no slots. The parent retains its tokens, source
         /// diagnostics, and inheritance header; neither input snapshot is changed.
         /// </remarks>
-        public TokenizedTemplate Inherit(TokenizedTemplate parent, CancellationToken cancellationToken = default) => parent.WithAdditionalImports
+        public TokenizedTemplate SelectParentLayout(TokenizedTemplate parent, CancellationToken cancellationToken = default) => parent.WithAdditionalImports
         (
             _imports,
             cancellationToken
