@@ -836,8 +836,7 @@ namespace Pug.Parser.Tests
         // html
         // else
         //
-        // A page starts with html but also contains an orphaned else. Return no document and leave
-        // doctype inference unset. Variants put lexical or parser errors before or after the html root.
+        // Lexical or parser errors before or after an html root must prevent returning a usable document.
         [TestCase("?\nhtml")]
         [TestCase("else\nhtml")]
         [TestCase("html\n?")]
@@ -873,10 +872,10 @@ namespace Pug.Parser.Tests
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellation.Token));
         }
 
-        // Internal failure contract: token storage fails while recovery is skipping an orphaned else.
-        // No Pug fragment should cause this injected storage failure; propagate the original exception.
+        // Token storage fails inside the node parser's recovery callback, before syntax diagnostics.
+        // Propagate the original exception without turning an internal failure into template damage.
         [Test]
-        public static void TryParse_ShouldPropagateInvariantFailureDuringRecovery()
+        public static void TryParse_ShouldPropagateInvariantFailureFromNodeParsing()
         {
             InvalidOperationException failure = new("Token storage failed");
             Mock<IReadOnlyList<Token>> tokens = new(MockBehavior.Strict);
