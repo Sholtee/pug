@@ -13,7 +13,8 @@ enumerates the lexer before handing a complete token stream to the parser.
 
 | Type | Purpose |
 | --- | --- |
-| [Lexer](Lexer.cs) | Coordinates token recognition under the selected grammar modes. |
+| [Lexer](Lexer.cs) | Reuses C# parsing configuration while coordinating token recognition under the selected grammar modes. |
+| [IStringBuilderPool / StringBuilderPool](StringBuilderPool.cs) | Defines temporary buffer ownership and reuses buffers across tokenizations, growing with demand without blocking borrowers. |
 | [LexerMode](LexerMode.cs) | Defines valid tokens, precedence, and transitions for a grammar context. |
 | [LexerState](LexerState.cs) | Carries the source, indentation context, C# parsing options, and diagnostic collection for one tokenization operation. |
 | [TokenizationResult](TokenizationResult.cs) | Distinguishes a rule mismatch, an accepted match, and a reported error requiring recovery. |
@@ -27,6 +28,19 @@ enumerates the lexer before handing a complete token stream to the parser.
 
 Grammar modes are shared and immutable during tokenization. Each operation owns
 its working state. Readers remain caller-owned; tokenization does not dispose them.
+
+Each lexer owns its buffer pool. Template composition owns a configured lexer,
+reused for a runtime compiler's lifetime or across a source generation batch.
+Concurrent enumerations require separate readers and diagnostic bags. Each
+enumeration owns its token list, indentation state, and current mode.
+
+Tokenizers access the pool through `LexerState` and its `IStringBuilderPool` contract,
+borrowing buffers only when aggregation or escape processing needs them.
+Each borrower owns its buffer exclusively and returns it before tokens are yielded,
+including on failure. Nested tokenization may borrow additional buffers. The pool
+retains returned buffers without count or capacity limits for its owner's lifetime;
+temporary demand can therefore increase retained memory until the owner becomes
+unreachable. Token strings remain independent of returned buffers.
 
 ## Workflow
 

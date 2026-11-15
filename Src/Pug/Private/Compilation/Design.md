@@ -63,7 +63,8 @@ Roslyn dependency. PUG-owned support declarations are parsed at the minimum,
 independently of the caller's selection.
 
 `TemplateCompiler` captures that selection as immutable C# parse options when it
-is constructed. It supplies the same options to template composition and
+is constructed. Its reusable composition context owns a lexer configured with those options
+and a bounded temporary text buffer pool. It supplies the same options to
 `Compiler` emission, so embedded C# in entries, includes, and layouts and the
 generated renderer are governed by one language version.
 
@@ -95,7 +96,7 @@ lifetime under these constraints:
 ## Template composition cache
 
 Each compiler owns a
-[TemplateCompositionCache](../Composition/TemplateCompositionCache.cs). It
+[TemplateCompositionContext](../Composition/TemplateCompositionContext.cs), which owns its composition cache. It
 shares referenced-template tokenization and completed include fragments across
 compilations and model types. Entry text is read and composed afresh, with its own
 dependency reporting, cycle detection, and inheritance overrides. Completed

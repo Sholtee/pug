@@ -83,8 +83,9 @@ symbols, invalidate successful and failed generation results. Equivalent parse
 options preserve reuse.
 
 Each generation iteration owns a fresh
-[TemplateCompositionCache](../Composition/TemplateCompositionCache.cs), shared by
-all entries and model types in that iteration. Composition owns reuse of
+[TemplateCompositionContext](../Composition/TemplateCompositionContext.cs), shared by all entries and
+model types in that iteration. The context owns its cache and configured lexer,
+including the bounded temporary text buffer pool. Composition owns reuse of
 tokenized referenced sources and completed include fragments, including direct
 and transitive literal include content from the same snapshot.
 
