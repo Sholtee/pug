@@ -35,14 +35,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       # Cache resvg to avoid recurring HTTP 504 failures from GitHub release downloads.
       - name: Setup resvg
         uses: ./.github/actions/setup-resvg
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
              3.1.x
@@ -104,7 +104,7 @@ jobs:
 
       - name: Upload artifacts
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: ./Artifacts
@@ -116,13 +116,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup resvg
         uses: ./.github/actions/setup-resvg
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
              3.1.x
@@ -141,7 +141,7 @@ jobs:
 
       - name: Upload integration test results
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: integration-test-results
           path: ./Artifacts/IntegrationTests
@@ -152,13 +152,13 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup resvg
         uses: ./.github/actions/setup-resvg
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
              10.0.x
@@ -172,7 +172,7 @@ jobs:
         run: ./Scripts/Build-Docs.ps1
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: docs
           path: ./Artifacts/docs
@@ -188,7 +188,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Download results
         run: gh run download ${{ github.run_id }} --repo ${{ github.repository }} --dir Artifacts
