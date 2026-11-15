@@ -143,6 +143,16 @@ Class CompilationOptions  <a class="header-action link-secondary" title="View so
     </div>
   </dd></dl>
 
+  <dl class="typelist extensionMethods">
+    <dt>Extension Methods</dt>
+    <dd>
+  <div>
+      <a class="xref" href="Pug.Compilation.CompilationOptionsExtensions.html#Pug_Compilation_CompilationOptionsExtensions_WithReference_Pug_Compilation_CompilationOptions_System_Reflection_Assembly_">CompilationOptionsExtensions.WithReference(CompilationOptions, Assembly)</a>
+  </div>
+  <div>
+      <a class="xref" href="Pug.Compilation.CompilationOptionsExtensions.html#Pug_Compilation_CompilationOptionsExtensions_WithReferences_Pug_Compilation_CompilationOptions_System_Collections_Generic_IReadOnlyCollection_System_Reflection_Assembly__">CompilationOptionsExtensions.WithReferences(CompilationOptions, params IReadOnlyCollection&lt;Assembly&gt;)</a>
+  </div>
+  </dd></dl>
 
 
   <h2 id="Pug_Compilation_CompilationOptions_examples">Examples</h2>
@@ -170,7 +180,8 @@ Model data and filters belong to the options supplied when rendering.</p>
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/CompilationOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Creates a new <a class="xref" href="Pug.Compilation.CompilationOptions.html">CompilationOptions</a> instance.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -401,7 +412,7 @@ This setting applies to runtime compilation.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public ImmutableList&lt;Assembly&gt; References { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public IReadOnlyCollection&lt;Assembly&gt; References { get; init; }</code></pre>
   </div>
 
 
@@ -410,19 +421,29 @@ This setting applies to runtime compilation.</p>
 
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.immutable.immutablelist-1">ImmutableList</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.reflection.assembly">Assembly</a>&gt;</dt>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1">IReadOnlyCollection</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.reflection.assembly">Assembly</a>&gt;</dt>
     <dd></dd>
   </dl>
 
 
 
+  <h4 class="section" id="Pug_Compilation_CompilationOptions_References_examples">Examples</h4>
+  <pre><code class="lang-csharp">CompilationOptions options = new() { References = [typeof(TemplateHelpers).Assembly] };</code></pre>
+
 
   <h4 class="section" id="Pug_Compilation_CompilationOptions_References_remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>Framework references, the model assembly, and assemblies required by generated code are
 collected automatically. Additional assemblies and their direct dependencies must be loadable
-and have physical assembly files. Dynamic assemblies are not supported.</p>
+and have physical assembly files. Dynamic assemblies are not supported.
+The assigned collection is copied into an immutable snapshot during initialization.</p>
 </div>
 
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p>The assigned value is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
 
 
 

@@ -1,4 +1,5 @@
 {
+  "docfx_version": "2.81.0+ba844df625370a6bd7c1ecab0d0ec4d1d9128ac4",
   "source_base_path": "D:/a/pug/pug/Src/Pug/Doc",
   "xrefmap": "xrefmap.yml",
   "files": [
@@ -71,6 +72,20 @@
       "IsMRef": true,
       "Title": "Pug.Compilation.CompilationOptions",
       "Summary": "<p sourcefile=\"../../../OBJ/Documentation/Metadata/Pug/api/Pug.Compilation.CompilationOptions.yml\" sourcestartlinenumber=\"1\">Configures runtime template compilation.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../OBJ/Documentation/Metadata/Pug/api/Pug.Compilation.CompilationOptionsExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Pug.Compilation.CompilationOptionsExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Compilation.CompilationOptionsExtensions",
+      "Summary": "<p sourcefile=\"../../../OBJ/Documentation/Metadata/Pug/api/Pug.Compilation.CompilationOptionsExtensions.yml\" sourcestartlinenumber=\"1\">Provides helpers for customizing compilation options.</p>\n"
     },
     {
       "type": "ManagedReference",

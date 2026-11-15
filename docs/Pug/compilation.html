@@ -147,6 +147,15 @@ CompilationOptions options = new()
     References = [templateHelpers]
 };
 </code></pre>
+<p>Use <code>WithReference</code> or <code>WithReferences</code> to append assemblies while preserving
+the original options and all other settings:</p>
+<pre><code class="lang-csharp">CompilationOptions customized = options.WithReference(typeof(OtherHelpers).Assembly);
+CompilationOptions combined = CompilationOptions.Default.WithReferences
+(
+    templateHelpers,
+    typeof(OtherHelpers).Assembly
+);
+</code></pre>
 <p>Framework references, the model assembly, and assemblies required by generated
 code are collected automatically. Additional assemblies must be non-dynamic
 and have physical assembly files. Their direct dependencies must also be

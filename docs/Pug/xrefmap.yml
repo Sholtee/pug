@@ -223,6 +223,39 @@ references:
   commentId: Overload:Pug.Compilation.CompilationOptions.SourceFactory
   fullName: Pug.Compilation.CompilationOptions.SourceFactory
   nameWithType: CompilationOptions.SourceFactory
+- uid: Pug.Compilation.CompilationOptionsExtensions
+  name: CompilationOptionsExtensions
+  href: api/Pug.Compilation.CompilationOptionsExtensions.html
+  commentId: T:Pug.Compilation.CompilationOptionsExtensions
+  fullName: Pug.Compilation.CompilationOptionsExtensions
+  nameWithType: CompilationOptionsExtensions
+- uid: Pug.Compilation.CompilationOptionsExtensions.WithReference(Pug.Compilation.CompilationOptions,System.Reflection.Assembly)
+  name: WithReference(CompilationOptions, Assembly)
+  href: api/Pug.Compilation.CompilationOptionsExtensions.html#Pug_Compilation_CompilationOptionsExtensions_WithReference_Pug_Compilation_CompilationOptions_System_Reflection_Assembly_
+  commentId: M:Pug.Compilation.CompilationOptionsExtensions.WithReference(Pug.Compilation.CompilationOptions,System.Reflection.Assembly)
+  fullName: Pug.Compilation.CompilationOptionsExtensions.WithReference(Pug.Compilation.CompilationOptions, System.Reflection.Assembly)
+  nameWithType: CompilationOptionsExtensions.WithReference(CompilationOptions, Assembly)
+- uid: Pug.Compilation.CompilationOptionsExtensions.WithReference*
+  name: WithReference
+  href: api/Pug.Compilation.CompilationOptionsExtensions.html#Pug_Compilation_CompilationOptionsExtensions_WithReference_
+  commentId: Overload:Pug.Compilation.CompilationOptionsExtensions.WithReference
+  fullName: Pug.Compilation.CompilationOptionsExtensions.WithReference
+  nameWithType: CompilationOptionsExtensions.WithReference
+- uid: Pug.Compilation.CompilationOptionsExtensions.WithReferences(Pug.Compilation.CompilationOptions,System.Collections.Generic.IReadOnlyCollection{System.Reflection.Assembly})
+  name: WithReferences(CompilationOptions, params IReadOnlyCollection<Assembly>)
+  href: api/Pug.Compilation.CompilationOptionsExtensions.html#Pug_Compilation_CompilationOptionsExtensions_WithReferences_Pug_Compilation_CompilationOptions_System_Collections_Generic_IReadOnlyCollection_System_Reflection_Assembly__
+  commentId: M:Pug.Compilation.CompilationOptionsExtensions.WithReferences(Pug.Compilation.CompilationOptions,System.Collections.Generic.IReadOnlyCollection{System.Reflection.Assembly})
+  name.vb: WithReferences(CompilationOptions, IReadOnlyCollection(Of Assembly))
+  fullName: Pug.Compilation.CompilationOptionsExtensions.WithReferences(Pug.Compilation.CompilationOptions, params System.Collections.Generic.IReadOnlyCollection<System.Reflection.Assembly>)
+  fullName.vb: Pug.Compilation.CompilationOptionsExtensions.WithReferences(Pug.Compilation.CompilationOptions, System.Collections.Generic.IReadOnlyCollection(Of System.Reflection.Assembly))
+  nameWithType: CompilationOptionsExtensions.WithReferences(CompilationOptions, params IReadOnlyCollection<Assembly>)
+  nameWithType.vb: CompilationOptionsExtensions.WithReferences(CompilationOptions, IReadOnlyCollection(Of Assembly))
+- uid: Pug.Compilation.CompilationOptionsExtensions.WithReferences*
+  name: WithReferences
+  href: api/Pug.Compilation.CompilationOptionsExtensions.html#Pug_Compilation_CompilationOptionsExtensions_WithReferences_
+  commentId: Overload:Pug.Compilation.CompilationOptionsExtensions.WithReferences
+  fullName: Pug.Compilation.CompilationOptionsExtensions.WithReferences
+  nameWithType: CompilationOptionsExtensions.WithReferences
 - uid: Pug.Compilation.CompilationResult`1
   name: CompilationResult<TModel>
   href: api/Pug.Compilation.CompilationResult-1.html
