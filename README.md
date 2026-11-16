@@ -22,7 +22,7 @@ pug/
 |-- Docker/                                Container configurations
 |   `-- Codex/                             Browser-accessible Codex desktop container
 |       `-- Image/                         Image build, startup, and diagnostic helpers
-|-- OBJ/                                   Build and documentation intermediates
+|-- OBJ/                                   Build and documentation intermediates and cached build tools
 |-- PACKAGES/                              Restored project packages
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code

@@ -15,7 +15,7 @@ runs:
       id: path
       shell: pwsh
       run: |
-        $path = Join-Path ([System.IO.Path]::GetTempPath()) 'pug-resvg'
+        $path = Join-Path $env:GITHUB_WORKSPACE 'OBJ/resvg'
         "path=$path" >> $env:GITHUB_OUTPUT
 
     # GitHub release downloads intermittently return HTTP 504. Reuse the verified
