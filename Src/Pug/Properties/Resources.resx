@@ -261,4 +261,16 @@
   <data name="Compiler_AccessibilityBypassUnavailable" xml:space="preserve">
     <value>The loaded Roslyn compiler does not support the accessibility bypass required by IgnoreAccessibility.</value>
   </data>
+  <data name="JsonModel_InvalidRoot" xml:space="preserve">
+    <value>JSON root must be an object.</value>
+  </data>
+  <data name="JsonModel_NameCollision" xml:space="preserve">
+    <value>JSON member names collide after case-insensitive identifier normalization.</value>
+  </data>
+  <data name="JsonModel_NumberOutOfRange" xml:space="preserve">
+    <value>JSON number is outside the supported numeric range.</value>
+  </data>
+  <data name="JsonModel_Uninitialized" xml:space="preserve">
+    <value>JSON model has not been initialized.</value>
+  </data>
 </root>

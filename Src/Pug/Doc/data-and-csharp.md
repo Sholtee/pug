@@ -97,11 +97,12 @@ DayOfWeek day = model.JsonData.day;
 object countForApi = (int)model.JsonData.count;
 ```
 
-Number and date conversions use invariant culture; enum names are case-sensitive.
-Floating-point-to-integer conversions round rather than truncate, and conversions
-outside the target type's range throw `OverflowException`. Fractional and
-exponent-form numbers, and integers outside the `long` range, have `double`
-precision, so large or precise values can lose accuracy.
+Number and date conversions use invariant culture; enum names are case-insensitive.
+Floating-point-to-integer conversions round rather than truncate. Unsupported
+conversions, invalid enum names, malformed scalar text, and values outside the
+target type's range fail with `RuntimeBinderException`. Fractional and exponent-form
+numbers, and integers outside the `long` range, have `double` precision, so large
+or precise values can lose accuracy.
 
 The input must have an object root. Nested arrays and null are allowed.
 

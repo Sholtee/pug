@@ -28,6 +28,14 @@ namespace Pug.Properties {
         
         private static global::System.Globalization.CultureInfo resourceCulture;
         
+        internal static string JsonModel_InvalidRoot => ResourceManager.GetString("JsonModel_InvalidRoot", resourceCulture);
+
+        internal static string JsonModel_NameCollision => ResourceManager.GetString("JsonModel_NameCollision", resourceCulture);
+
+        internal static string JsonModel_NumberOutOfRange => ResourceManager.GetString("JsonModel_NumberOutOfRange", resourceCulture);
+
+        internal static string JsonModel_Uninitialized => ResourceManager.GetString("JsonModel_Uninitialized", resourceCulture);
+
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         internal Resources() {
         }
