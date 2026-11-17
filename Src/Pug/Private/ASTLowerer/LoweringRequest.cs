@@ -7,11 +7,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using Binder = Microsoft.CSharp.RuntimeBinder.Binder;
 
 namespace Pug.ASTLowerer
 {
@@ -105,6 +108,7 @@ namespace Pug.ASTLowerer
                 : null;
 
             Dictionary<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)> dataProperties = new(StringComparer.Ordinal);
+            bool hasDynamicProperties = false;
             foreach (PropertyInfo property in dataType.GetProperties(BindingFlags.Instance | BindingFlags.Public))
             {
                 if
@@ -115,8 +119,14 @@ namespace Pug.ASTLowerer
                 )
                     continue;
 
+                bool isDynamic = property.PropertyType == typeof(object) && property.GetCustomAttribute<DynamicAttribute>() is { TransformFlags: [true] };
+                hasDynamicProperties |= isDynamic;
+       
                 TypeSyntax
-                    propertyType = CreateType(dependencyCollector, property.PropertyType),
+                    propertyType = isDynamic
+                        // Roslyn has no predefined type syntax for dynamic, so use an identifier name.
+                        ? SyntaxFactory.IdentifierName("dynamic")
+                        : CreateType(dependencyCollector, property.PropertyType),
                     receiverType = null!;
 
                 // With accessibility checks bypassed, Model.Caption can bind to a private member even though
@@ -133,6 +143,12 @@ namespace Pug.ASTLowerer
                     receiverType = CreateType(dependencyCollector, declaringType);
 
                 dataProperties.Add(property.Name, (receiverType, propertyType));
+            }
+
+            if (hasDynamicProperties)
+            {
+                dependencyCollector.AddType(typeof(Binder));
+                dependencyCollector.AddType(typeof(DynamicAttribute));
             }
 
             return new LoweringRequest

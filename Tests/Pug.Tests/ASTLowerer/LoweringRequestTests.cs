@@ -15,7 +15,7 @@ namespace Pug.ASTLowerer.Tests
     using Compilation;
 
     [TestFixture]
-    internal sealed class LoweringRequestTests
+    internal sealed partial class LoweringRequestTests
     {
         #region Private
         private class CaptionData
