@@ -7,6 +7,7 @@ using System;
 using System.Linq;
 using System.Runtime.CompilerServices;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CSharp.RuntimeBinder;
 using Microsoft.CodeAnalysis;
 using NUnit.Framework;
@@ -68,7 +69,7 @@ namespace Pug.ASTLowerer.Tests
         {
             DependencyCollector dependencies = new(new AssemblyReferenceProvider());
             dependencies.AddType(typeof(IDynamicTemplateData));
-            Microsoft.CodeAnalysis.CSharp.CSharpCompilation compilation = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create
+            CSharpCompilation compilation = CSharpCompilation.Create
             (
                 "Pug.DynamicModel.Metadata.Tests",
                 references: dependencies.MetadataReferences
