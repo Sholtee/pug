@@ -30,7 +30,7 @@ namespace Pug.Runtime
             /// <typeparam name="TKey">The type of each key.</typeparam>
             /// <typeparam name="TValue">The type of each value.</typeparam>
             /// <returns>
-            /// The dictionary entries when the source is a dictionary; otherwise, the sequence values paired with
+            /// Matching typed key/value pairs or dictionary entries; otherwise, the sequence values paired with
             /// their zero-based <see cref="int"/> indexes.
             /// </returns>
             /// <remarks>
@@ -41,15 +41,16 @@ namespace Pug.Runtime
             /// A dictionary key, dictionary value, or sequence value cannot be cast to the requested type.
             /// </exception>
             /// <exception cref="NotSupportedException">
-            /// The source is not a dictionary and <typeparamref name="TKey"/> is not <see cref="int"/>.
+            /// The source is neither a dictionary nor a sequence of matching typed key/value pairs,
+            /// and <typeparamref name="TKey"/> is not <see cref="int"/>.
             /// </exception>
             public IEnumerable<KeyValuePair<TKey, TValue>> Each<TKey, TValue>()
             {
                 switch (enumerable)
                 {
-                    case IDictionary<TKey, TValue> typedDict:
+                    case IEnumerable<KeyValuePair<TKey, TValue>> pairs:
                     {
-                        foreach (KeyValuePair<TKey, TValue> kvp in typedDict)
+                        foreach (KeyValuePair<TKey, TValue> kvp in pairs)
                             yield return kvp;
                         break;
                     }

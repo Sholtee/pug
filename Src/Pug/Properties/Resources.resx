@@ -163,7 +163,7 @@
     <value>Invalid HTML attribute name.</value>
   </data>
   <data name="IEnumerableExtensions_UnsupportedKeyType" xml:space="preserve">
-    <value>Only dictionaries support non-integer keys.</value>
+    <value>Non-integer keys require a dictionary or matching key/value pairs.</value>
   </data>
   <data name="IndentToken_MixedIndentation" xml:space="preserve">
     <value>Invalid indentation, you can use tabs or spaces but not both.</value>

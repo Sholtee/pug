@@ -60,6 +60,22 @@ namespace Pug.Tests
             });
         }
 
+        [TestCase("""{"first-name":"Ada"}""", "<p>first_name:Ada</p>")]
+        [TestCase("""{"missing":null}""", "<p>missing:</p>")]
+        [TestCase("{}", "")]
+        public static async Task RenderStringAsync_ShouldEnumerateJsonObjectMembers(string json, string expected)
+        {
+            CompilationResult<JsonModel> result = s_compiler
+                .CompileText<JsonModel>("each (dynamic Value, string Key) in JsonData.child\n  p #{Key}:#{Value}");
+            JsonModel model = new($"{{\"child\":{json}}}");
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            string html = await result.RenderDelegate!.RenderStringAsync(model, RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo(expected));
+        }
+
         [Test]
         public static async Task RenderStringAsync_ShouldPropagateMissingJsonMemberFailure()
         {

@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -114,6 +115,20 @@ namespace Pug.Tests
                 Assert.That((bool) model.JsonData.no, Is.False);
                 Assert.That((object?) model.JsonData.nothing, Is.Null);
             });
+        }
+
+        [Test]
+        public static void JsonData_ShouldEnumerateMembers()
+        {
+            JsonModel model = new("""{"child":{"first-name":"Ada"},"missing":null}""");
+            Dictionary<string, dynamic?> members = [];
+
+            foreach (KeyValuePair<string, dynamic?> member in model.JsonData)
+                members.Add(member.Key, member.Value);
+
+            Assert.That(members, Has.Count.EqualTo(2));
+            Assert.That((string) members["child"]!.first_name, Is.EqualTo("Ada"));
+            Assert.That((object?) members["missing"], Is.Null);
         }
 
         [Test]

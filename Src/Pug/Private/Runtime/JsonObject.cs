@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Dynamic;
@@ -21,7 +22,7 @@ namespace Pug.Runtime
     /// <summary>
     /// Owns materialized JSON members without exposing mutable storage or document-backed values.
     /// </summary>
-    internal sealed partial class JsonObject : DynamicObject
+    internal sealed partial class JsonObject : DynamicObject, IEnumerable<KeyValuePair<string, object?>>
     {
         #region Private
         private readonly Dictionary<string, object?> _members = new(StringComparer.OrdinalIgnoreCase);
@@ -34,7 +35,7 @@ namespace Pug.Runtime
             JsonValueKind.Object => new JsonObject(value),
             JsonValueKind.Array => new ReadOnlyCollection<object?>
             (
-                [..value.EnumerateArray().Select(Materialize)]
+                [.. value.EnumerateArray().Select(Materialize)]
             ),
             JsonValueKind.String => new JsonValue
             (
@@ -161,5 +162,12 @@ namespace Pug.Runtime
         /// <param name="result">The stored value, or null when the member is absent or contains JSON null.</param>
         /// <returns>True if the member exists, including when its value is null; otherwise false.</returns>
         public override bool TryGetMember(GetMemberBinder binder, out object? result) => _members.TryGetValue(binder.Name, out result);
+
+        /// <summary>
+        /// Enumerates normalized member names and their stored values, including JSON nulls.
+        /// </summary>
+        public IEnumerator<KeyValuePair<string, dynamic?>> GetEnumerator() => _members.GetEnumerator();
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }

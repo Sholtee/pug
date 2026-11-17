@@ -237,6 +237,59 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
+        public static void GetEnumerator_ShouldExposeNormalizedMembers()
+        {
+            IEnumerable<KeyValuePair<string, dynamic?>> model = JsonObject.FromString("""{"first-name":"Ada","count":42,"missing":null}""");
+            Dictionary<string, dynamic?> members = model.ToDictionary(member => member.Key, member => member.Value);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(members.Keys, Is.EquivalentTo(new[] { "first_name", "count", "missing" }));
+                Assert.That((string) members["first_name"]!, Is.EqualTo("Ada"));
+                Assert.That((int) members["count"]!, Is.EqualTo(42));
+                Assert.That((object?) members["missing"], Is.Null);
+            });
+        }
+
+        [Test]
+        public static void GetEnumerator_ShouldPreserveNestedValues()
+        {
+            JsonObject model = JsonObject.FromString("""{"child":{"name":"Ada"},"items":[1]}""");
+            Dictionary<string, dynamic?> members = model.ToDictionary(member => member.Key, member => member.Value);
+            dynamic data = model;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That((object) members["child"]!, Is.SameAs((object) data.child));
+                Assert.That((object) members["items"]!, Is.SameAs((object) data.items));
+            });
+        }
+
+        [Test]
+        public static void GetEnumerator_ShouldSupportEmptyObjects()
+        {
+            JsonObject model = JsonObject.FromString("{}");
+            using IEnumerator<KeyValuePair<string, dynamic?>> enumerator = model.GetEnumerator();
+
+            Assert.That(enumerator.MoveNext(), Is.False);
+            Assert.That(((IEnumerable) model).GetEnumerator().MoveNext(), Is.False);
+        }
+
+        [Test]
+        public static void GetEnumerator_ShouldExposePairsThroughNonGenericEnumeration()
+        {
+            IEnumerable model = JsonObject.FromString("""{"first-name":"Ada"}""");
+            List<KeyValuePair<string, dynamic?>> members = [];
+
+            foreach (KeyValuePair<string, dynamic?> member in model)
+                members.Add(member);
+
+            Assert.That(members, Has.Count.EqualTo(1));
+            Assert.That(members[0].Key, Is.EqualTo("first_name"));
+            Assert.That((string) members[0].Value!, Is.EqualTo("Ada"));
+        }
+
+        [Test]
         public static void FromString_ShouldRejectGenericArrayMutation()
         {
             dynamic model = JsonObject.FromString("{\"items\":[1]}");

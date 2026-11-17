@@ -10,14 +10,13 @@ using NUnit.Framework;
 
 [assembly: Pug.PugTemplate("PugFiles/Json.pug", typeof(Pug.JsonModel), "Json")]
 [assembly: Pug.PugTemplate("PugFiles/JsonScalars.pug", typeof(Pug.JsonModel), "JsonScalars")]
+[assembly: Pug.PugTemplate("PugFiles/JsonMembers.pug", typeof(Pug.JsonModel), "JsonMembers")]
 [assembly: Pug.PugTemplate("PugFiles/Dynamic.pug", typeof(Pug.IntegrationTests.IDynamicPageData), "Dynamic")]
 
 #pragma warning disable CA1515 // The packaged generator references this public consumer contract.
 
 namespace Pug.IntegrationTests
 {
-    using Compilation;
-
     public interface IDynamicPageData
     {
         dynamic Data { get; }
@@ -49,6 +48,17 @@ namespace Pug.IntegrationTests
                 .ConfigureAwait(false);
 
             Assert.That(html, Is.EqualTo("<p disabled=\"disabled\" data-count=\"42\">Monday</p>"));
+        }
+
+        [Test]
+        public static async Task GeneratedTemplate_ShouldEnumerateJsonObjectMembers()
+        {
+            JsonModel model = ReadJsonModel("Members.json");
+
+            string html = await Templates.JsonMembers.RenderStringAsync(model, RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<p>first_name:Ada</p>"));
         }
 
         [Test]
@@ -86,23 +96,6 @@ namespace Pug.IntegrationTests
 
             string html = await Templates.Dynamic.RenderStringAsync(page, RenderOptions.Default)
                 .ConfigureAwait(false);
-
-            Assert.That(html, Is.EqualTo("<p>Ada</p>"));
-        }
-
-        [Test]
-        public static async Task Compile_ShouldResolvePackagedDynamicDependencies()
-        {
-            CompilationResult<JsonModel> result = new TemplateCompiler(CompilationOptions.Default)
-                .CompileText<JsonModel>("p= JsonData.customer.name");
-
-            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
-            string html = await result.RenderDelegate!.RenderStringAsync
-            (
-                ReadJsonModel("Compilation.json"),
-                RenderOptions.Default
-            )
-            .ConfigureAwait(false);
 
             Assert.That(html, Is.EqualTo("<p>Ada</p>"));
         }

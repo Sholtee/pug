@@ -150,7 +150,7 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Only dictionaries support non-integer keys..
+        ///   Looks up a localized string similar to Non-integer keys require a dictionary or matching key/value pairs..
         /// </summary>
         internal static string IEnumerableExtensions_UnsupportedKeyType {
             get {
