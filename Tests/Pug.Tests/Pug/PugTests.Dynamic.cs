@@ -17,11 +17,7 @@ namespace Pug.Tests
 
     internal sealed partial class PugTests
     {
-        public static IEnumerable<TestCaseData> DynamicCases => GetCases
-        (
-            "Dynamic",
-            nameof(CompileFile_ShouldRenderExpectedDynamicHtml)
-        );
+        public static IEnumerable<TestCaseData> DynamicCases => GetCases("Dynamic");
 
         // A comma-decimal culture also checks that dynamic scalar output stays invariant.
         [TestCaseSource(nameof(DynamicCases))]

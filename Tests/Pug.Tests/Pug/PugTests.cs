@@ -21,17 +21,21 @@ namespace Pug.Tests
     internal sealed partial class PugTests
     {
         #region Private
+        // Snapshot fixtures and their referenced sources remain unchanged throughout the test run.
+        private static readonly TemplateCompiler s_compiler = new(TestCompilationOptions.Default);
+
         private static readonly JsonSerializerOptions s_jsonSerializerOptions = new()
         {
             PropertyNameCaseInsensitive = true
         };
 
         /// <summary>Discovers template, JSON, and expected-output companions for one model source.</summary>
-        private static IEnumerable<TestCaseData> GetCases(string directory, string testName, params string[] excludedDirectories)
+        private static IEnumerable<TestCaseData> GetCases(string directory, params string[] excludedDirectories)
         {
             string
                 fixtureDirectory = Path.Combine(Environment.CurrentDirectory, "Pug", "PugFiles"),
                 caseDirectory = Path.Combine(fixtureDirectory, directory);
+
             string[] excludedPaths = excludedDirectories
                 .Select
                 (
@@ -39,11 +43,14 @@ namespace Pug.Tests
                 )
                 .ToArray();
 
-            IEnumerable<string> outputFiles =
-            [
-                ..Directory.EnumerateFiles(caseDirectory, "*.html", SearchOption.AllDirectories),
-                ..Directory.EnumerateFiles(caseDirectory, "*.pretty", SearchOption.AllDirectories)
-            ];
+            IEnumerable<string> outputFiles = Directory
+                .EnumerateFiles(caseDirectory, "*", SearchOption.AllDirectories)
+                .Where
+                (
+                    static path =>
+                        path.EndsWith(".html", StringComparison.OrdinalIgnoreCase) ||
+                        path.EndsWith(".pretty", StringComparison.OrdinalIgnoreCase)
+                );
 
             foreach (string outputFile in outputFiles.OrderBy(static path => path, StringComparer.Ordinal))
             {
@@ -72,7 +79,7 @@ namespace Pug.Tests
                     outputFile,
                     prettyPrint
                 )
-                .SetName($"{testName}({caseName})");
+                .SetName($"{{m}}({caseName})");
             }
         }
 
@@ -81,8 +88,7 @@ namespace Pug.Tests
         /// <summary>Compiles and renders a file with the same options for typed and dynamic models.</summary>
         private static async Task<string> RenderFileAsync<TModel>(string pugFile, TModel model, bool prettyPrint) where TModel : notnull
         {
-            CompilationResult<TModel> result = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileFile<TModel>(pugFile);
+            CompilationResult<TModel> result = s_compiler.CompileFile<TModel>(pugFile);
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
 
             return await result.RenderDelegate!.RenderStringAsync
@@ -102,7 +108,6 @@ namespace Pug.Tests
         public static IEnumerable<TestCaseData> Cases => GetCases
         (
             string.Empty,
-            nameof(CompileFile_ShouldRenderExpectedHtml),
             "Auxiliary",
             "Dynamic"
         );
