@@ -36,8 +36,6 @@ namespace Pug.Runtime
         private sealed class JsonValue(object value) : DynamicObject, IFormattable
         {
             #region Private
-            private readonly object _value = value;
-
             /// <summary>
             /// Forwards scalar operations to their CLR values and retains custom conversion binding.
             /// </summary>
@@ -54,10 +52,10 @@ namespace Pug.Runtime
                 /// <param name="operand">The receiver or argument supplied by the dynamic runtime.</param>
                 /// <returns>A metaobject reading the scalar's value, or the original operand if it is not wrapped.</returns>
                 /// <remarks>
-                /// The expression reads _value at execution time rather than capturing this scalar as a
+                /// The expression reads Value at execution time rather than capturing this scalar as a
                 /// constant, so a cached call site can handle another JsonValue instance. The supplied
-                /// scalar._value tells the binder the current CLR type while it builds the rule.
-                /// The wrapper type restriction makes the field access safe and preserves existing
+                /// scalar.Value tells the binder the current CLR type while it builds the rule.
+                /// The wrapper type restriction makes the property access safe and preserves existing
                 /// restrictions; the fallback binder adds the restrictions needed by the CLR operation.
                 /// </remarks>
                 /// <example>
@@ -68,15 +66,15 @@ namespace Pug.Runtime
                 private static DynamicMetaObject UnwrapOperand(DynamicMetaObject operand) => operand.Value is JsonValue scalar
                     ? new DynamicMetaObject
                     (
-                        Expression.Field
+                        Expression.Property
                         (
                             Expression.Convert(operand.Expression, typeof(JsonValue)),
-                            nameof(_value)
+                            nameof(Value)
                         ),
                         BindingRestrictions
                             .GetTypeRestriction(operand.Expression, typeof(JsonValue))
                             .Merge(operand.Restrictions),
-                        scalar._value
+                        scalar.Value
                     )
                     : operand;
 
@@ -229,15 +227,15 @@ namespace Pug.Runtime
                 // Non-null Nullable<T> values are boxed as T, so conversion can use the same
                 // scalar rules for both target forms. JSON null is never wrapped.
                 Type target = Nullable.GetUnderlyingType(binder.Type) ?? binder.Type;
-                if (target.IsInstanceOfType(_value))
+                if (target.IsInstanceOfType(Value))
                 {
-                    result = _value;
+                    result = Value;
                     return true;
                 }
 
                 try
                 {
-                    if (target.IsEnum && _value is string name)
+                    if (target.IsEnum && Value is string name)
                     {
                         result = Enum.Parse(target, name, ignoreCase: true);
                         return true;
@@ -249,7 +247,7 @@ namespace Pug.Runtime
                         return false;
                     }
 
-                    result = Convert.ChangeType(_value, target, CultureInfo.InvariantCulture);
+                    result = Convert.ChangeType(Value, target, CultureInfo.InvariantCulture);
                     return true;
                 }
                 catch (Exception exception) when
@@ -278,14 +276,14 @@ namespace Pug.Runtime
             /// <summary>
             /// Forwards formatting to the stored scalar when it implements <see cref="IFormattable"/>.
             /// </summary>
-            public string ToString(string? format, IFormatProvider? formatProvider) => _value is IFormattable formattable
+            public string ToString(string? format, IFormatProvider? formatProvider) => Value is IFormattable formattable
                 ? formattable.ToString(format, formatProvider)
-                : _value.ToString();
+                : Value.ToString();
 
             /// <summary>
             /// Gets the original non-null CLR scalar without applying any conversion.
             /// </summary>
-            public object Value => _value;
+            public object Value { get; } = value;
         }
 
         /// <summary>
@@ -296,6 +294,9 @@ namespace Pug.Runtime
         /// <summary>
         /// Applies JSON scalar conversions during typed iteration, retaining normal casts for other values.
         /// </summary>
-        public static T Cast<T>(object? value) => value is JsonValue ? (T) (dynamic) value : (T) value!;
+        public static T Cast<T>(object? value) =>
+            // Dynamic binding invokes JsonValue.TryConvert for numeric and enum conversions.
+            // Casting scalar.Value directly would only cast or unbox the stored CLR object.
+            value is JsonValue ? (T) (dynamic) value : (T) value!;
     }
 }
