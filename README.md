@@ -71,6 +71,7 @@ pug/
         |-- Polyfills/                     Internal language compatibility tests
         |-- Pug/                           End-to-end compilation and rendering tests
         |   `-- PugFiles/                  Pug inputs and expected HTML snapshots
+        |       `-- Dynamic/               Templates, JSON models, and HTML snapshots for dynamic rendering
         |-- Runtime/                       Runtime helper tests
         `-- SourceGeneration/              Source generator and template catalog emitter tests
             |-- CSharpFiles/               Expected generated C# snapshots
