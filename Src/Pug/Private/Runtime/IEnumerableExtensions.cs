@@ -33,6 +33,10 @@ namespace Pug.Runtime
             /// The dictionary entries when the source is a dictionary; otherwise, the sequence values paired with
             /// their zero-based <see cref="int"/> indexes.
             /// </returns>
+            /// <remarks>
+            /// JSON scalar wrappers use their dynamic conversion rules for the requested types.
+            /// Other values retain ordinary CLR casts. JSON conversion failures propagate unchanged.
+            /// </remarks>
             /// <exception cref="InvalidCastException">
             /// A dictionary key, dictionary value, or sequence value cannot be cast to the requested type.
             /// </exception>
@@ -53,15 +57,23 @@ namespace Pug.Runtime
                     case IDictionary dict:
                     {
                         foreach (DictionaryEntry entry in dict)
-                            yield return new KeyValuePair<TKey, TValue>((TKey) entry.Key, (TValue) entry.Value);
+                            yield return new KeyValuePair<TKey, TValue>
+                            (
+                                JsonObject.Cast<TKey>(entry.Key),
+                                JsonObject.Cast<TValue>(entry.Value)
+                            );
                         break;
                     }
 
                     case IEnumerable when typeof(TKey) == typeof(int):
                     {
                         int i = 0;
-                        foreach (TValue entry in enumerable)
-                            yield return new KeyValuePair<TKey, TValue>((TKey) (object) i++, entry);
+                        foreach (object? entry in enumerable)
+                            yield return new KeyValuePair<TKey, TValue>
+                            (
+                                (TKey) (object) i++,
+                                JsonObject.Cast<TValue>(entry)
+                            );
                         break;
                     }
 
@@ -78,6 +90,10 @@ namespace Pug.Runtime
             /// The dictionary values when the source implements <see cref="IDictionary"/>; otherwise, the source
             /// values.
             /// </returns>
+            /// <remarks>
+            /// JSON scalar wrappers use their dynamic conversion rules for <typeparamref name="TValue"/>.
+            /// Other values retain ordinary CLR casts. JSON conversion failures propagate unchanged.
+            /// </remarks>
             /// <exception cref="InvalidCastException">
             /// A source value cannot be cast to <typeparamref name="TValue"/>.
             /// </exception>
@@ -86,8 +102,10 @@ namespace Pug.Runtime
                 if (enumerable is IDictionary dict)
                     enumerable = dict.Values;
 
-                foreach (TValue value in enumerable)
-                    yield return value;
+                // A static cast from object bypasses a JSON wrapper's dynamic conversion hook.
+                // Keep ordinary CLR casting for other models, while JSON uses the requested type.
+                foreach (object? value in enumerable)
+                    yield return JsonObject.Cast<TValue>(value);
             }
         }
     }

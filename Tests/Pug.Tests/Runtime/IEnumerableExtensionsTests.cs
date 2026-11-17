@@ -17,6 +17,50 @@ namespace Pug.Runtime.Tests
     [TestFixture]
     internal sealed class IEnumerableExtensionsTests
     {
+        [TestCase(1L)]
+        [TestCase("1")]
+        public static void Each_ShouldPreserveClrCastFailures(object value)
+        {
+            IEnumerable source = new[] { value };
+
+            Assert.Throws<InvalidCastException>(() => source.Each<int>().ToArray());
+        }
+
+        [TestCase(1L)]
+        [TestCase("1")]
+        public static void EachWithKey_ShouldPreserveClrCastFailures(object value)
+        {
+            IEnumerable source = new[] { value };
+
+            Assert.Throws<InvalidCastException>(() => source.Each<int, int>().ToArray());
+        }
+
+        [Test]
+        public static void Each_ShouldConvertNullableJsonValues()
+        {
+            dynamic model = JsonObject.FromString("{\"items\":[1,null,\"3\"]}");
+            IEnumerable source = model.items;
+
+            int?[] values = source
+                .Each<int?>()
+                .ToArray();
+
+            Assert.That(values, Is.EqualTo(new int?[] { 1, null, 3 }));
+        }
+
+        [Test]
+        public static void Each_ShouldRetainJsonWrappersForObjectValues()
+        {
+            dynamic model = JsonObject.FromString("{\"items\":[42]}");
+            IEnumerable source = model.items;
+
+            object value = source
+                .Each<object>()
+                .Single();
+
+            Assert.That(value, Is.SameAs((object) model.items[0]));
+        }
+
         [Test]
         public static void EachWithKey_ShouldEnumerateTypedDictionaryEntries()
         {

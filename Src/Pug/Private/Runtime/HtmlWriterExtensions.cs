@@ -41,12 +41,12 @@ namespace Pug.Runtime
             if (attribute.Flags.HasFlag(AttributeItemFlags.Spread))
             {
                 IDictionary spread = (IDictionary) attribute.Value!;
-                return (value = spread[name]) is not null || spread.Contains(name);
+                return (value = JsonObject.Unwrap(spread[name])) is not null || spread.Contains(name);
             }
 
             if (attribute.Name == name && attribute.Flags.HasFlag(AttributeItemFlags.HasValue))
             {
-                value = attribute.Value;
+                value = JsonObject.Unwrap(attribute.Value);
                 return true;
             }
 
@@ -292,16 +292,17 @@ namespace Pug.Runtime
                         continue;
                     }
 
-                    if (attribute.Value is null or false)
+                    object? value = JsonObject.Unwrap(attribute.Value);
+                    if (value is null or false)
                         continue;
 
-                    if (attribute.Value is true)
+                    if (value is true)
                     {
                         WriteBooleanAttribute(htmlWriter, name, terse);
                         continue;
                     }
 
-                    string text = Stringify(attribute.Value);
+                    string text = Stringify(value);
 
                     if (attribute.Flags.HasFlag(AttributeItemFlags.MustEscape))
                         htmlWriter.WriteAttributeString(name, text);
