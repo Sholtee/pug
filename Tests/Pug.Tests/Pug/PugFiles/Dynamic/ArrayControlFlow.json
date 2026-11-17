@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "enabled": true,
+      "count": 42.0,
+      "name": "Ada"
+    },
+    {
+      "enabled": false
+    }
+  ]
+}

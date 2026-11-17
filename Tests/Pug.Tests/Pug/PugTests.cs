@@ -20,45 +20,92 @@ namespace Pug.Tests
     [TestFixture]
     internal sealed partial class PugTests
     {
+        #region Private
         private static readonly JsonSerializerOptions s_jsonSerializerOptions = new()
         {
             PropertyNameCaseInsensitive = true
         };
 
-        private static string ReadExpectedOutput(string outputFile) => File.ReadAllText(outputFile).NormalizeLineEndings().TrimEnd('\n');
-
-        public static IEnumerable<TestCaseData> Cases
+        /// <summary>Discovers template, JSON, and expected-output companions for one model source.</summary>
+        private static IEnumerable<TestCaseData> GetCases(string directory, string testName, params string[] excludedDirectories)
         {
-            get
+            string
+                fixtureDirectory = Path.Combine(Environment.CurrentDirectory, "Pug", "PugFiles"),
+                caseDirectory = Path.Combine(fixtureDirectory, directory);
+            string[] excludedPaths = excludedDirectories
+                .Select
+                (
+                    excluded => Path.Combine(caseDirectory, excluded) + Path.DirectorySeparatorChar
+                )
+                .ToArray();
+
+            IEnumerable<string> outputFiles =
+            [
+                ..Directory.EnumerateFiles(caseDirectory, "*.html", SearchOption.AllDirectories),
+                ..Directory.EnumerateFiles(caseDirectory, "*.pretty", SearchOption.AllDirectories)
+            ];
+
+            foreach (string outputFile in outputFiles.OrderBy(static path => path, StringComparer.Ordinal))
             {
-                string
-                    fixtureDirectory = Path.Combine(Environment.CurrentDirectory, "Pug", "PugFiles"),
-                    auxiliaryDirectory = Path.Combine(fixtureDirectory, "Auxiliary") + Path.DirectorySeparatorChar;
-
-                IEnumerable<string> outputFiles =
-                [
-                    ..Directory.EnumerateFiles(fixtureDirectory, "*.html", SearchOption.AllDirectories),
-                    ..Directory.EnumerateFiles(fixtureDirectory, "*.pretty", SearchOption.AllDirectories)
-                ];
-
-                foreach (string outputFile in outputFiles.OrderBy(static path => path, StringComparer.Ordinal))
-                {
-                    if (outputFile.StartsWith(auxiliaryDirectory, StringComparison.OrdinalIgnoreCase))
-                        continue;
-
-                    string
-                        pugFile = Path.ChangeExtension(outputFile, ".pug"),
-                        jsonFile = Path.ChangeExtension(outputFile, ".json");
-
-                    bool prettyPrint = string.Equals(Path.GetExtension(outputFile), ".pretty", StringComparison.OrdinalIgnoreCase);
-
-                    yield return new TestCaseData(pugFile, File.Exists(jsonFile) ? jsonFile : null, outputFile, prettyPrint).SetName
+                if
+                (
+                    excludedPaths.Any
                     (
-                        $"{nameof(CompileFile_ShouldRenderExpectedHtml)}({pugFile.Substring(fixtureDirectory.Length + 1).Replace(Path.DirectorySeparatorChar, '/')})"
-                    );
-                }
+                        excluded => outputFile.StartsWith(excluded, StringComparison.OrdinalIgnoreCase)
+                    )
+                )
+                    continue;
+
+                string
+                    pugFile = Path.ChangeExtension(outputFile, ".pug"),
+                    jsonFile = Path.ChangeExtension(outputFile, ".json");
+                bool prettyPrint = string.Equals(Path.GetExtension(outputFile), ".pretty", StringComparison.OrdinalIgnoreCase);
+
+                string caseName = pugFile
+                    .Substring(fixtureDirectory.Length + 1)
+                    .Replace(Path.DirectorySeparatorChar, '/');
+
+                yield return new TestCaseData
+                (
+                    pugFile,
+                    File.Exists(jsonFile) ? jsonFile : null,
+                    outputFile,
+                    prettyPrint
+                )
+                .SetName($"{testName}({caseName})");
             }
         }
+
+        private static string ReadExpectedOutput(string outputFile) => File.ReadAllText(outputFile).NormalizeLineEndings().TrimEnd('\n');
+
+        /// <summary>Compiles and renders a file with the same options for typed and dynamic models.</summary>
+        private static async Task<string> RenderFileAsync<TModel>(string pugFile, TModel model, bool prettyPrint) where TModel : notnull
+        {
+            CompilationResult<TModel> result = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileFile<TModel>(pugFile);
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+
+            return await result.RenderDelegate!.RenderStringAsync
+            (
+                model,
+                RegisterFilters
+                (
+                    new RenderOptions
+                    {
+                        PrettyPrint = prettyPrint
+                    }
+                )
+            ).ConfigureAwait(false);
+        }
+        #endregion
+
+        public static IEnumerable<TestCaseData> Cases => GetCases
+        (
+            string.Empty,
+            nameof(CompileFile_ShouldRenderExpectedHtml),
+            "Auxiliary",
+            "Dynamic"
+        );
 
         [TestCaseSource(nameof(Cases))]
         public static async Task CompileFile_ShouldRenderExpectedHtml(string pugFile, string? jsonFile, string outputFile, bool prettyPrint)
@@ -66,29 +113,9 @@ namespace Pug.Tests
             string actual;
 
             if (jsonFile is null)
-            {
-                CompilationResult<EmptyModel> result = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<EmptyModel>(pugFile);
-                Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
-
-                AsyncRenderDelegate<EmptyModel> template = result.RenderDelegate!;
-                actual = await template.RenderStringAsync
-                (
-                    EmptyModel.Instance,
-                    RegisterFilters
-                    (
-                        new RenderOptions
-                        {
-                            PrettyPrint = prettyPrint
-                        }
-                    )
-                ).ConfigureAwait(false);
-            }
+                actual = await RenderFileAsync(pugFile, EmptyModel.Instance, prettyPrint).ConfigureAwait(false);
             else
             {
-                CompilationResult<PugTestData> result = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<PugTestData>(pugFile);
-                Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
-
-                AsyncRenderDelegate<PugTestData> template = result.RenderDelegate!;
                 using StreamReader reader = File.OpenText(jsonFile);
                 string json = await reader.ReadToEndAsync().ConfigureAwait(false);
                 PugTestData data = JsonSerializer.Deserialize<PugTestData>
@@ -97,17 +124,7 @@ namespace Pug.Tests
                     s_jsonSerializerOptions
                 )!;
 
-                actual = await template.RenderStringAsync
-                (
-                    data,
-                    RegisterFilters
-                    (
-                        new RenderOptions
-                        {
-                            PrettyPrint = prettyPrint
-                        }
-                    )
-                ).ConfigureAwait(false);
+                actual = await RenderFileAsync(pugFile, data, prettyPrint).ConfigureAwait(false);
             }
 
             string expected = ReadExpectedOutput(outputFile);
