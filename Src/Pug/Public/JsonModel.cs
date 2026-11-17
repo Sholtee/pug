@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text.Json;
 
@@ -16,6 +17,7 @@ namespace Pug
     /// Supplies a read-only JSON object as a reusable template model.
     /// </summary>
     /// <remarks>
+    /// This model relies on dynamic binding and is incompatible with Native AOT and trimming.
     /// Construction parses and copies the entire graph. Copies of the model share immutable data.
     /// Member lookup is case-insensitive. Invalid C# identifier characters become underscores;
     /// an empty name becomes an underscore and a leading identifier-part character such as a digit
@@ -43,6 +45,10 @@ namespace Pug
     /// </code></example>
     public readonly struct JsonModel
     {
+        private const string c_dynamicCodeMessage = "JSON models use dynamic binding, which requires runtime code generation. Use statically typed models for Native AOT.";
+
+        private const string c_unreferencedCodeMessage = "JSON models use dynamic binding, which may access members removed by trimming. Use statically typed models instead.";
+
         private readonly JsonObject? _data;
 
         /// <summary>
@@ -58,6 +64,8 @@ namespace Pug
         /// <exception cref="JsonException">The JSON is malformed or exceeds the default maximum depth of 64.</exception>
         /// <exception cref="ArgumentException">The root is not an object, or object names collide after case-insensitive normalization.</exception>
         /// <exception cref="OverflowException">A number overflows <see cref="double"/>.</exception>
+        [RequiresDynamicCode(c_dynamicCodeMessage)]
+        [RequiresUnreferencedCode(c_unreferencedCodeMessage)]
         public JsonModel(string json) => _data = JsonObject.FromString(json);
 
         /// <summary>
@@ -80,6 +88,8 @@ namespace Pug
         /// <exception cref="NotSupportedException">The stream does not support reading.</exception>
         /// <exception cref="IOException">An error occurs while reading the stream.</exception>
         /// <exception cref="ObjectDisposedException">The stream has been disposed.</exception>
+        [RequiresDynamicCode(c_dynamicCodeMessage)]
+        [RequiresUnreferencedCode(c_unreferencedCodeMessage)]
         public JsonModel(Stream json) => _data = JsonObject.FromStream(json);
 
         /// <summary>
