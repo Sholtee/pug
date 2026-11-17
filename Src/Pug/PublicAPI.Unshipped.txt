@@ -1,4 +1,9 @@
 #nullable enable
+Pug.JsonModel
+Pug.JsonModel.JsonModel() -> void
+Pug.JsonModel.JsonModel(string! json) -> void
+Pug.JsonModel.JsonModel(System.IO.Stream! json) -> void
+Pug.JsonModel.JsonData.get -> dynamic!
 const Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix = "__pug_" -> string!
 override Pug.CodeGenerationOptions.Equals(object? obj) -> bool
 override Pug.CodeGenerationOptions.GetHashCode() -> int
