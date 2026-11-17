@@ -36,7 +36,7 @@ namespace Pug.Tests
         [Test]
         public static async Task RenderStringAsync_ShouldReuseTemplateWithDifferentJsonModels()
         {
-            CompilationResult<JsonModel> result = new TemplateCompiler(TestCompilationOptions.Default)
+            CompilationResult<JsonModel> result = s_compiler
                 .CompileText<JsonModel>("p= JsonData.customer.first_name");
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
@@ -63,7 +63,7 @@ namespace Pug.Tests
         [Test]
         public static async Task RenderStringAsync_ShouldPropagateMissingJsonMemberFailure()
         {
-            AsyncRenderDelegate<JsonModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<JsonModel> render = s_compiler
                 .CompileText<JsonModel>("p= JsonData.missing")
                 .RenderDelegate!;
 

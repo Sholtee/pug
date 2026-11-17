@@ -21,7 +21,7 @@ namespace Pug.Tests
     internal sealed partial class PugTests
     {
         #region Private
-        // Snapshot fixtures and their referenced sources remain unchanged throughout the test run.
+        // Referenced fixture sources remain unchanged throughout the test run.
         private static readonly TemplateCompiler s_compiler = new(TestCompilationOptions.Default);
 
         private static readonly JsonSerializerOptions s_jsonSerializerOptions = new()
@@ -141,7 +141,7 @@ namespace Pug.Tests
         public static async Task CompileText_VoidElementShouldUseDocumentModeClosingSyntax([Values("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr")] string name, [Values(false, true)] bool html)
         {
             string source = html ? $"doctype html\n{name}" : name;
-            AsyncRenderDelegate<EmptyModel> template = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>(source).RenderDelegate!;
+            AsyncRenderDelegate<EmptyModel> template = s_compiler.CompileText<EmptyModel>(source).RenderDelegate!;
             string actual = await template.RenderStringAsync(EmptyModel.Instance, new RenderOptions { PrettyPrint = false }).ConfigureAwait(false);
 
             string expected = html ? $"<!DOCTYPE html><{name}>" : $"<{name}/>";
@@ -151,7 +151,7 @@ namespace Pug.Tests
         [Test]
         public static async Task CompileText_ShouldLookUpFiltersInAssignedRegistry()
         {
-            AsyncRenderDelegate<EmptyModel> template = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<EmptyModel> template = s_compiler
                 .CompileText<EmptyModel>(":markdown\n:MARKDOWN")
                 .RenderDelegate!;
             Dictionary<string, AsyncFilterDelegate> filters = new(StringComparer.Ordinal);

@@ -30,6 +30,9 @@ namespace Pug.Compilation.Tests
         private const string c_explicitPrivateAccess =
             "p= Caption + global::Pug.Compilation.Tests.TemplateCompilerTests.InaccessibleModel.GetPrivateCaption()";
 
+        // Default-option scenarios share metadata while referenced sources remain unchanged.
+        private static readonly TemplateCompiler s_compiler = new(TestCompilationOptions.Default);
+
         private sealed class InaccessibleModel
         {
             private static string GetPrivateCaption() => new InaccessibleModel().PrivateCaption;
@@ -68,10 +71,9 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void Compile_StreamShouldCompileAndLeaveSourceOpen()
         {
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
             using MemoryStream source = new(Encoding.UTF8.GetBytes("p Stream"));
 
-            AsyncRenderDelegate<EmptyModel> render = compiler.Compile<EmptyModel>(source).RenderDelegate!;
+            AsyncRenderDelegate<EmptyModel> render = s_compiler.Compile<EmptyModel>(source).RenderDelegate!;
 
             Assert.Multiple
             (
@@ -110,7 +112,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task Compile_ShouldRenderWithModel()
         {
-            CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= ElementName");
+            CompilationResult<TemplateData> result = s_compiler.CompileText<TemplateData>("p= ElementName");
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
             Assert.That(await result.RenderDelegate!.RenderStringAsync(new TemplateData(), new RenderOptions()).ConfigureAwait(false), Is.EqualTo("<p>aside</p>"));
@@ -123,7 +125,7 @@ namespace Pug.Compilation.Tests
         [TestCase("p #[span('{!...attributes}')]", "<p><span {!...attributes}=\"{!...attributes}\"></span></p>")]
         public static async Task Compile_ShouldRenderQuotedSpreadShapedAttributeName(string source, string expected)
         {
-            CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default)
+            CompilationResult<TemplateData> result = s_compiler
                 .CompileText<TemplateData>(source);
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
@@ -143,7 +145,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task Compile_ShouldPreserveDoubledBracesInOrdinaryAttributeName()
         {
-            CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default)
+            CompilationResult<TemplateData> result = s_compiler
                 .CompileText<TemplateData>("div({{...attributes}})");
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
@@ -163,7 +165,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task Compile_ShouldRenderWithValueTypeModel()
         {
-            AsyncRenderDelegate<int> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<int> render = s_compiler
                 .CompileText<int>("p Value")
                 .RenderDelegate!;
 
@@ -178,7 +180,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task Compile_ShouldRenderWithStructModelWithoutEqualityOperator()
         {
-            AsyncRenderDelegate<KeyValuePair<string, int>> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<KeyValuePair<string, int>> render = s_compiler
                 .CompileText<KeyValuePair<string, int>>("p= Value")
                 .RenderDelegate!;
 
@@ -197,7 +199,7 @@ namespace Pug.Compilation.Tests
         public static async Task Compile_ShouldUseExplicitAssemblyReferences()
         {
             const string c_source = "p= typeof(Pug.Compilation.Tests.TemplateData).Name";
-            CompilationResult<EmptyModel> missingReference = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>(c_source);
+            CompilationResult<EmptyModel> missingReference = s_compiler.CompileText<EmptyModel>(c_source);
 
             Assert.That(missingReference.IsSuccess, Is.False);
             Assert.That(missingReference.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0234"));
@@ -267,8 +269,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void Compile_ShouldOmitAccessAttributesByDefault()
         {
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
-            CompilationResult<EmptyModel> result = compiler.CompileText<EmptyModel>("p Text");
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>("p Text");
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
 
@@ -418,7 +419,7 @@ namespace Pug.Compilation.Tests
                 "p File",
                 path =>
                 {
-                    AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<EmptyModel>(path).RenderDelegate!;
+                    AsyncRenderDelegate<EmptyModel> render = s_compiler.CompileFile<EmptyModel>(path).RenderDelegate!;
 
                     Assert.That(render, Is.Not.Null);
                 }

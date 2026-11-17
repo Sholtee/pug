@@ -1,0 +1,51 @@
+/********************************************************************************
+* TemplateCompilerTests.Dynamic.cs                                              *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.Threading.Tasks;
+
+using Moq;
+using NUnit.Framework;
+
+namespace Pug.Compilation.Tests
+{
+    internal static partial class TemplateCompilerTests
+    {
+        [Test]
+        public static async Task Compile_ShouldPreserveDynamicPropertiesOnOtherModels()
+        {
+            Mock<IDynamicTemplateData> model = new(MockBehavior.Strict);
+            JsonModel data = new("{\"name\":\"Ada\"}");
+            model.SetupGet(static value => value.Data).Returns((object) data.JsonData);
+            model.SetupGet(static value => value.StaticData).Returns("unused");
+            model.SetupGet(static value => value.Items).Returns([]);
+            CompilationResult<IDynamicTemplateData> result = s_compiler
+                .CompileText<IDynamicTemplateData>("p= Data.name\np= Data.NAME");
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            string html = await result.RenderDelegate!.RenderStringAsync(model.Object, RenderOptions.Default).ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<p>Ada</p><p>Ada</p>"));
+            model.VerifyGet(static value => value.Data, Times.Once);
+            model.VerifyGet(static value => value.StaticData, Times.Once);
+            model.VerifyGet(static value => value.Items, Times.Once);
+            model.VerifyNoOtherCalls();
+        }
+
+        [TestCase("p= StaticData.name")]
+        [TestCase("p= Items[0].name")]
+        public static void Compile_ShouldPreserveStaticPropertyTypeChecking(string template)
+        {
+            CompilationResult<IDynamicTemplateData> result = s_compiler
+                .CompileText<IDynamicTemplateData>(template);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.IsSuccess, Is.False);
+                Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS1061"));
+            });
+        }
+
+    }
+}

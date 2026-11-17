@@ -40,10 +40,9 @@ namespace Pug.Compilation.Tests
         public static void TemplateChecking_ShouldPreserveCollectedDiagnostics([Values] bool diagnosticsOnly)
         {
             SourceDocument document = new("Diagnostics.pug", Path.GetFullPath("Diagnostics.pug"));
-            TemplateCompiler compiler = new(TestUtilities.TestCompilationOptions.Default);
             const string c_source = "div#first#second\n?\np Valid\nelse";
 
-            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText<EmptyModel>(c_source, document) : compiler.CompileText<EmptyModel>(c_source, document);
+            TemplateDiagnostics result = diagnosticsOnly ? s_compiler.GetDiagnosticsText<EmptyModel>(c_source, document) : s_compiler.CompileText<EmptyModel>(c_source, document);
 
             Assert.Multiple
             (

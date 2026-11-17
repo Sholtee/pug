@@ -86,9 +86,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task Compile_DefaultLanguageVersionShouldSupportModernSyntax()
         {
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
-
-            string html = await compiler
+            string html = await s_compiler
                 .CompileText<EmptyModel>(c_statementTemplate)
                 .RenderDelegate!
                 .RenderStringAsync
