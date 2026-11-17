@@ -68,6 +68,12 @@ Source-generated templates can declare `typeof(JsonModel)` in `PugTemplate`.
 Both compilation paths also support properties declared `dynamic` on your own
 model types; ordinary typed properties retain C# type checking.
 
+`JsonModel` and template expressions that use `dynamic` are not compatible with
+Native AOT because they rely on C# runtime dynamic binding, including JSON value
+conversions. This limitation also applies to source-generated templates. For
+Native AOT, use [source-generated templates](source-generation.md) with
+[statically typed models](#data-scope) and avoid `dynamic` expressions.
+
 For UTF-8 input, pass a readable stream:
 
 ```csharp
