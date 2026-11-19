@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Struct JsonModel | PUG </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Struct JsonModel | PUG ">
+      
+      <meta name="description" content="Supplies a read-only JSON object as a reusable template model.">
+      <link rel="icon" href="../pug.svg">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../pug.svg" alt="PUG">
+            PUG
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Pug.JsonModel">
+
+
+
+  <h1 id="Pug_JsonModel" data-uid="Pug.JsonModel" class="text-break">
+Struct JsonModel  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/JsonModel.cs"><i class="bi bi-code-slash"></i></a>
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Pug.html">Pug</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Pug.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>Supplies a read-only JSON object as a reusable template model.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public readonly struct JsonModel</code></pre>
+  </div>
+
+
+
+
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.equals">ValueType.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.gethashcode">ValueType.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.tostring">ValueType.ToString()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+  </dd></dl>
+
+
+
+  <h2 id="Pug_JsonModel_examples">Examples</h2>
+  <pre><code class="lang-csharp">JsonModel model = new("{\"Customer\":{\"Name\":\"Ada\"}}");
+string name = model.JsonData.Customer.Name;
+JsonModel order = new("{\"count\":42,\"date\":\"2026-11-16\",\"day\":\"Monday\"}");
+int count = order.JsonData.count;
+DateTime date = order.JsonData.date;
+DayOfWeek day = order.JsonData.day;</code></pre>
+
+
+  <h2 id="Pug_JsonModel_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>This model relies on dynamic binding and is incompatible with Native AOT and trimming.
+Construction parses and copies the entire graph. Copies of the model share immutable data.
+By default, member names are case-sensitive. Invalid C# identifier characters become underscores,
+an empty name becomes an underscore and a leading identifier-part character such as a digit
+receives an underscore prefix. C# ignores Unicode formatting characters in the resulting name.
+Keywords can be accessed with the C# <code>@</code> escape.
+<a class="xref" href="Pug.JsonModelOptions.html">JsonModelOptions</a> configures name normalization and case matching for the entire model.
+Names that collide under the selected rules are rejected at every object level.
+Arrays expose <code>Length</code> and support read-only indexing and enumeration. Missing members and dynamic mutation
+throw runtime binder exceptions; mutation through collection interfaces throws
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a>. JSON null is represented by CLR null.
+Non-null scalars are private dynamic wrappers. Typed assignments, casts, and template loops support
+primitive, decimal, and DateTime conversions using invariant culture, including nullable
+targets. String-to-enum conversion uses the model's case rule. Expected conversion
+failures and unsupported target types produce runtime binder exceptions; unexpected
+exceptions propagate.
+Assigning a scalar to object retains its wrapper. Cast to a concrete CLR type before
+type tests or passing a scalar to an API that relies on its runtime type.</p>
+</div>
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="Pug_JsonModel__ctor_" data-uid="Pug.JsonModel.#ctor*"></a>
+
+  <h3 id="Pug_JsonModel__ctor_System_IO_Stream_Pug_JsonModelOptions_" data-uid="Pug.JsonModel.#ctor(System.IO.Stream,Pug.JsonModelOptions)">
+  JsonModel(Stream, JsonModelOptions?)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/JsonModel.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads a UTF-8 JSON object from a stream and materializes its read-only values once.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public JsonModel(Stream json, JsonModelOptions? options = null)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>json</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.stream">Stream</a></dt>
+    <dd><p>A readable stream, consumed from its current position to the end using the default JSON parsing limits.</p>
+</dd>
+    <dt><code>options</code> <a class="xref" href="Pug.JsonModelOptions.html">JsonModelOptions</a></dt>
+    <dd><p>Member naming and conversion settings. Omit or pass null to use <a class="xref" href="Pug.JsonModelOptions.html#Pug_JsonModelOptions_Default">Default</a>.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="Pug_JsonModel__ctor_System_IO_Stream_Pug_JsonModelOptions__examples">Examples</h4>
+  <pre><code class="lang-csharp">using Stream json = File.OpenRead("model.json");
+JsonModel model = new(json);</code></pre>
+
+
+  <h4 class="section" id="Pug_JsonModel__ctor_System_IO_Stream_Pug_JsonModelOptions__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The caller owns the stream, which remains open even if construction fails.
+After construction, the model is independent of the stream and can be used after it is disposed.
+Numbers follow the same rules as <a class="xref" href="Pug.JsonModel.html#Pug_JsonModel__ctor_System_String_Pug_JsonModelOptions_">JsonModel(string, JsonModelOptions?)</a>.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">json</code> is null or the name normalizer returns null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.jsonexception">JsonException</a></dt>
+    <dd><p>The JSON is malformed or exceeds the default maximum depth of 64.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p>The root is not an object, or member names collide under the selected naming and case rules.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.overflowexception">OverflowException</a></dt>
+    <dd><p>A number overflows <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a></dt>
+    <dd><p>The stream does not support reading.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a></dt>
+    <dd><p>An error occurs while reading the stream.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></dt>
+    <dd><p>The stream has been disposed.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Pug_JsonModel__ctor_" data-uid="Pug.JsonModel.#ctor*"></a>
+
+  <h3 id="Pug_JsonModel__ctor_System_String_Pug_JsonModelOptions_" data-uid="Pug.JsonModel.#ctor(System.String,Pug.JsonModelOptions)">
+  JsonModel(string, JsonModelOptions?)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/JsonModel.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Parses a JSON object and materializes its read-only values once.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public JsonModel(string json, JsonModelOptions? options = null)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>json</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>A JSON object, using the default <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.jsondocument.parse#system-text-json-jsondocument-parse(system-string-system-text-json-jsondocumentoptions)">Parse(string, JsonDocumentOptions)</a> parsing limits.</p>
+</dd>
+    <dt><code>options</code> <a class="xref" href="Pug.JsonModelOptions.html">JsonModelOptions</a></dt>
+    <dd><p>Member naming and conversion settings. Omit or pass null to use <a class="xref" href="Pug.JsonModelOptions.html#Pug_JsonModelOptions_Default">Default</a>.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section" id="Pug_JsonModel__ctor_System_String_Pug_JsonModelOptions__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Integer literals within the signed 64-bit range become <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a> values.
+Other numbers, including decimal and exponent forms, become finite <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>
+values with ordinary floating-point rounding and underflow.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">json</code> is null or the name normalizer returns null.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.jsonexception">JsonException</a></dt>
+    <dd><p>The JSON is malformed or exceeds the default maximum depth of 64.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p>The root is not an object, or member names collide under the selected naming and case rules.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.overflowexception">OverflowException</a></dt>
+    <dd><p>A number overflows <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a>.</p>
+</dd>
+  </dl>
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Pug_JsonModel_JsonData_" data-uid="Pug.JsonModel.JsonData*"></a>
+
+  <h3 id="Pug_JsonModel_JsonData" data-uid="Pug.JsonModel.JsonData">
+  JsonData
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/JsonModel.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the read-only dynamic JSON object using this model's member names and case rule.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public dynamic JsonData { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><span class="xref">dynamic</span></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>This model is default-initialized.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

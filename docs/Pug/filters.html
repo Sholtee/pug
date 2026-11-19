@@ -71,7 +71,8 @@
 
 <p><code>RenderOptions.Filters</code> defaults to an empty registry. Use <code>WithFilter</code> to
 register one filter or <code>WithFilters</code> to register several. Both create a copy with
-its own case-insensitive registry. You can reuse that options record across renders.</p>
+its own registry. Filter names use ordinal case-sensitive matching by default.
+You can reuse that options record across renders.</p>
 <pre><code class="lang-csharp">RenderOptions options = RenderOptions.Default.WithFilter
 (
     &quot;markdown&quot;,
@@ -86,12 +87,19 @@ including a dictionary, or individual pairs through its <code>params</code> para
         new KeyValuePair&lt;string, AsyncFilterDelegate&gt;(&quot;markdown&quot;, RenderMarkdownAsync),
         new KeyValuePair&lt;string, AsyncFilterDelegate&gt;(&quot;highlight&quot;, HighlightAsync)
     );
-options = options.WithFilter(&quot;MARKDOWN&quot;, CustomMarkdownAsync);
+options = options.WithFilter(&quot;markdown&quot;, CustomMarkdownAsync);
 </code></pre>
-<p>Both helpers replace existing filters with the same case-insensitive name. Supplied entries
-are applied in enumeration order, so the last value wins.</p>
-<p>Assigning a dictionary directly to <code>Filters</code> preserves its comparer. Rendering
-observes changes made through a mutable dictionary after assignment.</p>
+<p>Use <code>WithFilterNameComparer(StringComparer.OrdinalIgnoreCase)</code> to let a template
+invoke the same filter as either <code>:markdown</code> or <code>:Markdown</code>.</p>
+<pre><code class="lang-csharp">RenderOptions options = RenderOptions.Default
+    .WithFilterNameComparer(StringComparer.OrdinalIgnoreCase)
+    .WithFilter(&quot;markdown&quot;, RenderMarkdownAsync);
+</code></pre>
+<p><code>WithFilterNameComparer</code> also works on an existing registry. It copies the
+entries using the new comparer. When names compare equal, the copy keeps the
+first spelling and the last implementation in enumeration order.
+Subsequent <code>WithFilter</code> and <code>WithFilters</code> calls use the
+same comparer and apply supplied entries in order.</p>
 <p>PUG filters run during rendering. Pug interpolations containing C# expressions
 and named arguments are evaluated before invocation; a valueless argument
 becomes Boolean <code>true</code>. Repeated argument names are allowed, including in

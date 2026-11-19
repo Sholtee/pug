@@ -687,6 +687,111 @@ references:
   commentId: Overload:Pug.FilterRequest.Empty
   fullName: Pug.FilterRequest.Empty
   nameWithType: FilterRequest.Empty
+- uid: Pug.JsonModel
+  name: JsonModel
+  href: api/Pug.JsonModel.html
+  commentId: T:Pug.JsonModel
+  fullName: Pug.JsonModel
+  nameWithType: JsonModel
+- uid: Pug.JsonModel.#ctor(System.IO.Stream,Pug.JsonModelOptions)
+  name: JsonModel(Stream, JsonModelOptions?)
+  href: api/Pug.JsonModel.html#Pug_JsonModel__ctor_System_IO_Stream_Pug_JsonModelOptions_
+  commentId: M:Pug.JsonModel.#ctor(System.IO.Stream,Pug.JsonModelOptions)
+  name.vb: New(Stream, JsonModelOptions)
+  fullName: Pug.JsonModel.JsonModel(System.IO.Stream, Pug.JsonModelOptions?)
+  fullName.vb: Pug.JsonModel.New(System.IO.Stream, Pug.JsonModelOptions)
+  nameWithType: JsonModel.JsonModel(Stream, JsonModelOptions?)
+  nameWithType.vb: JsonModel.New(Stream, JsonModelOptions)
+- uid: Pug.JsonModel.#ctor(System.String,Pug.JsonModelOptions)
+  name: JsonModel(string, JsonModelOptions?)
+  href: api/Pug.JsonModel.html#Pug_JsonModel__ctor_System_String_Pug_JsonModelOptions_
+  commentId: M:Pug.JsonModel.#ctor(System.String,Pug.JsonModelOptions)
+  name.vb: New(String, JsonModelOptions)
+  fullName: Pug.JsonModel.JsonModel(string, Pug.JsonModelOptions?)
+  fullName.vb: Pug.JsonModel.New(String, Pug.JsonModelOptions)
+  nameWithType: JsonModel.JsonModel(string, JsonModelOptions?)
+  nameWithType.vb: JsonModel.New(String, JsonModelOptions)
+- uid: Pug.JsonModel.#ctor*
+  name: JsonModel
+  href: api/Pug.JsonModel.html#Pug_JsonModel__ctor_
+  commentId: Overload:Pug.JsonModel.#ctor
+  name.vb: New
+  fullName: Pug.JsonModel.JsonModel
+  fullName.vb: Pug.JsonModel.New
+  nameWithType: JsonModel.JsonModel
+  nameWithType.vb: JsonModel.New
+- uid: Pug.JsonModel.JsonData
+  name: JsonData
+  href: api/Pug.JsonModel.html#Pug_JsonModel_JsonData
+  commentId: P:Pug.JsonModel.JsonData
+  fullName: Pug.JsonModel.JsonData
+  nameWithType: JsonModel.JsonData
+- uid: Pug.JsonModel.JsonData*
+  name: JsonData
+  href: api/Pug.JsonModel.html#Pug_JsonModel_JsonData_
+  commentId: Overload:Pug.JsonModel.JsonData
+  fullName: Pug.JsonModel.JsonData
+  nameWithType: JsonModel.JsonData
+- uid: Pug.JsonModelOptions
+  name: JsonModelOptions
+  href: api/Pug.JsonModelOptions.html
+  commentId: T:Pug.JsonModelOptions
+  fullName: Pug.JsonModelOptions
+  nameWithType: JsonModelOptions
+- uid: Pug.JsonModelOptions.#ctor
+  name: JsonModelOptions()
+  href: api/Pug.JsonModelOptions.html#Pug_JsonModelOptions__ctor
+  commentId: M:Pug.JsonModelOptions.#ctor
+  name.vb: New()
+  fullName: Pug.JsonModelOptions.JsonModelOptions()
+  fullName.vb: Pug.JsonModelOptions.New()
+  nameWithType: JsonModelOptions.JsonModelOptions()
+  nameWithType.vb: JsonModelOptions.New()
+- uid: Pug.JsonModelOptions.#ctor*
+  name: JsonModelOptions
+  href: api/Pug.JsonModelOptions.html#Pug_JsonModelOptions__ctor_
+  commentId: Overload:Pug.JsonModelOptions.#ctor
+  name.vb: New
+  fullName: Pug.JsonModelOptions.JsonModelOptions
+  fullName.vb: Pug.JsonModelOptions.New
+  nameWithType: JsonModelOptions.JsonModelOptions
+  nameWithType.vb: JsonModelOptions.New
+- uid: Pug.JsonModelOptions.Default
+  name: Default
+  href: api/Pug.JsonModelOptions.html#Pug_JsonModelOptions_Default
+  commentId: P:Pug.JsonModelOptions.Default
+  fullName: Pug.JsonModelOptions.Default
+  nameWithType: JsonModelOptions.Default
+- uid: Pug.JsonModelOptions.Default*
+  name: Default
+  href: api/Pug.JsonModelOptions.html#Pug_JsonModelOptions_Default_
+  commentId: Overload:Pug.JsonModelOptions.Default
+  fullName: Pug.JsonModelOptions.Default
+  nameWithType: JsonModelOptions.Default
+- uid: Pug.JsonModelOptions.IgnoreCase
+  name: IgnoreCase
+  href: api/Pug.JsonModelOptions.html#Pug_JsonModelOptions_IgnoreCase
+  commentId: P:Pug.JsonModelOptions.IgnoreCase
+  fullName: Pug.JsonModelOptions.IgnoreCase
+  nameWithType: JsonModelOptions.IgnoreCase
+- uid: Pug.JsonModelOptions.IgnoreCase*
+  name: IgnoreCase
+  href: api/Pug.JsonModelOptions.html#Pug_JsonModelOptions_IgnoreCase_
+  commentId: Overload:Pug.JsonModelOptions.IgnoreCase
+  fullName: Pug.JsonModelOptions.IgnoreCase
+  nameWithType: JsonModelOptions.IgnoreCase
+- uid: Pug.JsonModelOptions.NameNormalizer
+  name: NameNormalizer
+  href: api/Pug.JsonModelOptions.html#Pug_JsonModelOptions_NameNormalizer
+  commentId: P:Pug.JsonModelOptions.NameNormalizer
+  fullName: Pug.JsonModelOptions.NameNormalizer
+  nameWithType: JsonModelOptions.NameNormalizer
+- uid: Pug.JsonModelOptions.NameNormalizer*
+  name: NameNormalizer
+  href: api/Pug.JsonModelOptions.html#Pug_JsonModelOptions_NameNormalizer_
+  commentId: Overload:Pug.JsonModelOptions.NameNormalizer
+  fullName: Pug.JsonModelOptions.NameNormalizer
+  nameWithType: JsonModelOptions.NameNormalizer
 - uid: Pug.PugTemplateAttribute
   name: PugTemplateAttribute
   href: api/Pug.PugTemplateAttribute.html
@@ -837,6 +942,18 @@ references:
   commentId: Overload:Pug.RenderOptionsExtensions.WithFilter
   fullName: Pug.RenderOptionsExtensions.WithFilter
   nameWithType: RenderOptionsExtensions.WithFilter
+- uid: Pug.RenderOptionsExtensions.WithFilterNameComparer(Pug.RenderOptions,System.StringComparer)
+  name: WithFilterNameComparer(RenderOptions, StringComparer)
+  href: api/Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilterNameComparer_Pug_RenderOptions_System_StringComparer_
+  commentId: M:Pug.RenderOptionsExtensions.WithFilterNameComparer(Pug.RenderOptions,System.StringComparer)
+  fullName: Pug.RenderOptionsExtensions.WithFilterNameComparer(Pug.RenderOptions, System.StringComparer)
+  nameWithType: RenderOptionsExtensions.WithFilterNameComparer(RenderOptions, StringComparer)
+- uid: Pug.RenderOptionsExtensions.WithFilterNameComparer*
+  name: WithFilterNameComparer
+  href: api/Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilterNameComparer_
+  commentId: Overload:Pug.RenderOptionsExtensions.WithFilterNameComparer
+  fullName: Pug.RenderOptionsExtensions.WithFilterNameComparer
+  nameWithType: RenderOptionsExtensions.WithFilterNameComparer
 - uid: Pug.RenderOptionsExtensions.WithFilters(Pug.RenderOptions,System.Collections.Generic.IReadOnlyCollection{System.Collections.Generic.KeyValuePair{System.String,Pug.AsyncFilterDelegate}})
   name: WithFilters(RenderOptions, params IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>>)
   href: api/Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilters_Pug_RenderOptions_System_Collections_Generic_IReadOnlyCollection_System_Collections_Generic_KeyValuePair_System_String_Pug_AsyncFilterDelegate___

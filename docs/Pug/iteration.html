@@ -81,10 +81,14 @@ sequences:</p>
 <pre><code class="lang-pug">each (Product product, int index) in Products
   article(data-index=index)= product.Name
 </code></pre>
-<p>For dictionaries, the second declaration receives the key and the first
-receives the value:</p>
+<p>For dictionaries and sequences of matching <code>KeyValuePair&lt;TKey, TValue&gt;</code> values,
+the second declaration receives the key and the first receives the value:</p>
 <pre><code class="lang-pug">each (Product product, string sku) in ProductsBySku
   article(data-sku=sku)= product.Name
+</code></pre>
+<p>JSON objects support <code>dynamic</code> values and normalized <code>string</code> keys:</p>
+<pre><code class="lang-pug">each (dynamic Value, string Key) in JsonData.child
+  p #{Key}:#{Value}
 </code></pre>
 <p>The optional <code>else</code> body renders when the source contains no values:</p>
 <pre><code class="lang-pug">each (Product product) in Products

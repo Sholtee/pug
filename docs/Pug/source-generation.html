@@ -163,7 +163,9 @@ await emails::Pug.Templates.Welcome(output, options);
 </code></pre>
 <h2 id="build-and-runtime-characteristics">Build and runtime characteristics</h2>
 <p>Source-generated templates require no runtime compilation and support trimming
-and Native AOT.</p>
+and Native AOT when the model and template expressions are compatible.
+<a href="data-and-csharp.html#json-models-and-dynamic-properties"><code>JsonModel</code> and <code>dynamic</code> expressions</a>
+are not compatible with Native AOT; use statically typed models instead.</p>
 <p>Source generation requires C# 8.0 or later. If your templates use newer C#
 features, configure your project to use the corresponding language version.
 Embedded C# in templates, includes, and layouts uses your project's C# parse

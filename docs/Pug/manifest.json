@@ -229,6 +229,34 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "../../../OBJ/Documentation/Metadata/Pug/api/Pug.JsonModel.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Pug.JsonModel.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.JsonModel",
+      "Summary": "<p sourcefile=\"../../../OBJ/Documentation/Metadata/Pug/api/Pug.JsonModel.yml\" sourcestartlinenumber=\"1\">Supplies a read-only JSON object as a reusable template model.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../OBJ/Documentation/Metadata/Pug/api/Pug.JsonModelOptions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Pug.JsonModelOptions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.JsonModelOptions",
+      "Summary": "<p sourcefile=\"../../../OBJ/Documentation/Metadata/Pug/api/Pug.JsonModelOptions.yml\" sourcestartlinenumber=\"1\">Controls how a <xref href=\"Pug.JsonModel\" data-throw-if-not-resolved=\"false\"></xref> names its members and matches case throughout the JSON tree.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "../../../OBJ/Documentation/Metadata/Pug/api/Pug.PugTemplateAttribute.yml",
       "output": {
         ".html": {

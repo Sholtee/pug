@@ -169,7 +169,7 @@ Class RenderOptionsExtensions  <a class="header-action link-secondary" title="Vi
     <dt><code>options</code> <a class="xref" href="Pug.RenderOptions.html">RenderOptions</a></dt>
     <dd></dd>
     <dt><code>filterName</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The case-insensitive name used to invoke the filter from a template.</p>
+    <dd><p>The name used to invoke the filter from a template.</p>
 </dd>
     <dt><code>filterDelegate</code> <a class="xref" href="Pug.AsyncFilterDelegate.html">AsyncFilterDelegate</a></dt>
     <dd><p>The filter implementation.</p>
@@ -193,7 +193,7 @@ Class RenderOptionsExtensions  <a class="header-action link-secondary" title="Vi
 
 
   <h4 class="section" id="Pug_RenderOptionsExtensions_WithFilter_Pug_RenderOptions_System_String_Pug_AsyncFilterDelegate__remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>The supplied filter replaces any existing registration with the same ordinal case-insensitive name.
+  <div class="markdown level1 remarks"><p>The supplied filter replaces any existing registration with an equal name under the rules of <a class="xref" href="Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilters_Pug_RenderOptions_System_Collections_Generic_IReadOnlyCollection_System_Collections_Generic_KeyValuePair_System_String_Pug_AsyncFilterDelegate___">WithFilters(RenderOptions, params IReadOnlyCollection&lt;KeyValuePair&lt;string, AsyncFilterDelegate&gt;&gt;)</a>.
 The new registry is independent of the source dictionary.</p>
 </div>
 
@@ -201,6 +201,63 @@ The new registry is independent of the source dictionary.</p>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
     <dd><p><code class="paramref">filterName</code> or <code class="paramref">filterDelegate</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p>The existing registry contains a null filter name or implementation.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Pug_RenderOptionsExtensions_WithFilterNameComparer_" data-uid="Pug.RenderOptionsExtensions.WithFilterNameComparer*"></a>
+
+  <h3 id="Pug_RenderOptionsExtensions_WithFilterNameComparer_Pug_RenderOptions_System_StringComparer_" data-uid="Pug.RenderOptionsExtensions.WithFilterNameComparer(Pug.RenderOptions,System.StringComparer)">
+  WithFilterNameComparer(RenderOptions, StringComparer)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderOptions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Copies the current filter registry using the specified name comparer for lookup and subsequent registrations.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static RenderOptions WithFilterNameComparer(this RenderOptions options, StringComparer comparer)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>options</code> <a class="xref" href="Pug.RenderOptions.html">RenderOptions</a></dt>
+    <dd></dd>
+    <dt><code>comparer</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.stringcomparer">StringComparer</a></dt>
+    <dd><p>The comparer for filter names. Use <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.stringcomparer.ordinalignorecase">OrdinalIgnoreCase</a> to ignore case.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Pug.RenderOptions.html">RenderOptions</a></dt>
+    <dd><p>A copy of the rendering options with an independent filter registry.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+  <h4 class="section" id="Pug_RenderOptionsExtensions_WithFilterNameComparer_Pug_RenderOptions_System_StringComparer__examples">Examples</h4>
+  <pre><code class="lang-csharp">RenderOptions options = RenderOptions.Default.WithFilterNameComparer(StringComparer.OrdinalIgnoreCase)
+    .WithFilter("markdown", RenderMarkdownAsync);</code></pre>
+
+
+  <h4 class="section" id="Pug_RenderOptionsExtensions_WithFilterNameComparer_Pug_RenderOptions_System_StringComparer__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>When names compare equal, the copy keeps the first spelling and the last implementation in enumeration order.</p>
+</div>
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">comparer</code> is null.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
     <dd><p>The existing registry contains a null filter name or implementation.</p>
@@ -229,7 +286,7 @@ The new registry is independent of the source dictionary.</p>
     <dt><code>options</code> <a class="xref" href="Pug.RenderOptions.html">RenderOptions</a></dt>
     <dd></dd>
     <dt><code>filters</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1">IReadOnlyCollection</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.keyvaluepair-2">KeyValuePair</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="Pug.AsyncFilterDelegate.html">AsyncFilterDelegate</a>&gt;&gt;</dt>
-    <dd><p>The case-insensitive filter names and their implementations.</p>
+    <dd><p>The filter names and their implementations.</p>
 </dd>
   </dl>
 
@@ -252,14 +309,15 @@ The new registry is independent of the source dictionary.</p>
         new KeyValuePair&lt;string, AsyncFilterDelegate&gt;("markdown", RenderMarkdownAsync),
         new KeyValuePair&lt;string, AsyncFilterDelegate&gt;("highlight", HighlightAsync)
     );
-options = options.WithFilter("MARKDOWN", CustomMarkdownAsync);</code></pre>
+options = options.WithFilter("markdown", CustomMarkdownAsync);</code></pre>
 
 
   <h4 class="section" id="Pug_RenderOptionsExtensions_WithFilters_Pug_RenderOptions_System_Collections_Generic_IReadOnlyCollection_System_Collections_Generic_KeyValuePair_System_String_Pug_AsyncFilterDelegate____remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>The supplied sequence is enumerated once during this call. The new registry uses ordinal
-case-insensitive names and is independent of both the source registry and the supplied sequence.
+  <div class="markdown level1 remarks"><p>The supplied sequence is enumerated once during this call. The new registry is independent of the source registry and the supplied sequence.
+The copy retains the comparer of a helper-created registry or an assigned <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2">Dictionary&lt;TKey, TValue&gt;</a>.
+Other registries use <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.stringcomparer.ordinal">Ordinal</a>. Use <a class="xref" href="Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilterNameComparer_Pug_RenderOptions_System_StringComparer_">WithFilterNameComparer(RenderOptions, StringComparer)</a> to select a comparer explicitly.
 Existing entries are copied first, then supplied entries are applied in enumeration order.
-For repeated case-insensitive names, the last entry wins, including when copying the existing registry.
+For equal names, the copy keeps the first spelling and the last implementation, including when copying the existing registry.
 An empty sequence still creates an independent copy of the registry.</p>
 </div>
 

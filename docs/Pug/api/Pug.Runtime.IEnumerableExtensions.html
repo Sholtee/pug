@@ -160,7 +160,7 @@ the supported public API.</p>
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Private/Runtime/IEnumerableExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Enumerates the source values, omitting dictionary keys.</p>
+  <div class="markdown level1 summary"><p>Enumerates the source values, omitting dictionary and <span class="xref">Pug.Runtime.JsonObject</span> keys.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -177,9 +177,7 @@ the supported public API.</p>
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;TValue&gt;</dt>
-    <dd><p>The dictionary values when the source implements <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.idictionary">IDictionary</a>; otherwise, the source
-values.</p>
-</dd>
+    <dd></dd>
   </dl>
 
   <h4 class="section">Type Parameters</h4>
@@ -194,6 +192,10 @@ values.</p>
 
 
 
+  <h4 class="section" id="Pug_Runtime_IEnumerableExtensions_Each__1_System_Collections_IEnumerable__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>JSON scalar wrappers use their dynamic conversion rules for <code class="typeparamref">TValue</code>.
+Other values retain ordinary CLR casts. JSON conversion failures propagate unchanged.</p>
+</div>
 
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
@@ -228,8 +230,9 @@ values.</p>
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.keyvaluepair-2">KeyValuePair</a>&lt;TKey, TValue&gt;&gt;</dt>
-    <dd><p>The dictionary entries when the source is a dictionary; otherwise, the sequence values paired with
-their zero-based <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a> indexes.</p>
+    <dd><p>Matching typed key/value pairs, dictionary entries, or <span class="xref">Pug.Runtime.JsonObject</span> members with
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a> keys; otherwise, sequence values paired with their zero-based
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a> indexes.</p>
 </dd>
   </dl>
 
@@ -248,6 +251,10 @@ their zero-based <a class="xref" href="https://learn.microsoft.com/dotnet/api/sy
 
 
 
+  <h4 class="section" id="Pug_Runtime_IEnumerableExtensions_Each__2_System_Collections_IEnumerable__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>JSON scalar wrappers use their dynamic conversion rules for the requested types.
+Other values retain ordinary CLR casts. JSON conversion failures propagate unchanged.</p>
+</div>
 
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
@@ -255,7 +262,8 @@ their zero-based <a class="xref" href="https://learn.microsoft.com/dotnet/api/sy
     <dd><p>A dictionary key, dictionary value, or sequence value cannot be cast to the requested type.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a></dt>
-    <dd><p>The source is not a dictionary and <code class="typeparamref">TKey</code> is not <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>.</p>
+    <dd><p>The source has no supported keyed representation for <code class="typeparamref">TKey</code>,
+and <code class="typeparamref">TKey</code> is not <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>.</p>
 </dd>
   </dl>
 

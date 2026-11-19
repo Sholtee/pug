@@ -236,9 +236,9 @@ model objects, and filters are safe for concurrent use.</p>
 <p>Every successful compilation loads a new assembly, even for the same template name. PUG
 does not cache compiled renderers, reload templates automatically, or unload
 compiled assemblies.</p>
-<p>Runtime compilation requires dynamic code generation and is not compatible
-with Native AOT. Use <a href="source-generation.html">source-generated templates</a> when
-dynamic code generation is unavailable.</p>
+<p>Runtime compilation requires dynamic code generation and access to model and
+assembly metadata. It is not compatible with Native AOT or trimming. Use
+<a href="source-generation.html">source-generated templates</a> instead.</p>
 <p>Compiler diagnostics from embedded C# expressions and unbuffered statements
 are mapped back to their original Pug locations. See
 <a href="diagnostics.html">diagnostics</a> for the result and diagnostic model.</p>
