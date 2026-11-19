@@ -4,6 +4,22 @@ Pug.JsonModel.JsonModel() -> void
 Pug.JsonModel.JsonModel(string! json) -> void
 Pug.JsonModel.JsonModel(System.IO.Stream! json) -> void
 Pug.JsonModel.JsonData.get -> dynamic!
+Pug.JsonModel.JsonModel(string! json, Pug.JsonModelOptions! options) -> void
+Pug.JsonModel.JsonModel(System.IO.Stream! json, Pug.JsonModelOptions! options) -> void
+Pug.JsonModelOptions
+Pug.JsonModelOptions.JsonModelOptions() -> void
+Pug.JsonModelOptions.<Clone>$() -> Pug.JsonModelOptions!
+Pug.JsonModelOptions.Equals(Pug.JsonModelOptions? other) -> bool
+Pug.JsonModelOptions.IgnoreCase.get -> bool
+Pug.JsonModelOptions.IgnoreCase.init -> void
+Pug.JsonModelOptions.NameNormalizer.get -> System.Func<string!, string!>!
+Pug.JsonModelOptions.NameNormalizer.init -> void
+override Pug.JsonModelOptions.Equals(object? obj) -> bool
+override Pug.JsonModelOptions.GetHashCode() -> int
+override Pug.JsonModelOptions.ToString() -> string!
+static Pug.JsonModelOptions.Default.get -> Pug.JsonModelOptions!
+static Pug.JsonModelOptions.operator !=(Pug.JsonModelOptions? left, Pug.JsonModelOptions? right) -> bool
+static Pug.JsonModelOptions.operator ==(Pug.JsonModelOptions? left, Pug.JsonModelOptions? right) -> bool
 const Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix = "__pug_" -> string!
 override Pug.CodeGenerationOptions.Equals(object? obj) -> bool
 override Pug.CodeGenerationOptions.GetHashCode() -> int

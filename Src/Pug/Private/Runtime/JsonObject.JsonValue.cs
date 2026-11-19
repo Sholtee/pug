@@ -17,6 +17,7 @@ namespace Pug.Runtime
         /// Keeps a scalar's original value while adding target-aware dynamic conversions.
         /// </summary>
         /// <param name="value">A non-null JSON scalar stored as a string, bool, long, or double.</param>
+        /// <param name="ignoreCase">Whether enum conversion ignores case in string values.</param>
         /// <remarks>
         /// JSON null is represented directly as null and never reaches this wrapper. Conversions use
         /// <see cref="TryConvert"/>, while other supported dynamic operations use the original CLR value
@@ -33,7 +34,7 @@ namespace Pug.Runtime
         /// bool disabled = !data.enabled;                // BindUnaryOperation: bool negation returns false.
         /// </code>
         /// </example>
-        private sealed class JsonValue(object value) : DynamicObject, IFormattable
+        private sealed class JsonValue(object value, bool ignoreCase) : DynamicObject, IFormattable
         {
             #region Private
             /// <summary>
@@ -210,7 +211,7 @@ namespace Pug.Runtime
             /// </returns>
             /// <remarks>
             /// Nullable targets use their underlying type. Already compatible values are returned unchanged,
-            /// strings targeting enums use case-insensitive <see cref="Enum.Parse(Type, string, bool)"/>, and other
+            /// strings targeting enums use the model's case rule with <see cref="Enum.Parse(Type, string, bool)"/>, and other
             /// supported scalar targets use <see cref="Convert.ChangeType(object, Type, IFormatProvider)"/>
             /// with invariant culture. Numeric values are not converted to enums, and other incompatible
             /// object targets are declined. Invalid enum names, malformed scalar text, incompatible scalar
@@ -237,7 +238,7 @@ namespace Pug.Runtime
                 {
                     if (target.IsEnum && Value is string name)
                     {
-                        result = Enum.Parse(target, name, ignoreCase: true);
+                        result = Enum.Parse(target, name, ignoreCase);
                         return true;
                     }
 
