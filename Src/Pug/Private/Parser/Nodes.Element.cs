@@ -17,12 +17,12 @@ namespace Pug.Parser
     /// <summary>
     /// Base type for an item in an element attribute list.
     /// </summary>
-    internal closed record ElementAttributeItem(SourceSpan Source);
+    internal abstract record ElementAttributeItem(SourceSpan Source, CSharpSyntax<ExpressionSyntax>? Expression, bool MustEscape);
 
     /// <summary>
     /// Represents one explicit or shorthand element attribute.
     /// </summary>
-    internal sealed record ElementAttribute(SourceSpan Source, string Name, CSharpSyntax<ExpressionSyntax>? Expression, bool MustEscape) : ElementAttributeItem(Source)
+    internal sealed record ElementAttribute(SourceSpan Source, string Name, CSharpSyntax<ExpressionSyntax>? Expression, bool MustEscape) : ElementAttributeItem(Source, Expression, MustEscape)
     {
         private static CSharpSyntax<ExpressionSyntax> CreateStaticValue(string value) => new
         (
@@ -83,7 +83,7 @@ namespace Pug.Parser
     /// <summary>
     /// Represents an expression that expands an object into element attributes.
     /// </summary>
-    internal sealed record ElementAttributeSpread(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Expression, bool MustEscape) : ElementAttributeItem(Source)
+    internal sealed record ElementAttributeSpread(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Expression, bool MustEscape) : ElementAttributeItem(Source, Expression, MustEscape)
     {
         /// <summary>
         /// Parses an attribute-spread token.

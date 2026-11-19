@@ -68,8 +68,9 @@ Includes, inheritance operations, and namespace directives are handled during
 composition. They do not become parser nodes; collected namespace imports enter
 the `Document` separately from its body.
 
-Element attributes form a closed set of named attributes and attribute spreads.
-Both retain their source locations, and lowering must handle every form.
+Named attributes and attribute spreads carry their source locations and escaping
+flags into lowering. Spreads always carry an expression. Named attributes can omit
+the expression, as in `input(disabled)`.
 
 ## Bodies and text
 

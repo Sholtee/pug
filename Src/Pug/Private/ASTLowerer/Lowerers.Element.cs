@@ -13,7 +13,6 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.ASTLowerer
 {
     using CodeAnalysis;
-    using Lexer;
     using Parser;
     using Runtime;
 
@@ -60,26 +59,20 @@ namespace Pug.ASTLowerer
                 {
                     arguments.Clear();
 
-                    (string? attributeName, CSharpSyntax<ExpressionSyntax>? expression, bool mustEscape) = attribute switch
-                    {
-                        ElementAttribute item => (item.Name, item.Expression, item.MustEscape),
-                        ElementAttributeSpread spread => (null, spread.Expression, spread.MustEscape)
-                    };
-
-                    if (attributeName is not null)
+                    if (attribute is ElementAttribute named)
                         arguments.Add
                         (
-                            CreateLiteral(context, attributeName)
+                            CreateLiteral(context, named.Name)
                         );
 
-                    if (expression is not null)
+                    if (attribute.Expression is { } expression)
                     {
                         arguments.Add
                         (
                             context.SetSourceMapping(expression)
                         );
 
-                        if (!mustEscape)
+                        if (!attribute.MustEscape)
                             arguments.Add
                             (
                                 CreateLiteral(context, false)

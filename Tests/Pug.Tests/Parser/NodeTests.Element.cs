@@ -103,12 +103,12 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(((ElementAttributeSpread) node.Attributes[0]).Expression.ToFullString(), Is.EqualTo("base"));
-                    Assert.That(((ElementAttributeSpread) node.Attributes[0]).MustEscape, Is.True);
+                    Assert.That(((ElementAttributeSpread) node.Attributes[0]).Expression?.ToFullString(), Is.EqualTo("base"));
+                    Assert.That(node.Attributes[0].MustEscape, Is.True);
                     Assert.That(((ElementAttribute) node.Attributes[1]).Name, Is.EqualTo("attr"));
-                    Assert.That(((ElementAttribute) node.Attributes[1]).Expression!.ToFullString(), Is.EqualTo("@value"));
-                    Assert.That(((ElementAttributeSpread) node.Attributes[2]).Expression.ToFullString(), Is.EqualTo("overrides"));
-                    Assert.That(((ElementAttributeSpread) node.Attributes[2]).MustEscape, Is.False);
+                    Assert.That(node.Attributes[1].Expression?.ToFullString(), Is.EqualTo("@value"));
+                    Assert.That(((ElementAttributeSpread) node.Attributes[2]).Expression?.ToFullString(), Is.EqualTo("overrides"));
+                    Assert.That(node.Attributes[2].MustEscape, Is.False);
                 }
             );
         }
@@ -141,7 +141,7 @@ namespace Pug.Parser.Tests
 
             Assert.That(node.Attributes, Has.Count.EqualTo(2));
             Assert.That(((ElementAttribute) node.Attributes[0]).Expression!.ToFullString(), Is.EqualTo("(Type)"));
-            Assert.That(((ElementAttributeSpread) node.Attributes[1]).Expression.ToFullString(), Is.EqualTo("overrides"));
+            Assert.That(((ElementAttributeSpread) node.Attributes[1]).Expression?.ToFullString(), Is.EqualTo("overrides"));
         }
 
         [TestCase(".card", "class", "card")]
