@@ -1,9 +1,9 @@
 # Runtime Design
 
 The runtime layer implements the writing and execution helpers called by generated
-render methods. Runtime-compiled and source-generated templates use the same
-helpers. These implementation types have public accessibility so generated code
-in other assemblies can call them.
+render methods, alongside read-only JSON model data. Runtime-compiled and
+source-generated templates use the same helpers. Helpers called by generated
+code have public accessibility so renderers in other assemblies can call them.
 
 See [ASTLowerer/Design.md](../ASTLowerer/Design.md) for generation of those calls,
 [GeneratedCode.md](../ASTLowerer/GeneratedCode.md) for examples, and the
@@ -70,20 +70,31 @@ applied while writing, after values have been evaluated and resolved.
 
 ## Filters, iteration, and mixin blocks
 
-- **Filters.** Filter callbacks come from the render options' registry and receive
-  a request containing the complete filter content, named arguments in source
+- **Filters.** The render options' registry determines how template filter names
+  match callbacks. Each callback receives the complete filter content, named arguments in source
   order, and the render's cancellation token. Repeated names are preserved
   so each filter controls its duplicate-handling policy. Callbacks may be
   asynchronous, and their results are written without escaping. A missing filter throws
   `KeyNotFoundException`. Filtered includes arrive as literal content already
   captured during compilation; the helper performs no source-file reads.
 - **Iteration.** Helpers expose dictionary values or key/value pairs and sequence
-  values or index/value pairs. Sequence indexes are zero-based integers, and
+  values or index/value pairs. Matching typed key/value sequences also supply
+  their own keys. Sequence indexes are zero-based integers, and
   requested types must be compatible with the source. Enumeration is lazy; the
   render implementation owns the loop body and optional empty-source branch.
 - **Mixin blocks.** A mixin can check whether caller content is present and await
   its rendering. Invoking a block requires supplied caller content; an absent
   block is meaningful and must be checked before invocation.
+
+## JSON model ownership
+
+`JsonModel` builds a read-only graph from a string or UTF-8 stream and releases
+the parsing document before construction returns. The caller retains ownership
+of the stream. Model copies and concurrent renders can share the graph.
+
+The model applies its naming function once per property and its case rule at
+every nesting level. Templates access the graph through a dynamic property.
+Typed iteration uses the same scalar conversions as dynamic access.
 
 ## Failures and ownership
 

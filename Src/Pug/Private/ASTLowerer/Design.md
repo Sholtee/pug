@@ -74,7 +74,8 @@ corresponding lowering behavior before they can participate in the shared pipeli
 ## Runtime and source-generation inputs
 
 Both compilation paths describe the model type and its public readable properties
-through `LoweringRequest`. Runtime compilation supplies a `DependencyCollector` for
+through `LoweringRequest`, preserving explicitly dynamic property types in both
+paths without depending on JSON-specific model types. Runtime compilation supplies a `DependencyCollector` for
 metadata references. Source generation passes no collector because Roslyn owns
 the consuming compilation's references. Independent runtime compilations use
 separate collectors; documents targeting one compilation may deliberately share one.
