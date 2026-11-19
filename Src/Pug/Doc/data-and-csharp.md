@@ -93,6 +93,27 @@ When writing templates:
   template `each` loops. Objects and arrays are read-only.
 - JSON null is `null`; accessing a missing property throws `RuntimeBinderException`.
 
+Enumerate an object's members as `KeyValuePair<string, dynamic?>` values:
+
+```csharp
+JsonModel model = new("{\"first-name\":\"Ada\",\"count\":42}");
+foreach (KeyValuePair<string, dynamic?> member in model.JsonData)
+    Console.WriteLine($"{member.Key}: {member.Value}");
+```
+
+Keys use the adapted names, such as `first_name`. Values retain their dynamic
+conversions, and JSON null members are included. Nested objects support the same
+enumeration. For LINQ, cast the object to
+`IEnumerable<KeyValuePair<string, dynamic?>>` first. Enumeration order is not
+guaranteed.
+
+In templates, bind each value and its normalized name directly:
+
+```pug
+each (dynamic Value, string Key) in JsonData
+  p #{Key}:#{Value}
+```
+
 Use typed locals, explicit casts, or typed `each` loops to convert JSON values:
 
 ```csharp
