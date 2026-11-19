@@ -36,8 +36,10 @@ namespace Pug.ASTLowerer
                 sourceName = context.SetSourceMapping(node.Name),
                 name = node.Name.Syntax.Kind() is SyntaxKind.StringLiteralExpression ? sourceName : InvocationExpression
                 (
-                    ParenthesizedExpression(sourceName)
-                        .AccessMember(nameof(object.ToString))
+                    ParenthesizedExpression(sourceName).AccessMember
+                    (
+                        nameof(object.ToString)
+                    )
                 );
 
             output.Add
