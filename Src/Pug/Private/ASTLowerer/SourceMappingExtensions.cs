@@ -90,6 +90,9 @@ namespace Pug.ASTLowerer
                         .Add(LineFeed)
                 );
 
+            // In a #line directive, a quote ends the filename and a line break ends the directive.
+            // Percent-encode those characters and '%' itself so a name containing the text "%22"
+            // stays distinct from one containing a quote.
             static string EscapeDirectivePath(string path)
             {
                 StringBuilder? escaped = null;
