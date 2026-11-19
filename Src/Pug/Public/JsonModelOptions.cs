@@ -13,17 +13,17 @@ namespace Pug
     /// Controls how a <see cref="JsonModel"/> names its members and matches case throughout the JSON tree.
     /// </summary>
     /// <example><code>
-    /// JsonModelOptions options = JsonModelOptions.Default with { IgnoreCase = false };
-    /// JsonModel model = new("""{"Day":"Monday"}""", options);
-    /// DayOfWeek day = model.JsonData.Day;
+    /// JsonModelOptions options = JsonModelOptions.Default with { IgnoreCase = true };
+    /// JsonModel model = new("""{"Day":"monday"}""", options);
+    /// DayOfWeek day = model.JsonData.day;
     /// </code></example>
     public sealed record JsonModelOptions
     {
         /// <summary>
         /// Gets or initializes whether member lookup and conversion of JSON strings to enum names ignore case.
         /// </summary>
-        /// <remarks>Defaults to <see langword="true"/>. Member names use ordinal comparison.</remarks>
-        public bool IgnoreCase { get; init; } = true;
+        /// <remarks>Defaults to <see langword="false"/>. Member names use ordinal comparison.</remarks>
+        public bool IgnoreCase { get; init; }
 
         /// <summary>
         /// Gets or initializes the function that maps each JSON property name to its stored member name.
@@ -45,7 +45,7 @@ namespace Pug
         } = JsonObject.NormalizeName;
 
         /// <summary>
-        /// Gets the shared defaults for case-insensitive matching and C# member names.
+        /// Gets the shared defaults for case-sensitive matching and C# member names.
         /// </summary>
         public static JsonModelOptions Default { get; } = new();
     }

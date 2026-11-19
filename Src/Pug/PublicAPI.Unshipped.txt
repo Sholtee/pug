@@ -1,11 +1,9 @@
 #nullable enable
 Pug.JsonModel
 Pug.JsonModel.JsonModel() -> void
-Pug.JsonModel.JsonModel(string! json) -> void
-Pug.JsonModel.JsonModel(System.IO.Stream! json) -> void
 Pug.JsonModel.JsonData.get -> dynamic!
-Pug.JsonModel.JsonModel(string! json, Pug.JsonModelOptions! options) -> void
-Pug.JsonModel.JsonModel(System.IO.Stream! json, Pug.JsonModelOptions! options) -> void
+Pug.JsonModel.JsonModel(string! json, Pug.JsonModelOptions? options = null) -> void
+Pug.JsonModel.JsonModel(System.IO.Stream! json, Pug.JsonModelOptions? options = null) -> void
 Pug.JsonModelOptions
 Pug.JsonModelOptions.JsonModelOptions() -> void
 Pug.JsonModelOptions.<Clone>$() -> Pug.JsonModelOptions!
@@ -88,6 +86,7 @@ Pug.RenderOptions.Equals(Pug.RenderOptions? other) -> bool
 Pug.RenderOptionsExtensions
 Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!)
 Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!).WithFilter(string! filterName, Pug.AsyncFilterDelegate! filterDelegate) -> Pug.RenderOptions!
+Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!).WithFilterNameComparer(System.StringComparer! comparer) -> Pug.RenderOptions!
 Pug.Diagnostic
 Pug.Diagnostic.<Clone>$() -> Pug.Diagnostic!
 Pug.Diagnostic.Code.get -> string!
@@ -153,6 +152,7 @@ static Pug.RenderOptions.Default.get -> Pug.RenderOptions!
 static Pug.RenderOptions.operator !=(Pug.RenderOptions? left, Pug.RenderOptions? right) -> bool
 static Pug.RenderOptions.operator ==(Pug.RenderOptions? left, Pug.RenderOptions? right) -> bool
 static Pug.RenderOptionsExtensions.WithFilter(this Pug.RenderOptions! options, string! filterName, Pug.AsyncFilterDelegate! filterDelegate) -> Pug.RenderOptions!
+static Pug.RenderOptionsExtensions.WithFilterNameComparer(this Pug.RenderOptions! options, System.StringComparer! comparer) -> Pug.RenderOptions!
 static Pug.Diagnostic.operator !=(Pug.Diagnostic? left, Pug.Diagnostic? right) -> bool
 static Pug.Diagnostic.operator ==(Pug.Diagnostic? left, Pug.Diagnostic? right) -> bool
 static Pug.RenderOptionsExtensions.WithFilters(this Pug.RenderOptions! options, params System.Collections.Generic.IReadOnlyCollection<System.Collections.Generic.KeyValuePair<string!, Pug.AsyncFilterDelegate!>>! filters) -> Pug.RenderOptions!
