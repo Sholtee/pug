@@ -7,6 +7,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 
 namespace Pug.Runtime
 {
@@ -30,8 +31,9 @@ namespace Pug.Runtime
             /// <typeparam name="TKey">The type of each key.</typeparam>
             /// <typeparam name="TValue">The type of each value.</typeparam>
             /// <returns>
-            /// Matching typed key/value pairs or dictionary entries; otherwise, the sequence values paired with
-            /// their zero-based <see cref="int"/> indexes.
+            /// Matching typed key/value pairs, dictionary entries, or <see cref="JsonObject"/> members with
+            /// <see cref="string"/> keys; otherwise, sequence values paired with their zero-based
+            /// <see cref="int"/> indexes.
             /// </returns>
             /// <remarks>
             /// JSON scalar wrappers use their dynamic conversion rules for the requested types.
@@ -41,7 +43,7 @@ namespace Pug.Runtime
             /// A dictionary key, dictionary value, or sequence value cannot be cast to the requested type.
             /// </exception>
             /// <exception cref="NotSupportedException">
-            /// The source is neither a dictionary nor a sequence of matching typed key/value pairs,
+            /// The source has no supported keyed representation for <typeparamref name="TKey"/>,
             /// and <typeparamref name="TKey"/> is not <see cref="int"/>.
             /// </exception>
             public IEnumerable<KeyValuePair<TKey, TValue>> Each<TKey, TValue>()
@@ -66,6 +68,17 @@ namespace Pug.Runtime
                         break;
                     }
 
+                    case JsonObject jsonObject when typeof(TKey) == typeof(string):
+                    {
+                        foreach (KeyValuePair<string, object?> member in jsonObject)
+                            yield return new KeyValuePair<TKey, TValue>
+                            (
+                                (TKey) (object) member.Key,
+                                JsonObject.Cast<TValue>(member.Value)
+                            );
+                        break;
+                    }
+
                     case IEnumerable when typeof(TKey) == typeof(int):
                     {
                         int i = 0;
@@ -84,13 +97,9 @@ namespace Pug.Runtime
             }
 
             /// <summary>
-            /// Enumerates the source values, omitting dictionary keys.
+            /// Enumerates the source values, omitting dictionary and <see cref="JsonObject"/> keys.
             /// </summary>
             /// <typeparam name="TValue">The type of each value.</typeparam>
-            /// <returns>
-            /// The dictionary values when the source implements <see cref="IDictionary"/>; otherwise, the source
-            /// values.
-            /// </returns>
             /// <remarks>
             /// JSON scalar wrappers use their dynamic conversion rules for <typeparamref name="TValue"/>.
             /// Other values retain ordinary CLR casts. JSON conversion failures propagate unchanged.
@@ -100,8 +109,16 @@ namespace Pug.Runtime
             /// </exception>
             public IEnumerable<TValue> Each<TValue>()
             {
-                if (enumerable is IDictionary dict)
-                    enumerable = dict.Values;
+                switch (enumerable)
+                {
+                    case IDictionary dict:
+                        enumerable = dict.Values;
+                        break;
+
+                    case JsonObject jsonObject:
+                        enumerable = jsonObject.Select(static member => member.Value);
+                        break;
+                }
 
                 // A static cast from object bypasses a JSON wrapper's dynamic conversion hook.
                 // Keep ordinary CLR casting for other models, while JSON uses the requested type.

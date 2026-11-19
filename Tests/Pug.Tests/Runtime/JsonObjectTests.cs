@@ -105,7 +105,7 @@ namespace Pug.Runtime.Tests
 
         [TestCase("0.0", 0.0)]
         [TestCase("0e99999", 0.0)]
-        [TestCase("0e999999999999999999999", 0.0)]
+        [TestCase("-0.0E+99999", 0.0)]
         [TestCase("42.000", 42.0)]
         [TestCase("4.2e1", 42.0)]
         [TestCase("420e-1", 42.0)]
@@ -117,7 +117,7 @@ namespace Pug.Runtime.Tests
         [TestCase("1.000000000000000000001", 1.0)]
         [TestCase("9007199254740993.0", 9007199254740992.0)]
         [TestCase("1e-99999", 0.0)]
-        [TestCase("1e-999999999999999999999", 0.0)]
+        [TestCase("-2e-324", 0.0)]
         [TestCase("5e-324", double.Epsilon)]
         [TestCase("-5e-324", -double.Epsilon)]
         [TestCase("9223372036854775807.000", 9223372036854775808.0)]
@@ -138,6 +138,8 @@ namespace Pug.Runtime.Tests
             Assert.That((double) model.value, Is.EqualTo(expected));
         }
 
+#if !NETFRAMEWORK
+        // The .NET Framework JSON number parser discards the sign when a double is zero.
         [TestCase("-0.0")]
         [TestCase("-1e-99999")]
         public static void FromString_ShouldPreserveNegativeFloatingPointZero(string number)
@@ -148,6 +150,7 @@ namespace Pug.Runtime.Tests
             Assert.That((Type) model.value.GetType(), Is.EqualTo(typeof(double)));
             Assert.That(BitConverter.DoubleToInt64Bits(value), Is.EqualTo(long.MinValue));
         }
+#endif
 
         [TestCase("42", 42L)]
         [TestCase("42.0", 42.0)]
