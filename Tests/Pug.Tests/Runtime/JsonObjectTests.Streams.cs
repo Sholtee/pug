@@ -35,7 +35,7 @@ namespace Pug.Runtime.Tests
 
             dynamic model = JsonObject.FromStream(stream);
 
-            Assert.That((string) model.groups[0].FIRST_NAME, Is.EqualTo("Áda 名"));
+            Assert.That((string) model.Groups[0].first_name, Is.EqualTo("Áda 名"));
             Assert.That(stream.Position, Is.EqualTo(stream.Length));
         }
 
@@ -80,7 +80,7 @@ namespace Pug.Runtime.Tests
         [TestCase("[]", typeof(ArgumentException))]
         [TestCase("null", typeof(ArgumentException))]
         [TestCase("42", typeof(ArgumentException))]
-        [TestCase("{\"items\":[{\"first-name\":1,\"FIRST_NAME\":2}]}", typeof(ArgumentException))]
+        [TestCase("{\"items\":[{\"first-name\":1,\"first_name\":2}]}", typeof(ArgumentException))]
         [TestCase("{\"value\":1e400}", typeof(OverflowException))]
         public static void FromStream_ShouldLeaveInputOpenAfterFailure(string json, Type exceptionType)
         {

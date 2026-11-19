@@ -16,7 +16,7 @@ namespace Pug.Compilation.Tests
         public static async Task Compile_ShouldPreserveDynamicPropertiesOnOtherModels()
         {
             Mock<IDynamicTemplateData> model = new(MockBehavior.Strict);
-            JsonModel data = new("{\"name\":\"Ada\"}");
+            JsonModel data = new("""{"name":"Ada","NAME":"Grace"}""");
             model.SetupGet(static value => value.Data).Returns((object) data.JsonData);
             model.SetupGet(static value => value.StaticData).Returns("unused");
             model.SetupGet(static value => value.Items).Returns([]);
@@ -26,7 +26,7 @@ namespace Pug.Compilation.Tests
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
             string html = await result.RenderDelegate!.RenderStringAsync(model.Object, RenderOptions.Default).ConfigureAwait(false);
 
-            Assert.That(html, Is.EqualTo("<p>Ada</p><p>Ada</p>"));
+            Assert.That(html, Is.EqualTo("<p>Ada</p><p>Grace</p>"));
             model.VerifyGet(static value => value.Data, Times.Once);
             model.VerifyGet(static value => value.StaticData, Times.Once);
             model.VerifyGet(static value => value.Items, Times.Once);

@@ -42,13 +42,14 @@ namespace Pug.Tests
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
             string first = await result.RenderDelegate!.RenderStringAsync
             (
-                new JsonModel("{\"Customer\":{\"First-Name\":\"Ada & <Pug>\"}}"),
+                new JsonModel("{\"customer\":{\"first-name\":\"Ada & <Pug>\"}}"),
                 RenderOptions.Default
             )
             .ConfigureAwait(false);
+            JsonModelOptions options = new() { IgnoreCase = true };
             string second = await result.RenderDelegate!.RenderStringAsync
             (
-                new JsonModel("{\"CUSTOMER\":{\"FIRST_NAME\":\"Grace\"}}"),
+                new JsonModel("{\"CUSTOMER\":{\"FIRST_NAME\":\"Grace\"}}", options),
                 RenderOptions.Default
             )
             .ConfigureAwait(false);

@@ -148,20 +148,30 @@ namespace Pug.Tests
             Assert.That(actual, Is.EqualTo(expected));
         }
 
-        [Test]
-        public static async Task CompileText_ShouldLookUpFiltersInAssignedRegistry()
+        [TestCase(false, "firstsecond")]
+        [TestCase(true, "secondsecond")]
+        public static async Task CompileText_ShouldLookUpFiltersInAssignedRegistry(bool ignoreCase, string expected)
         {
             AsyncRenderDelegate<EmptyModel> template = s_compiler
                 .CompileText<EmptyModel>(":markdown\n:MARKDOWN")
                 .RenderDelegate!;
-            Dictionary<string, AsyncFilterDelegate> filters = new(StringComparer.Ordinal);
-            RenderOptions options = new() { Filters = filters };
+
+            Dictionary<string, AsyncFilterDelegate> filters = new
+            (
+                ignoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal
+            );
+
+            RenderOptions options = new()
+            {
+                Filters = filters
+            };
+
             filters["markdown"] = static _ => new ValueTask<string>("first");
             filters["MARKDOWN"] = static _ => new ValueTask<string>("second");
 
             string actual = await template.RenderStringAsync(EmptyModel.Instance, options).ConfigureAwait(false);
 
-            Assert.That(actual, Is.EqualTo("firstsecond"));
+            Assert.That(actual, Is.EqualTo(expected));
         }
     }
 }

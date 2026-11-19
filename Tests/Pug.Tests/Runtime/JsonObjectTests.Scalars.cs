@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Dynamic;
 using System.Globalization;
+using System.IO;
 
 using Microsoft.CSharp.RuntimeBinder;
 using Moq;
@@ -45,12 +46,8 @@ namespace Pug.Runtime.Tests
                 yield return new TestCaseData("-2.5", -2);
                 yield return new TestCaseData("\"2026-11-16\"", new DateTime(2026, 11, 16));
                 yield return new TestCaseData("\"Monday\"", DayOfWeek.Monday);
-                yield return new TestCaseData("\"monday\"", DayOfWeek.Monday);
-                yield return new TestCaseData("\"MONDAY\"", DayOfWeek.Monday);
-                yield return new TestCaseData("\"mOnDaY\"", DayOfWeek.Monday);
                 yield return new TestCaseData("\"1\"", DayOfWeek.Monday);
                 yield return new TestCaseData("\"Read, Write\"", System.IO.FileAccess.ReadWrite);
-                yield return new TestCaseData("\"rEaD, wRiTe\"", System.IO.FileAccess.ReadWrite);
             }
         }
 
@@ -165,6 +162,40 @@ namespace Pug.Runtime.Tests
 
             Assert.Throws<RuntimeBinderException>(() => _ = (DayOfWeek) model.value);
             Assert.Throws<RuntimeBinderException>(() => _ = (DayOfWeek?) model.value);
+        }
+
+        // Both models reach the same conversion site after construction.
+        [TestCase("monday", DayOfWeek.Monday)]
+        [TestCase("MONDAY", DayOfWeek.Monday)]
+        [TestCase("mOnDaY", DayOfWeek.Monday)]
+        [TestCase("rEaD, wRiTe", FileAccess.ReadWrite)]
+        public static void ScalarConversion_ShouldUseOwningModelsEnumCaseRule<T>(string name, T expected) where T : struct, Enum
+        {
+            string json = $$"""{"values":["{{name}}"]}""";
+
+            JsonObject
+                exact = JsonObject.FromString(json),
+                insensitive = JsonObject.FromString(json, JsonModelOptions.Default with { IgnoreCase = true });
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(ReadValue(insensitive), Is.EqualTo(expected));
+                    Assert.That(ReadNullableValue(insensitive), Is.EqualTo(expected));
+                    Assert.Throws<RuntimeBinderException>
+                    (
+                        () => ReadValue(exact)
+                    );
+                    Assert.Throws<RuntimeBinderException>
+                    (
+                        () => ReadNullableValue(exact)
+                    );
+                }
+            );
+
+            static T ReadValue(dynamic data) => data.values[0];
+            static T? ReadNullableValue(dynamic data) => data.values[0];
         }
 
         [Test]

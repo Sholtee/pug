@@ -25,6 +25,25 @@ namespace Pug.Tests
             Assert.That(exception!.ParamName, Is.EqualTo("json"));
         }
 
+        [Test]
+        public static void Constructor_ShouldUseDefaultOptionsForNull()
+        {
+            JsonModel model = new("""{"first-name":"Ada","FIRST-NAME":"Grace"}""", null);
+
+            Assert.That((string) model.JsonData.first_name, Is.EqualTo("Ada"));
+        }
+
+        [Test]
+        public static void Constructor_ShouldRejectNullNormalizedName()
+        {
+            JsonModelOptions options = new() { NameNormalizer = static _ => null! };
+
+            Assert.Throws<ArgumentNullException>
+            (
+                () => _ = new JsonModel("""{"value":null}""", options)
+            );
+        }
+
         [TestCase("[]")]
         [TestCase("null")]
         [TestCase("true")]
@@ -54,6 +73,19 @@ namespace Pug.Tests
             Assert.That(exception!.ParamName, Is.EqualTo("json"));
         }
 
+        [Test]
+        public static void StreamConstructor_ShouldUseDefaultOptionsForNull()
+        {
+            using MemoryStream stream = new
+            (
+                Encoding.UTF8.GetBytes("""{"first-name":"Ada","FIRST-NAME":"Grace"}""")
+            );
+
+            JsonModel model = new(stream, null);
+
+            Assert.That((string) model.JsonData.first_name, Is.EqualTo("Ada"));
+        }
+
         [TestCase("[]")]
         [TestCase("null")]
         [TestCase("true")]
@@ -69,6 +101,33 @@ namespace Pug.Tests
             ArgumentException? exception = Assert.Throws<ArgumentException>(() => new JsonModel(stream));
 
             Assert.That(exception!.ParamName, Is.EqualTo("json"));
+        }
+
+        [Test]
+        public static void JsonData_ShouldApplyReusableOptionsToBothInputs()
+        {
+            const string c_json = """{"xRows":[{"xId":1,"xID":2}]}""";
+            JsonModelOptions options = new() { IgnoreCase = false, NameNormalizer = static name => name.Substring(1) };
+            using MemoryStream stream = new
+            (
+                Encoding.UTF8.GetBytes(c_json)
+            );
+            JsonModel
+                fromText = new(c_json, options),
+                fromStream = new(stream, options);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That((int) fromText.JsonData.Rows[0].Id, Is.EqualTo(1));
+                    Assert.That((int) fromStream.JsonData.Rows[0].ID, Is.EqualTo(2));
+                    Assert.Throws<RuntimeBinderException>
+                    (
+                        () => _ = fromStream.JsonData.Rows[0].id
+                    );
+                }
+            );
         }
 
         [Test]

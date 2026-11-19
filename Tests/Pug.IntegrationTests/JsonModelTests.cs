@@ -25,13 +25,13 @@ namespace Pug.IntegrationTests
     [TestFixture]
     internal static class JsonModelTests
     {
-        private static JsonModel ReadJsonModel(string fileName)
+        private static JsonModel ReadJsonModel(string fileName, JsonModelOptions? options = null)
         {
             using Stream json = File.OpenRead
             (
                 Path.Combine(TestContext.CurrentContext.TestDirectory, "JsonFiles", fileName)
             );
-            return new JsonModel(json);
+            return new JsonModel(json, options);
         }
 
         private sealed class DynamicPageData(dynamic data) : IDynamicPageData
@@ -64,7 +64,14 @@ namespace Pug.IntegrationTests
         [Test]
         public static async Task GeneratedTemplate_ShouldConsumePackagedJsonModel()
         {
-            JsonModel model = ReadJsonModel("Page.json");
+            JsonModel model = ReadJsonModel
+            (
+                "Page.json",
+                JsonModelOptions.Default with
+                {
+                    IgnoreCase = true
+                }
+            );
 
             string html = await Templates.Json.RenderStringAsync(model, RenderOptions.Default)
                 .ConfigureAwait(false);
@@ -76,11 +83,21 @@ namespace Pug.IntegrationTests
         public static async Task GeneratedTemplate_ShouldConsumePackagedStreamModel()
         {
             JsonModel model;
-            using (FileStream stream = File.OpenRead
+            using
             (
-                Path.Combine(TestContext.CurrentContext.TestDirectory, "JsonFiles", "Stream.json")
-            ))
-                model = new JsonModel(stream);
+                FileStream stream = File.OpenRead
+                (
+                    Path.Combine(TestContext.CurrentContext.TestDirectory, "JsonFiles", "Stream.json")
+                )
+            )
+                model = new JsonModel
+                (
+                    stream,
+                    JsonModelOptions.Default with
+                    {
+                        IgnoreCase = true
+                    }
+                );
 
             string html = await Templates.Json.RenderStringAsync(model, RenderOptions.Default)
                 .ConfigureAwait(false);

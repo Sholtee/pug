@@ -81,8 +81,8 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(html, Is.EqualTo(expected));
         }
 
-        [TestCase("p= JsonData.CUSTOMER.first_name", "<p>Ada &amp; &lt;Pug&gt;</p>")]
-        [TestCase("each (dynamic item) in JsonData.items\n  p= item.NAME", "<p>Grace</p>")]
+        [TestCase("p= JsonData.customer.first_name", "<p>Ada &amp; &lt;Pug&gt;</p>")]
+        [TestCase("each (dynamic item) in JsonData.items\n  p= item.name", "<p>Grace</p>")]
         [TestCase("p= JsonData.@class + JsonData.number", "<p>Order 42</p>")]
         public static async Task GeneratedTemplate_ShouldRenderJsonModel(string template, string expected)
         {
@@ -99,14 +99,14 @@ namespace Pug.SourceGeneration.Tests
         {
             AsyncRenderDelegate<IDynamicTemplateData> render = CreateDynamicRenderer<IDynamicTemplateData>("p= Data.name\np= Data.NAME");
             Mock<IDynamicTemplateData> model = new(MockBehavior.Strict);
-            JsonModel data = new("{\"name\":\"Ada\"}");
+            JsonModel data = new("""{"name":"Ada","NAME":"Grace"}""");
             model.SetupGet(static value => value.Data).Returns((object) data.JsonData);
             model.SetupGet(static value => value.StaticData).Returns("unused");
             model.SetupGet(static value => value.Items).Returns([]);
 
             string html = await render.RenderStringAsync(model.Object, RenderOptions.Default).ConfigureAwait(false);
 
-            Assert.That(html, Is.EqualTo("<p>Ada</p><p>Ada</p>"));
+            Assert.That(html, Is.EqualTo("<p>Ada</p><p>Grace</p>"));
             model.VerifyGet(static value => value.Data, Times.Once);
             model.VerifyGet(static value => value.StaticData, Times.Once);
             model.VerifyGet(static value => value.Items, Times.Once);

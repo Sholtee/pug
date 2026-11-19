@@ -10,6 +10,7 @@ using System.Linq;
 using System.Text.Json;
 
 using Microsoft.CSharp.RuntimeBinder;
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Runtime.Tests
@@ -37,7 +38,7 @@ namespace Pug.Runtime.Tests
         [TestCase("first name")]
         [TestCase("first.name")]
         [TestCase("first/name")]
-        [TestCase("FIRST_NAME")]
+        [TestCase("first_name")]
         public static void FromString_ShouldNormalizeInvalidIdentifierCharacters(string name)
         {
             dynamic model = JsonObject.FromString("{\"" + name + "\":42}");
@@ -55,7 +56,7 @@ namespace Pug.Runtime.Tests
                 Assert.That((long) model._, Is.EqualTo(1));
                 Assert.That((long) model._123, Is.EqualTo(2));
                 Assert.That((long) model.@class, Is.EqualTo(3));
-                Assert.That((long) model.ÉCLAIR, Is.EqualTo(4));
+                Assert.That((long) model.éclair, Is.EqualTo(4));
                 Assert.That((long) model.名, Is.EqualTo(5));
                 Assert.That((long) model.__, Is.EqualTo(6));
             });
@@ -64,7 +65,8 @@ namespace Pug.Runtime.Tests
         [Test]
         public static void FromString_ShouldNormalizeObjectsInsideNestedArrays()
         {
-            dynamic model = JsonObject.FromString("{\"GROUPS\":[[{\"Customer-Name\":{\"FIRST-name\":\"Ada\"}}]]}");
+            JsonModelOptions options = new() { IgnoreCase = true };
+            dynamic model = JsonObject.FromString("{\"GROUPS\":[[{\"Customer-Name\":{\"FIRST-name\":\"Ada\"}}]]}", options);
 
             Assert.That((string) model.groups[0][0].customer_name.first_NAME, Is.EqualTo("Ada"));
         }
@@ -78,15 +80,65 @@ namespace Pug.Runtime.Tests
         }
 
         [TestCase("{\"name\":1,\"name\":2}")]
-        [TestCase("{\"name\":1,\"NAME\":2}")]
         [TestCase("{\"first-name\":1,\"first_name\":2}")]
         [TestCase("{\"\":1,\"_\":2}")]
         [TestCase("{\"123\":1,\"_123\":2}")]
         [TestCase("{\"a\\u200Cb\":1,\"ab\":2}")]
-        [TestCase("{\"child\":{\"name\":1,\"NAME\":2}}")]
-        [TestCase("{\"items\":[[{\"first-name\":1,\"FIRST_NAME\":2}]]}")]
+        [TestCase("{\"child\":{\"name\":1,\"name\":2}}")]
+        [TestCase("{\"items\":[[{\"first-name\":1,\"first_name\":2}]]}")]
         public static void FromString_ShouldRejectCollidingNamesAtEveryLevel(string json) =>
             Assert.Throws<ArgumentException>(() => JsonObject.FromString(json));
+
+        [Test]
+        public static void FromString_ShouldNormalizeOnlySourcePropertyNamesDuringConstruction()
+        {
+            Mock<Func<string, string>> normalizer = new(MockBehavior.Strict);
+            normalizer
+                .Setup(map => map("rows-in"))
+                .Returns("Rows");
+            normalizer
+                .Setup(map => map("item-in"))
+                .Returns("item-out!");
+
+            JsonModelOptions options = new() { NameNormalizer = normalizer.Object };
+            dynamic model = JsonObject.FromString("""{"rows-in":[{"item-in":"item-in"}]}""", options);
+
+            normalizer.Verify
+            (
+                map => map("rows-in"),
+                Times.Once
+            );
+            normalizer.Verify
+            (
+                map => map("item-in"),
+                Times.Once
+            );
+
+            IEnumerable<KeyValuePair<string, dynamic>> row = model.Rows[0];
+            KeyValuePair<string, dynamic> member = row.Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(member.Key, Is.EqualTo("item-out!"));
+                    Assert.That((string) member.Value, Is.EqualTo("item-in"));
+                }
+            );
+            normalizer.VerifyNoOtherCalls();
+        }
+
+        [TestCase(true, """{"xRows":[{"xID":1,"yid":2}]}""")]
+        [TestCase(false, """{"xRows":[{"xID":1,"yID":2}]}""")]
+        [SetCulture("tr-TR")]
+        public static void FromString_ShouldRejectCollisionsBetweenCustomNames(bool ignoreCase, string json)
+        {
+            JsonModelOptions options = new() { IgnoreCase = ignoreCase, NameNormalizer = static name => name.Substring(1) };
+
+            Assert.Throws<ArgumentException>
+            (
+                () => JsonObject.FromString(json, options)
+            );
+        }
 
         [TestCase("0", 0L)]
         [TestCase("-0", 0L)]
@@ -115,7 +167,10 @@ namespace Pug.Runtime.Tests
         [TestCase("-1.25e-2", -0.0125)]
         [TestCase("0.9999999999999999999999999", 1.0)]
         [TestCase("1.000000000000000000001", 1.0)]
+#if !NETCOREAPP3_1
+        // The .NET Core 3.1 JSON parser rounds this midpoint up to 9007199254740994.
         [TestCase("9007199254740993.0", 9007199254740992.0)]
+#endif
         [TestCase("1e-99999", 0.0)]
         [TestCase("-2e-324", 0.0)]
         [TestCase("5e-324", double.Epsilon)]
@@ -187,7 +242,7 @@ namespace Pug.Runtime.Tests
             dynamic model = JsonObject.FromString("{\"nothing\":null}");
 
             Assert.That((object?) model.nothing, Is.Null);
-            Assert.Throws<RuntimeBinderException>(() => _ = model.missing);
+            Assert.Throws<RuntimeBinderException>(() => _ = model.Nothing);
         }
 
         [Test]
@@ -214,15 +269,17 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
-        public static void FromString_ShouldEnumerateArraysInOrder()
+        public static void FromString_ShouldPreserveArrayShape()
         {
             dynamic model = JsonObject.FromString("{\"items\":[1,\"two\",false,null,[]]}");
             IReadOnlyList<object?> items = model.items;
 
             Assert.Multiple(() =>
             {
+                Assert.That((int) model.items.Length, Is.EqualTo(5));
                 Assert.That(items.Count, Is.EqualTo(5));
                 Assert.That(items.Take(4).Select(static value => value?.ToString()), Is.EqualTo(new string?[] { "1", "two", "False", null }));
+                Assert.That((int) model.items[4].Length, Is.Zero);
                 Assert.That((IEnumerable) items[4]!, Is.Empty);
             });
         }
