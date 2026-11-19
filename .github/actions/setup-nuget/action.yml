@@ -31,11 +31,9 @@ runs:
         DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
         POWERSHELL_TELEMETRY_OPTOUT: 'true'
       run: |
-        ./Scripts/Watch-Command.ps1 {
-          dotnet restore Pug.slnx --verbosity normal --disable-build-servers
-          if ($LASTEXITCODE -ne 0) { throw 'Failed to restore project dependencies' }
-          ./Scripts/Install-Tools.ps1
-        } -IdleSeconds 300
+        dotnet restore Pug.slnx --verbosity normal --disable-build-servers
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to restore project dependencies' }
+        ./Scripts/Install-Tools.ps1
 
     # Save before builds or tests can fail and prevent an end-of-job cache upload.
     - name: Save NuGet packages

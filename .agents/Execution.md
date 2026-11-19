@@ -16,20 +16,6 @@ $env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
 
 Fresh `DOTNET_CLI_HOME` directories can trigger SDK first-run initialization. The safeguards prevent automatic persistent `PATH` updates and development-certificate generation; they do not replace checking for other global side effects. `DOTNET_SKIP_FIRST_TIME_EXPERIENCE` is not a substitute for these safeguards.
 
-## Running Commands
-
-- Run builds, tests, benchmarks, formatting, and other potentially long-running commands through `Scripts/Watch-Command.ps1`.
-- Run quick, read-only inspections such as `Get-Content`, `git status`, and process checks directly.
-- The monitor stops a run after 90 seconds without output by default. Use normal or detailed output. Set `-IdleSeconds` for commands expected to go quiet for longer.
-- After each monitored run, check the reported child PIDs. Confirm ownership, terminate any remaining run-owned processes and descendants with `Kill($true)`, and verify exit before cleanup.
-
-The package integration example uses the same idle timeout as CI.
-
-```powershell
-.\Scripts\Watch-Command.ps1 { .\Scripts\Run-Tests.ps1 -Filter '<filter>' -Framework '<framework>' }
-.\Scripts\Watch-Command.ps1 { .\Scripts\Run-IntegrationTests.ps1 } -IdleSeconds 300
-```
-
 ## Telemetry
 
 - Before invoking `dotnet` or a repository runner, disable SDK and PowerShell telemetry in the launching process. Child processes inherit the settings; do not persist them in user or machine configuration.
@@ -42,7 +28,7 @@ $env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
 
 ## Build Checks
 
-- When a build is needed for the task, disable telemetry and run `.\Scripts\Watch-Command.ps1 { dotnet build '<solution-or-project>' --configuration Debug --verbosity normal --disable-build-servers -p:UseSharedCompilation=false }`.
+- When a build is needed for the task, disable telemetry and run `dotnet build '<solution-or-project>' --configuration Debug --verbosity normal --disable-build-servers -p:UseSharedCompilation=false`.
 - Replace `<solution-or-project>` with `Pug.slnx` or the relevant project path.
 - Use `--configuration Release` for a Release build. Each project builds its declared target frameworks; solution builds also follow the solution's configuration mappings.
 
@@ -60,5 +46,5 @@ $env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
 
 ## Formatting
 
-- After implementation and required review fixes, run `dotnet format Pug.slnx --include <changed C# files>` through the monitor after disabling telemetry.
+- After implementation and required review fixes, disable telemetry and run `dotnet format Pug.slnx --include <changed C# files>`.
 - Resolve project-loading or missing-reference failures before accepting formatting as complete; exit code zero alone is insufficient.
