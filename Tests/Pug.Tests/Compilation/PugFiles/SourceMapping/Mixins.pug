@@ -1,3 +1,5 @@
 mixin sample(object value = defaultMissing)
   p= value
 +sample(callMissing)
++sample(wrong: 1)
+mixin typed(MissingType item): p= item

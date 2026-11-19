@@ -11,6 +11,12 @@
       "Document": "Outputs.pug",
       "Line": 2,
       "Column": 10
+    },
+    {
+      "Code": "CS0030",
+      "Document": "Outputs.pug",
+      "Line": 3,
+      "Column": 4
     }
   ]
 }
