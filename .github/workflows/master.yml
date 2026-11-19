@@ -54,10 +54,7 @@ jobs:
 
       - name: Run unit tests
         shell: pwsh
-        run: |
-          ./Scripts/Watch-Command.ps1 {
-            ./Scripts/Run-Tests.ps1
-          } -IdleSeconds 300
+        run: ./Scripts/Run-Tests.ps1
 
       - name: Create badges directory
         shell: pwsh
@@ -134,10 +131,7 @@ jobs:
 
       - name: Run integration tests
         shell: pwsh
-        run: |
-          ./Scripts/Watch-Command.ps1 {
-            ./Scripts/Run-IntegrationTests.ps1
-          } -IdleSeconds 300
+        run: ./Scripts/Run-IntegrationTests.ps1
 
       - name: Upload integration test results
         if: ${{ !cancelled() }}

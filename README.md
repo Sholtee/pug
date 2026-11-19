@@ -22,7 +22,7 @@ pug/
 |-- Docker/                                Container configurations
 |   `-- Codex/                             Browser-accessible Codex desktop container
 |       `-- Image/                         Image build, startup, and diagnostic helpers
-|-- OBJ/                                   Build and documentation intermediates
+|-- OBJ/                                   Build and documentation intermediates and cached build tools
 |-- PACKAGES/                              Restored project packages
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
@@ -45,6 +45,7 @@ pug/
 |           `-- Compilation/               Runtime compilation API and diagnostic results
 `-- Tests/                                 Unit, integration, and performance test projects
     |-- Pug.IntegrationTests/              Console-run consumer tests against a freshly built NuGet package
+    |   |-- JsonFiles/                     JSON model inputs loaded by the integration tests
     |   `-- PugFiles/                      Templates compiled by the source generator during the build
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
     |   `-- PugFiles/                      Representative benchmark inputs
@@ -70,6 +71,7 @@ pug/
         |-- Polyfills/                     Internal language compatibility tests
         |-- Pug/                           End-to-end compilation and rendering tests
         |   `-- PugFiles/                  Pug inputs and expected HTML snapshots
+        |       `-- Dynamic/               Templates, JSON models, and HTML snapshots for dynamic rendering
         |-- Runtime/                       Runtime helper tests
         `-- SourceGeneration/              Source generator and template catalog emitter tests
             |-- CSharpFiles/               Expected generated C# snapshots
@@ -105,7 +107,7 @@ Run `./Scripts/Run-Tests.ps1` for unit tests with coverage. Run `./Scripts/Run-I
 
 For a focused unit run, use `./Scripts/Run-Tests.ps1 -Filter 'FullyQualifiedName~Pug.Parser.Tests.ParserTests' -Framework net10.0`. `-Filter` accepts a `dotnet test` filter expression; quote compound expressions containing `|` or `&`. Omit either option to run all tests or all configured frameworks, respectively. Coverage includes only the selected tests and frameworks.
 
-Console test output defaults to `-Verbosity normal`, which reports individual test results so monitored runs show progress. Use `quiet`, `minimal`, `normal`, or `detailed` to select console verbosity. JUnit results and coverage reports are produced at every verbosity level.
+Console test output defaults to `-Verbosity normal`, which reports individual test results. Use `quiet`, `minimal`, `normal`, or `detailed` to select console verbosity. JUnit results and coverage reports are produced at every verbosity level.
 
 Unit JUnit results are retained per project and framework under `Artifacts/Tests`, alongside coverage and `CoverageReport`. The report uses only the current invocation's unit coverage.
 

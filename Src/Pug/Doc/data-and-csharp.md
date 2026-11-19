@@ -19,9 +19,141 @@ Template expressions can use public readable instance properties of
 reads these properties once at the start of each render, so use inexpensive
 getters without side effects.
 
+For example, given this public model type:
+
+```csharp
+public sealed record PageData(string Title, string UserName);
+```
+
+A template compiled for `PageData` uses `Title` and `UserName` directly, without
+a `Model.` prefix:
+
+```pug
+h1= Title
+p Hello, #{UserName}!
+```
+
+Rendering with `new PageData("Welcome", "Ada")` and `RenderOptions.Default`
+produces:
+
+```html
+<h1>Welcome</h1><p>Hello, Ada!</p>
+```
+
+These names retain their declared C# types and casing: `UserName` is a `string`,
+and `userName` does not refer to that property.
+
 The name `cancellation` provides the current render's cancellation token, also
 inside mixins and caller blocks. Avoid shadowing it with your own declarations;
 ordinary C# scope rules apply. See [cancellation](rendering.md#cancellation).
+
+## JSON models and dynamic properties
+
+Use [JsonModel](xref:Pug.JsonModel) when a JSON object's schema is known only at
+render time. Compile once for `JsonModel`, then supply a new model for each payload:
+
+```csharp
+using Pug;
+using Pug.Compilation;
+
+TemplateCompiler compiler = new(CompilationOptions.Default);
+CompilationResult<JsonModel> result = compiler.CompileText<JsonModel>(
+    "p Hello, #{JsonData.Customer.Name}!\np Order #{JsonData.Order.Number}");
+JsonModel model = new("{\"Customer\":{\"Name\":\"Ada\"},\"Order\":{\"Number\":42}}");
+string html = await result.RenderDelegate!.RenderStringAsync(model, RenderOptions.Default);
+// <p>Hello, Ada!</p><p>Order 42</p>
+```
+
+Source-generated templates can declare `typeof(JsonModel)` in `PugTemplate`.
+Both compilation paths also support properties declared `dynamic` on your own
+model types; ordinary typed properties retain C# type checking.
+
+`JsonModel` and template expressions that use `dynamic` are not compatible with
+Native AOT because they rely on C# runtime dynamic binding, including JSON value
+conversions. This limitation also applies to source-generated templates. For
+Native AOT, use [source-generated templates](source-generation.md) with
+[statically typed models](#data-scope) and avoid `dynamic` expressions.
+
+For UTF-8 input, pass a readable stream:
+
+```csharp
+using Stream json = File.OpenRead("model.json");
+JsonModel model = new(json);
+```
+
+When writing templates:
+
+- JSON member names are case-sensitive by default at every nesting level.
+- The default normalizer adapts property names to C# identifiers. For example, `first-name` becomes `first_name`,
+  `123` becomes `_123`, and an empty name becomes `_`. Use `JsonData.@class` for a
+  property named `class`. Within each object, names must be unique after normalization
+  using the model's case rule.
+- Use `JsonData.items.Length` for an array's size, `JsonData.items[0]` for zero-based
+  indexing, and `each` to iterate. Objects and arrays are read-only.
+- JSON null is `null`; accessing a missing property throws `RuntimeBinderException`.
+
+Pass [JsonModelOptions](xref:Pug.JsonModelOptions) to either the string or stream
+constructor to customize a model. Omitting the options or passing `null` uses
+`JsonModelOptions.Default`. Set `IgnoreCase = true` to ignore case in member
+lookup and string-to-enum conversion. The following naming rule uses the default
+case-sensitive comparison, so `Day` and `day` are distinct members.
+
+```csharp
+JsonModelOptions options = new()
+{
+    NameNormalizer = name => name == "day-of-week" ? "Day" : JsonModelOptions.Default.NameNormalizer(name)
+};
+JsonModel model = new("""{"day-of-week":"Monday","day":1}""", options);
+DayOfWeek day = model.JsonData.Day;
+int number = model.JsonData.day;
+```
+
+The normalizer receives each JSON property name once during construction,
+including properties of objects inside arrays. Its return value becomes the
+member name for lookup and enumeration. Return a spelling you can use as a C#
+identifier when templates need dot access. String values such as `"Monday"`
+are passed directly to enum conversion.
+
+Enumerate an object's members as `KeyValuePair<string, dynamic?>` values:
+
+```csharp
+JsonModel model = new("{\"first-name\":\"Ada\",\"count\":42}");
+foreach (KeyValuePair<string, dynamic?> member in model.JsonData)
+    Console.WriteLine($"{member.Key}: {member.Value}");
+```
+
+Keys use the adapted names, such as `first_name`. Values retain their dynamic
+conversions, and JSON null members are included. Nested objects support the same
+enumeration. For LINQ, cast the object to
+`IEnumerable<KeyValuePair<string, dynamic?>>` first. Enumeration order is not
+guaranteed.
+
+In templates, bind each value and its normalized name directly:
+
+```pug
+each (dynamic Value, string Key) in JsonData
+  p #{Key}:#{Value}
+```
+
+Use typed locals, explicit casts, or typed `each` loops to convert JSON values:
+
+```csharp
+JsonModel model = new("{\"count\":42,\"date\":\"2026-11-16\",\"day\":\"Monday\"}");
+int count = model.JsonData.count;
+DateTime date = model.JsonData.date;
+DayOfWeek day = model.JsonData.day;
+object countForApi = (int)model.JsonData.count;
+```
+
+Number and date conversions use invariant culture. Enum names follow the model's
+`IgnoreCase` setting.
+Floating-point-to-integer conversions round rather than truncate. Unsupported
+conversions, invalid enum names, malformed scalar text, and values outside the
+target type's range fail with `RuntimeBinderException`. Fractional and exponent-form
+numbers, and integers outside the `long` range, have `double` precision, so large
+or precise values can lose accuracy.
+
+The input must have an object root. Nested arrays and null are allowed.
 
 ## C# expressions
 

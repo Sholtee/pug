@@ -29,7 +29,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task RenderAsync_ShouldRejectDefaultRequest()
         {
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<EmptyModel> render = s_compiler
                 .CompileText<EmptyModel>("p text")
                 .RenderDelegate!;
 
@@ -44,7 +44,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task RenderAsync_ShouldAcceptEmptyRequest()
         {
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<EmptyModel> render = s_compiler
                 .CompileText<EmptyModel>("p Discarded")
                 .RenderDelegate!;
 
@@ -57,7 +57,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task RenderAsync_ShouldUseCustomizedEmptyRequestOutput()
         {
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<EmptyModel> render = s_compiler
                 .CompileText<EmptyModel>("p Captured")
                 .RenderDelegate!;
             using MemoryStream output = new();
@@ -79,7 +79,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task RenderAsync_ShouldRejectMissingModelBeforeUsingOutput()
         {
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<EmptyModel> render = s_compiler
                 .CompileText<EmptyModel>("p text")
                 .RenderDelegate!;
             Mock<Stream> output = new(MockBehavior.Strict);
@@ -102,7 +102,7 @@ namespace Pug.Compilation.Tests
             model
                 .SetupGet(value => value.Work)
                 .Throws(expected);
-            AsyncRenderDelegate<IRenderCancellationModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<IRenderCancellationModel> render = s_compiler
                 .CompileText<IRenderCancellationModel>("p text")
                 .RenderDelegate!;
             Mock<Stream> output = new(MockBehavior.Strict);
@@ -128,7 +128,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task RenderAsync_ShouldObserveCancellationWhenCompletingEmptyTemplate()
         {
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<EmptyModel> render = s_compiler
                 .CompileText<EmptyModel>(string.Empty)
                 .RenderDelegate!;
             CancellationToken token = new(true);
@@ -172,7 +172,7 @@ namespace Pug.Compilation.Tests
             model
                 .SetupGet(value => value.Work)
                 .Returns(step.Object);
-            AsyncRenderDelegate<IRenderCancellationModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<IRenderCancellationModel> render = s_compiler
                 .CompileText<IRenderCancellationModel>(template)
                 .RenderDelegate!;
             using MemoryStream output = new();
@@ -216,7 +216,7 @@ namespace Pug.Compilation.Tests
             model
                 .SetupGet(value => value.Work)
                 .Returns(step.Object);
-            AsyncRenderDelegate<IRenderCancellationModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<IRenderCancellationModel> render = s_compiler
                 .CompileText<IRenderCancellationModel>("p buffered\n- Work();")
                 .RenderDelegate!;
             Mock<Stream> output = new();
@@ -272,7 +272,7 @@ namespace Pug.Compilation.Tests
                 .Throws(expected);
             RenderOptions options = new RenderOptions()
                 .WithFilter("fail", filter.Object);
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<EmptyModel> render = s_compiler
                 .CompileText<EmptyModel>("p buffered\n:fail")
                 .RenderDelegate!;
             using MemoryStream output = new();
@@ -315,7 +315,7 @@ namespace Pug.Compilation.Tests
                 .SetupSequence(stream => stream.Write(It.IsAny<byte[]>(), It.IsAny<int>(), It.IsAny<int>()))
                 .Throws(expected)
                 .Pass();
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<EmptyModel> render = s_compiler
                 .CompileText<EmptyModel>("section\n  - return;")
                 .RenderDelegate!;
             RenderOptions options = new();
@@ -353,7 +353,7 @@ namespace Pug.Compilation.Tests
         public static async Task RenderAsync_ShouldExposeInvocationTokenToTemplateCode(string template)
         {
             using CancellationTokenSource source = new();
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<EmptyModel> render = s_compiler
                 .CompileText<EmptyModel>(template)
                 .RenderDelegate!;
 
@@ -371,7 +371,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task RenderAsync_ShouldAllowMixinParameterToShadowCancellation()
         {
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+            AsyncRenderDelegate<EmptyModel> render = s_compiler
                 .CompileText<EmptyModel>("mixin panel(int cancellation)\n  p= cancellation\n+panel(7)")
                 .RenderDelegate!;
 

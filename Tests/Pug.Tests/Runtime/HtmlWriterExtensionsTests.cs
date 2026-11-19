@@ -28,6 +28,128 @@ namespace Pug.Runtime.Tests
             return Encoding.UTF8.GetString(output.ToArray());
         }
 
+        [TestCase("disabled", false, "<element disabled=\"disabled\" />")]
+        [TestCase("disabled", true, "<element disabled />")]
+        [TestCase("class", false, "<element class=\"class\" />")]
+        [TestCase("class", true, "<element class />")]
+        [TestCase("style", false, "<element style=\"style\" />")]
+        [TestCase("style", true, "<element style />")]
+        public static void WriteAttributes_ShouldUnwrapExplicitJsonBooleanAttributes(string name, bool terse, string expected)
+        {
+            dynamic model = JsonObject.FromString("{\"value\":true}");
+            object value = model.value;
+
+            string result = Render
+            (
+                htmlWriter => htmlWriter.WriteAttributes
+                (
+                    terse,
+                    new AttributeItem(name, value)
+                )
+            );
+
+            Assert.That(result, Is.EqualTo(expected));
+        }
+
+        [TestCase("disabled", false, "<element disabled=\"disabled\" />")]
+        [TestCase("disabled", true, "<element disabled />")]
+        [TestCase("class", false, "<element class=\"class\" />")]
+        [TestCase("class", true, "<element class />")]
+        [TestCase("style", false, "<element style=\"style\" />")]
+        [TestCase("style", true, "<element style />")]
+        public static void WriteAttributes_ShouldUnwrapSpreadJsonBooleanAttributes(string name, bool terse, string expected)
+        {
+            dynamic model = JsonObject.FromString("{\"value\":true}");
+            Dictionary<string, object> spread = new() { [name] = model.value };
+
+            string result = Render
+            (
+                htmlWriter => htmlWriter.WriteAttributes
+                (
+                    terse,
+                    new AttributeItem(spread)
+                )
+            );
+
+            Assert.That(result, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public static void WriteAttributes_ShouldOmitExplicitJsonAttributes([Values("false", "null")] string json, [Values("disabled", "class", "style")] string name)
+        {
+            dynamic model = JsonObject.FromString("{\"value\":" + json + "}");
+            object? value = model.value;
+
+            string result = Render
+            (
+                htmlWriter => htmlWriter.WriteAttributes
+                (
+                    new AttributeItem(name, value)
+                )
+            );
+
+            Assert.That(result, Is.EqualTo("<element />"));
+        }
+
+        [Test]
+        public static void WriteAttributes_ShouldOmitSpreadJsonAttributes([Values("false", "null")] string json, [Values("disabled", "class", "style")] string name)
+        {
+            dynamic model = JsonObject.FromString("{\"value\":" + json + "}");
+            Dictionary<string, object?> spread = new() { [name] = model.value };
+
+            string result = Render
+            (
+                htmlWriter => htmlWriter.WriteAttributes
+                (
+                    new AttributeItem(spread)
+                )
+            );
+
+            Assert.That(result, Is.EqualTo("<element />"));
+        }
+
+        [TestCase("class", "primary", "<element class=\"primary\" />")]
+        [TestCase("style", "display:block", "<element style=\"display:block\" />")]
+        public static void WriteAttributes_ShouldMergeExplicitJsonBooleansWithText(string name, string text, string expected)
+        {
+            dynamic model = JsonObject.FromString("{\"yes\":true,\"no\":false}");
+            object yes = model.yes, no = model.no;
+
+            string result = Render
+            (
+                htmlWriter => htmlWriter.WriteAttributes
+                (
+                    new AttributeItem(name, yes),
+                    new AttributeItem(name, text),
+                    new AttributeItem(name, no)
+                )
+            );
+
+            Assert.That(result, Is.EqualTo(expected));
+        }
+
+        [TestCase("class", "primary", "<element class=\"primary\" />")]
+        [TestCase("style", "display:block", "<element style=\"display:block\" />")]
+        public static void WriteAttributes_ShouldMergeSpreadJsonBooleansWithText(string name, string text, string expected)
+        {
+            dynamic model = JsonObject.FromString("{\"yes\":true,\"no\":false}");
+            Dictionary<string, object>
+                yes = new() { [name] = model.yes },
+                no = new() { [name] = model.no };
+
+            string result = Render
+            (
+                htmlWriter => htmlWriter.WriteAttributes
+                (
+                    new AttributeItem(yes),
+                    new AttributeItem(name, text),
+                    new AttributeItem(no)
+                )
+            );
+
+            Assert.That(result, Is.EqualTo(expected));
+        }
+
         [TestCase("{...props}")]
         [TestCase("disabled")]
         public static void WriteAttributes_ShouldWriteValuelessAttributes(string name)

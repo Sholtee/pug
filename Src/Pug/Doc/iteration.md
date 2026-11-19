@@ -20,12 +20,19 @@ each (Product product, int index) in Products
   article(data-index=index)= product.Name
 ```
 
-For dictionaries, the second declaration receives the key and the first
-receives the value:
+For dictionaries and sequences of matching `KeyValuePair<TKey, TValue>` values,
+the second declaration receives the key and the first receives the value:
 
 ```pug
 each (Product product, string sku) in ProductsBySku
   article(data-sku=sku)= product.Name
+```
+
+JSON objects support `dynamic` values and normalized `string` keys:
+
+```pug
+each (dynamic Value, string Key) in JsonData.child
+  p #{Key}:#{Value}
 ```
 
 The optional `else` body renders when the source contains no values:

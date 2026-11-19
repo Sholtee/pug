@@ -61,11 +61,9 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void GetDiagnostics_ShouldRejectNullStream()
         {
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
-
             Assert.Throws<ArgumentNullException>(() =>
             {
-                compiler.GetDiagnostics<EmptyModel>((Stream) null!);
+                s_compiler.GetDiagnostics<EmptyModel>((Stream) null!);
             });
         }
 
@@ -74,11 +72,10 @@ namespace Pug.Compilation.Tests
         public static void GetDiagnostics_ShouldRejectUnreadableStream()
         {
             Mock<Stream> source = new();
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
             Assert.Throws<ArgumentException>(() =>
             {
-                compiler.GetDiagnostics<EmptyModel>(source.Object);
+                s_compiler.GetDiagnostics<EmptyModel>(source.Object);
             });
         }
 
@@ -86,11 +83,9 @@ namespace Pug.Compilation.Tests
         [TestCase("", typeof(ArgumentException))]
         public static void GetDiagnosticsFile_ShouldRejectInvalidPath(string? path, Type exceptionType)
         {
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
-
             Assert.Throws(exceptionType, () =>
             {
-                compiler.GetDiagnosticsFile<EmptyModel>(path!);
+                s_compiler.GetDiagnosticsFile<EmptyModel>(path!);
             });
         }
 
@@ -100,9 +95,8 @@ namespace Pug.Compilation.Tests
         public static void GetDiagnostics_ShouldLeaveSourceOpenForInvalidTemplate()
         {
             using MemoryStream source = new(Encoding.UTF8.GetBytes("div#first#second"));
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
-            TemplateDiagnostics result = compiler.GetDiagnostics<EmptyModel>(source);
+            TemplateDiagnostics result = s_compiler.GetDiagnostics<EmptyModel>(source);
 
             Assert.Multiple(() =>
             {
@@ -198,11 +192,9 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void GetDiagnosticsText_ShouldRejectNullSource()
         {
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
-
             Assert.Throws<ArgumentNullException>(() =>
             {
-                compiler.GetDiagnosticsText<EmptyModel>(null!);
+                s_compiler.GetDiagnosticsText<EmptyModel>(null!);
             });
         }
 
@@ -252,14 +244,13 @@ namespace Pug.Compilation.Tests
             Mock<Stream> source = new() { CallBase = true };
             source.SetupGet(stream => stream.CanRead).Returns(true);
             source.Setup(stream => stream.Read(It.IsAny<byte[]>(), It.IsAny<int>(), It.IsAny<int>())).Throws(expected);
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
             IOException actual = Assert.Throws<IOException>(() =>
             {
                 if (diagnosticsOnly)
-                    compiler.GetDiagnostics<EmptyModel>(source.Object);
+                    s_compiler.GetDiagnostics<EmptyModel>(source.Object);
                 else
-                    compiler.Compile<EmptyModel>(source.Object);
+                    s_compiler.Compile<EmptyModel>(source.Object);
             })!;
 
             Assert.That(actual, Is.SameAs(expected));
@@ -289,7 +280,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task Compile_ShouldExposeRendererWhenWarningsAllowSuccess()
         {
-            CompilationResult<EmptyModel> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>("-\n  #pragma warning restore CS0219\n  int unused = 1;\np Text");
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>("-\n  #pragma warning restore CS0219\n  int unused = 1;\np Text");
 
             Assert.Multiple(() =>
             {
@@ -306,9 +297,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void TemplateChecking_ShouldReportInaccessibleModel([Values] bool diagnosticsOnly)
         {
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
-
-            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText<InaccessibleModel>("p Text") : compiler.CompileText<InaccessibleModel>("p Text");
+            TemplateDiagnostics result = diagnosticsOnly ? s_compiler.GetDiagnosticsText<InaccessibleModel>("p Text") : s_compiler.CompileText<InaccessibleModel>("p Text");
 
             Assert.Multiple(() =>
             {
@@ -358,7 +347,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void Compile_ShouldRemoveTypedRendererOnBindingFailure()
         {
-            CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= Missing");
+            CompilationResult<TemplateData> result = s_compiler.CompileText<TemplateData>("p= Missing");
 
             Assert.Multiple(() =>
             {
@@ -373,7 +362,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void GetDiagnostics_ShouldKeepWarningsOnSuccess()
         {
-            TemplateDiagnostics result = new TemplateCompiler(TestCompilationOptions.Default).GetDiagnosticsText<EmptyModel>("-\n  #pragma warning restore CS0219\n  int unused = 1;\np Text");
+            TemplateDiagnostics result = s_compiler.GetDiagnosticsText<EmptyModel>("-\n  #pragma warning restore CS0219\n  int unused = 1;\np Text");
 
             Assert.Multiple(() =>
             {
@@ -387,8 +376,7 @@ namespace Pug.Compilation.Tests
         public static void TemplateChecking_ShouldReportEachDirectiveWarningOnce(bool emit)
         {
             const string c_source = "-\n  #pragma warning restore CS1030\n  #warning repeat\n  ;\n  #warning repeat";
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
-            TemplateDiagnostics result = emit ? compiler.CompileText<EmptyModel>(c_source) : compiler.GetDiagnosticsText<EmptyModel>(c_source);
+            TemplateDiagnostics result = emit ? s_compiler.CompileText<EmptyModel>(c_source) : s_compiler.GetDiagnosticsText<EmptyModel>(c_source);
             Diagnostic[] warnings = [.. result.Diagnostics.Where(static diagnostic => diagnostic.Code == "CS1030")];
 
             Assert.Multiple
@@ -410,8 +398,7 @@ namespace Pug.Compilation.Tests
         public static void TemplateChecking_ShouldHonorTrailingWarningSuppression(bool emit)
         {
             const string c_source = "-\n  #pragma warning restore CS1030\n  ;\n  #pragma warning disable CS1030\n  #warning hidden\np Text";
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
-            TemplateDiagnostics result = emit ? compiler.CompileText<EmptyModel>(c_source) : compiler.GetDiagnosticsText<EmptyModel>(c_source);
+            TemplateDiagnostics result = emit ? s_compiler.CompileText<EmptyModel>(c_source) : s_compiler.GetDiagnosticsText<EmptyModel>(c_source);
 
             Assert.Multiple
             (

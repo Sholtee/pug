@@ -10,6 +10,9 @@
   <ItemGroup>
     <PackageReference Include="Pug" Version="*-*" />
     <AdditionalFiles Include="PugFiles\**\*.pug" />
+    <None Update="JsonFiles\**\*.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <Target Name="RequireIntegrationTestRunner"

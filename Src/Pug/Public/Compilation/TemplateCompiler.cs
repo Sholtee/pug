@@ -33,7 +33,7 @@ namespace Pug.Compilation
     /// These diagnostic lists are not guaranteed to be identical.
     /// Stream, text, and file overloads are provided by <see cref="TemplateCompilerExtensions"/>.
     /// Use <see cref="EmptyModel"/> for templates that do not require model data.
-    /// Use source-generated templates when dynamic code generation is unavailable.
+    /// Runtime compilation is incompatible with Native AOT and trimming; use source-generated templates instead.
     /// </remarks>
     /// <example>
     /// <code>
@@ -56,6 +56,8 @@ namespace Pug.Compilation
     /// </remarks>
     /// <param name="options">Compilation settings.</param>
     /// <exception cref="NotSupportedException">Accessibility bypass was requested, but the loaded C# compiler does not support it.</exception>
+    [RequiresDynamicCode("Runtime template compilation requires dynamic code generation. Use source-generated templates instead.")]
+    [RequiresUnreferencedCode("Runtime template compilation inspects model and assembly metadata that may be removed by trimming. Use source-generated templates instead.")]
     public sealed class TemplateCompiler(CompilationOptions options)
     {
         #region Private

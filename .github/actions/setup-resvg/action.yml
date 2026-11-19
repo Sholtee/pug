@@ -15,7 +15,7 @@ runs:
       id: path
       shell: pwsh
       run: |
-        $path = Join-Path ([System.IO.Path]::GetTempPath()) 'pug-resvg'
+        $path = Join-Path $env:GITHUB_WORKSPACE 'OBJ/resvg'
         "path=$path" >> $env:GITHUB_OUTPUT
 
     # GitHub release downloads intermittently return HTTP 504. Reuse the verified
@@ -30,10 +30,7 @@ runs:
     - name: Download and verify resvg
       if: steps.cache.outputs.cache-hit != 'true'
       shell: pwsh
-      run: |
-        ./Scripts/Watch-Command.ps1 {
-          ./Scripts/Create-PackageIcon.ps1 (Join-Path $env:RUNNER_TEMP 'pug-icon')
-        } -IdleSeconds 300
+      run: ./Scripts/Create-PackageIcon.ps1 (Join-Path $env:RUNNER_TEMP 'pug-icon')
 
     # Save before builds or tests can fail and prevent an end-of-job cache upload.
     - name: Save resvg

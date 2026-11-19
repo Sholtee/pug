@@ -224,9 +224,9 @@ Every successful compilation loads a new assembly, even for the same template na
 does not cache compiled renderers, reload templates automatically, or unload
 compiled assemblies.
 
-Runtime compilation requires dynamic code generation and is not compatible
-with Native AOT. Use [source-generated templates](source-generation.md) when
-dynamic code generation is unavailable.
+Runtime compilation requires dynamic code generation and access to model and
+assembly metadata. It is not compatible with Native AOT or trimming. Use
+[source-generated templates](source-generation.md) instead.
 
 Compiler diagnostics from embedded C# expressions and unbuffered statements
 are mapped back to their original Pug locations. See

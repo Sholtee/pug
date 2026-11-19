@@ -25,7 +25,7 @@ namespace Pug
     {
         private static readonly ReadOnlyDictionary<string, AsyncFilterDelegate> s_emptyFilters = new
         (
-            new Dictionary<string, AsyncFilterDelegate>(0, StringComparer.OrdinalIgnoreCase)
+            new Dictionary<string, AsyncFilterDelegate>(0, StringComparer.Ordinal)
         );
 
         /// <summary>
@@ -75,16 +75,67 @@ namespace Pug
     /// </summary>
     public static class RenderOptionsExtensions
     {
+        #region Private
+        /// <summary>Retains the name comparer for subsequent copies of a helper-created registry.</summary>
+        private sealed class FilterRegistry(Dictionary<string, AsyncFilterDelegate> entries) : ReadOnlyDictionary<string, AsyncFilterDelegate>(entries)
+        {
+            public IEqualityComparer<string> NameComparer { get; } = entries.Comparer;
+        }
+
+        private static RenderOptions CopyFilters(RenderOptions options, IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>> filters, IEqualityComparer<string> comparer)
+        {
+            Dictionary<string, AsyncFilterDelegate> entries = new(options.Filters.Count + filters.Count, comparer);
+
+            CopyEntries(options.Filters, nameof(options));
+            CopyEntries(filters, nameof(filters));
+
+            return options with
+            {
+                Filters = new FilterRegistry(entries)
+            };
+
+            void CopyEntries(IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>> source, string parameterName)
+            {
+                foreach (KeyValuePair<string, AsyncFilterDelegate> entry in source)
+                {
+                    if (entry.Key is null || entry.Value is null)
+                        throw new ArgumentException(Resources.RenderOptionsExtensions_NullFilterEntry, parameterName);
+
+                    entries[entry.Key] = entry.Value;
+                }
+            }
+        }
+        #endregion
+
         extension(RenderOptions options)
         {
             /// <summary>
+            /// Copies the current filter registry using the specified name comparer for lookup and subsequent registrations.
+            /// </summary>
+            /// <param name="comparer">The comparer for filter names. Use <see cref="StringComparer.OrdinalIgnoreCase"/> to ignore case.</param>
+            /// <returns>A copy of the rendering options with an independent filter registry.</returns>
+            /// <remarks>When names compare equal, the copy keeps the first spelling and the last implementation in enumeration order.</remarks>
+            /// <example><code>
+            /// RenderOptions options = RenderOptions.Default.WithFilterNameComparer(StringComparer.OrdinalIgnoreCase)
+            ///     .WithFilter("markdown", RenderMarkdownAsync);
+            /// </code></example>
+            /// <exception cref="ArgumentNullException"><paramref name="comparer"/> is null.</exception>
+            /// <exception cref="ArgumentException">The existing registry contains a null filter name or implementation.</exception>
+            public RenderOptions WithFilterNameComparer(StringComparer comparer) => CopyFilters
+            (
+                options,
+                [],
+                comparer ?? throw new ArgumentNullException(nameof(comparer))
+            );
+
+            /// <summary>
             /// Creates a copy of the rendering options with the specified filter registered.
             /// </summary>
-            /// <param name="filterName">The case-insensitive name used to invoke the filter from a template.</param>
+            /// <param name="filterName">The name used to invoke the filter from a template.</param>
             /// <param name="filterDelegate">The filter implementation.</param>
             /// <returns>A copy of the rendering options containing the registered filter.</returns>
             /// <remarks>
-            /// The supplied filter replaces any existing registration with the same ordinal case-insensitive name.
+            /// The supplied filter replaces any existing registration with an equal name under the rules of <see cref="WithFilters"/>.
             /// The new registry is independent of the source dictionary.
             /// </remarks>
             /// <example>
@@ -94,30 +145,26 @@ namespace Pug
             /// </example>
             /// <exception cref="ArgumentNullException"><paramref name="filterName"/> or <paramref name="filterDelegate"/> is <see langword="null"/>.</exception>
             /// <exception cref="ArgumentException">The existing registry contains a null filter name or implementation.</exception>
-            public RenderOptions WithFilter(string filterName, AsyncFilterDelegate filterDelegate)
-            {
-                if (filterName is null)
-                    throw new ArgumentNullException(nameof(filterName));
-
-                if (filterDelegate is null)
-                    throw new ArgumentNullException(nameof(filterDelegate));
-
-                return options.WithFilters
+            public RenderOptions WithFilter(string filterName, AsyncFilterDelegate filterDelegate) => options.WithFilters
+            (
+                new KeyValuePair<string, AsyncFilterDelegate>
                 (
-                    new KeyValuePair<string, AsyncFilterDelegate>(filterName, filterDelegate)
-                );
-            }
+                    filterName ?? throw new ArgumentNullException(nameof(filterName)),
+                    filterDelegate ?? throw new ArgumentNullException(nameof(filterDelegate))
+                )
+            );
 
             /// <summary>
             /// Creates a copy of the rendering options with the specified filters registered.
             /// </summary>
-            /// <param name="filters">The case-insensitive filter names and their implementations.</param>
+            /// <param name="filters">The filter names and their implementations.</param>
             /// <returns>A copy of the rendering options containing the existing and supplied filters.</returns>
             /// <remarks>
-            /// The supplied sequence is enumerated once during this call. The new registry uses ordinal
-            /// case-insensitive names and is independent of both the source registry and the supplied sequence.
+            /// The supplied sequence is enumerated once during this call. The new registry is independent of the source registry and the supplied sequence.
+            /// The copy retains the comparer of a helper-created registry or an assigned <see cref="Dictionary{TKey, TValue}"/>.
+            /// Other registries use <see cref="StringComparer.Ordinal"/>. Use <see cref="WithFilterNameComparer"/> to select a comparer explicitly.
             /// Existing entries are copied first, then supplied entries are applied in enumeration order.
-            /// For repeated case-insensitive names, the last entry wins, including when copying the existing registry.
+            /// For equal names, the copy keeps the first spelling and the last implementation, including when copying the existing registry.
             /// An empty sequence still creates an independent copy of the registry.
             /// </remarks>
             /// <example>
@@ -128,35 +175,22 @@ namespace Pug
             ///         new KeyValuePair&lt;string, AsyncFilterDelegate&gt;("markdown", RenderMarkdownAsync),
             ///         new KeyValuePair&lt;string, AsyncFilterDelegate&gt;("highlight", HighlightAsync)
             ///     );
-            /// options = options.WithFilter("MARKDOWN", CustomMarkdownAsync);
+            /// options = options.WithFilter("markdown", CustomMarkdownAsync);
             /// </code>
             /// </example>
             /// <exception cref="ArgumentNullException"><paramref name="filters"/> is <see langword="null"/>.</exception>
             /// <exception cref="ArgumentException">An existing or supplied filter entry has a null name or implementation.</exception>
-            public RenderOptions WithFilters(params IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>> filters)
-            {
-                if (filters is null)
-                    throw new ArgumentNullException(nameof(filters));
-
-                Dictionary<string, AsyncFilterDelegate> entries = new
-                (
-                    options.Filters.Count + filters.Count,
-                    StringComparer.OrdinalIgnoreCase
-                );
-
-                foreach (KeyValuePair<string, AsyncFilterDelegate> entry in (IEnumerable<KeyValuePair<string, AsyncFilterDelegate>>) [.. options.Filters, .. filters])
+            public RenderOptions WithFilters(params IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>> filters) => CopyFilters
+            (
+                options,
+                filters ?? throw new ArgumentNullException(nameof(filters)),
+                options.Filters switch
                 {
-                    if (entry.Key is null || entry.Value is null)
-                        throw new ArgumentException(Resources.RenderOptionsExtensions_NullFilterEntry, nameof(filters));
-
-                    entries[entry.Key] = entry.Value;
+                    FilterRegistry registry => registry.NameComparer,
+                    Dictionary<string, AsyncFilterDelegate> dictionary => dictionary.Comparer,
+                    _ => StringComparer.Ordinal
                 }
-
-                return options with
-                {
-                    Filters = new ReadOnlyDictionary<string, AsyncFilterDelegate>(entries)
-                };
-            }
+            );
         }
     }
 }

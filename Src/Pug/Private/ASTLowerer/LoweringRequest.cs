@@ -7,11 +7,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using Binder = Microsoft.CSharp.RuntimeBinder.Binder;
 
 namespace Pug.ASTLowerer
 {
@@ -43,7 +46,7 @@ namespace Pug.ASTLowerer
         #region Private
         private const string c_generatedTypePrefix = "Template_";
 
-        private static string NormalizeTemplatePath(string templatePath) => templatePath
+        private static string? NormalizeTemplatePath(string? templatePath) => string.IsNullOrWhiteSpace(templatePath) ? null : templatePath!
             .Replace('\\', '/')
             // Prevent visually identical Unicode paths from producing different hashes
             // For example, é may be represented as:
@@ -98,13 +101,12 @@ namespace Pug.ASTLowerer
             bool ignoreAccessibility = false
         )
         {
-            TypeSyntax dataTypeSyntax = CreateType(dependencyCollector, dataType);
-
-            templatePath = templatePath is { Length: > 0 }
-                ? NormalizeTemplatePath(templatePath)
-                : null;
+            templatePath = NormalizeTemplatePath(templatePath);
 
             Dictionary<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)> dataProperties = new(StringComparer.Ordinal);
+
+            bool hasDynamicProperties = false;
+
             foreach (PropertyInfo property in dataType.GetProperties(BindingFlags.Instance | BindingFlags.Public))
             {
                 if
@@ -115,25 +117,38 @@ namespace Pug.ASTLowerer
                 )
                     continue;
 
+                bool isDynamic = property.PropertyType == typeof(object) && property.GetCustomAttribute<DynamicAttribute>() is { TransformFlags: [true] };
+                hasDynamicProperties |= isDynamic;
+       
                 TypeSyntax
-                    propertyType = CreateType(dependencyCollector, property.PropertyType),
-                    receiverType = null!;
+                    propertyType = isDynamic
+                        // Roslyn has no predefined type syntax for dynamic, so use an identifier name.
+                        ? SyntaxFactory.IdentifierName("dynamic")
+                        : CreateType(dependencyCollector, property.PropertyType),
 
-                // With accessibility checks bypassed, Model.Caption can bind to a private member even though
-                // reflection selected the inherited public property. For example:
-                //
-                // class BaseModel { public string Caption => "Public"; }
-                // class Model : BaseModel { private new int Caption => 42; }
-                //
-                // Cast the receiver so the template local still reads the public property:
-                //
-                // string Caption = ((BaseModel)request.Model).Caption;
-
-                if (ignoreAccessibility && property.DeclaringType is { } declaringType && declaringType != dataType)
-                    receiverType = CreateType(dependencyCollector, declaringType);
+                    receiverType = ignoreAccessibility && property.DeclaringType is { } declaringType && declaringType != dataType
+                        // With accessibility checks bypassed, Model.Caption can bind to a private member even though
+                        // reflection selected the inherited public property. For example:
+                        //
+                        // class BaseModel { public string Caption => "Public"; }
+                        // class Model : BaseModel { private new int Caption => 42; }
+                        //
+                        // Cast the receiver so the template local still reads the public property:
+                        //
+                        // string Caption = ((BaseModel)request.Model).Caption;
+                        ? CreateType(dependencyCollector, declaringType)
+                        : null!;
 
                 dataProperties.Add(property.Name, (receiverType, propertyType));
             }
+
+            if (hasDynamicProperties)
+            {
+                dependencyCollector.AddType(typeof(Binder));
+                dependencyCollector.AddType(typeof(DynamicAttribute));
+            }
+
+            TypeSyntax dataTypeSyntax = CreateType(dependencyCollector, dataType);
 
             return new LoweringRequest
             (
@@ -160,12 +175,9 @@ namespace Pug.ASTLowerer
         /// <exception cref="ArgumentException"><paramref name="templatePath"/> is empty or whitespace.</exception>
         public static LoweringRequest CreateForSourceGeneration(ITypeSymbol dataType, string templatePath, CodeGenerationOptions? codeGenerationOptions = null)
         {
-            if (string.IsNullOrWhiteSpace(templatePath))
-                throw new ArgumentException(Resources.LoweringRequest_MissingTemplatePath, nameof(templatePath));
+            templatePath = NormalizeTemplatePath(templatePath) ?? throw new ArgumentException(Resources.LoweringRequest_MissingTemplatePath, nameof(templatePath));
 
             TypeSyntax dataTypeSyntax = ParseType(dataType);
-
-            templatePath = NormalizeTemplatePath(templatePath);
 
             return new LoweringRequest
             (

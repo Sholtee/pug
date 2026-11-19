@@ -2,7 +2,8 @@
 
 `RenderOptions.Filters` defaults to an empty registry. Use `WithFilter` to
 register one filter or `WithFilters` to register several. Both create a copy with
-its own case-insensitive registry. You can reuse that options record across renders.
+its own registry. Filter names use ordinal case-sensitive matching by default.
+You can reuse that options record across renders.
 
 ```csharp
 RenderOptions options = RenderOptions.Default.WithFilter
@@ -22,14 +23,23 @@ RenderOptions options = RenderOptions.Default
         new KeyValuePair<string, AsyncFilterDelegate>("markdown", RenderMarkdownAsync),
         new KeyValuePair<string, AsyncFilterDelegate>("highlight", HighlightAsync)
     );
-options = options.WithFilter("MARKDOWN", CustomMarkdownAsync);
+options = options.WithFilter("markdown", CustomMarkdownAsync);
 ```
 
-Both helpers replace existing filters with the same case-insensitive name. Supplied entries
-are applied in enumeration order, so the last value wins. 
+Use `WithFilterNameComparer(StringComparer.OrdinalIgnoreCase)` to let a template
+invoke the same filter as either `:markdown` or `:Markdown`.
 
-Assigning a dictionary directly to `Filters` preserves its comparer. Rendering
-observes changes made through a mutable dictionary after assignment.
+```csharp
+RenderOptions options = RenderOptions.Default
+    .WithFilterNameComparer(StringComparer.OrdinalIgnoreCase)
+    .WithFilter("markdown", RenderMarkdownAsync);
+```
+
+`WithFilterNameComparer` also works on an existing registry. It copies the
+entries using the new comparer. When names compare equal, the copy keeps the
+first spelling and the last implementation in enumeration order.
+Subsequent `WithFilter` and `WithFilters` calls use the
+same comparer and apply supplied entries in order.
 
 PUG filters run during rendering. Pug interpolations containing C# expressions
 and named arguments are evaluated before invocation; a valueless argument

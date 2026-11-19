@@ -89,7 +89,9 @@ namespace Pug.Tests
         );
 
         private static RenderOptions RegisterFilters(RenderOptions options) =>
-            s_filters.Aggregate(options, static (current, filter) => current.WithFilter(filter.Key, filter.Value));
+            options
+                .WithFilterNameComparer(StringComparer.OrdinalIgnoreCase)
+                .WithFilters(s_filters);
 
         private static ValueTask<string> Uppercase(FilterRequest request) => new(request.Content.ToUpperInvariant());
 

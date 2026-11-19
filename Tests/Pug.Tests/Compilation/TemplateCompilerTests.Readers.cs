@@ -11,21 +11,17 @@ using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
 {
-    using TestUtilities;
-
     internal static partial class TemplateCompilerTests
     {
         [Test]
         public static void TemplateChecking_ShouldRejectNullReader([Values] bool diagnosticsOnly)
         {
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
-
             ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() =>
             {
                 _ = diagnosticsOnly switch
                 {
-                    true => compiler.GetDiagnostics<EmptyModel>((TextReader) null!),
-                    false => compiler.Compile<EmptyModel>((TextReader) null!)
+                    true => s_compiler.GetDiagnostics<EmptyModel>((TextReader) null!),
+                    false => s_compiler.Compile<EmptyModel>((TextReader) null!)
                 };
             })!;
 
@@ -38,12 +34,11 @@ namespace Pug.Compilation.Tests
         public static void TemplateChecking_ShouldLeaveCallerReaderOpen([Values] bool invalidTemplate, [Values] bool diagnosticsOnly)
         {
             using StringReader source = new(invalidTemplate ? "div#first#second" : "p Text");
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
             TemplateDiagnostics result = diagnosticsOnly switch
             {
-                true => compiler.GetDiagnostics<EmptyModel>(source),
-                false => compiler.Compile<EmptyModel>(source)
+                true => s_compiler.GetDiagnostics<EmptyModel>(source),
+                false => s_compiler.Compile<EmptyModel>(source)
             };
 
             Assert.Multiple(() =>
@@ -63,14 +58,13 @@ namespace Pug.Compilation.Tests
             using StringReader reader = new(c_template);
             stream.Position = 2;
             reader.ReadLine();
-            TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
             TemplateDiagnostics result = (diagnosticsOnly, streamSource) switch
             {
-                (true, true) => compiler.GetDiagnostics<EmptyModel>(stream),
-                (false, true) => compiler.Compile<EmptyModel>(stream),
-                (true, false) => compiler.GetDiagnostics<EmptyModel>(reader),
-                _ => compiler.Compile<EmptyModel>(reader)
+                (true, true) => s_compiler.GetDiagnostics<EmptyModel>(stream),
+                (false, true) => s_compiler.Compile<EmptyModel>(stream),
+                (true, false) => s_compiler.GetDiagnostics<EmptyModel>(reader),
+                _ => s_compiler.Compile<EmptyModel>(reader)
             };
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));

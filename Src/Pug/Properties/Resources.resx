@@ -163,7 +163,7 @@
     <value>Invalid HTML attribute name.</value>
   </data>
   <data name="IEnumerableExtensions_UnsupportedKeyType" xml:space="preserve">
-    <value>Only dictionaries support non-integer keys.</value>
+    <value>Non-integer keys require a dictionary or matching key/value pairs.</value>
   </data>
   <data name="IndentToken_MixedIndentation" xml:space="preserve">
     <value>Invalid indentation, you can use tabs or spaces but not both.</value>
@@ -260,5 +260,17 @@
   </data>
   <data name="Compiler_AccessibilityBypassUnavailable" xml:space="preserve">
     <value>The loaded Roslyn compiler does not support the accessibility bypass required by IgnoreAccessibility.</value>
+  </data>
+  <data name="JsonModel_InvalidRoot" xml:space="preserve">
+    <value>JSON root must be an object.</value>
+  </data>
+  <data name="JsonModel_NameCollision" xml:space="preserve">
+    <value>JSON member names collide under the model's name normalization and case rules.</value>
+  </data>
+  <data name="JsonModel_NumberOutOfRange" xml:space="preserve">
+    <value>JSON number is outside the supported numeric range.</value>
+  </data>
+  <data name="JsonModel_Uninitialized" xml:space="preserve">
+    <value>JSON model has not been initialized.</value>
   </data>
 </root>

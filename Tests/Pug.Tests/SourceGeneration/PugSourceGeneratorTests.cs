@@ -107,18 +107,25 @@ namespace Pug.SourceGeneration.Tests
                             .Substring(s_fixtureDirectory.Length + 1)
                             .Replace(Path.DirectorySeparatorChar, '/');
 
-                    yield return new TestCaseData(pugFile, File.Exists(jsonFile) ? jsonFile : null).SetName
-                    (
-                        $"{nameof(PugSourceGenerator_ShouldCompilePugTestsCase)}({caseName})"
-                    );
+                    Type? modelType = null;
+                    if (File.Exists(jsonFile))
+                        modelType = caseName.StartsWith("Dynamic/", StringComparison.OrdinalIgnoreCase) ? typeof(JsonModel) : typeof(PugTestData);
+
+                    yield return new TestCaseData(pugFile, modelType)
+                        .SetName($"{nameof(PugSourceGenerator_ShouldCompilePugTestsCase)}({caseName})");
                 }
             }
         }
 
         [TestCaseSource(nameof(Cases))]
-        public static void PugSourceGenerator_ShouldCompilePugTestsCase(string pugFile, string? jsonFile)
+        public static void PugSourceGenerator_ShouldCompilePugTestsCase(string pugFile, Type? modelType)
         {
-            string source = $"[assembly: Pug.PugTemplate({SyntaxFactory.Literal(pugFile.Substring(s_pugDirectory.Length + 1).Replace(Path.DirectorySeparatorChar, '/')).Text}, {(jsonFile is null ? "" : "typeof(Pug.Tests.PugTestData),")} \"Page\")]";
+            string
+                templatePath = pugFile
+                    .Substring(s_pugDirectory.Length + 1)
+                    .Replace(Path.DirectorySeparatorChar, '/'),
+                modelArgument = modelType is null ? string.Empty : $"typeof(global::{modelType.FullName}),",
+                source = $"[assembly: Pug.PugTemplate({SyntaxFactory.Literal(templatePath).Text}, {modelArgument} \"Page\")]";
 
             GeneratorDriver driver = CreateDriver
             (
