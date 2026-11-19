@@ -24,16 +24,6 @@ namespace Pug.Parser
     /// </summary>
     internal sealed record ElementAttribute(SourceSpan Source, string Name, CSharpSyntax<ExpressionSyntax>? Expression, bool MustEscape) : ElementAttributeItem(Source, Expression, MustEscape)
     {
-        private static CSharpSyntax<ExpressionSyntax> CreateStaticValue(string value) => new
-        (
-            SyntaxFactory.LiteralExpression
-            (
-                SyntaxKind.StringLiteralExpression,
-                SyntaxFactory.Literal(value)
-            ),
-            null
-        );
-
         private static CSharpSyntax<ExpressionSyntax> CreateTrueValue() => new
         (
             SyntaxFactory.LiteralExpression(SyntaxKind.TrueLiteralExpression),
@@ -64,7 +54,7 @@ namespace Pug.Parser
         (
             token.SourceSpan,
             "class",
-            CreateStaticValue(token.Value),
+            CSharpSyntax.FromStringLiteral(token.Value),
             false
         );
 
@@ -75,7 +65,7 @@ namespace Pug.Parser
         (
             token.SourceSpan,
             "id",
-            CreateStaticValue(token.Value),
+            CSharpSyntax.FromStringLiteral(token.Value),
             false
         );
     }
@@ -102,15 +92,58 @@ namespace Pug.Parser
     internal sealed record ElementNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Name, IReadOnlyList<ElementAttributeItem> Attributes, bool IsSelfClosing, Block Body) : Node(Source)
     {
         #region Private
-        private static CSharpSyntax<ExpressionSyntax> CreateStaticName(string value) => new
-        (
-            SyntaxFactory.LiteralExpression
-            (
-                SyntaxKind.StringLiteralExpression,
-                SyntaxFactory.Literal(value)
-            ),
-            null
-        );
+        /// <summary>
+        /// Parses the element's closing slash or body and handles trailing lexer errors before optional block parsing.
+        /// </summary>
+        private static Block ParseBody(Parser parser, bool interpolated, out bool selfClosing)
+        {
+            selfClosing = false;
+            Block? inlineBody = null;
+
+            switch (parser.Current)
+            {
+                case SlashToken:
+                    parser.Consume<SlashToken>();
+                    selfClosing = true;
+                    break;
+
+                case RenderedExpressionToken expression when !interpolated:
+                    parser.Consume<RenderedExpressionToken>();
+                    inlineBody = new Block
+                    (
+                        TextNode.Parse(expression)
+                    );
+                    break;
+
+                case StartTextToken:
+                    parser.Consume<StartTextToken>();
+                    inlineBody = parser.ParseTextBody(interpolated ? TextMode.InterpolatedTag : TextMode.Inline);
+                    break;
+
+                case DotToken when !interpolated:
+                    parser.Consume<DotToken>();
+                    inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextBody(TextMode.Pipeless) : Block.Empty;
+                    break;
+
+                // Tag interpolation only allows element-to-element nesting.
+                case ColonToken when interpolated:
+                    parser.Consume<ColonToken>();
+                    inlineBody = new Block
+                    (
+                        Parse(parser, parser.Consume<Token>(), true)
+                    );
+                    break;
+            }
+
+            // Keep trailing lexer damage in the recognized element's recovery scope.
+            if (parser.Current is ErrorToken error)
+                parser.Unexpected(error);
+
+            // PugJS accepts an indented body after inline content, but the
+            // combination is undocumented. Treat inline content as the complete
+            // body unless it becomes part of the official language.
+            return inlineBody ?? (interpolated || selfClosing ? Block.Empty : parser.ParseOptionalBody());
+        }
 
         private static ElementNode Parse(Parser parser, Token token, bool interpolated)
         {
@@ -126,7 +159,7 @@ namespace Pug.Parser
             switch (token)
             {
                 case TagToken tag:
-                    name = CreateStaticName(tag.Value);
+                    name = CSharpSyntax.FromStringLiteral(tag.Value);
                     break;
 
                 case DynamicTagToken tag:
@@ -138,16 +171,16 @@ namespace Pug.Parser
                     (
                         ElementAttribute.Parse(@class)
                     );
-                    name = CreateStaticName(c_divTag);
+                    name = CSharpSyntax.FromStringLiteral(c_divTag);
                     break;
 
                 case IdToken id:
+                    RegisterId(id);
                     attributes.Add
                     (
                         ElementAttribute.Parse(id)
                     );
-                    name = CreateStaticName(c_divTag);
-                    hasId = true;
+                    name = CSharpSyntax.FromStringLiteral(c_divTag);
                     break;
 
                 default:
@@ -155,120 +188,62 @@ namespace Pug.Parser
                     break;
             }
 
-            bool selfClosing = false;
-            Block? inlineBody = null;
-
-            elementModifiers: while (parser.HasCurrent)
+            while (true)
             {
-                switch (parser.Current)
+                if (parser.TryConsume(out ClassToken? @class))
                 {
-                    case ClassToken @class:
-                        parser.Consume<ClassToken>();
-                        attributes.Add
-                        (
-                            ElementAttribute.Parse(@class)
-                        );
-                        break;
-
-                    case IdToken id:
-                        if (hasId)
-                            parser.Unexpected(id);
-
-                        parser.Consume<IdToken>();
-                        attributes.Add
-                        (
-                            ElementAttribute.Parse(id)
-                        );
-                        hasId = true;
-                        break;
-
-                    case StartAttributesToken:
-                        parser.Consume<StartAttributesToken>();
-                        while (parser.Current is AttributeToken or AttributeSpreadToken)
-                        {
-                            switch (parser.Current)
-                            {
-                                case AttributeToken attribute:
-                                    if (attribute.Name is c_idAttr)
-                                    {
-                                        if (hasId)
-                                            parser.Unexpected(attribute);
-
-                                        hasId = true;
-                                    }
-
-                                    parser.Consume<AttributeToken>();
-                                    attributes.Add
-                                    (
-                                        ElementAttribute.Parse(attribute)
-                                    );
-                                    break;
-
-                                case AttributeSpreadToken spread:
-                                    parser.Consume<AttributeSpreadToken>();
-                                    attributes.Add
-                                    (
-                                        ElementAttributeSpread.Parse(spread)
-                                    );
-                                    break;
-                            }
-                        }
-                        parser.Consume<EndAttributesToken>();
-                        break;
-
-                    case SlashToken:
-                        parser.Consume<SlashToken>();
-                        selfClosing = true;
-                        break elementModifiers;
-
-                    case RenderedExpressionToken expression when !interpolated:
-                        parser.Consume<RenderedExpressionToken>();
-                        inlineBody = new Block
-                        (
-                            TextNode.Parse(expression)
-                        );
-                        break elementModifiers;
-
-                    case StartTextToken:
-                        parser.Consume<StartTextToken>();
-                        inlineBody = parser.ParseTextBody(interpolated ? TextMode.InterpolatedTag : TextMode.Inline);
-                        break elementModifiers;
-
-                    case DotToken when !interpolated:
-                        parser.Consume<DotToken>();
-                        inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextBody(TextMode.Pipeless) : Block.Empty;
-                        break elementModifiers;
-
-                    // Tag interpolation deliberately supports only element-to-element
-                    // nesting and never enters the normal statement grammar.
-                    case ColonToken when interpolated:
-                        parser.Consume<ColonToken>();
-                        inlineBody = new Block
-                        (
-                            Parse(parser, parser.Consume<Token>(), true)
-                        );
-                        break elementModifiers;
-
-                    default:
-                        break elementModifiers;
+                    attributes.Add
+                    (
+                        ElementAttribute.Parse(@class)
+                    );
+                    continue;
                 }
+
+                if (parser.Current is IdToken id)
+                {
+                    RegisterId(id);
+                    parser.Consume<IdToken>();
+                    attributes.Add
+                    (
+                        ElementAttribute.Parse(id)
+                    );
+                    continue;
+                }
+
+                if (!parser.TryConsume<StartAttributesToken>(out _))
+                    break;
+
+                while (parser.Current is AttributeToken or AttributeSpreadToken)
+                {
+                    switch (parser.Current)
+                    {
+                        case AttributeToken attribute:
+                            if (attribute.Name is c_idAttr)
+                                RegisterId(attribute);
+
+                            parser.Consume<AttributeToken>();
+                            attributes.Add
+                            (
+                                ElementAttribute.Parse(attribute)
+                            );
+                            break;
+
+                        case AttributeSpreadToken spread:
+                            parser.Consume<AttributeSpreadToken>();
+                            attributes.Add
+                            (
+                                ElementAttributeSpread.Parse(spread)
+                            );
+                            break;
+                    }
+                }
+
+                parser.Consume<EndAttributesToken>();
             }
 
-            // Keep trailing lexer damage in the recognized element's recovery scope.
-            if (parser.Current is ErrorToken error)
-                parser.Unexpected(error);
+            Block body = ParseBody(parser, interpolated, out bool selfClosing);
+            ElementNode result = new(token.SourceSpan, name, attributes, selfClosing, body);
 
-            ElementNode result = new
-            (
-                token.SourceSpan,
-                name,
-                attributes,
-                selfClosing,
-                // PugJS accepts an indented body after inline content, but the
-                // combination is undocumented. Treat inline content as the complete
-                // body unless it becomes part of the official language.
-                inlineBody ?? (interpolated || selfClosing ? Block.Empty : parser.ParseOptionalBody())
-            );
             if
             (
                 parser.DocumentType?.Mode is not DocumentMode.Xml &&
@@ -282,7 +257,16 @@ namespace Pug.Parser
                     result.Source.Start,
                     result.Source.Document
                 );
+
             return result;
+
+            void RegisterId(Token id)
+            {
+                if (hasId)
+                    parser.Unexpected(id);
+
+                hasId = true;
+            }
         }
         #endregion
 

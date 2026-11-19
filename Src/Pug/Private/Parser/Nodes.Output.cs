@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Parser
@@ -21,15 +20,7 @@ namespace Pug.Parser
         public static TextNode Parse(TextToken token) => new
         (
             token.SourceSpan,
-            new CSharpSyntax<ExpressionSyntax>
-            (
-                SyntaxFactory.LiteralExpression
-                (
-                    SyntaxKind.StringLiteralExpression,
-                    SyntaxFactory.Literal(token.Value)
-                ),
-                null
-            ),
+            CSharpSyntax.FromStringLiteral(token.Value),
             false
         );
 
