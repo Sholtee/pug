@@ -281,7 +281,7 @@ namespace Pug.Runtime.Tests
             IEnumerable model = JsonObject.FromString("""{"first-name":"Ada"}""");
             List<KeyValuePair<string, dynamic?>> members = [];
 
-            foreach (KeyValuePair<string, dynamic?> member in model)
+            foreach (KeyValuePair<string, dynamic?> member in model!)
                 members.Add(member);
 
             Assert.That(members, Has.Count.EqualTo(1));

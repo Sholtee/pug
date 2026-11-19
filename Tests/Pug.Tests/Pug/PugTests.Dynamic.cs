@@ -60,13 +60,35 @@ namespace Pug.Tests
             });
         }
 
-        [TestCase("""{"first-name":"Ada"}""", "<p>first_name:Ada</p>")]
-        [TestCase("""{"missing":null}""", "<p>missing:</p>")]
-        [TestCase("{}", "")]
-        public static async Task RenderStringAsync_ShouldEnumerateJsonObjectMembers(string json, string expected)
+        [TestCase("dynamic", """{"first-name":"Ada"}""", "<p>first_name:Ada</p>")]
+        [TestCase("string", """{"first-name":"Ada"}""", "<p>first_name:Ada</p>")]
+        [TestCase("dynamic", """{"missing":null}""", "<p>missing:</p>")]
+        [TestCase("string", """{"missing":null}""", "<p>missing:</p>")]
+        [TestCase("dynamic", "{}", "")]
+        [TestCase("string", "{}", "")]
+        public static async Task RenderStringAsync_ShouldEnumerateJsonObjectMembers(string valueType, string json, string expected)
         {
             CompilationResult<JsonModel> result = s_compiler
-                .CompileText<JsonModel>("each (dynamic Value, string Key) in JsonData.child\n  p #{Key}:#{Value}");
+                .CompileText<JsonModel>($"each ({valueType} Value, string Key) in JsonData.child\n  p #{{Key}}:#{{Value}}");
+            JsonModel model = new($"{{\"child\":{json}}}");
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            string html = await result.RenderDelegate!.RenderStringAsync(model, RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo(expected));
+        }
+
+        [TestCase("dynamic", """{"first-name":"Ada","last-name":"Lovelace"}""", "<p>Ada</p><p>Lovelace</p>")]
+        [TestCase("string", """{"first-name":"Ada","last-name":"Lovelace"}""", "<p>Ada</p><p>Lovelace</p>")]
+        [TestCase("dynamic", """{"missing":null}""", "<p></p>")]
+        [TestCase("string", """{"missing":null}""", "<p></p>")]
+        [TestCase("dynamic", "{}", "")]
+        [TestCase("string", "{}", "")]
+        public static async Task RenderStringAsync_ShouldEnumerateJsonObjectValues(string valueType, string json, string expected)
+        {
+            CompilationResult<JsonModel> result = s_compiler
+                .CompileText<JsonModel>($"each ({valueType} Value) in JsonData.child\n  p= Value");
             JsonModel model = new($"{{\"child\":{json}}}");
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
