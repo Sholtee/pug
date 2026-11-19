@@ -199,20 +199,19 @@ namespace Pug.Parser
                     continue;
                 }
 
-                if (parser.Current is IdToken id)
-                {
-                    RegisterId(id);
-                    parser.Consume<IdToken>();
-                    attributes.Add
-                    (
-                        ElementAttribute.Parse(id)
-                    );
-                    continue;
-                }
-
-                if (!parser.TryConsume<StartAttributesToken>(out _))
+                if (parser.Current is not IdToken id)
                     break;
 
+                RegisterId(id);
+                parser.Consume<IdToken>();
+                attributes.Add
+                (
+                    ElementAttribute.Parse(id)
+                );
+            }
+
+            if (parser.TryConsume<StartAttributesToken>(out _))
+            {
                 while (parser.Current is AttributeToken or AttributeSpreadToken)
                 {
                     switch (parser.Current)
@@ -239,10 +238,19 @@ namespace Pug.Parser
                 }
 
                 parser.Consume<EndAttributesToken>();
+                if (parser.Current is (ClassToken or IdToken or StartAttributesToken) and Token modifier)
+                    parser.Unexpected(modifier);
             }
 
-            Block body = ParseBody(parser, interpolated, out bool selfClosing);
-            ElementNode result = new(token.SourceSpan, name, attributes, selfClosing, body);
+            ElementNode result = new
+            (
+                token.SourceSpan,
+                name,
+                attributes,
+                // Arguments are evaluated left to right, so ParseBody must assign selfClosing first.
+                Body: ParseBody(parser, interpolated, out bool selfClosing),
+                IsSelfClosing: selfClosing
+            );
 
             if
             (

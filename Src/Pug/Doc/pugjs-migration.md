@@ -93,6 +93,7 @@ language-reference pages describe each feature in detail.
 | Unbuffered code | Code must contain complete C# statements and cannot own an indented PUG block. See [code](code.md#unbuffered-code). |
 | Filters | Register .NET filter delegates through rendering options. Filters run during rendering, evaluate arguments and interpolation, and return trusted markup. Filtered includes remain literal. See [filters](filters.md). |
 | Tag interpolation | `#[...]` supports inline tags, but not indentation-based nesting, statements, mixins, or nested tag interpolation. See [tag interpolation](interpolation.md#tag-interpolation). |
+| Tag attributes | Keep leading shorthand before the list. Combine later attributes and spreads in one list, in their original order. Convert trailing shorthand to a named attribute at the same position. For example, write `p(class=classes class="tail")` for `p(class=classes).tail`. See [attributes](attributes.md). |
 | Attribute spreads | Replace `div&attributes(attrs)` with `div({...attrs})` for escaped dictionary values, or `div({!...attrs})` only for trusted values that should remain unescaped. See [attribute spreads](attributes.md#attribute-spreads). |
 | Inline tag content | Inline content completes the tag body; an indented body cannot follow it. See [tags](tags.md#inline-content-completes-the-body). |
 | Raw HTML lines | Unprefixed HTML-looking lines are rejected; use PUG syntax or a trusted unescaped expression. See [raw HTML lines](plain-text.md#raw-html-lines). |

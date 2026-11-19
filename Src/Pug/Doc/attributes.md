@@ -1,11 +1,12 @@
 # Attributes
 
-Put attributes in parentheses after a tag. Separate unambiguous attributes with
-whitespace, or use commas to terminate their expressions explicitly. An
-attribute list may span multiple lines:
+Place any `.class` and `#id` shorthand before the tag's optional attribute
+list. Use one pair of parentheses for all named attributes and spreads.
+Separate unambiguous attributes with whitespace, or use commas to terminate
+their expressions explicitly. The list can span multiple lines.
 
 ```pug
-a(href="/docs" class="button") Documentation
+a.button(href="/docs") Documentation
 input(
   type="checkbox"
   name="agreement"

@@ -37,6 +37,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(node.Source, Is.EqualTo(Source(2, 3, 8)));
+                    Assert.That(node.Expression.SourceSpan, Is.Null);
                     Assert.That(expression.Kind(), Is.EqualTo(SyntaxKind.StringLiteralExpression));
                     Assert.That(expression.Token.ValueText, Is.EqualTo("Hello"));
                     Assert.That(node.MustEscape, Is.False);
