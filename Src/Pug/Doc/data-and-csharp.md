@@ -58,7 +58,7 @@ using Pug.Compilation;
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
 CompilationResult<JsonModel> result = compiler.CompileText<JsonModel>(
-    "p Hello, #{JsonData.customer.name}!\np Order #{JsonData.order.number}");
+    "p Hello, #{JsonData.Customer.Name}!\np Order #{JsonData.Order.Number}");
 JsonModel model = new("{\"Customer\":{\"Name\":\"Ada\"},\"Order\":{\"Number\":42}}");
 string html = await result.RenderDelegate!.RenderStringAsync(model, RenderOptions.Default);
 // <p>Hello, Ada!</p><p>Order 42</p>
@@ -83,15 +83,36 @@ JsonModel model = new(json);
 
 When writing templates:
 
-- JSON property lookup ignores case at every nesting level. The name `JsonData`
-  itself is case-sensitive.
-- Property names are adapted to C# identifiers: `first-name` becomes `first_name`,
+- JSON member names are case-sensitive by default at every nesting level.
+- The default normalizer adapts property names to C# identifiers. For example, `first-name` becomes `first_name`,
   `123` becomes `_123`, and an empty name becomes `_`. Use `JsonData.@class` for a
-  property named `class`. Names that collide after adaptation or ignoring case
-  are rejected during construction.
-- Arrays support zero-based indexing, such as `JsonData.items[0].name`, and
-  template `each` loops. Objects and arrays are read-only.
+  property named `class`. Within each object, names must be unique after normalization
+  using the model's case rule.
+- Use `JsonData.items.Length` for an array's size, `JsonData.items[0]` for zero-based
+  indexing, and `each` to iterate. Objects and arrays are read-only.
 - JSON null is `null`; accessing a missing property throws `RuntimeBinderException`.
+
+Pass [JsonModelOptions](xref:Pug.JsonModelOptions) to either the string or stream
+constructor to customize a model. Omitting the options or passing `null` uses
+`JsonModelOptions.Default`. Set `IgnoreCase = true` to ignore case in member
+lookup and string-to-enum conversion. The following naming rule uses the default
+case-sensitive comparison, so `Day` and `day` are distinct members.
+
+```csharp
+JsonModelOptions options = new()
+{
+    NameNormalizer = name => name == "day-of-week" ? "Day" : JsonModelOptions.Default.NameNormalizer(name)
+};
+JsonModel model = new("""{"day-of-week":"Monday","day":1}""", options);
+DayOfWeek day = model.JsonData.Day;
+int number = model.JsonData.day;
+```
+
+The normalizer receives each JSON property name once during construction,
+including properties of objects inside arrays. Its return value becomes the
+member name for lookup and enumeration. Return a spelling you can use as a C#
+identifier when templates need dot access. String values such as `"Monday"`
+are passed directly to enum conversion.
 
 Enumerate an object's members as `KeyValuePair<string, dynamic?>` values:
 
@@ -124,7 +145,8 @@ DayOfWeek day = model.JsonData.day;
 object countForApi = (int)model.JsonData.count;
 ```
 
-Number and date conversions use invariant culture; enum names are case-insensitive.
+Number and date conversions use invariant culture. Enum names follow the model's
+`IgnoreCase` setting.
 Floating-point-to-integer conversions round rather than truncate. Unsupported
 conversions, invalid enum names, malformed scalar text, and values outside the
 target type's range fail with `RuntimeBinderException`. Fractional and exponent-form
