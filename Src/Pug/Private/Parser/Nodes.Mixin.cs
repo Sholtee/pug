@@ -17,9 +17,9 @@ namespace Pug.Parser
     internal sealed record MixinDeclarationNode(SourceSpan Source, string Name, ParameterListSyntax? Parameters, Block Body) : Node(Source)
     {
         /// <summary>
-        /// Gets parameter default expressions together with their original source spans.
+        /// Gets parameters together with their original source spans.
         /// </summary>
-        public IReadOnlyList<CSharpSyntax<ExpressionSyntax>?> ParameterDefaults { get; init; } = [];
+        public IReadOnlyList<CSharpSyntax<ParameterSyntax>> SourceParameters { get; init; } = [];
 
         /// <summary>
         /// Parses a mixin declaration after its introducing token has been consumed.
@@ -32,7 +32,7 @@ namespace Pug.Parser
             parser.ParseRequiredBody(token)
         )
         {
-            ParameterDefaults = token.ParameterDefaults
+            SourceParameters = token.SourceParameters
         };
     }
 
@@ -42,9 +42,9 @@ namespace Pug.Parser
     internal sealed record MixinCallNode(SourceSpan Source, string Name, ArgumentListSyntax? Arguments, Block Body) : Node(Source)
     {
         /// <summary>
-        /// Gets call argument expressions together with their original source spans.
+        /// Gets call arguments together with their original source spans.
         /// </summary>
-        public IReadOnlyList<CSharpSyntax<ExpressionSyntax>> ArgumentExpressions { get; init; } = [];
+        public IReadOnlyList<CSharpSyntax<ArgumentSyntax>> SourceArguments { get; init; } = [];
 
         /// <summary>
         /// Parses a mixin invocation after its introducing token has been consumed.
@@ -57,7 +57,7 @@ namespace Pug.Parser
             parser.ParseOptionalBody()
         )
         {
-            ArgumentExpressions = token.ArgumentExpressions
+            SourceArguments = token.SourceArguments
         };
     }
 }

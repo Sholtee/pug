@@ -238,6 +238,8 @@ namespace Pug.Parser
                 }
 
                 parser.Consume<EndAttributesToken>();
+
+                // An element can have only one parenthesized attribute list, and class and ID shorthand must come before it.
                 if (parser.Current is (ClassToken or IdToken or StartAttributesToken) and Token modifier)
                     parser.Unexpected(modifier);
             }
@@ -261,7 +263,12 @@ namespace Pug.Parser
                 parser.Diagnostics.AddParserError
                 (
                     DiagnosticCode.VoidElementContent,
-                    string.Format(CultureInfo.InvariantCulture, Resources.Parser_VoidElementContent, ((LiteralExpressionSyntax) result.Name.Syntax).Token.ValueText),
+                    string.Format
+                    (
+                        CultureInfo.InvariantCulture,
+                        Resources.Parser_VoidElementContent,
+                        ((LiteralExpressionSyntax) result.Name.Syntax).Token.ValueText
+                    ),
                     result.Source.Start,
                     result.Source.Document
                 );
