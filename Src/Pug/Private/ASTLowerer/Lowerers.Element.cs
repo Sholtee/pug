@@ -31,13 +31,17 @@ namespace Pug.ASTLowerer
 
             // __pug_htmlWriter.WriteStartElement("div"); or
             // __pug_htmlWriter.WriteStartElement((elementName).ToString());
-            ExpressionSyntax
-                sourceName = context.SetSourceMapping(node.Name),
-                name = node.Name.Syntax.Kind() is SyntaxKind.StringLiteralExpression ? sourceName : InvocationExpression
+            ExpressionSyntax name = node.Name.Syntax.Kind() is SyntaxKind.StringLiteralExpression
+                ? context.SetSourceMapping(node.Name)
+                : context.SetSourceMapping
                 (
-                    ParenthesizedExpression(sourceName).AccessMember
+                    node.Name,
+                    static expression => InvocationExpression
                     (
-                        nameof(object.ToString)
+                        ParenthesizedExpression(expression).AccessMember
+                        (
+                            nameof(object.ToString)
+                        )
                     )
                 );
 

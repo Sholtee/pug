@@ -40,19 +40,20 @@ namespace Pug.ASTLowerer
         /// </summary>
         private void Lower(TextNode node, LoweringContext context, IList<StatementSyntax> output)
         {
-            ExpressionSyntax content = CastExpression
+            ExpressionSyntax content = context.SetSourceMapping
             (
-                NullableType
+                node.Expression,
+                static expression => CastExpression
                 (
-                    PredefinedType
+                    NullableType
                     (
-                        Token(SyntaxKind.ObjectKeyword)
-                    )
-                ),
-                // Parentheses keep the cast on the whole expression when generated C# is reparsed
-                ParenthesizedExpression
-                (
-                    context.SetSourceMapping(node.Expression)
+                        PredefinedType
+                        (
+                            Token(SyntaxKind.ObjectKeyword)
+                        )
+                    ),
+                    // Parentheses keep the cast on the whole expression when generated C# is reparsed.
+                    ParenthesizedExpression(expression)
                 )
             );
 
