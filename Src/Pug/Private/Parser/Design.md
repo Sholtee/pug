@@ -68,8 +68,9 @@ Includes, inheritance operations, and namespace directives are handled during
 composition. They do not become parser nodes; collected namespace imports enter
 the `Document` separately from its body.
 
-Element attributes form a closed set of named attributes and attribute spreads.
-Both retain their source locations, and lowering must handle every form.
+Named attributes and attribute spreads carry their source locations and escaping
+flags into lowering. Spreads always carry an expression. Named attributes can omit
+the expression, as in `input(disabled)`.
 
 ## Bodies and text
 
@@ -86,9 +87,9 @@ Both retain their source locations, and lowering must handle every form.
   nest another element, and `]` closes the interpolation. They do not enter the
   general statement grammar.
 
-Structural validation covers duplicate explicit element IDs, required branch
-bodies, and duplicate case defaults. Element parsing also rejects meaningful
-content in statically named void elements outside XML mode, reporting diagnostics
+Structural validation covers element attribute order, duplicate explicit IDs,
+required branch bodies, and duplicate case defaults. Element parsing also rejects
+meaningful content in statically named void elements outside XML mode, reporting diagnostics
 as each element finishes parsing.
 This check uses the declared document mode supplied by composition, including a
 declaration whose output appears after the element. Dynamic element names are not

@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Text;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -140,13 +141,27 @@ namespace Pug.Lexer
             bool valid = true;
             foreach (RoslynDiagnostic diagnostic in node.GetDiagnostics())
             {
-                if (diagnostic.Severity is not RoslynDiagnosticSeverity.Error || diagnostic.Location.SourceSpan.Start > fragmentEnd)
+                int offset = diagnostic.Location.SourceSpan.Start;
+
+                if (diagnostic.Severity is not RoslynDiagnosticSeverity.Error || offset > fragmentEnd)
                     continue;
+
+                if (consumeFullText)
+                    offset = diagnostic.GetSourceOffset(node);
+                else if (diagnostic.Id is "CS1525" && offset == fragmentEnd && offset < input.Length)
+                    // A partial parse can clip the location of CS1525 (invalid expression term) to the
+                    // fragment boundary. If input remains, lex the next token to find its start after
+                    // any leading trivia.
+                    // For example, in "#{/* gap */ return}", the error points to "return" after the comment.
+                    offset = SyntaxFactory
+                        .ParseTokens(input, offset, initialTokenPosition: offset, options: state.ParseOptions)
+                        .First()
+                        .SpanStart;
 
                 state.Diagnostics.AddLexerError
                 (
                     diagnostic,
-                    source.GetLocation(start + (consumeFullText ? diagnostic.GetSourceOffset(node) : diagnostic.Location.SourceSpan.Start)),
+                    source.GetLocation(start + offset),
                     source.Document
                 );
 

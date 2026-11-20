@@ -371,6 +371,19 @@ namespace Pug.Compilation.Tests
             });
         }
 
+        // Pug creates a new SourceDocument from the filename Roslyn reports through the #line mapping.
+        // The logical name must survive that round trip verbatim, including percent sequences, quotes, and line breaks.
+        [TestCase("Views/100%20ready.pug")]
+        [TestCase("Views/\"Page\"\r\n\u2028.pug")]
+        public static void GetDiagnosticsText_ShouldPreserveLogicalDocumentName(string name)
+        {
+            SourceDocument document = new(name);
+            TemplateDiagnostics result = s_compiler.GetDiagnosticsText<EmptyModel>("p= Missing", document);
+            Diagnostic error = result.Diagnostics.Single(static diagnostic => diagnostic.Code == "CS0103");
+
+            Assert.That(error.Document?.Name, Is.EqualTo(document.Name));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public static void TemplateChecking_ShouldReportEachDirectiveWarningOnce(bool emit)

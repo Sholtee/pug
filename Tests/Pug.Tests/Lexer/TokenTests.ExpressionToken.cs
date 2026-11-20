@@ -322,10 +322,13 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("", 3, "CS1525")]
-        [TestCase("model.", 9, "CS1001")]
-        [TestCase("items +", 10, "CS1525")]
-        public static void TryReadExpression_ShouldLocateErrorBeforeTerminator(string expressionText, int expectedColumn, string expectedCode)
+        [TestCase("", 1, 3, "CS1525")]
+        [TestCase("model.", 1, 9, "CS1001")]
+        [TestCase("items +", 1, 10, "CS1525")]
+        [TestCase("  return", 1, 5, "CS1525")]
+        [TestCase("/* gap */ return", 1, 13, "CS1525")]
+        [TestCase("`\r\n  return", 2, 3, "CS1525")]
+        public static void TryReadExpression_ShouldLocateErrorBeforeTerminator(string expressionText, int expectedLine, int expectedColumn, string expectedCode)
         {
             using SourceReader source = new(new StringReader($"#{{{expressionText}}} suffix"));
             LexerState state = CreateStateFor(source);
@@ -338,7 +341,7 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(error.Code, Is.EqualTo(expectedCode));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
                 }
             );
         }

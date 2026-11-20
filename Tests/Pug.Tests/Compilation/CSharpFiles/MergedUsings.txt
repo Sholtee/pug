@@ -32,33 +32,47 @@ namespace Pug.Generated
             };
             try
             {
-                async global::System.Threading.Tasks.ValueTask summary(string heading, int count, global::Pug.Runtime.MixinBlock block = default)
+                async global::System.Threading.Tasks.ValueTask summary(
+
+#line (4, 15) - (4, 29) "MergedUsingsMixin.pug"
+string heading
+#line default
+#line hidden
+
+                ,
+
+#line (4, 31) - (4, 40) "MergedUsingsMixin.pug"
+int count
+#line default
+#line hidden
+
+                , global::Pug.Runtime.MixinBlock block = default)
                 {
                     __pug_htmlWriter.WriteStartElement("section");
                     {
                         __pug_htmlWriter.WriteStartElement("h1");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (6, 9) - (6, 39) "MergedUsingsMixin.pug"
-await Task.FromResult(heading)
+#line (6, 9) - (6, 39) 10 "MergedUsingsMixin.pug"
+(object?)(await Task.FromResult(heading)
 #line default
 #line hidden
 
-                            ) });
+)});
                         }
 
                         __pug_htmlWriter.WriteFullEndElement();
                         __pug_htmlWriter.WriteStartElement("p");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (7, 8) - (7, 58) "MergedUsingsMixin.pug"
-count.ToString("N0", CultureInfo.InvariantCulture)
+#line (7, 8) - (7, 58) 10 "MergedUsingsMixin.pug"
+(object?)(count.ToString("N0", CultureInfo.InvariantCulture)
 #line default
 #line hidden
 
-                            ) });
+)});
                         }
 
                         __pug_htmlWriter.WriteFullEndElement();

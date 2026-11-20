@@ -10,7 +10,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Pug.Lexer
 {
     /// <summary>
-    /// Provides predefined C# syntax values.
+    /// Provides predefined and synthesized C# syntax values.
     /// </summary>
     internal static class CSharpSyntax
     {
@@ -20,6 +20,19 @@ namespace Pug.Lexer
         public static CSharpSyntax<ExpressionSyntax> Empty { get; } = new
         (
             SyntaxFactory.IdentifierName(SyntaxFactory.MissingToken(SyntaxKind.IdentifierToken)),
+            null
+        );
+
+        /// <summary>
+        /// Creates a string literal with no C# source span for template-authored text.
+        /// </summary>
+        public static CSharpSyntax<ExpressionSyntax> FromStringLiteral(string value) => new
+        (
+            SyntaxFactory.LiteralExpression
+            (
+                SyntaxKind.StringLiteralExpression,
+                SyntaxFactory.Literal(value)
+            ),
             null
         );
     }

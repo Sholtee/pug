@@ -15,7 +15,7 @@
               "Name": "panel",
               "Arguments": "()",
               "Body": [],
-              "ArgumentExpressions": [],
+              "SourceArguments": [],
               "Source": "BlockExpansion.pug@1:21-1:29"
             }
           ]
@@ -145,8 +145,8 @@
           "Source": "BlockExpansion.pug@7:28-7:35"
         }
       ],
-      "ParameterDefaults": [
-        null
+      "SourceParameters": [
+        "string title"
       ],
       "Source": "BlockExpansion.pug@7:1-7:26"
     },
@@ -172,7 +172,7 @@
           "Source": "BlockExpansion.pug@8:20-8:26"
         }
       ],
-      "ArgumentExpressions": [
+      "SourceArguments": [
         "\u0022Details\u0022"
       ],
       "Source": "BlockExpansion.pug@8:1-8:18"

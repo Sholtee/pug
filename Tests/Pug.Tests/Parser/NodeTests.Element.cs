@@ -25,6 +25,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(node.Source, Is.EqualTo(Source(1, 1, 8)));
+                    Assert.That(node.Name.SourceSpan, Is.Null);
                     Assert.That(node.Name.ToFullString(), Is.EqualTo("\"section\""));
                     Assert.That(node.Attributes, Is.Empty);
                     Assert.That(node.IsSelfClosing, Is.False);
@@ -65,15 +66,17 @@ namespace Pug.Parser.Tests
             Assert.That(attribute.MustEscape, Is.False);
         }
 
-        [Test]
-        public static void Parse_ShouldParseSelfClosingElement()
+        [TestCase("section/")]
+        [TestCase("section(hidden)/")]
+        public static void Parse_ShouldParseSelfClosingElement(string input)
         {
-            ElementNode node = AssertParses<ElementNode>("section/");
+            ElementNode node = AssertParses<ElementNode>(input);
 
             Assert.That(node.IsSelfClosing, Is.True);
             Assert.That(node.Body.Nodes, Is.Empty);
         }
 
+        [TestCase("#first(id=\"second\")", nameof(AttributeToken), 8)]
         [TestCase("div#first#second", nameof(IdToken), 10)]
         [TestCase("div#first(id=\"second\")", nameof(AttributeToken), 11)]
         [TestCase("div(id=\"first\" id=\"second\")", nameof(AttributeToken), 16)]
@@ -93,22 +96,46 @@ namespace Pug.Parser.Tests
             );
         }
 
-        [Test]
-        public static void Parse_ShouldPreserveAttributeItemOrder()
+        [TestCase("p(hidden).after", nameof(ClassToken), 10)]
+        [TestCase("#box()#after", nameof(IdToken), 7)]
+        [TestCase("div.foo(hidden)(title)", nameof(StartAttributesToken), 16)]
+        [TestCase("p #[span().after]", nameof(ClassToken), 11)]
+        [TestCase("p #[span(hidden)#after]", nameof(IdToken), 17)]
+        [TestCase("p #[span()(hidden)]", nameof(StartAttributesToken), 11)]
+        public static void Parse_ShouldRejectModifiersAfterAttributeList(string input, string tokenName, int column)
         {
-            ElementNode node = AssertParses<ElementNode>("div({...base} attr=@value {!...overrides})");
+            Diagnostic[] diagnostics = AssertParseDiagnostics(input);
 
-            Assert.That(node.Attributes, Has.Count.EqualTo(3));
+            Assert.That(diagnostics, Has.Length.EqualTo(1));
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(((ElementAttributeSpread) node.Attributes[0]).Expression.ToFullString(), Is.EqualTo("base"));
-                    Assert.That(((ElementAttributeSpread) node.Attributes[0]).MustEscape, Is.True);
-                    Assert.That(((ElementAttribute) node.Attributes[1]).Name, Is.EqualTo("attr"));
-                    Assert.That(((ElementAttribute) node.Attributes[1]).Expression!.ToFullString(), Is.EqualTo("@value"));
-                    Assert.That(((ElementAttributeSpread) node.Attributes[2]).Expression.ToFullString(), Is.EqualTo("overrides"));
-                    Assert.That(((ElementAttributeSpread) node.Attributes[2]).MustEscape, Is.False);
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG014"));
+                    Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, tokenName)));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
+                }
+            );
+        }
+
+        [Test]
+        public static void Parse_ShouldPreserveAttributeItemOrder()
+        {
+            ElementNode node = AssertParses<ElementNode>("div.card#content({...base} attr=@value {!...overrides})");
+
+            Assert.That(node.Attributes, Has.Count.EqualTo(5));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(((ElementAttribute) node.Attributes[0]).Name, Is.EqualTo("class"));
+                    Assert.That(((ElementAttribute) node.Attributes[1]).Name, Is.EqualTo("id"));
+                    Assert.That(((ElementAttributeSpread) node.Attributes[2]).Expression?.ToFullString(), Is.EqualTo("base"));
+                    Assert.That(node.Attributes[2].MustEscape, Is.True);
+                    Assert.That(((ElementAttribute) node.Attributes[3]).Name, Is.EqualTo("attr"));
+                    Assert.That(node.Attributes[3].Expression?.ToFullString(), Is.EqualTo("@value"));
+                    Assert.That(((ElementAttributeSpread) node.Attributes[4]).Expression?.ToFullString(), Is.EqualTo("overrides"));
+                    Assert.That(node.Attributes[4].MustEscape, Is.False);
                 }
             );
         }
@@ -141,7 +168,7 @@ namespace Pug.Parser.Tests
 
             Assert.That(node.Attributes, Has.Count.EqualTo(2));
             Assert.That(((ElementAttribute) node.Attributes[0]).Expression!.ToFullString(), Is.EqualTo("(Type)"));
-            Assert.That(((ElementAttributeSpread) node.Attributes[1]).Expression.ToFullString(), Is.EqualTo("overrides"));
+            Assert.That(((ElementAttributeSpread) node.Attributes[1]).Expression?.ToFullString(), Is.EqualTo("overrides"));
         }
 
         [TestCase(".card", "class", "card")]
@@ -159,6 +186,7 @@ namespace Pug.Parser.Tests
                     Assert.That(node.Attributes, Has.Count.EqualTo(1));
                     Assert.That(attribute.Source, Is.EqualTo(Source(1, 1, input.Length + 1)));
                     Assert.That(attribute.Name, Is.EqualTo(attributeName));
+                    Assert.That(attribute.Expression!.SourceSpan, Is.Null);
                     Assert.That(attribute.Expression!.ToFullString(), Is.EqualTo($"\"{attributeValue}\""));
                     Assert.That(attribute.MustEscape, Is.False);
                     Assert.That(node.IsSelfClosing, Is.False);
@@ -185,6 +213,17 @@ namespace Pug.Parser.Tests
 
             Assert.That(child.Name.ToFullString(), Is.EqualTo("\"p\""));
             Assert.That(AssertSingle<TextNode>(child.Body).Expression.ToFullString(), Is.EqualTo("\"Body\""));
+        }
+
+        [TestCase("p Inline")]
+        [TestCase("p= value")]
+        [TestCase("p/")]
+        public static void Parse_ShouldRejectIndentedBodyAfterCompletedElement(string element)
+        {
+            Diagnostic[] diagnostics = AssertParseDiagnostics(element + "\n  span");
+
+            Assert.That(diagnostics, Has.Length.EqualTo(1));
+            Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IndentToken))));
         }
 
         [Test]
@@ -273,6 +312,20 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
+        public static void Parse_ShouldKeepFollowingElementOutsideEmptyPipelessBody()
+        {
+            Document document = ParseDocument("script.\np Next");
+
+            Assert.That(document.Body.Nodes, Has.Count.EqualTo(2));
+            ElementNode
+                script = (ElementNode) document.Body.Nodes[0],
+                paragraph = (ElementNode) document.Body.Nodes[1];
+
+            Assert.That(script.Body.Nodes, Is.Empty);
+            Assert.That(paragraph.Name.ToFullString(), Is.EqualTo("\"p\""));
+        }
+
+        [Test]
         public static void Parse_ShouldParseInterpolatedElement()
         {
             ElementNode
@@ -289,6 +342,25 @@ namespace Pug.Parser.Tests
             Assert.That(((TextNode) interpolation.Body.Nodes[1]).Expression.ToFullString(), Is.EqualTo("name"));
 
             Assert.That(((TextNode) node.Body.Nodes[2]).Expression.ToFullString(), Is.EqualTo("\" after\""));
+        }
+
+        [TestCase("p #[span/] tail")]
+        [TestCase("p #[span.card(hidden)/] tail")]
+        public static void Parse_ShouldResumeOuterTextAfterSelfClosingInterpolation(string input)
+        {
+            ElementNode node = AssertParses<ElementNode>(input);
+            Assert.That(node.Body.Nodes, Has.Count.EqualTo(2));
+            ElementNode span = (ElementNode) node.Body.Nodes[0];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(span.IsSelfClosing, Is.True);
+                    Assert.That(span.Body.Nodes, Is.Empty);
+                    Assert.That(((TextNode) node.Body.Nodes[1]).Expression.ToFullString(), Is.EqualTo("\" tail\""));
+                }
+            );
         }
 
         [Test]

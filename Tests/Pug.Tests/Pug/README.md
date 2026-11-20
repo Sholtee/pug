@@ -93,7 +93,7 @@ Run this fixture with `Scripts/Run-Tests.ps1 -Filter 'FullyQualifiedName~Pug.Tes
 | `cases/include.yield.nested.pug` | excluded |  | Include caller-body yield insertion through multiple nested wrappers unsupported. |
 | `cases/includes-with-ext-js.pug` | migrated | `PugFiles/Includes/RawScript.pug` | Raw JavaScript include preserves literal backslash-n strings and trailing file newline. |
 | `cases/includes.pug` | migrated | `PugFiles/Includes/RawIncludes.pug` | Included mixin, raw HTML/script escaping and verbatim filtered JavaScript include retained. |
-| `cases/inheritance.alert-dialog.pug` | migrated | `PugFiles/Inheritance/AlertDialog.pug` | Dialog extends window and overrides a nested content block. |
+| `cases/inheritance.alert-dialog.pug` | migrated | `PugFiles/Inheritance/AlertDialog.pug` | Dialog extends window and overrides a nested content block. The window layout places shorthand before its attribute list. |
 | `cases/inheritance.defaults.pug` | partial | `PugFiles/Inheritance/Defaults.pug` | Original default block content retained in a base layout with an empty extending entry. Standalone named blocks without inheritance are unsupported (PUG021). |
 | `cases/inheritance.extend.include.pug` | partial | `PugFiles/Inheritance/Extends.pug`; `PugFiles/Inheritance/AlertDialog.pug` | Head/content replacements and inherited window layout covered. Exporting named blocks from an included partial to the caller inheritance chain is unsupported (PUG020); extend alias also unsupported. Moving the override into the partial would change the tested responsibility and is not claimed as migrated. |
 | `cases/inheritance.extend.mixins.block.pug` | partial | `PugFiles/Inheritance/MixinBlock.pug` | Inherited named block inside a mixin caller block retained; extend spelling translated to extends. |
@@ -129,12 +129,12 @@ Run this fixture with `Scripts/Run-Tests.ps1 -Filter 'FullyQualifiedName~Pug.Tes
 
 | Upstream | Status | Local equivalent | Scope / reason |
 | --- | --- | --- | --- |
-| cases/attrs.pug | partial | `PugFiles/Attributes/AttributeSyntax.pug` | All ordinary literal/Boolean/quoted/spread forms; C# expressions and trusted spreads translated. Leading-comma forms are explicitly rejected by attributes.md; JS Date ISO conversion has no implicit .NET counterpart. |
+| cases/attrs.pug | partial | `PugFiles/Attributes/AttributeSyntax.pug` | Literal, Boolean, quoted and spread attributes use a single list. The fixture translates C# expressions and trusted spreads. Leading-comma forms are explicitly rejected by attributes.md; JS Date ISO conversion has no implicit .NET counterpart. |
 | cases/attrs-data.pug | partial | `PugFiles/Attributes/DataString.pug` | String data attribute retained. PugJS JSON serialization of object/array values and Date ISO conversion differ from invariant .NET scalar formatting; see HtmlWriterExtensionsTests.WriteAttributes_ShouldFormatValuesUsingInvariantCulture and attributes.md. |
 | cases/attrs.js.pug | migrated | `PugFiles/Attributes/AttributeExpressions.pug` | C# local function, arrays, dictionary spreads and nullable variable preserve expression/ordering/omission contracts. |
 | cases/attrs.colon.pug | migrated | `PugFiles/Attributes/AttributeNames.pug` | All four Vue-style attribute cases. |
 | cases/attrs.unescaped.pug | migrated | `PugFiles/Escaping/TrustedAttribute.pug` | Trusted attribute preserves the embedded template syntax. |
-| cases/classes.pug | partial | `PugFiles/Attributes/ClassValues.pug` | Array, shorthand merge/order and hyphen/underscore forms migrated. Predicate-object class dictionaries are outside the string/enumerable class contract in attributes.md. |
+| cases/classes.pug | partial | `PugFiles/Attributes/ClassValues.pug` | The fixture preserves class order with shorthand before the attribute list and explicit class values inside it. Array and hyphen/underscore forms are covered. Predicate-object class dictionaries are outside the string/enumerable class contract in attributes.md. |
 | cases/classes-empty.pug | partial | `PugFiles/Attributes/ClassValues.pug` | Null/undefined consolidate to C# null. Empty string is retained as class="" under the ordinary string-valued attribute contract; PugJS suppresses it. |
 | cases/escaping-class-attribute.pug | migrated | `PugFiles/Escaping/ClassAttributes.pug` | All six escaped/trusted cases. |
 | cases-es2015/attr.pug | migrated | `PugFiles/Attributes/TemplateLiteral.pug` | JS template literal translated into C# interpolated string. |
@@ -143,7 +143,7 @@ Run this fixture with `Scripts/Run-Tests.ps1 -Filter 'FullyQualifiedName~Pug.Tes
 | pug.test.js:48 should support line endings | partial | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 010, 012 | 011: Bare CR is outside documented LF/CRLF source line endings; 013: No rendering doctype option; explicit HTML mode covered by PugTests void-element cases; 014: No rendering doctype option; 015: No rendering doctype option |
 | pug.test.js:64 should support single quotes | migrated | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 016, 017, 018 | 3 independent assertion pairs. |
 | pug.test.js:73 should support block-expansion | migrated | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 019, 020, 021 | 3 independent assertion pairs. |
-| pug.test.js:88 should support tags | partial | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 022, 023, 024, 025, 026, 027, 028, 029, 030, 031, 032, 033, 034, 035, 036, 037, 038, 039, 041 | 040: XML-qualified tag names permit one namespace separator |
+| pug.test.js:88 should support tags | partial | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 022–030, 033, 036–039, 041 | Cases 031, 032, 034 and 035 exercise rejection of element modifiers after the attribute list. Case 040 covers the single namespace separator allowed in XML-qualified tag names. |
 | pug.test.js:159 should support nested tags | partial | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 043, 044 | 042: consolidated with PugFiles/Nesting.pug; 043: Documented retained pipeless whitespace, concatenated piped text, or .NET Boolean formatting |
 | pug.test.js:202 should support variable length newlines | migrated | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 045 | 1 independent assertion pairs. |
 | pug.test.js:230 should support tab conversion | migrated | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 046 | 1 independent assertion pairs. |
@@ -161,7 +161,7 @@ Run this fixture with `Scripts/Run-Tests.ps1 -Filter 'FullyQualifiedName~Pug.Tes
 | pug.test.js:677 should support class attr array | migrated | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 139 | 1 independent assertion pairs. |
 | pug.test.js:684 should support attr parens | migrated | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 140 | 1 independent assertion pairs. |
 | pug.test.js:691 should support code attrs | partial | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 141, 143, 144, 145, 146, 147, 148, 149, 150 | 142: consolidated with 141 |
-| pug.test.js:719 should support code attrs class | migrated | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 151, 152, 153, 154, 155, 156, 157, 158 | 8 independent assertion pairs. |
+| pug.test.js:719 should support code attrs class | partial | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 151–154, 156–158 | Case 155 exercises rejection of shorthand after the attribute list. |
 | pug.test.js:751 should support code buffering | partial | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 159, 161, 162 | 160: consolidated with 159; 162: Documented retained pipeless whitespace, concatenated piped text, or .NET Boolean formatting |
 | pug.test.js:758 should support script text | partial | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 163 | 163: Documented retained pipeless whitespace, concatenated piped text, or .NET Boolean formatting |
 | pug.test.js:779 should support comments | migrated | `PugTests.CompileText_ShouldRenderPugJsInlineCase` indices 164, 165, 166 | 3 independent assertion pairs. |

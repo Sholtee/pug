@@ -23,6 +23,12 @@
       "Document": "Elements.pug",
       "Line": 2,
       "Column": 32
+    },
+    {
+      "Code": "CS0023",
+      "Document": "Elements.pug",
+      "Line": 3,
+      "Column": 3
     }
   ]
 }

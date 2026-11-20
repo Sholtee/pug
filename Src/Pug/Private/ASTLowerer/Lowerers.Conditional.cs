@@ -37,16 +37,17 @@ namespace Pug.ASTLowerer
                     continue;
                 }
 
-                ExpressionSyntax condition = context.SetSourceMapping(branch.Condition);
-
-                if (branch.IsNegated)
-                {
-                    condition = PrefixUnaryExpression
+                ExpressionSyntax condition = branch.IsNegated
+                    ? context.SetSourceMapping
                     (
-                        SyntaxKind.LogicalNotExpression,
-                        ParenthesizedExpression(condition)
-                    );
-                }
+                        branch.Condition,
+                        static expression => PrefixUnaryExpression
+                        (
+                            SyntaxKind.LogicalNotExpression,
+                            ParenthesizedExpression(expression)
+                        )
+                    )
+                    : context.SetSourceMapping(branch.Condition);
 
                 conditional = IfStatement(condition, body, alternative);
                 alternative = ElseClause(conditional);

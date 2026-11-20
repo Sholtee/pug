@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -32,21 +33,53 @@ namespace Pug.ASTLowerer
     )
     {
         #region Private
+        /// <summary>
+        /// Identifies source-mapping placeholders when <see cref="FinalizeUnit"/> restores the mapped nodes.
+        /// </summary>
         private const string c_sourceMapping = "Pug.SourceMapping";
 
+        /// <summary>
+        /// Provides a stand-in for a mapped C# expression during whitespace normalization.
+        /// </summary>
         private static readonly ExpressionSyntax s_expressionPlaceholder = IdentifierName("__pugMappedExpression");
 
+        /// <summary>
+        /// Provides an empty statement to stand in for a mapped C# statement during whitespace normalization.
+        /// </summary>
         private static readonly StatementSyntax s_statementPlaceholder = EmptyStatement();
 
+        /// <summary>
+        /// Provides a stand-in for a mapped mixin parameter during whitespace normalization of the signature.
+        /// </summary>
+        private static readonly ParameterSyntax s_parameterPlaceholder = Parameter
+        (
+            Identifier("__pugMappedParameter")
+        );
+
+        /// <summary>
+        /// Provides a stand-in for a mapped mixin argument during whitespace normalization of the call.
+        /// </summary>
+        private static readonly ArgumentSyntax s_argumentPlaceholder = Argument(s_expressionPlaceholder);
+
+        /// <summary>
+        /// Stores the mapped nodes by placeholder annotation so <see cref="FinalizeUnit"/> can restore
+        /// each occurrence with its original whitespace, comments, and source directives.
+        /// </summary>
         private readonly Dictionary<SyntaxAnnotation, CSharpSyntaxNode> _mappedSyntax = [];
 
-        private TSyntax SetSourceMapping<TSyntax>(CSharpSyntax<TSyntax> syntax, TSyntax placeholder) where TSyntax : CSharpSyntaxNode
+        /// <summary>
+        /// Maps embedded C# to its template span when available and saves it behind a placeholder
+        /// when serializable output requires whitespace normalization.
+        /// </summary>
+        private TSyntax SetSourceMapping<TSyntax>(CSharpSyntax<TSyntax> syntax, TSyntax placeholder, Func<TSyntax, TSyntax>? wrap = null) where TSyntax : CSharpSyntaxNode
         {
             if (syntax.SourceSpan is not { } span)
-                return syntax.Syntax;
+                return wrap is null ? syntax.Syntax : wrap(syntax.Syntax);
 
-            TSyntax mapped = syntax.Syntax.WithSourceMapping(span);
+            TSyntax mapped = syntax.Syntax.WithSourceMapping(span, wrap);
 
+            // Roslyn can consume the mapped node directly when compiling the syntax tree.
+            // Placeholders protect its original trivia during whitespace normalization for generated C# text.
             if (!Request.RequiresSerializableOutput)
                 return mapped;
 
@@ -91,6 +124,24 @@ namespace Pug.ASTLowerer
         /// </summary>
         public ExpressionSyntax SetSourceMapping(CSharpSyntax<ExpressionSyntax> syntax) =>
             SetSourceMapping(syntax, s_expressionPlaceholder);
+
+        /// <summary>
+        /// Maps a generated expression prefix to its operand and preserves positions within the operand.
+        /// </summary>
+        public ExpressionSyntax SetSourceMapping(CSharpSyntax<ExpressionSyntax> syntax, Func<ExpressionSyntax, ExpressionSyntax> wrap) =>
+            SetSourceMapping(syntax, s_expressionPlaceholder, wrap);
+
+        /// <summary>
+        /// Sets the source mapping for an authored mixin parameter.
+        /// </summary>
+        public ParameterSyntax SetSourceMapping(CSharpSyntax<ParameterSyntax> syntax) =>
+            SetSourceMapping(syntax, s_parameterPlaceholder);
+
+        /// <summary>
+        /// Sets the source mapping for an authored mixin argument.
+        /// </summary>
+        public ArgumentSyntax SetSourceMapping(CSharpSyntax<ArgumentSyntax> syntax) =>
+            SetSourceMapping(syntax, s_argumentPlaceholder);
 
         /// <summary>
         /// Sets the source mapping for an embedded C# statement.

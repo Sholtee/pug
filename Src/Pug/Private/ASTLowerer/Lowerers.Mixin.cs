@@ -56,26 +56,12 @@ namespace Pug.ASTLowerer
         {
             ParameterListSyntax parameters = node.Parameters ?? ParameterList();
 
-            if (parameters.Parameters.Count > 0)
+            if (node.SourceParameters.Count > 0)
                 parameters = parameters.WithParameters
                 (
                     SeparatedList
                     (
-                        parameters.Parameters.Select
-                        (
-                            (parameter, index) => parameter.Default is { } @default
-                                ? parameter.WithDefault
-                                (
-                                    @default.WithValue
-                                    (
-                                        context.SetSourceMapping
-                                        (
-                                            node.ParameterDefaults[index]!
-                                        )
-                                    )
-                                )
-                                : parameter
-                        ),
+                        node.SourceParameters.Select(context.SetSourceMapping),
                         parameters.Parameters.GetSeparators()
                     )
                 );
@@ -129,21 +115,12 @@ namespace Pug.ASTLowerer
         {
             ArgumentListSyntax arguments = node.Arguments ?? ArgumentList();
 
-            if (arguments.Arguments.Count > 0)
+            if (node.SourceArguments.Count > 0)
                 arguments = arguments.WithArguments
                 (
                     SeparatedList
                     (
-                        arguments.Arguments.Select
-                        (
-                            (argument, index) => argument.WithExpression
-                            (
-                                context.SetSourceMapping
-                                (
-                                    node.ArgumentExpressions[index]
-                                )
-                            )
-                        ),
+                        node.SourceArguments.Select(context.SetSourceMapping),
                         arguments.Arguments.GetSeparators()
                     )
                 );

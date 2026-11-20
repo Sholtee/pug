@@ -46,8 +46,8 @@
           "Source": "Mixins.pug@2:3-2:10"
         }
       ],
-      "ParameterDefaults": [
-        null
+      "SourceParameters": [
+        "string title"
       ],
       "Source": "Mixins.pug@1:1-1:26"
     },
@@ -73,7 +73,7 @@
           "Source": "Mixins.pug@6:3-6:4"
         }
       ],
-      "ArgumentExpressions": [
+      "SourceArguments": [
         "\u0022Details\u0022"
       ],
       "Source": "Mixins.pug@5:1-5:18"
@@ -83,7 +83,7 @@
       "Name": "panel",
       "Arguments": null,
       "Body": [],
-      "ArgumentExpressions": [],
+      "SourceArguments": [],
       "Source": "Mixins.pug@7:1-7:7"
     }
   ]

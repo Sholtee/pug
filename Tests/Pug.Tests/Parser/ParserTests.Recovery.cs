@@ -237,11 +237,9 @@ namespace Pug.Parser.Tests
             );
         }
 
-        // p #[div#first#second]
-        // div#third#fourth
-        //
-        // An edit leaves two IDs on each element. Report the extra ID on both lines, even when the
-        // first element is inside text interpolation. The other cases use a plain tag or a colon expansion.
+        // The first element has a duplicate ID or an ID after its attribute list. Recovery must
+        // reach the duplicate ID on the next line, even inside interpolation or a colon expansion.
+        [TestCase("p #[div()#id.more] tail\ndiv#third#fourth")]
         [TestCase("div#first#second\ndiv#third#fourth")]
         [TestCase("p: div#first#second\np: div#third#fourth")]
         [TestCase("p #[div#first#second]\ndiv#third#fourth")]
@@ -514,6 +512,7 @@ namespace Pug.Parser.Tests
         // An author leaves an inline tag's closing bracket unfinished. Keep the lexical error without
         // adding a parser complaint for that line, then report the next paragraph's extra ID.
         // The other cases leave a bare inline tag, an unfinished ID, or a damaged colon expansion.
+        [TestCase("p #[]")]
         [TestCase("p #[span")]
         [TestCase("p #[span text")]
         [TestCase("p#")]

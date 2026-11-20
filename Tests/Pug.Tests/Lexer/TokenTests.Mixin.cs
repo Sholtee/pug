@@ -103,7 +103,7 @@ namespace Pug.Lexer.Tests
 
             MixinToken token = (MixinToken) AssertTokenizes<MixinToken>(CreateStateFor(source));
 
-            Assert.That(token.ParameterDefaults, Is.Empty);
+            Assert.That(token.SourceParameters, Is.Empty);
         }
 
         [Test]
@@ -115,13 +115,13 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                token.ParameterDefaults.Select(static value => value?.Syntax.ToString()),
+                token.SourceParameters.Select(static value => value.Syntax.Default?.Value.ToString()),
                 Is.EqualTo(new string?[] { null, "42", "\"x\"" })
             );
         }
 
         [Test]
-        public static void TryTokenize_ShouldPreserveDefaultSourceSpans()
+        public static void TryTokenize_ShouldPreserveParameterSourceSpans()
         {
             SourceDocument document = new("template.pug");
             using SourceReader source = new(new StringReader("\n  mixin list (string item, int count = 42, string label = \"x\")"), document);
@@ -131,14 +131,14 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                token.ParameterDefaults.Select(static value => value?.SourceSpan),
+                token.SourceParameters.Select(static value => value.SourceSpan),
                 Is.EqualTo
                 (
                     new SourceSpan?[]
                     {
-                        null,
-                        new SourceSpan(document, new SourceLocation(2, 40), new SourceLocation(2, 42)),
-                        new SourceSpan(document, new SourceLocation(2, 59), new SourceLocation(2, 62))
+                        new SourceSpan(document, new SourceLocation(2, 15), new SourceLocation(2, 26)),
+                        new SourceSpan(document, new SourceLocation(2, 28), new SourceLocation(2, 42)),
+                        new SourceSpan(document, new SourceLocation(2, 44), new SourceLocation(2, 62))
                     }
                 )
             );

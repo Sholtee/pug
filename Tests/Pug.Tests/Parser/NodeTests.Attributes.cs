@@ -105,7 +105,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(spread.Source, Is.EqualTo(Source(3, 5, 26)));
-                    Assert.That(spread.Expression.Syntax, Is.SameAs(expression));
+                    Assert.That(spread.Expression?.Syntax, Is.SameAs(expression));
                     Assert.That(spread.MustEscape, Is.True);
                 }
             );

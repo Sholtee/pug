@@ -1,1 +1,8 @@
-p= unknownName
+p= 1+   unknownName
+p= System.GC.Collect()
+unless 1: p text
+mixin show(MissingType item): p= item
++show(wrong: 1)
+#{null}
++show(item: `
+    missingValue)

@@ -1,9 +1,9 @@
 [
   {
     "$type": "Pug.Lexer.MixinToken",
-    "ParameterDefaults": [
-      null,
-      null
+    "SourceParameters": [
+      "string tag",
+      "object[] items"
     ],
     "Name": "list",
     "InputList": "(string tag, object[] items)",
@@ -141,7 +141,7 @@
   },
   {
     "$type": "Pug.Lexer.CallToken",
-    "ArgumentExpressions": [
+    "SourceArguments": [
       "\u0022ul\u0022",
       "new object[] { 1, 2, 3 }"
     ],

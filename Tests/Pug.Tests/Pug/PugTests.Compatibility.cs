@@ -40,11 +40,7 @@ namespace Pug.Tests
         [TestCase("#foo.bar", "<div class=\"bar\" id=\"foo\"></div>", TestName = "CompileText_ShouldRenderPugJsInlineCase(028 tags)")]
         [TestCase(".bar#foo", "<div class=\"bar\" id=\"foo\"></div>", TestName = "CompileText_ShouldRenderPugJsInlineCase(029 tags)")]
         [TestCase("div#foo(class=\"bar\")", "<div class=\"bar\" id=\"foo\"></div>", TestName = "CompileText_ShouldRenderPugJsInlineCase(030 tags)")]
-        [TestCase("div(class=\"bar\")#foo", "<div class=\"bar\" id=\"foo\"></div>", TestName = "CompileText_ShouldRenderPugJsInlineCase(031 tags)")]
-        [TestCase("div(id=\"bar\").foo", "<div class=\"foo\" id=\"bar\"></div>", TestName = "CompileText_ShouldRenderPugJsInlineCase(032 tags)")]
         [TestCase("div.foo.bar.baz", "<div class=\"foo bar baz\"></div>", TestName = "CompileText_ShouldRenderPugJsInlineCase(033 tags)")]
-        [TestCase("div(class=\"foo\").bar.baz", "<div class=\"foo bar baz\"></div>", TestName = "CompileText_ShouldRenderPugJsInlineCase(034 tags)")]
-        [TestCase("div.foo(class=\"bar\").baz", "<div class=\"foo bar baz\"></div>", TestName = "CompileText_ShouldRenderPugJsInlineCase(035 tags)")]
         [TestCase("div.foo.bar(class=\"baz\")", "<div class=\"foo bar baz\"></div>", TestName = "CompileText_ShouldRenderPugJsInlineCase(036 tags)")]
         [TestCase("div.a-b2", "<div class=\"a-b2\"></div>", TestName = "CompileText_ShouldRenderPugJsInlineCase(037 tags)")]
         [TestCase("div.a_b2", "<div class=\"a_b2\"></div>", TestName = "CompileText_ShouldRenderPugJsInlineCase(038 tags)")]
@@ -155,7 +151,6 @@ namespace Pug.Tests
         [TestCase("- string? name = \"tj\"\np( class= name )", "<p class=\"tj\"></p>", TestName = "CompileText_ShouldRenderPugJsInlineCase(152 code attrs class)")]
         [TestCase("- string? name = null\np(class= name ?? \"default\")", "<p class=\"default\"></p>", TestName = "CompileText_ShouldRenderPugJsInlineCase(153 code attrs class)")]
         [TestCase("- string? name = null\np.foo(class= name ?? \"default\")", "<p class=\"foo default\"></p>", TestName = "CompileText_ShouldRenderPugJsInlineCase(154 code attrs class)")]
-        [TestCase("- string? name = null\np(class= name ?? \"default\").foo", "<p class=\"default foo\"></p>", TestName = "CompileText_ShouldRenderPugJsInlineCase(155 code attrs class)")]
         [TestCase("- string? name = null\np(id = name ?? \"default\")", "<p id=\"default\"></p>", TestName = "CompileText_ShouldRenderPugJsInlineCase(156 code attrs class)")]
         [TestCase("p(id = \"user-\" + 1)", "<p id=\"user-1\"></p>", TestName = "CompileText_ShouldRenderPugJsInlineCase(157 code attrs class)")]
         [TestCase("p(class = \"user-\" + 1)", "<p class=\"user-1\"></p>", TestName = "CompileText_ShouldRenderPugJsInlineCase(158 code attrs class)")]
@@ -269,6 +264,11 @@ namespace Pug.Tests
             });
         }
 
+        [TestCase("div(class=\"bar\")#foo", 1, TestName = "CompileText_ShouldLocateSyntaxErrors(031 tags)")]
+        [TestCase("div(id=\"bar\").foo", 1, TestName = "CompileText_ShouldLocateSyntaxErrors(032 tags)")]
+        [TestCase("div(class=\"foo\").bar.baz", 1, TestName = "CompileText_ShouldLocateSyntaxErrors(034 tags)")]
+        [TestCase("div.foo(class=\"bar\").baz", 1, TestName = "CompileText_ShouldLocateSyntaxErrors(035 tags)")]
+        [TestCase("- string? name = null\np(class= name ?? \"default\").foo", 2, TestName = "CompileText_ShouldLocateSyntaxErrors(155 code attrs class)")]
         [TestCase("foo(", 1)]
         [TestCase("ul?", 1)]
         [TestCase("include:verbatim()!", 1)]

@@ -112,7 +112,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(token.InputList!.ToString(), Is.EqualTo($"({c_arguments})"));
                     Assert.That
                     (
-                        token.ArgumentExpressions.Select(static argument => argument.Syntax.ToString()),
+                        token.SourceArguments.Select(static argument => argument.Syntax.Expression.ToString()),
                         Is.EqualTo(expected)
                     );
                 }
@@ -127,11 +127,11 @@ namespace Pug.Lexer.Tests
 
             CallToken token = (CallToken) AssertTokenizes<CallToken>(CreateStateFor(source));
 
-            Assert.That(token.ArgumentExpressions, Is.Empty);
+            Assert.That(token.SourceArguments, Is.Empty);
         }
 
         [Test]
-        public static void TryTokenize_ShouldPreserveArgumentExpressionSourceSpans()
+        public static void TryTokenize_ShouldPreserveArgumentSourceSpans()
         {
             using SourceReader source = new(new StringReader("\n  + list ( first: items, count + 1 )"));
             source.Consume(3);
@@ -145,17 +145,17 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That
                     (
-                        token.ArgumentExpressions.Select(static argument => argument.Syntax.ToString()),
+                        token.SourceArguments.Select(static argument => argument.Syntax.Expression.ToString()),
                         Is.EqualTo(expectedExpressions)
                     );
                     Assert.That
                     (
-                        token.ArgumentExpressions.Select(static argument => argument.SourceSpan),
+                        token.SourceArguments.Select(static argument => argument.SourceSpan),
                         Is.EqualTo
                         (
                             new SourceSpan?[]
                             {
-                                new SourceSpan(source.Document, new SourceLocation(2, 19), new SourceLocation(2, 24)),
+                                new SourceSpan(source.Document, new SourceLocation(2, 12), new SourceLocation(2, 24)),
                                 new SourceSpan(source.Document, new SourceLocation(2, 26), new SourceLocation(2, 35))
                             }
                         )

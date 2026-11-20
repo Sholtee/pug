@@ -13,7 +13,6 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.ASTLowerer
 {
     using CodeAnalysis;
-    using Lexer;
     using Parser;
     using Runtime;
 
@@ -32,12 +31,18 @@ namespace Pug.ASTLowerer
 
             // __pug_htmlWriter.WriteStartElement("div"); or
             // __pug_htmlWriter.WriteStartElement((elementName).ToString());
-            ExpressionSyntax
-                sourceName = context.SetSourceMapping(node.Name),
-                name = node.Name.Syntax.Kind() is SyntaxKind.StringLiteralExpression ? sourceName : InvocationExpression
+            ExpressionSyntax name = node.Name.Syntax.Kind() is SyntaxKind.StringLiteralExpression
+                ? context.SetSourceMapping(node.Name)
+                : context.SetSourceMapping
                 (
-                    ParenthesizedExpression(sourceName)
-                        .AccessMember(nameof(object.ToString))
+                    node.Name,
+                    static expression => InvocationExpression
+                    (
+                        ParenthesizedExpression(expression).AccessMember
+                        (
+                            nameof(object.ToString)
+                        )
+                    )
                 );
 
             output.Add
@@ -58,26 +63,20 @@ namespace Pug.ASTLowerer
                 {
                     arguments.Clear();
 
-                    (string? attributeName, CSharpSyntax<ExpressionSyntax>? expression, bool mustEscape) = attribute switch
-                    {
-                        ElementAttribute item => (item.Name, item.Expression, item.MustEscape),
-                        ElementAttributeSpread spread => (null, spread.Expression, spread.MustEscape)
-                    };
-
-                    if (attributeName is not null)
+                    if (attribute is ElementAttribute named)
                         arguments.Add
                         (
-                            CreateLiteral(context, attributeName)
+                            CreateLiteral(context, named.Name)
                         );
 
-                    if (expression is not null)
+                    if (attribute.Expression is { } expression)
                     {
                         arguments.Add
                         (
                             context.SetSourceMapping(expression)
                         );
 
-                        if (!mustEscape)
+                        if (!attribute.MustEscape)
                             arguments.Add
                             (
                                 CreateLiteral(context, false)

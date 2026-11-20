@@ -11,6 +11,18 @@
       "Document": "Mixins.pug",
       "Line": 3,
       "Column": 9
+    },
+    {
+      "Code": "CS1739",
+      "Document": "Mixins.pug",
+      "Line": 4,
+      "Column": 9
+    },
+    {
+      "Code": "CS0246",
+      "Document": "Mixins.pug",
+      "Line": 5,
+      "Column": 13
     }
   ]
 }

@@ -23,6 +23,12 @@
       "Document": "ControlFlow.pug",
       "Line": 7,
       "Column": 7
+    },
+    {
+      "Code": "CS0023",
+      "Document": "ControlFlow.pug",
+      "Line": 9,
+      "Column": 8
     }
   ]
 }
