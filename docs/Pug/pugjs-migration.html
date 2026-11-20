@@ -192,6 +192,10 @@ language-reference pages describe each feature in detail.</p>
 <td><code>#[...]</code> supports inline tags, but not indentation-based nesting, statements, mixins, or nested tag interpolation. See <a href="interpolation.html#tag-interpolation">tag interpolation</a>.</td>
 </tr>
 <tr>
+<td>Tag attributes</td>
+<td>Keep leading shorthand before the list. Combine later attributes and spreads in one list, in their original order. Convert trailing shorthand to a named attribute at the same position. For example, write <code>p(class=classes class=&quot;tail&quot;)</code> for <code>p(class=classes).tail</code>. See <a href="attributes.html">attributes</a>.</td>
+</tr>
+<tr>
 <td>Attribute spreads</td>
 <td>Replace <code>div&amp;attributes(attrs)</code> with <code>div({...attrs})</code> for escaped dictionary values, or <code>div({!...attrs})</code> only for trusted values that should remain unescaped. See <a href="attributes.html#attribute-spreads">attribute spreads</a>.</td>
 </tr>

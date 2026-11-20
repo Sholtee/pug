@@ -69,10 +69,11 @@
         <article data-uid="">
 <h1 id="attributes">Attributes</h1>
 
-<p>Put attributes in parentheses after a tag. Separate unambiguous attributes with
-whitespace, or use commas to terminate their expressions explicitly. An
-attribute list may span multiple lines:</p>
-<pre><code class="lang-pug">a(href=&quot;/docs&quot; class=&quot;button&quot;) Documentation
+<p>Place any <code>.class</code> and <code>#id</code> shorthand before the tag's optional attribute
+list. Use one pair of parentheses for all named attributes and spreads.
+Separate unambiguous attributes with whitespace, or use commas to terminate
+their expressions explicitly. The list can span multiple lines.</p>
+<pre><code class="lang-pug">a.button(href=&quot;/docs&quot;) Documentation
 input(
   type=&quot;checkbox&quot;
   name=&quot;agreement&quot;
