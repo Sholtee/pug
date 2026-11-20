@@ -14,6 +14,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer.Tests
 {
+    using Lexer;
     using Parser;
 
     [TestFixture]
@@ -78,7 +79,7 @@ namespace Pug.ASTLowerer.Tests
                     new Block(new CommentNode(default, " caller", true))
                 )
                 {
-                    ArgumentExpressions = [CSharp(arguments.Arguments[0].Expression)]
+                    SourceArguments = [new CSharpSyntax<ArgumentSyntax>(arguments.Arguments[0], null)]
                 }
             );
 

@@ -29,12 +29,12 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That
                     (
-                        token.ArgumentExpressions.Select(static argument => argument.Syntax.ToString()),
+                        token.SourceArguments.Select(static argument => argument.Syntax.ToString()),
                         Is.EqualTo(expected)
                     );
                     Assert.That
                     (
-                        token.ArgumentExpressions.Select(static argument => argument.SourceSpan),
+                        token.SourceArguments.Select(static argument => argument.SourceSpan),
                         Is.EqualTo
                         (
                             new SourceSpan?[]
@@ -53,7 +53,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldPreserveContinuedDefaultValueSpans(string lineBreak)
+        public static void TryTokenize_ShouldPreserveContinuedParameterSpans(string lineBreak)
         {
             string[] expected = ["42", "\"x\""];
             string input = $"mixin list(int count = `{lineBreak}  42, string label = `{lineBreak}  \"x\")";
@@ -67,18 +67,18 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That
                     (
-                        token.ParameterDefaults.Select(static value => value?.Syntax.ToString()),
+                        token.SourceParameters.Select(static value => value.Syntax.Default?.Value.ToString()),
                         Is.EqualTo(expected)
                     );
                     Assert.That
                     (
-                        token.ParameterDefaults.Select(static value => value?.SourceSpan),
+                        token.SourceParameters.Select(static value => value.SourceSpan),
                         Is.EqualTo
                         (
                             new SourceSpan?[]
                             {
-                                new(source.Document, new SourceLocation(2, 3), new SourceLocation(2, 5)),
-                                new(source.Document, new SourceLocation(3, 3), new SourceLocation(3, 6))
+                                new(source.Document, new SourceLocation(1, 12), new SourceLocation(2, 5)),
+                                new(source.Document, new SourceLocation(2, 7), new SourceLocation(3, 6))
                             }
                         )
                     );

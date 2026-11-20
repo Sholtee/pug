@@ -98,7 +98,7 @@ namespace Pug.Lexer.Tests
                     TypeDiscriminatorPropertyName = c_typeName
                 };
 
-                foreach 
+                foreach
                 (
                     Type derivedType in typeof(Token)
                         .Assembly
@@ -122,6 +122,8 @@ namespace Pug.Lexer.Tests
                 Converters =
                 {
                     new CSharpSyntaxConverter<ExpressionSyntax>(includeFullText: true),
+                    new CSharpSyntaxConverter<ArgumentSyntax>(includeFullText: true),
+                    new CSharpSyntaxConverter<ParameterSyntax>(includeFullText: true),
                     new CSharpSyntaxConverter<StatementSyntax>(includeFullText: false),
                     new SyntaxNodeConverter<ArgumentListSyntax>(),
                     new SyntaxNodeConverter<ExpressionSyntax>(),

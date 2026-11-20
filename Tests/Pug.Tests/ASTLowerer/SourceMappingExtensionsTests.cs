@@ -52,6 +52,31 @@ namespace Pug.ASTLowerer.Tests
             );
         }
 
+        // The generated cast type has the same text as the operand, which starts after "(value)(".
+        [Test]
+        public void WithSourceMapping_ShouldMeasureThePrefixBeforeTheWrappedOperand()
+        {
+            ExpressionSyntax expression = IdentifierName("value");
+            SourceSpan span = new
+            (
+                new SourceDocument("Page.pug"),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, 6)
+            );
+
+            ExpressionSyntax mapped = expression.WithSourceMapping
+            (
+                span,
+                static operand => CastExpression
+                (
+                    IdentifierName("value"),
+                    ParenthesizedExpression(operand)
+                )
+            );
+
+            Assert.That(mapped.ToFullString(), Does.Contain("#line (1, 1) - (1, 6) 8 \"Page.pug\""));
+        }
+
         [TestCase(null, "<anonymous>")]
         [TestCase("Views\\Page.pug", "Views\\Page.pug")]
         [TestCase("Views/%\"Page\"\r\n\u0085\u2028\u2029.pug", "Views/%25%22Page%22%0D%0A%C2%85%E2%80%A8%E2%80%A9.pug")]

@@ -326,6 +326,7 @@ namespace Pug.Lexer.Tests
         [TestCase("model.", 1, 9, "CS1001")]
         [TestCase("items +", 1, 10, "CS1525")]
         [TestCase("  return", 1, 5, "CS1525")]
+        [TestCase("/* gap */ return", 1, 13, "CS1525")]
         [TestCase("`\r\n  return", 2, 3, "CS1525")]
         public static void TryReadExpression_ShouldLocateErrorBeforeTerminator(string expressionText, int expectedLine, int expectedColumn, string expectedCode)
         {

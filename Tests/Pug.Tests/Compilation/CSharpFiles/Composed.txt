@@ -38,14 +38,14 @@ namespace Pug.Generated
                     {
                         __pug_htmlWriter.WriteStartElement("title");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (6, 12) - (6, 17) "Layout.pug"
-Title
+#line (6, 12) - (6, 17) 10 "Layout.pug"
+(object?)(Title
 #line default
 #line hidden
 
-                            ) });
+)});
                         }
 
                         __pug_htmlWriter.WriteFullEndElement();
@@ -79,14 +79,14 @@ Title
                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("class", "breadcrumb", false) });
                             {
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("Home / ") });
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (5, 25) - (5, 30) "Composed.pug"
-Title
+#line (5, 25) - (5, 30) 10 "Composed.pug"
+(object?)(Title
 #line default
 #line hidden
 
-                                ) });
+)});
                             }
 
                             __pug_htmlWriter.WriteFullEndElement();
@@ -94,14 +94,14 @@ Title
                             __pug_htmlWriter.WriteEmptyElement(false);
                             __pug_htmlWriter.WriteStartElement("h1");
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (8, 7) - (8, 12) "Composed.pug"
-Title
+#line (8, 7) - (8, 12) 10 "Composed.pug"
+(object?)(Title
 #line default
 #line hidden
 
-                                ) });
+)});
                             }
 
                             __pug_htmlWriter.WriteFullEndElement();
@@ -123,14 +123,14 @@ Products
                                     {
                                         __pug_htmlWriter.WriteStartElement("span");
                                         {
-                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (6, 13) - (6, 25) "ProductList.pug"
-product.Name
+#line (6, 13) - (6, 25) 10 "ProductList.pug"
+(object?)(product.Name
 #line default
 #line hidden
 
-                                            ) });
+)});
                                         }
 
                                         __pug_htmlWriter.WriteFullEndElement();
@@ -179,14 +179,14 @@ product.Stock > 0
                             __pug_htmlWriter.WriteStartElement("p");
                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("class", "total", false) });
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (10, 12) - (10, 28) "Composed.pug"
-Products.Count()
+#line (10, 12) - (10, 28) 10 "Composed.pug"
+(object?)(Products.Count()
 #line default
 #line hidden
 
-                                ) });
+)});
                             }
 
                             __pug_htmlWriter.WriteFullEndElement();

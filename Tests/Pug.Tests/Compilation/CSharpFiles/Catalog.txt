@@ -46,14 +46,14 @@ namespace Pug.Generated
                     {
                         __pug_htmlWriter.WriteStartElement("title");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (7, 12) - (7, 17) "Catalog.pug"
-Title
+#line (7, 12) - (7, 17) 10 "Catalog.pug"
+(object?)(Title
 #line default
 #line hidden
 
-                            ) });
+)});
                         }
 
                         __pug_htmlWriter.WriteFullEndElement();
@@ -75,25 +75,25 @@ Title
                         {
                             __pug_htmlWriter.WriteStartElement("h1");
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (12, 12) - (12, 17) "Catalog.pug"
-Title
+#line (12, 12) - (12, 17) 10 "Catalog.pug"
+(object?)(Title
 #line default
 #line hidden
 
-                                ) });
+)});
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )(" ") });
                                 __pug_htmlWriter.WriteStartElement("small");
                                 {
-                                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (12, 29) - (12, 43) "Catalog.pug"
-Products.Count
+#line (12, 29) - (12, 43) 10 "Catalog.pug"
+(object?)(Products.Count
 #line default
 #line hidden
 
-                                    ) });
+)});
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )(" products") });
                                 }
 
@@ -225,14 +225,14 @@ index
                                 {
                                     __pug_htmlWriter.WriteStartElement("h2");
                                     {
-                                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (22, 15) - (22, 27) "Catalog.pug"
-product.Name
+#line (22, 15) - (22, 27) 10 "Catalog.pug"
+(object?)(product.Name
 #line default
 #line hidden
 
-                                        ) });
+)});
                                     }
 
                                     __pug_htmlWriter.WriteFullEndElement();
@@ -266,14 +266,14 @@ string status = "Sold out"
                                             __pug_htmlWriter.WriteStartElement("p");
                                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("class", "status", false) });
                                             {
-                                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (26, 25) - (26, 31) "Catalog.pug"
-status
+#line (26, 25) - (26, 31) 10 "Catalog.pug"
+(object?)(status
 #line default
 #line hidden
 
-                                                ) });
+)});
                                             }
 
                                             __pug_htmlWriter.WriteFullEndElement();
@@ -309,14 +309,14 @@ string status = "Almost gone"
                                             __pug_htmlWriter.WriteStartElement("p");
                                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("class", "status", false) });
                                             {
-                                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (30, 25) - (30, 31) "Catalog.pug"
-status
+#line (30, 25) - (30, 31) 10 "Catalog.pug"
+(object?)(status
 #line default
 #line hidden
 
-                                                ) });
+)});
                                             }
 
                                             __pug_htmlWriter.WriteFullEndElement();
@@ -337,14 +337,14 @@ string status = "Available"
                                             __pug_htmlWriter.WriteStartElement("p");
                                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("class", "status", false) });
                                             {
-                                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (33, 25) - (33, 31) "Catalog.pug"
-status
+#line (33, 25) - (33, 31) 10 "Catalog.pug"
+(object?)(status
 #line default
 #line hidden
 
-                                                ) });
+)});
                                             }
 
                                             __pug_htmlWriter.WriteFullEndElement();
@@ -368,14 +368,14 @@ product.Tags
                                             __pug_hasValues_1 = true;
                                             __pug_htmlWriter.WriteStartElement("li");
                                             {
-                                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (36, 19) - (36, 22) "Catalog.pug"
-tag
+#line (36, 19) - (36, 22) 10 "Catalog.pug"
+(object?)(tag
 #line default
 #line hidden
 
-                                                ) });
+)});
                                             }
 
                                             __pug_htmlWriter.WriteFullEndElement();
@@ -425,14 +425,14 @@ product.Name
                         }
 
                         __pug_htmlWriter.WriteFullEndElement();
-                        if (!(
+                        if (
 
-#line (42, 12) - (42, 27) "Catalog.pug"
-IsAuthenticated
+#line (42, 12) - (42, 27) 2 "Catalog.pug"
+!(IsAuthenticated
 #line default
 #line hidden
 
-                        ))
+))
                         {
                             __pug_htmlWriter.WriteStartElement("p");
                             {
@@ -473,14 +473,14 @@ page <= 3
 
                                 ) });
                                 {
-                                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (47, 42) - (47, 46) "Catalog.pug"
-page
+#line (47, 42) - (47, 46) 10 "Catalog.pug"
+(object?)(page
 #line default
 #line hidden
 
-                                    ) });
+)});
                                 }
 
                                 __pug_htmlWriter.WriteFullEndElement();
@@ -497,14 +497,14 @@ page++
                         }
 
                         __pug_htmlWriter.WriteFullEndElement();
-                        __pug_htmlWriter.WriteStartElement((
+                        __pug_htmlWriter.WriteStartElement(
 
-#line (49, 7) - (49, 18) "Catalog.pug"
-ElementName
+#line (49, 7) - (49, 18) 1 "Catalog.pug"
+(ElementName
 #line default
 #line hidden
 
-                        ).ToString());
+).ToString());
                         global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("data-kind",
 
 #line (49, 30) - (49, 41) "Catalog.pug"
@@ -514,14 +514,14 @@ ElementName
 
                         ) });
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] {
 
-#line (50, 11) - (50, 22) "Catalog.pug"
-TrustedHtml
+#line (50, 11) - (50, 22) 10 "Catalog.pug"
+(object?)(TrustedHtml
 #line default
 #line hidden
 
-                            ) });
+)});
                         }
 
                         __pug_htmlWriter.WriteFullEndElement();

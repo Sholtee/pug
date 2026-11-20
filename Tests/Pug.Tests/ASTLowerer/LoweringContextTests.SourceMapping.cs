@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.Linq;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
@@ -155,6 +156,43 @@ namespace Pug.ASTLowerer.Tests
                 finalized.DescendantNodes().OfType<IfStatementSyntax>().Single().ToFullString(),
                 Is.EqualTo("\n\n#line (2, 3) - (3, 20) \"Views/Page.pug\"\nif (ready)\n    Call(  value );\n#line default\n#line hidden\n\n")
             );
+        }
+
+        // In the generated C# `return (value);`, only `value` comes from Page.pug.
+        // The closing `)` must start in a hidden region because it was added by the wrapper.
+        // This must hold in the original syntax tree and after parsing the generated C# text.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FinalizeUnit_ShouldHideGeneratedExpressionSuffix(bool requiresSerializableOutput)
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput);
+            SourceSpan span = new
+            (
+                new SourceDocument("Page.pug"),
+                new SourceLocation(2, 3),
+                new SourceLocation(2, 8)
+            );
+            ExpressionSyntax mapped = context.SetSourceMapping
+            (
+                new CSharpSyntax<ExpressionSyntax>
+                (
+                    IdentifierName("value"),
+                    span
+                ),
+                ParenthesizedExpression
+            );
+            CompilationUnitSyntax unit = context.FinalizeUnit
+            (
+                CreateUnit(ReturnStatement(mapped))
+            );
+
+            SyntaxTree tree = requiresSerializableOutput ? CSharpSyntaxTree.ParseText(unit.ToFullString()) : unit.SyntaxTree;
+            ParenthesizedExpressionSyntax wrapper = tree.GetRoot()
+                .DescendantNodes()
+                .OfType<ParenthesizedExpressionSyntax>()
+                .Single();
+
+            Assert.That(tree.GetLineVisibility(wrapper.CloseParenToken.SpanStart), Is.EqualTo(LineVisibility.Hidden));
         }
 
         [Test]
