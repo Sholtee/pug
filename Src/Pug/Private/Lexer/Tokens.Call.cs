@@ -19,9 +19,9 @@ namespace Pug.Lexer
     internal sealed record CallToken : NamedMixinToken<ArgumentListSyntax>
     {
         /// <summary>
-        /// Gets the call argument expressions together with their original source spans.
+        /// Gets the call arguments together with their original source spans.
         /// </summary>
-        public required IReadOnlyList<CSharpSyntax<ExpressionSyntax>> ArgumentExpressions { get; init; }
+        public required IReadOnlyList<CSharpSyntax<ArgumentSyntax>> SourceArguments { get; init; }
 
         public static TokenizationResult TryTokenize(LexerState state, out CallToken token)
         {
@@ -45,27 +45,30 @@ namespace Pug.Lexer
 
             ArgumentListSyntax? arguments = null;
 
-            IReadOnlyList<CSharpSyntax<ExpressionSyntax>> argumentExpressions = [];
+            IReadOnlyList<CSharpSyntax<ArgumentSyntax>> sourceArguments = [];
 
             if (source.Peek(argumentsStart) is '(')
             {
-                if (!TryReadParenthesizedSyntax
+                if
                 (
-                    state,
-                    argumentsStart,
-                    SyntaxFactory.ParseArgumentList,
-                    out arguments,
-                    out int argumentsEnd
-                ))
+                    !TryReadParenthesizedSyntax
+                    (
+                        state,
+                        argumentsStart,
+                        SyntaxFactory.ParseArgumentList,
+                        out arguments,
+                        out int argumentsEnd
+                    )
+                )
                     return TokenizationResult.Error;
 
-                argumentExpressions = new List<CSharpSyntax<ExpressionSyntax>>
-                (
-                    arguments.Arguments.Select
+                sourceArguments =
+                [
+                    ..arguments.Arguments.Select
                     (
-                        argument => new CSharpSyntax<ExpressionSyntax>(source, argumentsStart, argument.Expression)
+                        argument => new CSharpSyntax<ArgumentSyntax>(source, argumentsStart, argument)
                     )
-                );
+                ];
 
                 tokenEnd = argumentsEnd;
             }
@@ -82,7 +85,7 @@ namespace Pug.Lexer
             {
                 Name = name.ToString(),
                 InputList = arguments,
-                ArgumentExpressions = argumentExpressions,
+                SourceArguments = sourceArguments,
                 SourceSpan = new
                 (
                     source.Document,

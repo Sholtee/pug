@@ -23,9 +23,9 @@ namespace Pug.Lexer
         private const string c_keyword = "mixin";
 
         /// <summary>
-        /// Gets parameter default expressions together with their original source spans.
+        /// Gets parameters together with their original source spans.
         /// </summary>
-        public required IReadOnlyList<CSharpSyntax<ExpressionSyntax>?> ParameterDefaults { get; init; }
+        public required IReadOnlyList<CSharpSyntax<ParameterSyntax>> SourceParameters { get; init; }
 
         public static TokenizationResult TryTokenize(LexerState state, out MixinToken token)
         {
@@ -49,18 +49,21 @@ namespace Pug.Lexer
                 parametersStart = tokenEnd + source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
 
             ParameterListSyntax? parameters = null;
-            IReadOnlyList<CSharpSyntax<ExpressionSyntax>?> parameterDefaults = [];
+            IReadOnlyList<CSharpSyntax<ParameterSyntax>> sourceParameters = [];
 
             if (source.Peek(parametersStart) is '(')
             {
-                if (!TryReadParenthesizedSyntax
+                if 
                 (
-                    state,
-                    parametersStart,
-                    SyntaxFactory.ParseParameterList,
-                    out parameters,
-                    out int parametersEnd
-                ))
+                    !TryReadParenthesizedSyntax
+                    (
+                        state,
+                        parametersStart,
+                        SyntaxFactory.ParseParameterList,
+                        out parameters,
+                        out int parametersEnd
+                    )
+                )
                     return TokenizationResult.Error;
 
                 if
@@ -89,13 +92,11 @@ namespace Pug.Lexer
                     return TokenizationResult.Error;
                 }
 
-                parameterDefaults =
+                sourceParameters =
                 [
-                    .. parameters.Parameters.Select<ParameterSyntax, CSharpSyntax<ExpressionSyntax>?>
+                    .. parameters.Parameters.Select
                     (
-                        parameter => parameter.Default is { } @default
-                            ? new CSharpSyntax<ExpressionSyntax>(source, parametersStart, @default.Value)
-                            : null
+                        parameter => new CSharpSyntax<ParameterSyntax>(source, parametersStart, parameter)
                     )
                 ];
 
@@ -108,7 +109,7 @@ namespace Pug.Lexer
             {
                 Name = name.ToString(),
                 InputList = parameters,
-                ParameterDefaults = parameterDefaults,
+                SourceParameters = sourceParameters,
                 SourceSpan = new
                 (
                     source.Document,
