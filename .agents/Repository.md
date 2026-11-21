@@ -1,13 +1,5 @@
 # Repository Instructions
 
-## Global Computer State: Changes Prohibited
-
-**Agents MUST NOT modify global computer state, including any user-wide or machine-wide settings, files, resources, or services.** Only an explicit user request for a specific global change overrides this prohibition for that change. Authorization to implement, build, test, format, install project dependencies, or troubleshoot does not authorize global changes.
-
-The prohibition also applies to indirect changes caused by invoked tools, SDK first-run initialization, installers, and child processes. Configure tools to prevent those side effects before running them. If a required operation cannot stay within the authorized scope, stop and request explicit authorization for the specific global change.
-
-Project commands may make routine, tool-managed updates to caches and temporary files in the tools' existing configured locations when those updates are required by the command.
-
 ## Required Guides
 
 The linked guides are part of these repository instructions. Read each applicable guide before the activity it governs. Reuse instructions already read in the current session unless they changed or the retained context is insufficient; do not preload unrelated guides. Plain file paths in these instructions and guides are relative to the repository root; Markdown links are relative to their containing file.

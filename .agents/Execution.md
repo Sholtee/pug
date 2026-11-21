@@ -4,9 +4,8 @@ This guide supplements the [repository instructions](Repository.md).
 
 ## Process Setup and Global-State Safeguards
 
-- The [global-state prohibition](Repository.md#global-computer-state-changes-prohibited) includes persistent environment-variable settings such as `PATH`, registry entries, shell profiles, global Git/NuGet/SDK/tool configuration, globally installed software or tools, shared caches, certificates and trust stores, credentials, permissions, services, scheduled tasks, and network or firewall settings. This list is illustrative, not exhaustive.
-- Keep setup changes local to the task process and its children.
-- Do not use `setx`, persistent `User`/`Machine` environment writes, registry edits, or global configuration commands for routine setup.
+Global-state rules are defined in the shared [agent instructions](../Docker/Codex/Image/AGENTS.md#global-computer-state-changes-prohibited).
+
 - Before invoking `dotnet`, set these process-scoped safeguards in the environment inherited by every child process, including nested shells:
 
 ```powershell
@@ -34,14 +33,13 @@ $env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
 
 ## Workspace Reuse and Cleanup
 
-- Use the installed SDKs' existing configuration and default cache and temporary-file locations. See the [global-state rule](Repository.md#global-computer-state-changes-prohibited) for permitted cache and temporary-file writes. Do not redirect CLI homes, user-data directories, caches, or temporary directories with environment overrides.
 - Keep project outputs and intermediates in root `BIN` and `OBJ`, and any repository-local package cache in root `PACKAGES`. The repository configures these locations by default; rely on those defaults and set the paths explicitly only when justified by the task.
 - Run builds, tests, benchmarks, formatting, and other commands that write to shared project paths sequentially within each checkout. This applies to direct `dotnet` commands and repository scripts.
 - Use separate checkouts for parallel runs. Commands in the same checkout share output and intermediate directories.
 - Results use stable directories under `Artifacts`: `Build`, `Tests`, `IntegrationTests`, `BenchmarkDotNet`, `NuGet`, and `docs`. Copy results elsewhere before a later invocation if they must be preserved.
 - Reuse `BIN`, `OBJ`, and `PACKAGES` for sequential work. Before finishing, preserve useful results under `Artifacts`, then remove only additional task-owned temporary workspaces and helpers after their processes exit, including failed or cancelled runs.
 - When a fresh build is needed, agents may delete any of the repository-root `BIN`, `OBJ`, and `PACKAGES` directories after confirming no active process or other task is using the selected directories.
-- Before deletion, verify resolved absolute paths are inside the repository and are task-owned or explicitly permitted for fresh-build cleanup above. Use PowerShell-native operations with `-LiteralPath`.
+- Before deletion, verify resolved absolute paths are inside the repository and are task-owned or explicitly permitted for fresh-build cleanup above.
 - Outside that fresh-build cleanup, never delete shared caches, the entire `.dotnet` directory, or another task's files.
 
 ## Formatting

@@ -1,0 +1,4 @@
+[submodule "Docker/Codex"]
+	path = Docker/Codex
+	url = https://github.com/Sholtee/codex-sandbox.git
+	branch = main

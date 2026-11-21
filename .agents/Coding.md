@@ -46,7 +46,7 @@ PowerShell script
 
 ## File Format and Namespace Imports
 
-- Use UTF-8, LF line endings, spaces for indentation, and four spaces per C# indentation level, as configured in `.editorconfig`.
+- Use four spaces per C# indentation level, as configured in `.editorconfig`.
 - Use block-scoped namespaces.
 
 Arrange namespace imports in this order:
