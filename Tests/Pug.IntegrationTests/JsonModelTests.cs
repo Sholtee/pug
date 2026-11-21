@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -13,10 +14,9 @@ using NUnit.Framework;
 [assembly: Pug.PugTemplate("PugFiles/JsonMembers.pug", typeof(Pug.JsonModel), "JsonMembers")]
 [assembly: Pug.PugTemplate("PugFiles/Dynamic.pug", typeof(Pug.IntegrationTests.IDynamicPageData), "Dynamic")]
 
-#pragma warning disable CA1515 // The packaged generator references this public consumer contract.
-
 namespace Pug.IntegrationTests
 {
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "The packaged generator references this public consumer contract.")]
     public interface IDynamicPageData
     {
         dynamic Data { get; }
