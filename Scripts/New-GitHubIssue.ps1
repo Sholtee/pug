@@ -19,18 +19,13 @@ if ($null -eq (Get-Module Microsoft.PowerShell.SecretManagement -ListAvailable))
 }
 Import-Module Microsoft.PowerShell.SecretManagement -ErrorAction Stop
 
-$OWNER = "Sholtee"
-$REPO = "pug"
-$VAULT_NAME = "PugSecrets"
 $TOKEN_NAME = "PugGitHubIssueToken"
 
 if (-not (Test-Path $bodyFile -PathType Leaf)) { throw "Body file not found: $bodyFile" }
 
-$body = Get-Content -Path $bodyFile -Raw
-
 $payload = [ordered] @{
   title = $title
-  body = $body
+  body = Get-Content -Path $bodyFile -Raw
 }
 
 if ($labels.Length -gt 0) { $payload.labels = $labels }
@@ -44,12 +39,12 @@ if ($dryRun) {
   return
 }
 
-$token = Get-Secret -Vault $VAULT_NAME -Name $TOKEN_NAME -AsPlainText
+$token = Get-Secret -Vault "PugSecrets" -Name $TOKEN_NAME -AsPlainText
 if ([string]::IsNullOrWhiteSpace($token)) { throw "Secret not found: $TOKEN_NAME" }
 
-$response = Invoke-RestMethod `
+Write-Host (Invoke-RestMethod `
   -Method Post `
-  -Uri "https://api.github.com/repos/$OWNER/$REPO/issues" `
+  -Uri "https://api.github.com/repos/Sholtee/pug/issues" `
   -Headers @{
     Authorization = "Bearer $token"
     # Requests GitHub's REST API JSON response format.
@@ -59,6 +54,4 @@ $response = Invoke-RestMethod `
     "User-Agent" = "pug"
   } `
   -Body $json `
-  -ContentType "application/json"
-
-Write-Host $response.html_url
+  -ContentType "application/json").html_url

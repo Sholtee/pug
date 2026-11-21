@@ -45,9 +45,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Failed to determine target frameworks" }
 
     $frameworks = ($frameworks | ConvertFrom-Json).Properties
-    $tfms = if ([string]::IsNullOrWhiteSpace($frameworks.TargetFrameworks)) { $frameworks.TargetFramework } else { $frameworks.TargetFrameworks }
-
-    $tfm = ($tfms.Trim() -split ';')[-1]
+    $tfm = ($(if ([string]::IsNullOrWhiteSpace($frameworks.TargetFrameworks)) {
+      $frameworks.TargetFramework
+    } else {
+      $frameworks.TargetFrameworks
+    }).Trim() -split ';')[-1]
     Write-Host "TFM: $tfm"
 
     dotnet publish $csproj.FullName -c Release -f $tfm -o $env:PUBLISH_DIR --disable-build-servers @properties
