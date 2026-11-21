@@ -18,7 +18,7 @@ env:
 
 jobs:
   # PRs can restore master caches, but changed dependencies may need new entries
-  # scoped to this PR. Prepare both platforms before either test matrix starts.
+  # scoped to this PR. Prepare both platforms before the test jobs start.
   cache-dependencies:
     strategy:
       # Let the other platform finish populating its caches if one setup fails.
@@ -75,35 +75,16 @@ jobs:
       matrix:
         # ubuntu-22.04 has the OpenSSL version .NET Core 3.1 requires
         os: [ubuntu-22.04, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+    uses: ./.github/workflows/integration-tests.yml
+    with:
+      runner: ${{ matrix.os }}
+      artifact-name: integration-test-results-${{ matrix.os }}
 
-      - name: Setup resvg
-        uses: ./.github/actions/setup-resvg
-
-      # .NET Framework is part of the Windows images.
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6.1.0
-        with:
-          dotnet-version: |
-             3.1.x
-             10.0.x
-             11.0.x
-
-      - name: Setup NuGet
-        uses: ./.github/actions/setup-nuget
-
-      - name: Run integration tests
-        shell: pwsh
-        run: ./Scripts/Run-IntegrationTests.ps1
-
-      - name: Upload integration test results
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: integration-test-results-${{ matrix.os }}
-          path: ./Artifacts/IntegrationTests
-          if-no-files-found: ignore
+  run-native-aot-tests:
+    needs: cache-dependencies
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    uses: ./.github/workflows/native-aot-tests.yml
+    with:
+      runner: ${{ matrix.os }}
