@@ -17,7 +17,7 @@
 
   <Target Name="RequireIntegrationTestRunner"
           BeforeTargets="CollectPackageReferences;PrepareForBuild;VSTest"
-          Condition="'$(PugIntegrationRunDirectory)' == ''">
+          Condition="'$(PugPackageTestRunner)' != 'true'">
     <Error Text="Run Scripts/Run-IntegrationTests.ps1 to test a freshly packed Pug package." />
   </Target>
 

@@ -25,7 +25,12 @@ Push-Location $root
 try {
   Write-Host "`n---------Create NuGet package for $($csproj[0].Name)---------"
 
-  dotnet pack $csproj[0].FullName --configuration Release --output $packagesDirectory --include-symbols -p:SymbolPackageFormat=snupkg --disable-build-servers `
+  dotnet pack $csproj[0].FullName `
+    --configuration Release `
+    --output $packagesDirectory `
+    --include-symbols `
+    -p:SymbolPackageFormat=snupkg `
+    --disable-build-servers `
     -p:UseSharedCompilation=false
   if ($LASTEXITCODE -ne 0) { throw "Package creation failed" }
 

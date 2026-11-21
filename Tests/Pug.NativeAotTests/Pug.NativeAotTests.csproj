@@ -17,7 +17,7 @@
 
   <Target Name="RequireIntegrationTestRunner"
           BeforeTargets="CollectPackageReferences;PrepareForBuild;Publish"
-          Condition="'$(PugIntegrationRunDirectory)' == ''">
+          Condition="'$(PugPackageTestRunner)' != 'true'">
     <Error Text="Run Scripts/Run-NativeAotTests.ps1 to publish and run the Native AOT consumer against a freshly packed Pug package." />
   </Target>
 
