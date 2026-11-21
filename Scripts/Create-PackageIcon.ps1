@@ -17,18 +17,18 @@ $source = [System.IO.Path]::Combine($PSScriptRoot, "..", "pug.svg")
 $output = Join-Path (New-Item -ItemType Directory -Path $outputDirectory -Force).FullName "Icon.png"
 
 $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot "resvg.json") -Raw | ConvertFrom-Json
-$architecture = [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString().ToLowerInvariant()
-$platform = if ($IsWindows) {
-  "win"
-} elseif ($IsLinux) {
-  "linux"
-} elseif ($IsMacOS) {
-  "osx"
-} else {
-  throw "Unsupported platform"
-}
+$platformKey = "{0}-{1}" -f $(
+  if ($IsWindows) {
+    "win"
+  } elseif ($IsLinux) {
+    "linux"
+  } elseif ($IsMacOS) {
+    "osx"
+  } else {
+    throw "Unsupported platform"
+  }
+), [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString().ToLowerInvariant()
 
-$platformKey = "$platform-$architecture"
 $release = $config.platforms.$platformKey
 if (-not $release) { throw "No resvg binary is available for this platform: $platformKey" }
 

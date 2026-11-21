@@ -109,37 +109,16 @@ jobs:
 
   integration-tests:
     needs: cache-dependencies-windows
-    runs-on: windows-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+    uses: ./.github/workflows/integration-tests.yml
+    with:
+      runner: windows-latest
+      artifact-name: integration-test-results
 
-      - name: Setup resvg
-        uses: ./.github/actions/setup-resvg
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6.1.0
-        with:
-          dotnet-version: |
-             3.1.x
-             10.0.x
-             11.0.x
-
-      - name: Setup NuGet
-        uses: ./.github/actions/setup-nuget
-
-      - name: Run integration tests
-        shell: pwsh
-        run: ./Scripts/Run-IntegrationTests.ps1
-
-      - name: Upload integration test results
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: integration-test-results
-          path: ./Artifacts/IntegrationTests
-          if-no-files-found: ignore
+  native-aot-tests:
+    needs: cache-dependencies-windows
+    uses: ./.github/workflows/native-aot-tests.yml
+    with:
+      runner: windows-latest
 
   create-api-docs:
     needs: cache-dependencies-windows
@@ -175,6 +154,7 @@ jobs:
     needs:
       - test
       - integration-tests
+      - native-aot-tests
       - create-api-docs
     runs-on: windows-latest
     permissions:

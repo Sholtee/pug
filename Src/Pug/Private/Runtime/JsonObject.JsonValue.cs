@@ -14,6 +14,15 @@ namespace Pug.Runtime
     internal sealed partial class JsonObject
     {
         /// <summary>
+        /// Dispatches JSON scalar casts during typed iteration. Calling through this interface keeps
+        /// the dynamic binder unreachable in Native AOT applications that only use ordinary CLR values.
+        /// </summary>
+        private interface IJsonScalar
+        {
+            T Cast<T>();
+        }
+
+        /// <summary>
         /// Keeps a scalar's original value while adding target-aware dynamic conversions.
         /// </summary>
         /// <param name="value">A non-null JSON scalar stored as a string, bool, long, or double.</param>
@@ -34,7 +43,7 @@ namespace Pug.Runtime
         /// bool disabled = !data.enabled;                // BindUnaryOperation: bool negation returns false.
         /// </code>
         /// </example>
-        private sealed class JsonValue(object value, bool ignoreCase) : DynamicObject, IFormattable
+        private sealed class JsonValue(object value, bool ignoreCase) : DynamicObject, IFormattable, IJsonScalar
         {
             #region Private
             /// <summary>
@@ -270,6 +279,11 @@ namespace Pug.Runtime
             }
 
             /// <summary>
+            /// Uses the same binder conversions as a cast in a dynamic template expression.
+            /// </summary>
+            public T Cast<T>() => (T) (dynamic) this;
+
+            /// <summary>
             /// Formats the stored scalar with invariant culture and its default format.
             /// </summary>
             public override string ToString() => ToString(null, CultureInfo.InvariantCulture);
@@ -296,8 +310,6 @@ namespace Pug.Runtime
         /// Applies JSON scalar conversions during typed iteration, retaining normal casts for other values.
         /// </summary>
         public static T Cast<T>(object? value) =>
-            // Dynamic binding invokes JsonValue.TryConvert for numeric and enum conversions.
-            // Casting scalar.Value directly would only cast or unbox the stored CLR object.
-            value is JsonValue ? (T) (dynamic) value : (T) value!;
+            value is IJsonScalar scalar ? scalar.Cast<T>() : (T) value!;
     }
 }

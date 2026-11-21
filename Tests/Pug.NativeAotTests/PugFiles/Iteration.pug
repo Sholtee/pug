@@ -1,0 +1,9 @@
+each (string item, int index) in Items
+  p #{index}: #{item}
+each (int quantity, string sku) in Stock
+  input(name=sku value=quantity)
+each (int quantity) in Stock
+  p!= quantity
+//- Requesting object values from the int dictionary also exercises its non-generic entries.
+each (object quantity, string sku) in Stock
+  p #{sku}=#{quantity}

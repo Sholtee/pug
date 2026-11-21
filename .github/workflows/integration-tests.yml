@@ -1,0 +1,59 @@
+#############################################################################
+#                                                                           #
+# integration-tests.yml                                                     #
+#                                                                           #
+# Author: Denes Solti                                                       #
+#                                                                           #
+#############################################################################
+name: Run integration tests
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: Runner image for executing the integration tests.
+        required: true
+        type: string
+      artifact-name:
+        description: Name of the uploaded integration test results.
+        required: true
+        type: string
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  POWERSHELL_TELEMETRY_OPTOUT: true
+
+jobs:
+  integration-tests:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup resvg
+        uses: ./.github/actions/setup-resvg
+
+      # .NET Framework is part of the Windows images.
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: |
+            3.1.x
+            10.0.x
+            11.0.x
+
+      - name: Setup NuGet
+        uses: ./.github/actions/setup-nuget
+
+      - name: Run integration tests
+        shell: pwsh
+        run: ./Scripts/Run-IntegrationTests.ps1
+
+      - name: Upload integration test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ./Artifacts/IntegrationTests
+          if-no-files-found: ignore

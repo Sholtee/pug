@@ -95,6 +95,8 @@ of the stream. Model copies and concurrent renders can share the graph.
 The model applies its naming function once per property and its case rule at
 every nesting level. Templates access the graph through a dynamic property.
 Typed iteration uses the same scalar conversions as dynamic access.
+JSON scalars own their dynamic conversions so a source-generated template can
+iterate ordinary CLR collections under Native AOT.
 
 ## Failures and ownership
 

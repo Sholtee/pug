@@ -47,6 +47,8 @@ pug/
     |-- Pug.IntegrationTests/              Console-run consumer tests against a freshly built NuGet package
     |   |-- JsonFiles/                     JSON model inputs loaded by the integration tests
     |   `-- PugFiles/                      Templates compiled by the source generator during the build
+    |-- Pug.NativeAotTests/                Native AOT consumer of the freshly built package
+    |   `-- PugFiles/                      Statically typed templates compiled into the executable
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
     |   `-- PugFiles/                      Representative benchmark inputs
     `-- Pug.Tests/                         Unit tests
@@ -85,6 +87,7 @@ pug/
 - `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0`.
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
 - `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using a freshly built NuGet package; run separately from the solution.
+- `Tests/Pug.NativeAotTests/Pug.NativeAotTests.csproj` publishes and runs source-generated templates as a standalone native executable.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
 
 ## Codex in Docker
@@ -112,6 +115,8 @@ Console test output defaults to `-Verbosity normal`, which reports individual te
 Unit JUnit results are retained per project and framework under `Artifacts/Tests`, alongside coverage and `CoverageReport`. The report uses only the current invocation's unit coverage.
 
 The integration project is outside `Pug.slnx`; Visual Studio and `dotnet test Pug.slnx` do not run it. The console runner packs, restores, builds, and tests in sequence. It refreshes its local feed and cached Pug package before each invocation while retaining other dependencies. See [the integration-test README](Tests/Pug.IntegrationTests/README.md) for output locations.
+
+Run `./Scripts/Run-NativeAotTests.ps1` for the detached .NET 11 Native AOT suite. The runner packs the current library, publishes the consumer in Release for the host, and executes the published binary. Its `.pug` files are source-generator inputs at build time. The native suite covers rendering with statically typed models. The managed integration suite exercises dynamic and JSON models. Publishing requires the host platform's [Native AOT toolchain](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites).
 
 ## Performance tests
 

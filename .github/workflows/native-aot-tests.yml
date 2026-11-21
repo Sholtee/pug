@@ -1,0 +1,43 @@
+#############################################################################
+#                                                                           #
+# native-aot-tests.yml                                                      #
+#                                                                           #
+# Author: Denes Solti                                                       #
+#                                                                           #
+#############################################################################
+name: Run Native AOT tests
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: Runner image for publishing and executing the native tests.
+        required: true
+        type: string
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  POWERSHELL_TELEMETRY_OPTOUT: true
+
+jobs:
+  native-aot-tests:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup resvg
+        uses: ./.github/actions/setup-resvg
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Setup NuGet
+        uses: ./.github/actions/setup-nuget
+
+      - name: Publish and run Native AOT tests
+        shell: pwsh
+        run: ./Scripts/Run-NativeAotTests.ps1

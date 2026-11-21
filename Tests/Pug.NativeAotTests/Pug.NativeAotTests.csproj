@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <PublishAot>true</PublishAot>
+    <PublishDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(OutputPath)', 'publish'))</PublishDir>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <UseSharedCompilation>false</UseSharedCompilation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Pug" Version="*-*" />
+    <AdditionalFiles Include="PugFiles\**\*.pug" />
+  </ItemGroup>
+
+  <Target Name="RequireIntegrationTestRunner"
+          BeforeTargets="CollectPackageReferences;PrepareForBuild;Publish"
+          Condition="'$(PugPackageTestRunner)' != 'true'">
+    <Error Text="Run Scripts/Run-NativeAotTests.ps1 to publish and run the Native AOT consumer against a freshly packed Pug package." />
+  </Target>
+
+</Project>
