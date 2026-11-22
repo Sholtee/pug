@@ -236,6 +236,7 @@ namespace Pug
             /// <remarks>
             /// The provider is constructed once per call. For explicit lifetime management, use <see cref="FilterProvider.Create"/> and register the returned instance.
             /// Filter registration follows <see cref="RenderOptionsExtensions.WithFilterProvider(RenderOptions, IFilterProvider)"/>.
+            /// Exceptions thrown by the provider's constructor propagate to the caller.
             /// This overload supports trimming and Native AOT when the provider is compatible. The type parameter preserves its public parameterless constructor.
             /// </remarks>
             /// <example><code>
@@ -243,7 +244,6 @@ namespace Pug
             /// </code></example>
             /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="providerType"/> is null.</exception>
             /// <exception cref="ArgumentException">The type does not meet the provider requirements, its registry is null, or an existing or supplied entry has a null name or implementation.</exception>
-            /// <exception cref="System.Reflection.TargetInvocationException">The provider's constructor throws an exception.</exception>
             public RenderOptions WithFilterProvider([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type providerType) => options.WithFilterProvider
             (
                 FilterProvider.Create(providerType)
@@ -257,6 +257,7 @@ namespace Pug
             /// <remarks>
             /// Resolution uses the runtime's assembly search rules; the assembly name is not a file path.
             /// The type must meet the requirements of <see cref="RenderOptionsExtensions.WithFilterProvider(RenderOptions, Type)"/>.
+            /// Exceptions thrown by the provider's constructor propagate to the caller.
             /// This overload is not compatible with trimming or Native AOT; register an instance instead.
             /// </remarks>
             /// <example><code>
@@ -266,7 +267,6 @@ namespace Pug
             /// <exception cref="ArgumentException">The type name is invalid, the type does not meet the provider requirements, or its filter registry is invalid.</exception>
             /// <exception cref="TypeLoadException">The provider type cannot be found.</exception>
             /// <exception cref="System.IO.FileNotFoundException">The provider's assembly cannot be found.</exception>
-            /// <exception cref="System.Reflection.TargetInvocationException">The provider's constructor throws an exception.</exception>
             [RequiresDynamicCode("Dynamic filter provider loading is not supported by Native AOT. Register a provider instance instead.")]
             [RequiresUnreferencedCode("Filter provider names and constructors may be removed by trimming. Register a provider instance instead.")]
             public RenderOptions WithFilterProvider(string assemblyQualifiedTypeName) => options.WithFilterProvider

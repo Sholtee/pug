@@ -5,6 +5,8 @@
 ********************************************************************************/
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
+using System.Runtime.ExceptionServices;
 
 namespace Pug
 {
@@ -22,6 +24,7 @@ namespace Pug
         /// <returns>A new provider instance owned by the caller.</returns>
         /// <remarks>
         /// Both open and closed generic types are unsupported. The caller controls the provider's lifetime and registration policy.
+        /// Exceptions thrown by the provider's constructor propagate to the caller.
         /// This factory supports trimming and Native AOT when the provider is compatible. The type parameter preserves its public parameterless constructor.
         /// </remarks>
         /// <example><code>
@@ -30,7 +33,6 @@ namespace Pug
         /// </code></example>
         /// <exception cref="ArgumentNullException"><paramref name="providerType"/> is null.</exception>
         /// <exception cref="ArgumentException">The type does not meet the provider requirements.</exception>
-        /// <exception cref="System.Reflection.TargetInvocationException">The provider's constructor throws an exception.</exception>
         public static IFilterProvider Create([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type providerType)
         {
             if (providerType is null)
@@ -43,7 +45,17 @@ namespace Pug
             )
                 throw new ArgumentException(Resources.RenderOptionsExtensions_InvalidFilterProviderType, nameof(providerType));
 
-            return (IFilterProvider) ctor.Invoke(null);
+            try
+            {
+                return (IFilterProvider) ctor.Invoke(null);
+            }
+            catch (TargetInvocationException error) when (error.InnerException is { } inner)
+            {
+                ExceptionDispatchInfo
+                    .Capture(inner)
+                    .Throw();
+                return null!;
+            }
         }
     }
 }

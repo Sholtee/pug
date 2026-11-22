@@ -5,8 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 
 using Moq;
@@ -81,7 +79,7 @@ namespace Pug.Tests
             Dictionary<string, AsyncFilterDelegate>
                 existing = new() { ["existing"] = original },
                 additions = new() { ["supplied"] = supplied };
-            
+
             RenderOptions
                 options = new() { Filters = existing, PrettyPrint = true },
                 updated = options.WithFilterProvider
@@ -307,13 +305,12 @@ namespace Pug.Tests
         [TestCase(true)]
         public static void WithFilterProvider_ShouldPreserveConstructorFailures(bool useName)
         {
-            TargetInvocationException? error = Assert.Throws<TargetInvocationException>
+            InvalidOperationException? error = Assert.Throws<InvalidOperationException>
             (
                 () => RegisterProvider(RenderOptions.Default, typeof(FilterProviderTypes.ThrowingConstructorProvider), useName)
             );
 
-            Assert.That(error!.InnerException, Is.TypeOf<InvalidOperationException>());
-            Assert.That(error.InnerException!.Message, Is.EqualTo("Provider construction failed."));
+            Assert.That(error!.Message, Is.EqualTo("Provider construction failed."));
         }
 
         [Test]

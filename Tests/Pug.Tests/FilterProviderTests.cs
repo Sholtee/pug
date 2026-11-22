@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Reflection;
 
 using NUnit.Framework;
 
@@ -64,13 +63,13 @@ namespace Pug.Tests
         [Test]
         public static void Create_ShouldPreserveConstructorFailures()
         {
-            TargetInvocationException? error = Assert.Throws<TargetInvocationException>
+            InvalidOperationException? error = Assert.Throws<InvalidOperationException>
             (
                 () => FilterProvider.Create(typeof(FilterProviderTypes.ThrowingConstructorProvider))
             );
 
-            Assert.That(error!.InnerException, Is.TypeOf<InvalidOperationException>());
-            Assert.That(error.InnerException!.Message, Is.EqualTo("Provider construction failed."));
+            Assert.That(error!.Message, Is.EqualTo("Provider construction failed."));
+            Assert.That(error.StackTrace, Does.Contain(nameof(FilterProviderTypes.ThrowingConstructorProvider) + ".ctor"));
         }
     }
 }
