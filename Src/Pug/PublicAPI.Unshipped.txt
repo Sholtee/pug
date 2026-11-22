@@ -1,4 +1,14 @@
 #nullable enable
+Pug.FilterProvider
+static Pug.FilterProvider.Create(System.Type! providerType) -> Pug.IFilterProvider!
+Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!).WithFilterProvider(Pug.IFilterProvider! provider) -> Pug.RenderOptions!
+static Pug.RenderOptionsExtensions.WithFilterProvider(this Pug.RenderOptions! options, Pug.IFilterProvider! provider) -> Pug.RenderOptions!
+Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!).WithFilterProvider(System.Type! providerType) -> Pug.RenderOptions!
+static Pug.RenderOptionsExtensions.WithFilterProvider(this Pug.RenderOptions! options, System.Type! providerType) -> Pug.RenderOptions!
+Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!).WithFilterProvider(string! assemblyQualifiedTypeName) -> Pug.RenderOptions!
+static Pug.RenderOptionsExtensions.WithFilterProvider(this Pug.RenderOptions! options, string! assemblyQualifiedTypeName) -> Pug.RenderOptions!
+Pug.IFilterProvider
+Pug.IFilterProvider.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Pug.AsyncFilterDelegate!>!
 Pug.JsonModel
 Pug.JsonModel.JsonModel() -> void
 Pug.JsonModel.JsonData.get -> dynamic!
