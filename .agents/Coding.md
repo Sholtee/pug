@@ -99,6 +99,7 @@ LexerState state = new(source, diagnostics, indentationOffset, parseOptions);
 
 - Prefer early `return`, `continue`, or `break` statements for failure and boundary cases when they avoid deep nesting of the main operation. Preserve meaningful branch structure where the alternatives perform different operations.
 - Use pattern matching for null checks and type tests: `is null`, `is not null`, and `is SomeType value`. Use property patterns such as `is { } value` when a non-null value must also be captured.
+- Use a single property pattern when an `if` condition requires multiple properties of the same object to match, as in `if (obj is { IsEnabled: true, Count: > 0 })`.
 - Keep short conditions on one line. For multiline conditions, put the control keyword, opening parenthesis, and closing parenthesis on separate lines; indent the condition one level and place continued `&&` or `||` operators at the ends of lines. Preserve grouping parentheses where they clarify precedence.
 
 ```csharp
