@@ -113,6 +113,11 @@ if
 
 - In a `switch` statement, indent case labels one level and their statements another level. Separate case groups with a blank line. When a case needs a braced scope, align the braces with its case label, as configured by `csharp_indent_case_contents_when_block`.
 
+## Local Functions
+
+- When a helper has multiple call sites, all within one method, and performs fewer than 10 logical operations, consider declaring it as a local function at the end of that method.
+- Prefer `static` when the local function needs at most three input parameters. If a `static` local function would need more than three, a non-static local function can capture locals or parameters from the enclosing method.
+
 ## Method Contracts and Failures
 
 - For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
