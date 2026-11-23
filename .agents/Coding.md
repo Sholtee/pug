@@ -1,7 +1,5 @@
 # Internal Code Conventions
 
-This guide supplements the [repository instructions](Repository.md).
-
 - Use this guide together with [`.editorconfig`](../.editorconfig) as the coding-style baseline. When nearby code is inconsistent, follow the documented rules.
 - Before editing code, check the project's effective language version, including inherited build settings, and choose language features supported by that version.
 
@@ -120,8 +118,6 @@ if
 - For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
 - Keep exception messages concise.
 - Store exception message text in `Src/Pug/Properties/Resources.resx` and access it through the generated `Resources` properties; do not embed user-visible exception strings in code.
-- Place `CancellationToken` parameters last in method, constructor, and delegate declarations. No other parameter, including optional parameters, may follow a cancellation token.
-- Place all `out` parameters after other input parameters, except that a `CancellationToken` parameter must still be last.
 
 ## Try Methods and Results
 
@@ -135,18 +131,16 @@ A legitimate optional value or empty collection is not itself a failure. Defined
 
 ## API Options and Requests
 
-Options and requests let public APIs gain new inputs through optional properties without changing method signatures or breaking existing callers, provided omitted inputs preserve existing behavior.
-
 - Use `XxxOptions` records for reusable settings.
-- Use `XxxRequest` readonly structs for per-call data, including cancellation. Convenience methods may expose a trailing `CancellationToken`.
+- Use `XxxRequest` readonly structs for per-call data, including cancellation. Keep them small, accounting for embedded value-type models. Consider a class when copying would be costly. Convenience methods may expose a trailing `CancellationToken`.
 - Use init-only properties for options and requests.
 - Extend through optional properties whose absence preserves existing behavior, including zero-initialized request members. Preserve signatures and construction paths; do not add new `required` members as compatible extensions.
 - Define `default(XxxRequest)` behavior: support it or reject it at the public consuming boundary. Default values bypass initialization and validation.
-- Keep request structs small, accounting for embedded value-type models. Consider a class when copying would be costly.
 - Document ownership, lifetime, mutation, and concurrency requirements for referenced objects where relevant; immutability is shallow.
 
 ## Declaration Layout
 
+- In method, constructor, and delegate declarations, place input parameters first, followed by `out` parameters, with any `CancellationToken` last even when other inputs are optional.
 - Keep parameter lists in method and constructor declarations on one line when they contain fewer than five parameters. Break them across multiple lines only when they contain five or more parameters.
 - For a multiline declaration, place the opening parenthesis on the line after the name, one parameter per line indented one level, and the closing parenthesis aligned with the opening parenthesis.
 
@@ -184,7 +178,7 @@ TemplateCompiler compiler = new
 - Always break fluent call chains across multiple lines, even when the entire chain would fit on one line. Put the receiver or initial call on the first line, then each continued `.Method` on its own line, with sibling calls aligned at the same level.
 - Indent a chain continuing an inline initializer one level beyond the declaration; align a call following a multiline invocation with that invocation's closing parenthesis.
 - Format each call's arguments according to the invocation rules; a short, simple call such as `.Throws(expected)` may keep its arguments on the method's line.
-- Keep the closing parenthesis and semicolon together at the end of the chain.
+- When the chain ends the statement, keep the closing parenthesis and semicolon together.
 
 ```csharp
 sourceFactory
@@ -195,18 +189,7 @@ sourceFactory
     .Throws(expected);
 ```
 
-## NUnit Assertion Layout
-
-NUnit constraint assertions are an exception to the nested-invocation and fluent-chain layout rules.
-
-- Keep short, readable `Assert.That(actual, constraint)` assertions on one line, including simple calls in the actual value and fluent NUnit constraints.
-- Keep long or complex assertions, block lambdas, and initializer arguments expanded; `Assert.Multiple` blocks retain their normal multiline layout.
-
-```csharp
-Assert.That(error.Code, Is.EqualTo("PUG005"));
-Assert.That(code.ToCode(), Is.EqualTo(expected));
-Assert.That(actual, Is.GreaterThan(0).And.LessThan(10));
-```
+For NUnit constraint assertions, apply the [test-specific layout](Testing.md#nunit-assertion-layout).
 
 ## Naming and Variable Declarations
 
@@ -214,9 +197,17 @@ Assert.That(actual, Is.GreaterThan(0).And.LessThan(10));
 - Use `s_camelCase` for private and internal static fields.
 - Use `_camelCase` for private and internal instance fields.
 - Use `camelCase` for non-constant local variables.
+- In C# and PowerShell, avoid introducing a local variable that is used only once unless it makes the code substantially easier to read.
+- When an inline value's purpose is unclear at the call site, you can use a named argument in C# (`Connect(timeoutSeconds: 30)`) or a named parameter in PowerShell (`Connect-Server -TimeoutSeconds 30`).
 - Keep constants at the narrowest useful scope: use method scope when only that method uses the constant, and type scope when multiple members use it, derived types share it, or it represents a type-level concept.
 - Avoid public fields; expose state through properties where appropriate. Protected and public non-constant fields, when unavoidable, use `PascalCase`.
-- Keep fields and local variables in a single declaration when their type and modifiers allow it. For multiline declarations, place the type and modifiers on the first line and one variable per subsequent line.
+- Keep fields and local variables in a single declaration when their type and modifiers allow it. For multiline declarations, place the type and modifiers on the first line and one variable per subsequent line:
+
+```csharp
+int
+    counter = 0,
+    result = 0;
+```
 
 ## Member Organization
 
@@ -230,7 +221,7 @@ Order members within a type from private implementation details toward the inher
 6. Public members, with constructors first.
 
 - Place other member kinds, such as nested types and delegates, with the matching accessibility group.
-- When any private implementation is substantial (roughly more than 15-20 lines), wrap the private section in a `#region Private` block.
+- When any private implementation is substantial (roughly more than 25-30 lines), wrap the private section in a `#region Private` block.
 
 ## Source Comments
 

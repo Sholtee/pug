@@ -1,23 +1,20 @@
 # GitHub Issue Workflow
 
-This guide supplements the [repository instructions](Repository.md).
-
 ## Draft and Submission
 
-When asked to create a GitHub issue, first write a Markdown draft under `Artifacts/github-issues` and make it clear enough for review.
+**Agents must never read GitHub secret values directly, including authentication tokens used by the submission script.**
 
-Notify the developer that the draft is ready and wait for explicit acceptance before uploading anything to GitHub.
-
-After acceptance, create the issue with `Scripts/New-GitHubIssue.ps1`, passing the issue title and draft file path. Pass labels or assignees only when requested. Do not perform token setup or extra GitHub tasks; return the issue link printed by the script.
+1. When asked to create an issue, draft its body in Markdown under `Artifacts/github-issues`. Keep the title separate and name the affected behavior and problem or requested change.
+2. Present the concise title and draft to the developer and wait for explicit acceptance before uploading anything to GitHub.
+3. After acceptance, pass the title and draft file path to `Scripts/New-GitHubIssue.ps1` and return the issue link it prints. Include labels or assignees only when requested. Leave token setup and other GitHub tasks outside the submission.
 
 ## Issue Layout
 
-Choose the layout that matches the issue's main purpose. Use `##` headings in the order below. Include the core sections; add optional sections only when they contain useful information. If required evidence is unavailable, state what is unknown or unverified instead of inventing it.
+Choose the layout that matches the issue's main purpose. Use `##` headings for the listed sections in the order shown. Include additional sections only when they have useful content. If required evidence is unavailable, state what is unknown or unverified.
 
-- Use a concise title naming the affected behavior and problem or requested change. Present the proposed title with the draft for review; keep the draft file as the issue body without a duplicate title.
 - Write for someone who has not read the chat. Explain the problem, its impact, and the desired outcome with enough context to assess the issue independently.
 - Use fenced code blocks for Pug templates, C# examples, commands, output, and errors. Keep reproductions minimal and include relevant inputs and invocation steps. Prefer searchable text to screenshots for code and logs.
-- Distinguish observed facts, suspected causes, and proposed solutions. Link relevant issues, commits, or repository files using GitHub URLs; avoid local filesystem links. Omit empty sections and template prompts.
+- Distinguish observed facts, suspected causes, and proposed solutions. Link relevant issues, commits, or repository files using GitHub URLs. Omit template prompts.
 
 ### Bug Reports
 
