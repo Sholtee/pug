@@ -33,10 +33,6 @@
     </ItemGroup>
   </Target>
 
-  <Target Name="GeneratePackageIcon" BeforeTargets="BeforeBuild;_GetPackageFiles">
-    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../../Scripts/Create-PackageIcon.ps1&quot; &quot;$(BaseIntermediateOutputPath)package-icon&quot;" />
-  </Target>
-
   <ItemGroup>
     <Compile Update="Private\ASTLowerer\Lowerers.*.cs">
       <DependentUpon>Lowerers.cs</DependentUpon>

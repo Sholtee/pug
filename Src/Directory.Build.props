@@ -27,6 +27,10 @@
     </PackageReference>
   </ItemGroup>
 
+  <Target Name="GeneratePackageIcon" BeforeTargets="BeforeBuild;_GetPackageFiles">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../Scripts/Create-PackageIcon.ps1&quot; &quot;$(BaseIntermediateOutputPath)package-icon&quot;" />
+  </Target>
+
   <ItemGroup>
     <!-- The icon is a generated packaging intermediate; hide its linked entry from Solution Explorer. -->
     <None Include="$(BaseIntermediateOutputPath)package-icon/Icon.png" Pack="true" PackagePath="" Visible="false" />

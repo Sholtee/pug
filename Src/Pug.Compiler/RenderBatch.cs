@@ -1,0 +1,259 @@
+/********************************************************************************
+* RenderBatch.cs                                                                *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.Collections.Generic;
+using System.CommandLine.Parsing;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Pug.Compiler
+{
+    using Compilation;
+    using Properties;
+
+    /// <summary>Plans destinations in argument order before opening any output, then renders each job.</summary>
+    internal sealed class RenderBatch
+    {
+        #region Private
+        private readonly record struct ModelSource(string Value, bool IsFile)
+        {
+            public JsonModel Read()
+            {
+                if (!IsFile)
+                    return new JsonModel(Value);
+
+                using FileStream input = File.OpenRead(Value);
+                return new JsonModel(input);
+            }
+        }
+
+        private sealed record Job(string Template, string Destination, ModelSource? Model);
+
+        private readonly List<Job> _jobs = [];
+
+        private static AsyncRenderDelegate<T> Compile<T>(TemplateCompiler compiler, Dictionary<string, AsyncRenderDelegate<T>> cache, string path, CancellationToken cancellationToken) where T : notnull
+        {
+            if (cache.TryGetValue(path, out AsyncRenderDelegate<T>? render))
+                return render;
+
+            CompilationResult<T> result = compiler.CompileFile<T>(path, cancellationToken);
+
+            foreach (Diagnostic diagnostic in result.Diagnostics)
+                Console.Error.WriteLine($"{diagnostic.Document?.FilePath ?? path}({diagnostic.Location?.Line},{diagnostic.Location?.Column}): {diagnostic.Code}: {diagnostic.Message}");
+
+            if (result.RenderDelegate is null)
+                Program.Error(Resources.CompilationFailed);
+
+            cache.Add(path, result.RenderDelegate);
+            return result.RenderDelegate;
+        }
+
+        private static async Task WriteAsync<T>
+        (
+            AsyncRenderDelegate<T> render,
+            T model,
+            string destination,
+            RenderOptions options,
+            CancellationToken cancellationToken
+        ) where T : notnull
+        {
+            // A template failure must leave any existing output intact.
+            using MemoryStream output = new();
+
+            await render
+            (
+                new RenderRequest<T>
+                {
+                    Model = model,
+                    Output = output,
+                    CancellationToken = cancellationToken
+                },
+                options
+            ).ConfigureAwait(false);
+
+            Directory.CreateDirectory
+            (
+                Path.GetDirectoryName(destination)!
+            );
+
+            File.WriteAllBytes
+            (
+                destination,
+                output
+                    .GetBuffer()
+                    .AsSpan(0, (int) output.Length)
+            );
+        }
+
+        /// <summary>Checks output ancestors for collisions and links before rendering starts.</summary>
+        private void ValidateOutputDirectories(string output, HashSet<string> destinations)
+        {
+            // Validate against the complete destination set so file/directory conflicts are
+            // independent of render order. Inspect each distinct directory spelling once.
+            HashSet<string> checkedDirectories = new(StringComparer.Ordinal) { output };
+            foreach (Job job in _jobs)
+            {
+                for (string? parent = Path.GetDirectoryName(job.Destination); parent is not null && checkedDirectories.Add(parent); parent = Path.GetDirectoryName(parent))
+                {
+                    if (destinations.Contains(parent))
+                        Program.Error(Resources.OutputCollision, parent);
+
+                    if (new DirectoryInfo(parent).LinkTarget is not null)
+                        Program.Error(Resources.LinkedOutputDirectory, parent);
+                }
+            }
+        }
+
+        private void AddJob(Job job) => _jobs.Add(job);
+        #endregion
+
+        public static RenderBatch Plan(IReadOnlyList<Token> tokens, string root, string output)
+        {
+            root = Path.GetFullPath(root);
+            output = Path.TrimEndingDirectorySeparator
+            (
+                Path.GetFullPath(output)
+            );
+            
+            RenderBatch batch = new();
+
+            // A case-insensitive volume can be mounted on any host. Keep batch outputs portable.
+            HashSet<string> destinations = new(StringComparer.OrdinalIgnoreCase);
+
+            string?
+                template = null,
+                name = null;
+
+            ModelSource? model = null;
+
+            // System.CommandLine has already tokenized and validated the options. Its per-option
+            // arrays lose the interleaving that binds a name or a model to its template.
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                if (tokens[i] is not { Type: TokenType.Option, Value: not "--prettify" } option)
+                    continue;
+
+                if (++i == tokens.Count || tokens[i].Type != TokenType.Argument)
+                    Program.Error(Resources.MissingValue, option.Value);
+
+                string value = tokens[i].Value;
+                switch (option.Value)
+                {
+                    case "--template":
+                        FinishRender();
+                        template = Path.GetFullPath(value);
+                        break;
+
+                    case "--name" or "--model-json" or "--model-file" when template is null:
+                        Program.Error(Resources.RequiresTemplate, option.Value);
+                        break;
+
+                    case "--name":
+                        if (name is not null)
+                            Program.Error(Resources.DuplicateName);
+
+                        name = value;
+                        break;
+
+                    case "--model-json" or "--model-file":
+                        if (model is not null)
+                            FinishRender();
+                        else if (name is not null)
+                            Program.Error(Resources.ModelAfterName);
+
+                        model = new ModelSource(value, IsFile: option.Value == "--model-file");
+                        break;
+                }
+            }
+            FinishRender();
+            batch.ValidateOutputDirectories(output, destinations);
+            return batch;
+
+            void FinishRender()
+            {
+                if (template is null)
+                    return;
+
+                string relative = Path.GetRelativePath(root, template);
+                if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                    Program.Error(Resources.OutsideRoot, template, root);
+
+                if (name is null)
+                    name = Path.ChangeExtension
+                    (
+                        Path.GetFileName(template),
+                        ".html"
+                    );
+                else if
+                (
+                    string.IsNullOrWhiteSpace(name) ||
+                    name.AsSpan().ContainsAny('/', '\\', ':') ||
+                    name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                    name.EndsWith('.') || name.EndsWith(' ')
+                )
+                    Program.Error(Resources.InvalidName, name);
+                else if (!Path.HasExtension(name))
+                    name += ".html";
+
+                string destination = Path.Combine
+                (
+                    output,
+                    Path.GetDirectoryName(relative) ?? "",
+                    name
+                );
+                if (!destinations.Add(destination))
+                    Program.Error(Resources.OutputCollision, destination);
+
+                batch.AddJob
+                (
+                    new Job(template, destination, model)
+                );
+
+                name = null;
+                model = null;
+            }
+        }
+
+        public async Task RenderAsync(RenderOptions options, CancellationToken cancellationToken)
+        {
+            TemplateCompiler compiler = new(CompilationOptions.Default);
+            Dictionary<string, AsyncRenderDelegate<EmptyModel>> empty = new(InputPathComparer.Instance);
+            Dictionary<string, AsyncRenderDelegate<JsonModel>> json = new(InputPathComparer.Instance);
+
+            foreach (Job job in _jobs)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                try
+                {
+                    Task write = job.Model is { } model
+                        ? WriteAsync
+                        (
+                            Compile(compiler, json, job.Template, cancellationToken),
+                            model.Read(),
+                            job.Destination,
+                            options,
+                            cancellationToken
+                        )
+                        : WriteAsync
+                        (
+                            Compile(compiler, empty, job.Template, cancellationToken),
+                            EmptyModel.Instance,
+                            job.Destination,
+                            options,
+                            cancellationToken
+                        );
+
+                    await write.ConfigureAwait(false);
+                }
+                catch (Exception error) when (error is not OperationCanceledException)
+                {
+                    Program.Error($"{job.Template}: {error.Message}");
+                }
+            }
+        }
+    }
+}
