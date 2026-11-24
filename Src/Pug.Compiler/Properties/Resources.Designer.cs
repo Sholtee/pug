@@ -151,6 +151,15 @@ namespace Pug.Compiler.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Reference an assembly file from template C# code. Repeat for additional assemblies..
+        /// </summary>
+        internal static string Help_Reference {
+            get {
+                return ResourceManager.GetString("Help_Reference", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Preserve paths relative to this directory (default: working directory)..
         /// </summary>
         internal static string Help_Root {

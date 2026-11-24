@@ -7,10 +7,12 @@ using System;
 using System.CommandLine;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace Pug.Compiler
 {
+    using Compilation;
     using Properties;
 
     /// <summary>Declares the pugc command and runs one ordered render batch per invocation.</summary>
@@ -28,7 +30,9 @@ namespace Pug.Compiler
                 root = new("--root") { Description = Resources.Help_Root },
                 output = new("--output-directory") { Description = Resources.Help_OutputDirectory, Required = true };
 
-            Option<string[]> providers = Repeated("--filter-provider", Resources.Help_FilterProvider);
+            Option<string[]>
+                providers = Repeated("--filter-provider", Resources.Help_FilterProvider),
+                references = Repeated("--reference", Resources.Help_Reference);
 
             Option<bool> prettify = new("--prettify") { Description = Resources.Help_Prettify };
 
@@ -39,6 +43,7 @@ namespace Pug.Compiler
                 Repeated("--model-file", Resources.Help_ModelFile),
                 Repeated("--name", Resources.Help_Name),
                 providers,
+                references,
                 output,
                 root,
                 prettify
@@ -60,6 +65,14 @@ namespace Pug.Compiler
                         await batch
                             .RenderAsync
                             (
+                                CompilationOptions.Default.WithReferences
+                                (
+                                    Array.ConvertAll
+                                    (
+                                        result.GetValue(references) ?? [],
+                                        Assembly.LoadFrom
+                                    )
+                                ),
                                 new RenderOptions()
                                 {
                                     PrettyPrint = result.GetValue(prettify),

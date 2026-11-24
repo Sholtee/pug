@@ -150,6 +150,9 @@
   <data name="Help_Template" xml:space="preserve">
     <value>Start a group for this template.</value>
   </data>
+  <data name="Help_Reference" xml:space="preserve">
+    <value>Reference an assembly file from template C# code. Repeat for additional assemblies.</value>
+  </data>
   <data name="Help_FilterProvider" xml:space="preserve">
     <value>Load one provider: "assembly path, fully qualified type name". Repeat for additional providers.</value>
   </data>

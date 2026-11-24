@@ -118,7 +118,7 @@ namespace Pug.Compiler
             (
                 Path.GetFullPath(output)
             );
-            
+
             RenderBatch batch = new();
 
             // A case-insensitive volume can be mounted on any host. Keep batch outputs portable.
@@ -218,9 +218,9 @@ namespace Pug.Compiler
             }
         }
 
-        public async Task RenderAsync(RenderOptions options, CancellationToken cancellationToken)
+        public async Task RenderAsync(CompilationOptions compilationOptions, RenderOptions options, CancellationToken cancellationToken)
         {
-            TemplateCompiler compiler = new(CompilationOptions.Default);
+            TemplateCompiler compiler = new(compilationOptions);
             Dictionary<string, AsyncRenderDelegate<EmptyModel>> empty = new(InputPathComparer.Instance);
             Dictionary<string, AsyncRenderDelegate<JsonModel>> json = new(InputPathComparer.Instance);
 
