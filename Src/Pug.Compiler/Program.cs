@@ -73,10 +73,14 @@ namespace Pug.Compiler
                                         Assembly.LoadFrom
                                     )
                                 ),
-                                new RenderOptions()
+                                RenderOptions.Default with
                                 {
                                     PrettyPrint = result.GetValue(prettify),
-                                    Filters = FilterProviders.Load(result.GetValue(providers) ?? [], cancellationToken)
+                                    Filters = FilterProviders.Load
+                                    (
+                                        result.GetValue(providers) ?? [],
+                                        cancellationToken
+                                    )
                                 },
                                 cancellationToken
                             )
