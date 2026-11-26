@@ -1,4 +1,6 @@
 #nullable enable
+Pug.Compilation.CompilationResult<TModel>.CompilationResult(System.Collections.Generic.IEnumerable<Pug.Diagnostic!>! diagnostics, Pug.AsyncRenderDelegate<TModel>! renderDelegate) -> void
+Pug.Compilation.TemplateDiagnostics.TemplateDiagnostics(System.Collections.Generic.IEnumerable<Pug.Diagnostic!>! diagnostics) -> void
 Pug.FilterProvider
 static Pug.FilterProvider.Create(System.Type! providerType) -> Pug.IFilterProvider!
 Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!).WithFilterProvider(Pug.IFilterProvider! provider) -> Pug.RenderOptions!
@@ -195,7 +197,6 @@ Pug.Compilation.TemplateDiagnostics
 Pug.Compilation.TemplateDiagnostics.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Pug.Diagnostic!>!
 virtual Pug.Compilation.TemplateDiagnostics.IsSuccess.get -> bool
 Pug.Compilation.CompilationResult<TModel>
-Pug.Compilation.CompilationResult<TModel>.CompilationResult(Pug.AsyncRenderDelegate<TModel>! renderDelegate) -> void
 Pug.Compilation.CompilationResult<TModel>.RenderDelegate.get -> Pug.AsyncRenderDelegate<TModel>?
 override Pug.Compilation.CompilationResult<TModel>.IsSuccess.get -> bool
 Pug.FilterRequest

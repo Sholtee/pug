@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 
 namespace Pug.Compilation
@@ -16,6 +17,14 @@ namespace Pug.Compilation
         {
             Diagnostics = diagnostics.ToReadOnlyList();
             IsSuccess = !diagnostics.HasErrors;
+        }
+
+        /// <summary>
+        /// Creates a snapshot of the diagnostics produced while checking a template.
+        /// </summary>
+        /// <param name="diagnostics">The diagnostics in reporting order.</param>
+        public TemplateDiagnostics(IEnumerable<Diagnostic> diagnostics) : this([.. diagnostics ?? throw new ArgumentNullException(nameof(diagnostics))])
+        {
         }
 
         /// <summary>
