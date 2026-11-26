@@ -65,12 +65,15 @@ namespace Pug.Compiler
                         await batch
                             .RenderAsync
                             (
-                                CompilationOptions.Default.WithReferences
+                                new TemplateCompiler
                                 (
-                                    Array.ConvertAll
+                                    CompilationOptions.Default.WithReferences
                                     (
-                                        result.GetValue(references) ?? [],
-                                        Assembly.LoadFrom
+                                        Array.ConvertAll
+                                        (
+                                            result.GetValue(references) ?? [],
+                                            Assembly.LoadFrom
+                                        )
                                     )
                                 ),
                                 RenderOptions.Default with

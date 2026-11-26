@@ -35,7 +35,7 @@ namespace Pug.Compiler
 
         private readonly List<Job> _jobs = [];
 
-        private static AsyncRenderDelegate<T> Compile<T>(TemplateCompiler compiler, Dictionary<string, AsyncRenderDelegate<T>> cache, string path, CancellationToken cancellationToken) where T : notnull
+        private static AsyncRenderDelegate<T> Compile<T>(ITemplateCompiler compiler, Dictionary<string, AsyncRenderDelegate<T>> cache, string path, CancellationToken cancellationToken) where T : notnull
         {
             if (cache.TryGetValue(path, out AsyncRenderDelegate<T>? render))
                 return render;
@@ -218,9 +218,8 @@ namespace Pug.Compiler
             }
         }
 
-        public async Task RenderAsync(CompilationOptions compilationOptions, RenderOptions options, CancellationToken cancellationToken)
+        public async Task RenderAsync(ITemplateCompiler compiler, RenderOptions options, CancellationToken cancellationToken)
         {
-            TemplateCompiler compiler = new(compilationOptions);
             Dictionary<string, AsyncRenderDelegate<EmptyModel>> empty = new(InputPathComparer.Instance);
             Dictionary<string, AsyncRenderDelegate<JsonModel>> json = new(InputPathComparer.Instance);
 

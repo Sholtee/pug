@@ -43,7 +43,7 @@ namespace Pug.Compiler
                 : LoadUnmanagedDllFromPath(dependency);
         }
 
-        public static IReadOnlyDictionary<string, AsyncFilterDelegate> Load(IEnumerable<string> specifications, CancellationToken cancellation)
+        public static IReadOnlyDictionary<string, AsyncFilterDelegate> Load(IEnumerable<string> specifications, CancellationToken cancellation = default)
         {
             Dictionary<string, Assembly> assemblies = new(InputPathComparer.Instance);
             HashSet<Type> loaded = [];
