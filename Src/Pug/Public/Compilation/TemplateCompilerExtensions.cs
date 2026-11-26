@@ -21,7 +21,7 @@ namespace Pug.Compilation
     /// </example>
     public static class TemplateCompilerExtensions
     {
-        extension(TemplateCompiler compiler)
+        extension(ITemplateCompiler compiler)
         {
             /// <summary>
             /// Compiles a template stream into a strongly typed renderer.
