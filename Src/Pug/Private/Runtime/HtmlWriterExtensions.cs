@@ -209,15 +209,6 @@ namespace Pug.Runtime
             else
                 htmlWriter.WriteAttributeString(name, name);
         }
-
-        private static void AddOrReplaceAttribute(KeyedList<string, AttributeItem> resolvedAttributes, AttributeItem attribute)
-        {
-            if (attribute.Name is c_class or c_style)
-                return;
-
-            resolvedAttributes.Remove(attribute.Name!);
-            resolvedAttributes.Add(attribute);
-        }
         #endregion
 
         extension(HtmlWriter htmlWriter)
@@ -315,6 +306,15 @@ namespace Pug.Runtime
                 }
 
                 return htmlWriter;
+
+                static void AddOrReplaceAttribute(KeyedList<string, AttributeItem> resolvedAttributes, AttributeItem attribute)
+                {
+                    if (attribute.Name is not (c_class or c_style))
+                    {
+                        resolvedAttributes.Remove(attribute.Name!);
+                        resolvedAttributes.Add(attribute);
+                    }
+                }
             }
 
             /// <summary>
