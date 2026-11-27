@@ -65,11 +65,13 @@ namespace Pug.Compiler.Tests
                     }
                 );
 
-            await Assert.ThrowsAsync
-            (
-                expectedException,
-                () => batch.RenderAsync(_compiler.Object, RenderOptions.Default, cancellationToken)
-            ).ConfigureAwait(false);
+            await Assert
+                .ThrowsAsync
+                (
+                    expectedException,
+                    () => batch.RenderAsync(_compiler.Object, RenderOptions.Default, cancellationToken)
+                )
+                .ConfigureAwait(false);
 
             Assert.That
             (
@@ -99,10 +101,12 @@ namespace Pug.Compiler.Tests
                 .Callback(cancellation.Cancel)
                 .Throws(expected);
 
-            OperationCanceledException? error = await Assert.CatchAsync<OperationCanceledException>
-            (
-                () => batch.RenderAsync(_compiler.Object, RenderOptions.Default, cancellation.Token)
-            ).ConfigureAwait(false);
+            OperationCanceledException? error = await Assert
+                .CatchAsync<OperationCanceledException>
+                (
+                    () => batch.RenderAsync(_compiler.Object, RenderOptions.Default, cancellation.Token)
+                )
+                .ConfigureAwait(false);
 
             Assert.That(error, Is.SameAs(expected));
         }
@@ -130,10 +134,12 @@ namespace Pug.Compiler.Tests
                 .Callback(cancellation.Cancel)
                 .Returns(ValueTask.CompletedTask);
 
-            OperationCanceledException? error = await Assert.CatchAsync<OperationCanceledException>
-            (
-                () => batch.RenderAsync(_compiler.Object, RenderOptions.Default, cancellation.Token)
-            ).ConfigureAwait(false);
+            OperationCanceledException? error = await Assert
+                .CatchAsync<OperationCanceledException>
+                (
+                    () => batch.RenderAsync(_compiler.Object, RenderOptions.Default, cancellation.Token)
+                )
+                .ConfigureAwait(false);
 
             Assert.That(error!.CancellationToken, Is.EqualTo(cancellation.Token));
             Assert.That(File.Exists(Path.Combine(_workspace.FullName, "page.html")), Is.True);
@@ -215,15 +221,17 @@ namespace Pug.Compiler.Tests
 
             RenderBatch batch = PlanBatch(_workspace.FullName, _workspace.FullName, diagnostics, "--template", Template);
 
-            InvalidOperationException? error = await Assert.ThrowsAsync<InvalidOperationException>
-            (
-                () => batch.RenderAsync
+            InvalidOperationException? error = await Assert
+                .ThrowsAsync<InvalidOperationException>
                 (
-                    new TemplateCompiler(CompilationOptions.Default),
-                    RenderOptions.Default,
-                    CancellationToken.None
+                    () => batch.RenderAsync
+                    (
+                        new TemplateCompiler(CompilationOptions.Default),
+                        RenderOptions.Default,
+                        CancellationToken.None
+                    )
                 )
-            ).ConfigureAwait(false);
+                .ConfigureAwait(false);
 
             Assert.That(error!.Message, Does.Contain(Template));
             Assert.That(diagnostics.ToString(), Does.Contain(Template).And.Contain("CS0103").And.Contain("MissingValue"));
@@ -256,10 +264,12 @@ namespace Pug.Compiler.Tests
 
             Mock<AsyncRenderDelegate<JsonModel>> renderer = SetUpRenderer<JsonModel>(CancellationToken.None);
 
-            InvalidOperationException? error = await Assert.ThrowsAsync<InvalidOperationException>
-            (
-                () => batch.RenderAsync(_compiler.Object, RenderOptions.Default, CancellationToken.None)
-            ).ConfigureAwait(false);
+            InvalidOperationException? error = await Assert
+                .ThrowsAsync<InvalidOperationException>
+                (
+                    () => batch.RenderAsync(_compiler.Object, RenderOptions.Default, CancellationToken.None)
+                )
+                .ConfigureAwait(false);
 
             Assert.That(error!.Message, Does.Contain(Template).And.Contain(missing));
             renderer.VerifyNoOtherCalls();
