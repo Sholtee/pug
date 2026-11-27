@@ -4,10 +4,14 @@
 
 This section applies only to C# changes.
 
+When the task includes production changes, follow these steps:
+
 1. The main agent finishes the production implementation. Existing tests can be inspected or run during implementation.
 2. If the change introduces a type or method with nontrivial logic, delegate [simplification review](#simplification-review).
 3. If the change affects a hot path, delegate [performance review](#performance-review) after any simplification review finishes.
-4. After the applicable reviews finish, design and write behavioral tests. Start here for test-only work. Delegate test design and implementation when a new fixture or fixture partial file is needed. The main agent may write tests in existing fixture files. Follow [test authorship and handoff](Testing.md#test-authorship-and-handoff).
+4. After the applicable reviews finish, design and write behavioral tests. Delegate test design and implementation when a new fixture or fixture partial file is needed. The main agent may write tests in existing fixture files. Follow [test authorship and handoff](Testing.md#test-authorship-and-handoff).
+
+For a test-only task, the main agent designs and writes the tests directly, including any new fixtures or fixture partial files.
 
 For either review, inspect the implementation and its callers, and preserve the intended behavior and established guarantees in any edits.
 
