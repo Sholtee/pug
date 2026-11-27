@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.CommandLine;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -18,12 +17,6 @@ namespace Pug.Compiler
     /// <summary>Declares the pugc command and runs one ordered render batch per invocation.</summary>
     internal static class Program
     {
-        [DoesNotReturn]
-        public static void Error(string format, params object[] arguments) => throw new InvalidOperationException
-        (
-            string.Format(Resources.Culture, format, arguments)
-        );
-
         public static Task<int> Main(string[] args)
         {
             Option<string>
@@ -59,7 +52,8 @@ namespace Pug.Compiler
                         (
                             result.Tokens,
                             result.GetValue(root) ?? Directory.GetCurrentDirectory(),
-                            result.GetRequiredValue(output)
+                            result.GetRequiredValue(output),
+                            Console.Error
                         );
 
                         await batch

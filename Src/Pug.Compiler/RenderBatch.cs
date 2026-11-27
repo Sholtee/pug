@@ -16,7 +16,7 @@ namespace Pug.Compiler
     using Properties;
 
     /// <summary>Plans destinations in argument order before opening any output, then renders each job.</summary>
-    internal sealed class RenderBatch
+    internal sealed class RenderBatch(TextWriter diagnostics)
     {
         #region Private
         private readonly record struct ModelSource(string Value, bool IsFile)
@@ -34,23 +34,6 @@ namespace Pug.Compiler
         private sealed record Job(string Template, string Destination, ModelSource? Model);
 
         private readonly List<Job> _jobs = [];
-
-        private static AsyncRenderDelegate<T> Compile<T>(ITemplateCompiler compiler, Dictionary<string, AsyncRenderDelegate<T>> cache, string path, CancellationToken cancellationToken) where T : notnull
-        {
-            if (cache.TryGetValue(path, out AsyncRenderDelegate<T>? render))
-                return render;
-
-            CompilationResult<T> result = compiler.CompileFile<T>(path, cancellationToken);
-
-            foreach (Diagnostic diagnostic in result.Diagnostics)
-                Console.Error.WriteLine($"{diagnostic.Document?.FilePath ?? path}({diagnostic.Location?.Line},{diagnostic.Location?.Column}): {diagnostic.Code}: {diagnostic.Message}");
-
-            if (result.RenderDelegate is null)
-                Program.Error(Resources.CompilationFailed);
-
-            cache.Add(path, result.RenderDelegate);
-            return result.RenderDelegate;
-        }
 
         private static async Task WriteAsync<T>
         (
@@ -89,6 +72,23 @@ namespace Pug.Compiler
             );
         }
 
+        private AsyncRenderDelegate<T> Compile<T>(ITemplateCompiler compiler, Dictionary<string, AsyncRenderDelegate<T>> cache, string path, CancellationToken cancellationToken) where T : notnull
+        {
+            if (cache.TryGetValue(path, out AsyncRenderDelegate<T>? render))
+                return render;
+
+            CompilationResult<T> result = compiler.CompileFile<T>(path, cancellationToken);
+
+            foreach (Diagnostic diagnostic in result.Diagnostics)
+                diagnostics.WriteLine($"{diagnostic.Document?.FilePath ?? path}({diagnostic.Location?.Line},{diagnostic.Location?.Column}): {diagnostic.Code}: {diagnostic.Message}");
+
+            if (result.RenderDelegate is null)
+                InvalidOperationException.Throw(Resources.CompilationFailed);
+
+            cache.Add(path, result.RenderDelegate);
+            return result.RenderDelegate;
+        }
+
         /// <summary>Checks output ancestors for collisions and links before rendering starts.</summary>
         private void ValidateOutputDirectories(string output, HashSet<string> destinations)
         {
@@ -100,10 +100,10 @@ namespace Pug.Compiler
                 for (string? parent = Path.GetDirectoryName(job.Destination); parent is not null && checkedDirectories.Add(parent); parent = Path.GetDirectoryName(parent))
                 {
                     if (destinations.Contains(parent))
-                        Program.Error(Resources.OutputCollision, parent);
+                        InvalidOperationException.Throw(Resources.OutputCollision, parent);
 
                     if (new DirectoryInfo(parent).LinkTarget is not null)
-                        Program.Error(Resources.LinkedOutputDirectory, parent);
+                        InvalidOperationException.Throw(Resources.LinkedOutputDirectory, parent);
                 }
             }
         }
@@ -111,7 +111,7 @@ namespace Pug.Compiler
         private void AddJob(Job job) => _jobs.Add(job);
         #endregion
 
-        public static RenderBatch Plan(IReadOnlyList<Token> tokens, string root, string output)
+        public static RenderBatch Plan(IReadOnlyList<Token> tokens, string root, string output, TextWriter diagnostics)
         {
             root = Path.GetFullPath(root);
             output = Path.TrimEndingDirectorySeparator
@@ -119,7 +119,7 @@ namespace Pug.Compiler
                 Path.GetFullPath(output)
             );
 
-            RenderBatch batch = new();
+            RenderBatch batch = new(diagnostics);
 
             // A case-insensitive volume can be mounted on any host. Keep batch outputs portable.
             HashSet<string> destinations = new(StringComparer.OrdinalIgnoreCase);
@@ -138,7 +138,7 @@ namespace Pug.Compiler
                     continue;
 
                 if (++i == tokens.Count || tokens[i].Type != TokenType.Argument)
-                    Program.Error(Resources.MissingValue, option.Value);
+                    InvalidOperationException.Throw(Resources.MissingValue, option.Value);
 
                 string value = tokens[i].Value;
                 switch (option.Value)
@@ -149,12 +149,12 @@ namespace Pug.Compiler
                         break;
 
                     case "--name" or "--model-json" or "--model-file" when template is null:
-                        Program.Error(Resources.RequiresTemplate, option.Value);
+                        InvalidOperationException.Throw(Resources.RequiresTemplate, option.Value);
                         break;
 
                     case "--name":
                         if (name is not null)
-                            Program.Error(Resources.DuplicateName);
+                            InvalidOperationException.Throw(Resources.DuplicateName);
 
                         name = value;
                         break;
@@ -163,7 +163,7 @@ namespace Pug.Compiler
                         if (model is not null)
                             FinishRender();
                         else if (name is not null)
-                            Program.Error(Resources.ModelAfterName);
+                            InvalidOperationException.Throw(Resources.ModelAfterName);
 
                         model = new ModelSource(value, IsFile: option.Value == "--model-file");
                         break;
@@ -180,7 +180,7 @@ namespace Pug.Compiler
 
                 string relative = Path.GetRelativePath(root, template);
                 if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-                    Program.Error(Resources.OutsideRoot, template, root);
+                    InvalidOperationException.Throw(Resources.OutsideRoot, template, root);
 
                 if (name is null)
                     name = Path.ChangeExtension
@@ -195,7 +195,7 @@ namespace Pug.Compiler
                     name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
                     name.EndsWith('.') || name.EndsWith(' ')
                 )
-                    Program.Error(Resources.InvalidName, name);
+                    InvalidOperationException.Throw(Resources.InvalidName, name);
                 else if (!Path.HasExtension(name))
                     name += ".html";
 
@@ -206,7 +206,7 @@ namespace Pug.Compiler
                     name
                 );
                 if (!destinations.Add(destination))
-                    Program.Error(Resources.OutputCollision, destination);
+                    InvalidOperationException.Throw(Resources.OutputCollision, destination);
 
                 batch.AddJob
                 (
@@ -250,7 +250,7 @@ namespace Pug.Compiler
                 }
                 catch (Exception error) when (error is not OperationCanceledException)
                 {
-                    Program.Error($"{job.Template}: {error.Message}");
+                    InvalidOperationException.Throw("{0}: {1}", job.Template, error.Message);
                 }
             }
         }

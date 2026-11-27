@@ -1,0 +1,24 @@
+/********************************************************************************
+* InvalidOperationExceptionExtensions.cs                                        *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.Diagnostics.CodeAnalysis;
+
+namespace Pug.Compiler
+{
+    using Properties;
+
+    internal static class InvalidOperationExceptionExtensions
+    {
+        extension(InvalidOperationException)
+        {
+            [DoesNotReturn]
+            internal static void Throw(string format, params object[] arguments) => throw new InvalidOperationException
+            (
+                string.Format(Resources.Culture, format, arguments)
+            );
+        }
+    }
+}

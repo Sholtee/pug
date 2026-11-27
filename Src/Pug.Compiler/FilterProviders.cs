@@ -48,7 +48,7 @@ namespace Pug.Compiler
             Dictionary<string, Assembly> assemblies = new(InputPathComparer.Instance);
             HashSet<Type> loaded = [];
             Dictionary<string, AsyncFilterDelegate> filters = new(StringComparer.Ordinal);
-           
+
             foreach (string specification in specifications)
             {
                 cancellation.ThrowIfCancellationRequested();
@@ -56,14 +56,14 @@ namespace Pug.Compiler
                 // Provider types are non-generic, so the final comma separates the type from a path that may contain commas.
                 int separator = specification.LastIndexOf(',');
                 if (separator < 0)
-                    Program.Error(Resources.InvalidProviderSpecification);
+                    InvalidOperationException.Throw(Resources.InvalidProviderSpecification);
 
                 string
                     path = specification[..separator].Trim(),
                     typeName = specification[(separator + 1)..].Trim();
 
                 if (path.Length is 0 || typeName.Length is 0)
-                    Program.Error(Resources.InvalidProviderSpecification);
+                    InvalidOperationException.Throw(Resources.InvalidProviderSpecification);
 
                 string fullPath = Path.GetFullPath(path);
                 if (!assemblies.TryGetValue(fullPath, out Assembly? assembly))
@@ -79,7 +79,7 @@ namespace Pug.Compiler
 
                 foreach ((string name, AsyncFilterDelegate filter) in FilterProvider.Create(type).Filters)
                     if (!filters.TryAdd(name, filter))
-                        Program.Error(Resources.DuplicateFilter, name);
+                        InvalidOperationException.Throw(Resources.DuplicateFilter, name);
             }
 
             return filters;
