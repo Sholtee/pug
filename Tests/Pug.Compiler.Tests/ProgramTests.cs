@@ -28,53 +28,45 @@ namespace Pug.Compiler.Tests
 
         private Mock<TextWriter> _errors = null!;
 
-        private Program _program = null!;
+        private Mock<Func<SourceDocument, TextReader>> _sourceFactory = null!;
 
-        private string _template = null!;
+        private Program _program = null!;
 
         private static string TestDirectory => TestContext.CurrentContext.TestDirectory;
 
+        private static string TemplatePath => Path.Combine(TestDirectory, "page.pug");
+
         private void ExpectOutput(ReadOnlySpan<byte> output)
         {
-            string destination = Path.ChangeExtension(_template, ".html");
+            string destination = Path.Combine(TestDirectory, "page.html");
             byte[] expected = output.ToArray();
             _writeOutput
                 .Setup(write => write(destination, expected))
                 .Verifiable(Times.Once);
         }
 
-        private async Task<int> RunWithTemplateAsync(string source, params string[] options)
+        private Task<int> RunWithTemplateAsync(string source, params string[] options)
         {
-            try
-            {
-                await File
-                    .WriteAllTextAsync(_template, source)
-                    .ConfigureAwait(false);
-                return await _program
-                    .RunAsync
+            _sourceFactory
+                .Setup
+                (
+                    open => open
                     (
-                        ["--root", TestDirectory, "--template", _template, "--output-directory", TestDirectory, .. options]
+                        It.Is<SourceDocument>(document => document.FilePath == TemplatePath)
                     )
-                    .ConfigureAwait(false);
-            }
-            finally
-            {
-                File.Delete(_template);
-            }
+                )
+                .Returns(() => new StringReader(source));
+
+            return _program.RunAsync(["--root", TestDirectory, "--template", TemplatePath, "--output-directory", TestDirectory, .. options]);
         }
 
         [SetUp]
         public void SetUp()
         {
-            _template = Path.Combine
-            (
-                TestDirectory,
-                $"{Guid.NewGuid():N}.pug"
-            );
-
             _writeOutput = new Mock<Action<string, byte[]>>(MockBehavior.Strict);
             _loadAssembly = new Mock<Func<string, Assembly>>(MockBehavior.Strict);
             _errors = new Mock<TextWriter>(MockBehavior.Loose);
+            _sourceFactory = new Mock<Func<SourceDocument, TextReader>>(MockBehavior.Strict);
             _program = new Program
             (
                 (path, bytes) => _writeOutput.Object
@@ -83,7 +75,8 @@ namespace Pug.Compiler.Tests
                     bytes.ToArray()
                 ),
                 _loadAssembly.Object,
-                _errors.Object
+                _errors.Object,
+                _sourceFactory.Object
             );
         }
 
@@ -161,7 +154,7 @@ namespace Pug.Compiler.Tests
             );
             _errors.Verify
             (
-                errors => errors.WriteAsync($"{_template}: {Resources.CompilationFailed}"),
+                errors => errors.WriteAsync($"{TemplatePath}: {Resources.CompilationFailed}"),
                 Times.Once()
             );
         }

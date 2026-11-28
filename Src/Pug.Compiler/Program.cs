@@ -15,10 +15,22 @@ namespace Pug.Compiler
     using Properties;
 
     /// <summary>Declares the pugc command and runs one ordered render batch per invocation.</summary>
-    internal sealed class Program(Action<string, ReadOnlySpan<byte>> writeOutput, Func<string, Assembly> loadAssembly, TextWriter errorOutput)
+    internal sealed class Program
+    (
+        Action<string, ReadOnlySpan<byte>> writeOutput,
+        Func<string, Assembly> loadAssembly,
+        TextWriter errorOutput,
+        Func<SourceDocument, TextReader> sourceFactory
+    )
     {
-        public static Task<int> Main(string[] args) => new Program(RenderBatch.DefaultOutputWriter, FilterProviders.DefaultAssemblyLoader, Console.Error)
-            .RunAsync(args);
+        public static Task<int> Main(string[] args) => new Program
+        (
+            RenderBatch.DefaultOutputWriter,
+            FilterProviders.DefaultAssemblyLoader,
+            Console.Error,
+            CompilationOptions.Default.SourceFactory
+        )
+        .RunAsync(args);
 
         public Task<int> RunAsync(string[] args)
         {
@@ -72,7 +84,10 @@ namespace Pug.Compiler
                                             result.GetValue(references) ?? [],
                                             Assembly.LoadFrom
                                         )
-                                    )
+                                    ) with
+                                    {
+                                        SourceFactory = sourceFactory
+                                    }
                                 ),
                                 RenderOptions.Default with
                                 {
