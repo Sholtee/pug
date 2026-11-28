@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Render templates with pugc | PUG </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Render templates with pugc | PUG ">
+      
+      
+      <link rel="icon" href="pug.svg">
+      <link rel="stylesheet" href="public/docfx.min.css">
+      <link rel="stylesheet" href="public/main.css">
+      <meta name="docfx:navrel" content="toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Sholtee/pug/blob/master/Docs/pugc.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="index.html">
+            <img id="logo" class="svg" src="pug.svg" alt="PUG">
+            PUG
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="render-templates-with-pugc">Render templates with pugc</h1>
+
+<p>Use the <code>pugc</code> command from the <code>Pug.NET.Cli</code> .NET tool to render templates directly to files. A single command can render several templates or produce several pages from one template by giving it different JSON models.</p>
+<h2 id="install-and-render-your-first-page">Install and render your first page</h2>
+<p>With the .NET 10 SDK installed, run the following command to make <code>pugc</code> available from any directory.</p>
+<pre><code class="lang-console">dotnet tool install --global Pug.NET.Cli --prerelease
+</code></pre>
+<p>For a project-local installation, run these commands in the project directory. Skip the first command if the project already has a tool manifest.</p>
+<pre><code class="lang-console">dotnet new tool-manifest
+dotnet tool install --local Pug.NET.Cli --prerelease
+</code></pre>
+<p>Commit the manifest so other contributors can install the same version with <code>dotnet tool restore</code>. For a local tool, replace <code>pugc</code> in the examples with <code>dotnet tool run pugc --</code>.</p>
+<p>Create <code>views/index.pug</code> with this content.</p>
+<pre><code class="lang-pug">h1 Welcome
+</code></pre>
+<p>From the directory containing <code>views</code>, run the following command.</p>
+<pre><code class="lang-console">pugc --template views/index.pug --output-directory dist
+</code></pre>
+<p>The compiler creates <code>dist/views/index.html</code> containing <code>&lt;h1&gt;Welcome&lt;/h1&gt;</code>. Add <code>--prettify</code> to indent the markup. Run <code>pugc --help</code> for the full option list.</p>
+<h2 id="render-several-pages-with-json-data">Render several pages with JSON data</h2>
+<p>Each <code>--template</code> starts a group. A template with no model renders once. Within a group, each <code>--model-json</code> or <code>--model-file</code> supplies one JSON object and produces one page. Read its properties through <code>JsonData</code>, as in this <code>views/greeting.pug</code> template.</p>
+<pre><code class="lang-pug">p Hello, #{JsonData.name}!
+</code></pre>
+<p>Save <code>{&quot;name&quot;:&quot;Lin&quot;}</code> in <code>models/lin.json</code>. This PowerShell command renders two greetings and the model-free index page from the first example.</p>
+<pre><code class="lang-powershell">pugc --output-directory dist --root views `
+  --template views/greeting.pug `
+    --model-json '{&quot;name&quot;:&quot;Ada&quot;}' --name ada `
+    --model-file models/lin.json --name lin `
+  --template views/index.pug
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Output file</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dist/ada.html</code></td>
+<td><code>&lt;p&gt;Hello, Ada!&lt;/p&gt;</code></td>
+</tr>
+<tr>
+<td><code>dist/lin.html</code></td>
+<td><code>&lt;p&gt;Hello, Lin!&lt;/p&gt;</code></td>
+</tr>
+<tr>
+<td><code>dist/index.html</code></td>
+<td><code>&lt;h1&gt;Welcome&lt;/h1&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>Place <code>--name</code> immediately after the model it names, or after <code>--template</code> for a model-free page. For nested objects and property naming rules, see <a href="data-and-csharp.html#json-models-and-dynamic-properties">JSON models and dynamic properties</a>.</p>
+<h2 id="choose-output-paths-and-filenames">Choose output paths and filenames</h2>
+<p>Relative input paths resolve from the working directory. <code>--root</code> controls which part of each template path appears under <code>--output-directory</code>. It defaults to the working directory, and every template must be inside it. For example, <code>views/blog/post.pug</code> renders to <code>dist/views/blog/post.html</code> by default and to <code>dist/blog/post.html</code> with <code>--root views</code>. In both commands, pass <code>--template views/blog/post.pug</code>.</p>
+<p>By default the output filename is the template basename with an <code>.html</code> extension. Use <code>--name</code> to set a filename within the same output subdirectory. If you omit the extension, <code>pugc</code> adds <code>.html</code>. To render XML, put <code>doctype xml</code> in the template and use a name such as <code>--name feed.xml</code>. See <a href="doctype.html">doctypes</a>.</p>
+<p>The compiler renders each page before opening its output file. If a template fails, any existing output for that page stays intact, earlier pages remain on disk, and the command exits with an error identifying the template and the cause. A disk error during a write can leave a partial file.</p>
+<h2 id="use-types-from-a-net-assembly">Use types from a .NET assembly</h2>
+<p>Pass <code>--reference</code> once per DLL to make its public types available to C# expressions in every template in the batch. For example, if <code>views/page.pug</code> contains <code>p= Site.Helpers.PageTitle.Format(JsonData.title)</code> and <code>models/page.json</code> contains <code>{&quot;title&quot;:&quot;Welcome&quot;}</code>, supply the DLL that defines <code>PageTitle</code>.</p>
+<pre><code class="lang-console">pugc --output-directory dist --reference lib/Site.Helpers.dll --template views/page.pug --model-file models/page.json
+</code></pre>
+<p>The example uses the fully qualified type name <code>Site.Helpers.PageTitle</code>. You can also import its namespace with a <code>using</code> directive in the <a href="code.html#namespace-imports">template preamble</a> and use <code>PageTitle</code> directly.</p>
+<pre><code class="lang-pug">using Site.Helpers
+
+p= PageTitle.Format(JsonData.title)
+</code></pre>
+<p>Quote assembly paths that contain spaces. If a referenced assembly depends on DLLs the compiler cannot already load, supply them with additional <code>--reference</code> options.</p>
+<h2 id="load-a-filter-provider">Load a filter provider</h2>
+<p>In a .NET class library, reference the matching <code>Pug.NET</code> package and implement <code>Pug.IFilterProvider</code>. Set <code>&lt;EnableDynamicLoading&gt;true&lt;/EnableDynamicLoading&gt;</code> in the provider project so its build output includes the dependency manifest and private dependencies. This provider registers a filter named <code>upper</code>.</p>
+<pre><code class="lang-csharp">using System.Collections.Generic;
+using System.Threading.Tasks;
+using Pug;
+
+public sealed class TextFilters : IFilterProvider
+{
+    public IReadOnlyDictionary&lt;string, AsyncFilterDelegate&gt; Filters { get; } =
+        new Dictionary&lt;string, AsyncFilterDelegate&gt;
+        {
+            [&quot;upper&quot;] = request =&gt; new ValueTask&lt;string&gt;(request.Content.ToUpperInvariant())
+        };
+}
+</code></pre>
+<p>Keep the provider DLL with its build output. Pass the assembly path and fully qualified type name together as one quoted argument.</p>
+<pre><code class="lang-console">pugc --output-directory dist --filter-provider &quot;filters/TextFilters.dll, TextFilters&quot; --template views/guide.pug
+</code></pre>
+<p>The last comma separates the path from the type name, so the path may contain spaces or commas. Type names are case-sensitive. Include the namespace when present and use <code>+</code> between enclosing and nested types.</p>
+<p>Use <code>:upper</code> for a filter block or <code>include:upper article.txt</code> for a filtered include. Repeat <code>--filter-provider</code> to select more providers, including different classes from the same DLL. The tool creates one instance of each selected provider per batch. Providers from the same assembly share its load context.</p>
+<p>Providers must be public, concrete, non-generic classes with public parameterless constructors. Filter names are case-sensitive and must be unique across providers. Use trusted templates and providers because both execute .NET code in the tool process. See <a href="filters.html">filters</a> for template examples.</p>
+
+</article>
+
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -152,6 +152,52 @@ Class CompilationResult&lt;TModel&gt;  <a class="header-action link-secondary" t
 
 
 
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="Pug_Compilation_CompilationResult_1__ctor_" data-uid="Pug.Compilation.CompilationResult`1.#ctor*"></a>
+
+  <h3 id="Pug_Compilation_CompilationResult_1__ctor_System_Collections_Generic_IEnumerable_Pug_Diagnostic__Pug_AsyncRenderDelegate__0__" data-uid="Pug.Compilation.CompilationResult`1.#ctor(System.Collections.Generic.IEnumerable{Pug.Diagnostic},Pug.AsyncRenderDelegate{`0})">
+  CompilationResult(IEnumerable&lt;Diagnostic&gt;, AsyncRenderDelegate&lt;TModel&gt;)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/CompilationResult.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates a successful compilation result with the supplied diagnostics and renderer.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public CompilationResult(IEnumerable&lt;Diagnostic&gt; diagnostics, AsyncRenderDelegate&lt;TModel&gt; renderDelegate)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>diagnostics</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="Pug.Diagnostic.html">Diagnostic</a>&gt;</dt>
+    <dd><p>The diagnostics in reporting order.</p>
+</dd>
+    <dt><code>renderDelegate</code> <a class="xref" href="Pug.AsyncRenderDelegate-1.html">AsyncRenderDelegate</a>&lt;TModel&gt;</dt>
+    <dd><p>The renderer to return to the caller.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">renderDelegate</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
+
+
+
   <h2 class="section" id="properties">Properties
 </h2>
 

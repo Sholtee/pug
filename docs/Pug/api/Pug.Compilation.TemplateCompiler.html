@@ -98,7 +98,7 @@ Class TemplateCompiler  <a class="header-action link-secondary" title="View sour
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public sealed class TemplateCompiler</code></pre>
+    <pre><code class="lang-csharp hljs">public sealed class TemplateCompiler : ITemplateCompiler</code></pre>
   </div>
 
 
@@ -112,6 +112,12 @@ Class TemplateCompiler  <a class="header-action link-secondary" title="View sour
     </dd>
   </dl>
 
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="Pug.Compilation.ITemplateCompiler.html">ITemplateCompiler</a></div>
+    </dd>
+  </dl>
 
 
   <dl class="typelist inheritedMembers">
@@ -141,22 +147,22 @@ Class TemplateCompiler  <a class="header-action link-secondary" title="View sour
     <dt>Extension Methods</dt>
     <dd>
   <div>
-      <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_CompileFile__1_Pug_Compilation_TemplateCompiler_System_String_System_Threading_CancellationToken_">TemplateCompilerExtensions.CompileFile&lt;TModel&gt;(TemplateCompiler, string, CancellationToken)</a>
+      <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_CompileFile__1_Pug_Compilation_ITemplateCompiler_System_String_System_Threading_CancellationToken_">TemplateCompilerExtensions.CompileFile&lt;TModel&gt;(ITemplateCompiler, string, CancellationToken)</a>
   </div>
   <div>
-      <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_CompileText__1_Pug_Compilation_TemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_">TemplateCompilerExtensions.CompileText&lt;TModel&gt;(TemplateCompiler, string, SourceDocument?, CancellationToken)</a>
+      <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_CompileText__1_Pug_Compilation_ITemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_">TemplateCompilerExtensions.CompileText&lt;TModel&gt;(ITemplateCompiler, string, SourceDocument?, CancellationToken)</a>
   </div>
   <div>
-      <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_Compile__1_Pug_Compilation_TemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_">TemplateCompilerExtensions.Compile&lt;TModel&gt;(TemplateCompiler, Stream, SourceDocument?, CancellationToken)</a>
+      <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_Compile__1_Pug_Compilation_ITemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_">TemplateCompilerExtensions.Compile&lt;TModel&gt;(ITemplateCompiler, Stream, SourceDocument?, CancellationToken)</a>
   </div>
   <div>
-      <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_GetDiagnosticsFile__1_Pug_Compilation_TemplateCompiler_System_String_System_Threading_CancellationToken_">TemplateCompilerExtensions.GetDiagnosticsFile&lt;TModel&gt;(TemplateCompiler, string, CancellationToken)</a>
+      <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_GetDiagnosticsFile__1_Pug_Compilation_ITemplateCompiler_System_String_System_Threading_CancellationToken_">TemplateCompilerExtensions.GetDiagnosticsFile&lt;TModel&gt;(ITemplateCompiler, string, CancellationToken)</a>
   </div>
   <div>
-      <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_GetDiagnosticsText__1_Pug_Compilation_TemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_">TemplateCompilerExtensions.GetDiagnosticsText&lt;TModel&gt;(TemplateCompiler, string, SourceDocument?, CancellationToken)</a>
+      <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_GetDiagnosticsText__1_Pug_Compilation_ITemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_">TemplateCompilerExtensions.GetDiagnosticsText&lt;TModel&gt;(ITemplateCompiler, string, SourceDocument?, CancellationToken)</a>
   </div>
   <div>
-      <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_GetDiagnostics__1_Pug_Compilation_TemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_">TemplateCompilerExtensions.GetDiagnostics&lt;TModel&gt;(TemplateCompiler, Stream, SourceDocument?, CancellationToken)</a>
+      <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_GetDiagnostics__1_Pug_Compilation_ITemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_">TemplateCompilerExtensions.GetDiagnostics&lt;TModel&gt;(ITemplateCompiler, Stream, SourceDocument?, CancellationToken)</a>
   </div>
   </dd></dl>
 

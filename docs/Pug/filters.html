@@ -16,7 +16,7 @@
       
       
       
-      <meta name="docfx:docurl" content="https://github.com/Sholtee/pug/blob/master/Src/Pug/Doc/filters.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/Sholtee/pug/blob/master/Docs/filters.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -100,6 +100,20 @@ entries using the new comparer. When names compare equal, the copy keeps the
 first spelling and the last implementation in enumeration order.
 Subsequent <code>WithFilter</code> and <code>WithFilters</code> calls use the
 same comparer and apply supplied entries in order.</p>
+<h2 id="filter-providers">Filter providers</h2>
+<p>Implement <code>IFilterProvider</code> to group filters in a reusable registry. Register a
+provider instance with <code>WithFilterProvider(provider)</code>, or pass a provider type to
+construct it once for that registration:</p>
+<pre><code class="lang-csharp">RenderOptions options = RenderOptions.Default
+    .WithFilterProvider(typeof(TextFilters));
+</code></pre>
+<p>The type must be a public, concrete, non-generic class with a public parameterless
+constructor. The <code>Type</code> overload and <code>FilterProvider.Create(Type)</code> support trimming
+and Native AOT when the provider itself is compatible.</p>
+<p>Register an instance when the application supplies constructor arguments or
+manages the provider's lifetime. The overload accepting an assembly-qualified
+type name still carries trimming and Native AOT warnings.</p>
+<h2 id="filter-execution">Filter execution</h2>
 <p>PUG filters run during rendering. Pug interpolations containing C# expressions
 and named arguments are evaluated before invocation; a valueless argument
 becomes Boolean <code>true</code>. Repeated argument names are allowed, including in
