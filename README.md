@@ -7,8 +7,8 @@ pug/
 |-- .agents/                               Repository instructions and task-specific guides
 |-- .github/
 |   |-- actions/                           Shared GitHub Actions setup
-|   |   |-- setup-nuget/                    Cached project and tool package restore
-|   |   `-- setup-resvg/                    Cached package-icon renderer setup
+|   |   |-- setup-nuget/                   Cached project and tool package restore
+|   |   `-- setup-resvg/                   Cached package-icon renderer setup
 |   `-- workflows/                         GitHub Actions workflows
 |-- Artifacts/                             Generated output
 |   |-- Build/                             Build logs
