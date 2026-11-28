@@ -10,7 +10,7 @@ pug/
 |   |   |-- setup-nuget/                    Cached project and tool package restore
 |   |   `-- setup-resvg/                    Cached package-icon renderer setup
 |   `-- workflows/                         GitHub Actions workflows
-|-- .dotnet/                               Ignored local tool state and temporary workspaces
+|-- .dotnet/                               Ignored local .NET tool state
 |-- Artifacts/                             Generated output
 |   |-- Build/                             Build logs
 |   |-- Tests/                             Unit results and coverage reports
@@ -26,6 +26,7 @@ pug/
 |-- PACKAGES/                              Restored project packages
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
+|   |-- Pug.Compiler/                      pugc command-line renderer and tool package
 |   `-- Pug/                               Library project
 |       |-- Doc/                           DocFX documentation sources
 |       |   `-- templates/                 Material theme and PUG-specific DocFX customization
@@ -44,6 +45,8 @@ pug/
 |       `-- Public/                        Public API surface
 |           `-- Compilation/               Runtime compilation API and diagnostic results
 `-- Tests/                                 Unit, integration, and performance test projects
+    |-- Common/                            Source files shared by test projects
+    |-- Pug.Compiler.Tests/                pugc command-line rendering and provider tests
     |-- Pug.IntegrationTests/              Console-run consumer tests against a freshly built NuGet package
     |   |-- JsonFiles/                     JSON model inputs loaded by the integration tests
     |   `-- PugFiles/                      Templates compiled by the source generator during the build
@@ -85,7 +88,8 @@ pug/
 ## Projects
 
 - `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0`.
-- `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
+- `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit tests for the library.
+- `Tests/Pug.Compiler.Tests/Pug.Compiler.Tests.csproj`: NUnit unit tests for the command-line tool on .NET 10 and 11.
 - `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using a freshly built NuGet package; run separately from the solution.
 - `Tests/Pug.NativeAotTests/Pug.NativeAotTests.csproj` publishes and runs source-generated templates as a standalone native executable.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
@@ -123,10 +127,6 @@ Run `./Scripts/Run-NativeAotTests.ps1` for the detached .NET 11 Native AOT suite
 Run `./Scripts/Run-PerfTests.ps1 "*Parser*"` for a focused benchmark run, or omit the filter to run all benchmarks. Add `-inProcess` to enable BenchmarkDotNet's in-process job.
 
 Benchmark logs and reports are written to `Artifacts/BenchmarkDotNet`.
-
-## NuGet packages
-
-Run `./Scripts/Create-NuGetPackages.ps1 Pug` to create Release NuGet and symbol packages under `Artifacts/NuGet`. Rebuilding the same version replaces its `.nupkg` and `.snupkg` files.
 
 ## Documentation
 
