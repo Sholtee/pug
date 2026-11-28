@@ -10,7 +10,6 @@ pug/
 |   |   |-- setup-nuget/                    Cached project and tool package restore
 |   |   `-- setup-resvg/                    Cached package-icon renderer setup
 |   `-- workflows/                         GitHub Actions workflows
-|-- .dotnet/                               Ignored local .NET tool state
 |-- Artifacts/                             Generated output
 |   |-- Build/                             Build logs
 |   |-- Tests/                             Unit results and coverage reports
