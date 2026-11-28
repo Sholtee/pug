@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Pug.props" Pack="true" PackagePath="buildTransitive" />
+    <None Include="Pug.props" Pack="true" PackagePath="buildTransitive/$(PackageId).props" />
   </ItemGroup>
 
   <Target Name="IncludeSourceGeneratorInPackage" Condition="'$(TargetFramework)'=='netstandard2.0'" DependsOnTargets="ResolvePackageAssets">

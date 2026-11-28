@@ -11,7 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Pug" Version="*-*" />
+    <PackageReference Include="Pug.NET" Version="*-*" />
     <AdditionalFiles Include="PugFiles\**\*.pug" />
   </ItemGroup>
 
