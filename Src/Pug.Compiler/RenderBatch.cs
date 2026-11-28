@@ -16,7 +16,7 @@ namespace Pug.Compiler
     using Properties;
 
     /// <summary>Plans destinations in argument order before opening any output, then renders each job.</summary>
-    internal sealed class RenderBatch(TextWriter diagnostics, Action<string, ReadOnlySpan<byte>> flushOutput)
+    internal sealed class RenderBatch(TextWriter stdOut, Action<string, ReadOnlySpan<byte>> flushOutput, bool animateProgress)
     {
         #region Private
         private readonly record struct ModelSource(string Value, bool IsFile)
@@ -44,6 +44,8 @@ namespace Pug.Compiler
             CancellationToken cancellationToken
         ) where T : notnull
         {
+            await using Spinner s = new($"Rendering: \"{destination}\"", stdOut, animateProgress);
+
             // A template failure must leave any existing output intact.
             using MemoryStream output = new();
 
@@ -56,7 +58,7 @@ namespace Pug.Compiler
                     CancellationToken = cancellationToken
                 },
                 options
-            ).ConfigureAwait(false);
+            );
 
             flushOutput
             (
@@ -65,17 +67,28 @@ namespace Pug.Compiler
                     .GetBuffer()
                     .AsSpan(0, (int) output.Length)
             );
+
+            s.Success = true;
         }
 
-        private AsyncRenderDelegate<T> Compile<T>(ITemplateCompiler compiler, Dictionary<string, AsyncRenderDelegate<T>> cache, string path, CancellationToken cancellationToken) where T : notnull
+        private async Task<AsyncRenderDelegate<T>> Compile<T>(ITemplateCompiler compiler, Dictionary<string, AsyncRenderDelegate<T>> cache, string path, CancellationToken cancellationToken) where T : notnull
         {
             if (cache.TryGetValue(path, out AsyncRenderDelegate<T>? render))
                 return render;
 
-            CompilationResult<T> result = compiler.CompileFile<T>(path, cancellationToken);
+            CompilationResult<T> result;
+
+            await using (Spinner s = new($"Compiling: \"{path}\"", stdOut, animateProgress))
+            {
+                result = compiler.CompileFile<T>(path, cancellationToken);
+                s.Success = result.IsSuccess;
+            }
 
             foreach (Diagnostic diagnostic in result.Diagnostics)
-                diagnostics.WriteLine($"{diagnostic.Document?.FilePath ?? path}({diagnostic.Location?.Line},{diagnostic.Location?.Column}): {diagnostic.Code}: {diagnostic.Message}");
+                await stdOut.WriteLineAsync
+                (
+                    $"{diagnostic.Document?.FilePath ?? path}({diagnostic.Location?.Line},{diagnostic.Location?.Column}): {diagnostic.Code}: {diagnostic.Message}"
+                );
 
             if (result.RenderDelegate is null)
                 InvalidOperationException.Throw(Resources.CompilationFailed);
@@ -120,8 +133,9 @@ namespace Pug.Compiler
             IReadOnlyList<Token> tokens,
             string root,
             string output,
-            TextWriter diagnostics,
-            Action<string, ReadOnlySpan<byte>> flushOutput
+            TextWriter stdOut,
+            Action<string, ReadOnlySpan<byte>> flushOutput,
+            bool animateProgress = false
         )
         {
             root = Path.GetFullPath(root);
@@ -130,7 +144,7 @@ namespace Pug.Compiler
                 Path.GetFullPath(output)
             );
 
-            RenderBatch batch = new(diagnostics, flushOutput);
+            RenderBatch batch = new(stdOut, flushOutput, animateProgress);
 
             // A case-insensitive volume can be mounted on any host. Keep batch outputs portable.
             HashSet<string> destinations = new(StringComparer.OrdinalIgnoreCase);
@@ -237,12 +251,13 @@ namespace Pug.Compiler
             foreach (Job job in _jobs)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+
                 try
                 {
                     Task write = job.Model is { } model
                         ? WriteAsync
                         (
-                            Compile(compiler, json, job.Template, cancellationToken),
+                            await Compile(compiler, json, job.Template, cancellationToken),
                             model.Read(),
                             job.Destination,
                             options,
@@ -250,17 +265,18 @@ namespace Pug.Compiler
                         )
                         : WriteAsync
                         (
-                            Compile(compiler, empty, job.Template, cancellationToken),
+                            await Compile(compiler, empty, job.Template, cancellationToken),
                             EmptyModel.Instance,
                             job.Destination,
                             options,
                             cancellationToken
                         );
 
-                    await write.ConfigureAwait(false);
+                    await write;
                 }
                 catch (Exception error) when (error is not OperationCanceledException)
                 {
+                    // The CLI prints only the exception message, so include the template path to identify the failed job.
                     InvalidOperationException.Throw("{0}: {1}", job.Template, error.Message);
                 }
             }

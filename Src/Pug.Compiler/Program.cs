@@ -7,6 +7,7 @@ using System;
 using System.CommandLine;
 using System.IO;
 using System.Reflection;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace Pug.Compiler
@@ -19,18 +20,27 @@ namespace Pug.Compiler
     (
         Action<string, ReadOnlySpan<byte>> writeOutput,
         Func<string, Assembly> loadAssembly,
+        TextWriter stdOutput,
         TextWriter errorOutput,
-        Func<SourceDocument, TextReader> sourceFactory
+        Func<SourceDocument, TextReader> sourceFactory,
+        bool animateProgress = false
     )
     {
-        public static Task<int> Main(string[] args) => new Program
-        (
-            RenderBatch.DefaultOutputWriter,
-            FilterProviders.DefaultAssemblyLoader,
-            Console.Error,
-            CompilationOptions.Default.SourceFactory
-        )
-        .RunAsync(args);
+        public static Task<int> Main(string[] args)
+        {
+            Console.InputEncoding = Console.OutputEncoding = Encoding.UTF8;
+
+            return new Program
+            (
+                RenderBatch.DefaultOutputWriter,
+                FilterProviders.DefaultAssemblyLoader,
+                Console.Out,
+                Console.Error,
+                CompilationOptions.Default.SourceFactory,
+                animateProgress: !Console.IsOutputRedirected
+            )
+            .RunAsync(args);
+        }
 
         public Task<int> RunAsync(string[] args)
         {
@@ -68,49 +78,45 @@ namespace Pug.Compiler
                             result.Tokens,
                             result.GetValue(root) ?? Directory.GetCurrentDirectory(),
                             result.GetRequiredValue(output),
-                            errorOutput,
-                            writeOutput
+                            stdOutput,
+                            writeOutput,
+                            animateProgress
                         );
 
-                        await batch
-                            .RenderAsync
+                        await batch.RenderAsync
+                        (
+                            new TemplateCompiler
                             (
-                                new TemplateCompiler
+                                CompilationOptions.Default.WithReferences
                                 (
-                                    CompilationOptions.Default.WithReferences
+                                    Array.ConvertAll
                                     (
-                                        Array.ConvertAll
-                                        (
-                                            result.GetValue(references) ?? [],
-                                            Assembly.LoadFrom
-                                        )
-                                    ) with
-                                    {
-                                        SourceFactory = sourceFactory
-                                    }
-                                ),
-                                RenderOptions.Default with
-                                {
-                                    PrettyPrint = result.GetValue(prettify),
-                                    Filters = FilterProviders.Load
-                                    (
-                                        result.GetValue(providers) ?? [],
-                                        loadAssembly,
-                                        cancellationToken
+                                        result.GetValue(references) ?? [],
+                                        Assembly.LoadFrom
                                     )
-                                },
-                                cancellationToken
-                            )
-                            .ConfigureAwait(false);
+                                ) with
+                                {
+                                    SourceFactory = sourceFactory
+                                }
+                            ),
+                            RenderOptions.Default with
+                            {
+                                PrettyPrint = result.GetValue(prettify),
+                                Filters = FilterProviders.Load
+                                (
+                                    result.GetValue(providers) ?? [],
+                                    loadAssembly,
+                                    cancellationToken
+                                )
+                            },
+                            cancellationToken
+                        );
 
                         return 0;
                     }
                     catch (Exception error) when (error is not OperationCanceledException)
                     {
-                        await errorOutput
-                            .WriteAsync(error.Message)
-                            .ConfigureAwait(false);
-
+                        await errorOutput.WriteAsync(error.Message);
                         return -1;
                     }
                 }
@@ -120,6 +126,7 @@ namespace Pug.Compiler
             (
                 new InvocationConfiguration
                 {
+                    Output = stdOutput,
                     Error = errorOutput
                 }
             );

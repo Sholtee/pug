@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -26,15 +27,24 @@ namespace Pug.Compiler.Tests
 
         private Mock<Func<string, Assembly>> _loadAssembly = null!;
 
-        private Mock<TextWriter> _errors = null!;
-
         private Mock<Func<SourceDocument, TextReader>> _sourceFactory = null!;
-
-        private Program _program = null!;
 
         private static string TestDirectory => TestContext.CurrentContext.TestDirectory;
 
         private static string TemplatePath => Path.Combine(TestDirectory, "page.pug");
+
+        private Program CreateProgram(TextWriter stdout, TextWriter errors) => new
+        (
+            (path, bytes) => _writeOutput.Object
+            (
+                path,
+                bytes.ToArray()
+            ),
+            _loadAssembly.Object,
+            stdout,
+            errors,
+            _sourceFactory.Object
+        );
 
         private void ExpectOutput(ReadOnlySpan<byte> output)
         {
@@ -45,7 +55,7 @@ namespace Pug.Compiler.Tests
                 .Verifiable(Times.Once);
         }
 
-        private Task<int> RunWithTemplateAsync(string source, params string[] options)
+        private Task<int> RunWithTemplateAsync(Program program, string source, params string[] options)
         {
             _sourceFactory
                 .Setup
@@ -57,7 +67,7 @@ namespace Pug.Compiler.Tests
                 )
                 .Returns(() => new StringReader(source));
 
-            return _program.RunAsync(["--root", TestDirectory, "--template", TemplatePath, "--output-directory", TestDirectory, .. options]);
+            return program.RunAsync(["--root", TestDirectory, "--template", TemplatePath, "--output-directory", TestDirectory, .. options]);
         }
 
         [SetUp]
@@ -65,32 +75,37 @@ namespace Pug.Compiler.Tests
         {
             _writeOutput = new Mock<Action<string, byte[]>>(MockBehavior.Strict);
             _loadAssembly = new Mock<Func<string, Assembly>>(MockBehavior.Strict);
-            _errors = new Mock<TextWriter>(MockBehavior.Loose);
             _sourceFactory = new Mock<Func<SourceDocument, TextReader>>(MockBehavior.Strict);
-            _program = new Program
-            (
-                (path, bytes) => _writeOutput.Object
-                (
-                    path,
-                    bytes.ToArray()
-                ),
-                _loadAssembly.Object,
-                _errors.Object,
-                _sourceFactory.Object
-            );
         }
 
         [Test]
         public async Task RunAsync_ShouldWriteRenderedTemplate()
         {
+            using StringWriter
+                stdout = new(CultureInfo.InvariantCulture),
+                errors = new(CultureInfo.InvariantCulture);
+
             ExpectOutput("<p>Hello</p>"u8);
 
-            int result = await RunWithTemplateAsync("p Hello")
-                .ConfigureAwait(false);
+            int result = await RunWithTemplateAsync
+            (
+                CreateProgram(stdout, errors),
+                "p Hello"
+            )
+            .ConfigureAwait(false);
 
             Assert.That(result, Is.Zero);
             _writeOutput.Verify();
-            _errors.VerifyNoOtherCalls();
+            Assert.That
+            (
+                stdout.ToString(),
+                Is.EqualTo
+                (
+                    $"{Spinner.SuccessMarker} Compiling: \"{TemplatePath}\"{stdout.NewLine}" +
+                    $"{Spinner.SuccessMarker} Rendering: \"{Path.Combine(TestDirectory, "page.html")}\"{stdout.NewLine}"
+                )
+            );
+            Assert.That(errors.ToString(), Is.Empty);
         }
 
         // The reference is a real assembly. Only the provider path is resolved by the injected loader.
@@ -106,6 +121,7 @@ namespace Pug.Compiler.Tests
 
             int result = await RunWithTemplateAsync
             (
+                CreateProgram(TextWriter.Null, TextWriter.Null),
                 ":upper\n  mixed\np= nameof(NUnit.Framework.Assert)",
                 "--reference",
                 typeof(Assert).Assembly.Location,
@@ -122,40 +138,38 @@ namespace Pug.Compiler.Tests
         [TestCase("--output-directory", "--template")]
         public async Task RunAsync_ShouldReportMissingRequiredOption(string supplied, string missing)
         {
-            int result = await _program
+            using StringWriter errors = new(CultureInfo.InvariantCulture);
+
+            int result = await CreateProgram(TextWriter.Null, errors)
                 .RunAsync([supplied, "."])
                 .ConfigureAwait(false);
 
             Assert.That(result, Is.Not.Zero);
-            _errors.Verify
-            (
-                errors => errors.WriteLine
-                (
-                    It.IsRegex(missing)
-                ),
-                Times.Once()
-            );
+            Assert.That(errors.ToString(), Does.Contain(missing));
         }
 
         [Test]
         public async Task RunAsync_ShouldReportCompilationFailures()
         {
-            int result = await RunWithTemplateAsync("p= MissingValue")
-                .ConfigureAwait(false);
+            using StringWriter
+                stdout = new(CultureInfo.InvariantCulture),
+                stderr = new(CultureInfo.InvariantCulture);
+
+            int result = await RunWithTemplateAsync
+            (
+                CreateProgram(stdout, stderr),
+                "p= MissingValue"
+            )
+            .ConfigureAwait(false);
 
             Assert.That(result, Is.EqualTo(-1));
-            _errors.Verify
+            Assert.Multiple
             (
-                errors => errors.WriteLine
-                (
-                    It.IsRegex("CS0103:.*MissingValue")
-                ),
-                Times.Once()
-            );
-            _errors.Verify
-            (
-                errors => errors.WriteAsync($"{TemplatePath}: {Resources.CompilationFailed}"),
-                Times.Once()
+                () =>
+                {
+                    Assert.That(stdout.ToString(), Does.Match("CS0103:.*MissingValue"));
+                    Assert.That(stderr.ToString().TrimEnd(), Is.EqualTo($"{TemplatePath}: {Resources.CompilationFailed}"));
+                }
             );
         }
     }

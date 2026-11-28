@@ -223,8 +223,16 @@ namespace Pug.Compiler.Tests
                 )
                 .ConfigureAwait(false);
 
-            Assert.That(error!.Message, Does.Contain(Template));
-            Assert.That(diagnostics.ToString(), Does.Contain(Template).And.Contain("CS0103").And.Contain("MissingValue"));
+            string messages = diagnostics.ToString();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error!.Message, Does.Contain(Template));
+                    Assert.That(messages, Does.Contain($"{Template}(").And.Contain("CS0103").And.Contain("MissingValue"));
+                    Assert.That(messages, Does.Contain($"{Spinner.FailureMarker} Compiling: \"{Template}\""));
+                }
+            );
         }
 
         [Test]
@@ -238,10 +246,7 @@ namespace Pug.Compiler.Tests
                     .TypeOf<InvalidOperationException>()
                     .With
                     .Message
-                    .Matches
-                    (
-                        Does.Contain(Template).And.Contain(failure.Message)
-                    ),
+                    .EqualTo($"{Template}: {failure.Message}"),
                 CancellationToken.None
             );
         }

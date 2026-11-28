@@ -10,6 +10,7 @@
     <Description>Render Pug templates and JSON models to files from the command line.</Description>
     <PackageTags>pug;template-engine;html;dotnet-tool</PackageTags>
     <PackageReleaseNotes>See https://github.com/Sholtee/pug/blob/master/Src/Pug/HISTORY.md</PackageReleaseNotes>
+    <NoWarn>CA2007</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
