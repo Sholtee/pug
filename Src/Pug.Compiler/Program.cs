@@ -76,6 +76,7 @@ namespace Pug.Compiler
                                     Filters = FilterProviders.Load
                                     (
                                         result.GetValue(providers) ?? [],
+                                        FilterProviders.DefaultAssemblyLoader,
                                         cancellationToken
                                     )
                                 },

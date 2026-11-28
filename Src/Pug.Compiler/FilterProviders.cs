@@ -43,7 +43,11 @@ namespace Pug.Compiler
                 : LoadUnmanagedDllFromPath(dependency);
         }
 
-        public static IReadOnlyDictionary<string, AsyncFilterDelegate> Load(IEnumerable<string> specifications, CancellationToken cancellation = default)
+        /// <summary>Loads a provider assembly from its absolute path in a context that resolves its private dependencies.</summary>
+        public static Func<string, Assembly> DefaultAssemblyLoader { get; } = static path => new ProviderContext(path)
+            .LoadFromAssemblyPath(path);
+
+        public static IReadOnlyDictionary<string, AsyncFilterDelegate> Load(IEnumerable<string> specifications, Func<string, Assembly> loadAssembly, CancellationToken cancellation = default)
         {
             Dictionary<string, Assembly> assemblies = new(InputPathComparer.Instance);
             HashSet<Type> loaded = [];
@@ -68,8 +72,7 @@ namespace Pug.Compiler
                 string fullPath = Path.GetFullPath(path);
                 if (!assemblies.TryGetValue(fullPath, out Assembly? assembly))
                 {
-                    ProviderContext context = new(fullPath);
-                    assembly = context.LoadFromAssemblyPath(fullPath);
+                    assembly = loadAssembly(fullPath);
                     assemblies.Add(fullPath, assembly);
                 }
 
