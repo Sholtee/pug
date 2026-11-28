@@ -21,14 +21,14 @@ pug/
 |-- Docker/                                Container configurations
 |   `-- Codex/                             Browser-accessible Codex desktop container
 |       `-- Image/                         Image build, startup, and diagnostic helpers
+|-- Docs/                                  Shared DocFX site for Pug and pugc
+|   `-- templates/                         Material theme and PUG-specific DocFX customization
 |-- OBJ/                                   Build and documentation intermediates and cached build tools
 |-- PACKAGES/                              Restored project packages
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
 |   |-- Pug.Compiler/                      pugc command-line renderer and tool package
 |   `-- Pug/                               Library project
-|       |-- Doc/                           DocFX documentation sources
-|       |   `-- templates/                 Material theme and PUG-specific DocFX customization
 |       |-- Private/                       Internal implementation details
 |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
 |       |   |   `-- Rules/                 Concrete parser-node lowering modules
@@ -129,6 +129,6 @@ Benchmark logs and reports are written to `Artifacts/BenchmarkDotNet`.
 
 ## Documentation
 
-Build the documentation with `./Scripts/Build-Docs.ps1`. To build it and open the Pug documentation in a local preview, run `./Scripts/Build-Docs.ps1 -Serve Pug`; press Ctrl+C to stop the preview server.
+Run `./Scripts/Build-Docs.ps1` to build the documentation. Run `./Scripts/Build-Docs.ps1 -Serve` to also open the site in your browser. Press Ctrl+C to stop the preview server.
 
-Published assemblies and DocFX API metadata are refreshed under `OBJ/Documentation`. Generated sites are refreshed under `Artifacts/docs/<site>`; `-Serve Pug` previews `Artifacts/docs/Pug`. CI uploads the same sites, preserving their published URLs.
+Published assemblies and DocFX API metadata are refreshed under `OBJ/Documentation`. The generated site is written to `Artifacts/docs/Pug`, which CI publishes at the existing URL.

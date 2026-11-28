@@ -35,6 +35,6 @@ Use headings that fit the module. Answer these questions where they help explain
 
 ## Public Documentation
 
-- Write public documentation, especially `Src/Pug/Doc/*.md`, from the library user's perspective. Explain what a feature does, when to use it, how to configure it, and its observable behavior and limitations. Prefer practical examples and plain language.
+- Write public documentation, especially `Docs/*.md`, from the perspective of someone using the library or CLI. Explain what a feature does, when to use it, how to configure it, and its observable behavior and limitations. Prefer practical examples and plain language.
 - Include technical details only when they help users write templates, integrate the library, make a usage decision, or troubleshoot a problem.
 - For public API additions or behavior changes, write or update XML documentation with useful examples and an `<exception>` entry for every directly thrown exception.
