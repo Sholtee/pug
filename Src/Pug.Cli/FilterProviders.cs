@@ -10,7 +10,7 @@ using System.Reflection;
 using System.Runtime.Loader;
 using System.Threading;
 
-namespace Pug.Compiler
+namespace Pug.Cli
 {
     using Properties;
 

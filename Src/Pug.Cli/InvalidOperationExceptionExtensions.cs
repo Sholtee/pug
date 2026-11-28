@@ -6,7 +6,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Pug.Compiler
+namespace Pug.Cli
 {
     using Properties;
 

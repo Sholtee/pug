@@ -10,7 +10,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Pug.Compiler
+namespace Pug.Cli
 {
     /// <summary>Shows progress for one operation and writes its final status when disposed.</summary>
     internal sealed class Spinner : IAsyncDisposable

@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Pug.Compiler
+namespace Pug.Cli
 {
     /// <summary>
     /// Compares normalized paths for the template and provider assembly caches using each directory's case rules.

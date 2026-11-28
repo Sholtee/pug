@@ -1,20 +1,20 @@
 # Render templates with pugc
 
-Use the `pugc` command from the `Pug.Compiler` .NET tool to render templates directly to files. A single command can render several templates or produce several pages from one template by giving it different JSON models.
+Use the `pugc` command from the `Pug.NET.Cli` .NET tool to render templates directly to files. A single command can render several templates or produce several pages from one template by giving it different JSON models.
 
 ## Install and render your first page
 
 With the .NET 10 SDK installed, run the following command to make `pugc` available from any directory.
 
 ```console
-dotnet tool install --global Pug.Compiler --prerelease
+dotnet tool install --global Pug.NET.Cli --prerelease
 ```
 
 For a project-local installation, run these commands in the project directory. Skip the first command if the project already has a tool manifest.
 
 ```console
 dotnet new tool-manifest
-dotnet tool install --local Pug.Compiler --prerelease
+dotnet tool install --local Pug.NET.Cli --prerelease
 ```
 
 Commit the manifest so other contributors can install the same version with `dotnet tool restore`. For a local tool, replace `pugc` in the examples with `dotnet tool run pugc --`.

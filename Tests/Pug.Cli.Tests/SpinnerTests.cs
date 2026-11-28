@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 using NUnit.Framework;
 
-namespace Pug.Compiler.Tests
+namespace Pug.Cli.Tests
 {
     [TestFixture]
     [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "NUnit constructs the fixture.")]

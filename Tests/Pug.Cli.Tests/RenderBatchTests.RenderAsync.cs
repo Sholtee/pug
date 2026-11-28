@@ -13,7 +13,7 @@ using Moq;
 using NUnit.Framework;
 using NUnit.Framework.Constraints;
 
-namespace Pug.Compiler.Tests
+namespace Pug.Cli.Tests
 {
     using Compilation;
 

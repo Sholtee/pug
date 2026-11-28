@@ -15,7 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="../Pug/Pug.csproj" />
     <PackageReference Include="System.CommandLine" Version="3.0.0" />
-    <InternalsVisibleTo Include="Pug.Compiler.Tests" Condition="'$(Configuration)' == 'Debug'" />
+    <InternalsVisibleTo Include="Pug.Cli.Tests" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
 
   <ItemGroup>
@@ -23,7 +23,7 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <EmbeddedResource Update="Resources.resx" StronglyTypedLanguage="C#" StronglyTypedNamespace="Pug.Compiler" StronglyTypedClassName="Resources" />
+    <EmbeddedResource Update="Resources.resx" StronglyTypedLanguage="C#" StronglyTypedNamespace="Pug.Cli" StronglyTypedClassName="Resources" />
   </ItemGroup>
 
   <ItemGroup>

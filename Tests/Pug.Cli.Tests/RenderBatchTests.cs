@@ -11,7 +11,7 @@ using System.Text;
 using Moq;
 using NUnit.Framework;
 
-namespace Pug.Compiler.Tests
+namespace Pug.Cli.Tests
 {
     using Compilation;
 

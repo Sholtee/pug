@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 using NUnit.Framework;
 
-namespace Pug.Compiler.Tests
+namespace Pug.Cli.Tests
 {
     using Compilation;
     using Properties;

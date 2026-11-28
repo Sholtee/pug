@@ -27,7 +27,7 @@ pug/
 |-- PACKAGES/                              Restored project packages
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
-|   |-- Pug.Compiler/                      pugc command-line renderer and tool package
+|   |-- Pug.Cli/                           pugc command-line renderer and tool package
 |   `-- Pug/                               Library project
 |       |-- Private/                       Internal implementation details
 |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
@@ -45,7 +45,7 @@ pug/
 |           `-- Compilation/               Runtime compilation API and diagnostic results
 `-- Tests/                                 Unit, integration, and performance test projects
     |-- Common/                            Source files shared by test projects
-    |-- Pug.Compiler.Tests/                pugc command-line rendering and provider tests
+    |-- Pug.Cli.Tests/                     pugc command-line rendering and provider tests
     |-- Pug.IntegrationTests/              Console-run consumer tests against a freshly built NuGet package
     |   |-- JsonFiles/                     JSON model inputs loaded by the integration tests
     |   `-- PugFiles/                      Templates compiled by the source generator during the build
@@ -87,8 +87,9 @@ pug/
 ## Projects
 
 - `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0`.
+- `Src/Pug.Cli/Pug.Cli.csproj`: builds the `Pug.NET.Cli` tool package that provides the `pugc` command.
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit tests for the library.
-- `Tests/Pug.Compiler.Tests/Pug.Compiler.Tests.csproj`: NUnit unit tests for the command-line tool on .NET 10 and 11.
+- `Tests/Pug.Cli.Tests/Pug.Cli.Tests.csproj`: NUnit unit tests for the command-line tool on .NET 10 and 11.
 - `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using a freshly built NuGet package; run separately from the solution.
 - `Tests/Pug.NativeAotTests/Pug.NativeAotTests.csproj` publishes and runs source-generated templates as a standalone native executable.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.

@@ -1,11 +1,11 @@
-# Pug.Compiler
+# Pug.NET.Cli
 
 `pugc` renders Pug templates to files from the command line. It targets .NET 10.
 
 Install the tool for your account.
 
 ```console
-dotnet tool install --global Pug.Compiler --prerelease
+dotnet tool install --global Pug.NET.Cli --prerelease
 ```
 
 Create `views/index.pug` containing `h1 Welcome`, then render it.

@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Src\Pug.Compiler\Pug.Compiler.csproj" />
+    <ProjectReference Include="..\..\Src\Pug.Cli\Pug.Cli.csproj" />
     <PackageReference Include="Moq" Version="4.21.0" />
     <Compile Include="..\Common\FilterProviderTypes.cs" Link="Common\FilterProviderTypes.cs" />
     <Compile Update="RenderBatchTests.*.cs">
