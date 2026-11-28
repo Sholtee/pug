@@ -16,7 +16,7 @@ $runDirectory = [System.IO.Path]::Combine($root, 'OBJ', $projectName, 'Package')
 $feed = Join-Path $runDirectory 'feed'
 
 # Reusing a version must still test the package packed by this invocation.
-foreach ($generatedPath in @($feed, ([System.IO.Path]::Combine($root, 'PACKAGES', 'pug')))) {
+foreach ($generatedPath in @($feed, ([System.IO.Path]::Combine($root, 'PACKAGES', 'pug.net')))) {
   if (Test-Path -LiteralPath $generatedPath) { Remove-Item -LiteralPath $generatedPath -Recurse -Force }
 }
 New-Item -ItemType Directory -Path $feed -Force | Out-Null

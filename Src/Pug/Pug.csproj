@@ -1,10 +1,12 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <Description>A Pug-inspired HTML template engine for .NET with C# expressions, runtime compilation, and compile-time source generation.</Description>
     <Version>$(PugVersion)</Version>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeSourceGeneratorInPackage</TargetsForTfmSpecificContentInPackage>
+    <PackageId>Pug.NET</PackageId>
+    <PackageTags>pug;templating;template-engine;pug-template-engine;html;</PackageTags>   
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Pug.props" Pack="true" PackagePath="buildTransitive" />
+    <None Include="Pug.props" Pack="true" PackagePath="buildTransitive/$(PackageId).props" />
   </ItemGroup>
 
   <Target Name="IncludeSourceGeneratorInPackage" Condition="'$(TargetFramework)'=='netstandard2.0'" DependsOnTargets="ResolvePackageAssets">
@@ -31,10 +33,6 @@
         Include="@(_SourceGeneratorDependency)"
         PackagePath="analyzers/dotnet/cs/%(_SourceGeneratorDependency.DestinationSubDirectory)" />
     </ItemGroup>
-  </Target>
-
-  <Target Name="GeneratePackageIcon" BeforeTargets="BeforeBuild;_GetPackageFiles">
-    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../../Scripts/Create-PackageIcon.ps1&quot; &quot;$(BaseIntermediateOutputPath)package-icon&quot;" />
   </Target>
 
   <ItemGroup>
@@ -72,9 +70,5 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
-
-  <PropertyGroup>
-    <PackageTags>pug;templating;template-engine;pug-template-engine;html;</PackageTags>
-  </PropertyGroup>
 
 </Project>

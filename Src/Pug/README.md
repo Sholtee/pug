@@ -13,5 +13,5 @@ NuGet:
 dotnet add package Pug.NET
 ```
 
-See the [installation guide](Doc/installation.md) for other installation
+See the [installation guide](../../Docs/installation.md) for other installation
 methods and prerelease packages.

@@ -5,7 +5,7 @@
 #
 
 param(
-  [string]$Serve
+  [switch]$Serve
 )
 
 $ErrorActionPreference = "Stop"
@@ -18,59 +18,52 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $runDirectory = [System.IO.Path]::Combine($root, 'OBJ', 'Documentation')
 $docsDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'docs')
 $properties = @('-p:UseSharedCompilation=false')
-$generatedDocs = @{}
+$project = [System.IO.Path]::Combine($root, 'Src', 'Pug', 'Pug.csproj')
+$docfxJson = [System.IO.Path]::Combine($root, 'Docs', 'docfx.json')
+$siteName = (Get-Content -LiteralPath $docfxJson -Raw | ConvertFrom-Json).build.dest
+$siteDirectory = Join-Path $docsDirectory $siteName
 New-Item -ItemType Directory -Path $runDirectory, $docsDirectory -Force | Out-Null
 
 Push-Location $root
 try {
-  foreach ($csproj in (Get-ChildItem -Path (Join-Path $root "Src") -Filter *.csproj -Recurse -File)) {
-    $docfxJson = [System.IO.Path]::Combine($csproj.Directory.FullName, "Doc", "docfx.json")
-    if (-not (Test-Path -LiteralPath $docfxJson)) { continue }
+  Write-Host "`n---------Generate documentation for $siteName---------"
 
-    Write-Host "`n---------Generate documentation for $($csproj.Name)---------"
+  # Used by the source mappings in docfx.json.
+  $env:PUBLISH_DIR = [System.IO.Path]::Combine($runDirectory, "Published", "Pug")
+  $metadataDirectory = [System.IO.Path]::Combine($runDirectory, "Metadata", "Pug")
 
-    # Used by the source mappings in docfx.json.
-    $env:PUBLISH_DIR = [System.IO.Path]::Combine($runDirectory, "Published", $csproj.BaseName)
-    $metadataDirectory = [System.IO.Path]::Combine($runDirectory, "Metadata", $csproj.BaseName)
-    $siteDirectory = Join-Path $docsDirectory (Get-Content -LiteralPath $docfxJson -Raw | ConvertFrom-Json).build.dest
-
-    foreach ($generatedPath in @($env:PUBLISH_DIR, $metadataDirectory, $siteDirectory)) {
-      if (Test-Path -LiteralPath $generatedPath) { Remove-Item -LiteralPath $generatedPath -Recurse -Force }
-    }
-
-    # DocFX content mappings outside the config directory must use relative paths.
-    $env:DOCFX_METADATA_DIR = [System.IO.Path]::GetRelativePath((Split-Path $docfxJson), $metadataDirectory)
-
-    $frameworks = dotnet msbuild $csproj.FullName -nologo "-getProperty:TargetFrameworks,TargetFramework" @properties
-    if ($LASTEXITCODE -ne 0) { throw "Failed to determine target frameworks" }
-
-    $frameworks = ($frameworks | ConvertFrom-Json).Properties
-    $tfm = ($(if ([string]::IsNullOrWhiteSpace($frameworks.TargetFrameworks)) {
-      $frameworks.TargetFramework
-    } else {
-      $frameworks.TargetFrameworks
-    }).Trim() -split ';')[-1]
-    Write-Host "TFM: $tfm"
-
-    dotnet publish $csproj.FullName -c Release -f $tfm -o $env:PUBLISH_DIR --disable-build-servers @properties
-    if ($LASTEXITCODE -ne 0) { throw "Project compilation failed" }
-
-    # DocFX prepends --output to each configured destination.
-    dotnet tool run docfx -- metadata $docfxJson --output $metadataDirectory
-    if ($LASTEXITCODE -ne 0) { throw "Failed to generate API metadata" }
-
-    dotnet tool run docfx -- build $docfxJson --output $docsDirectory
-    if ($LASTEXITCODE -ne 0) { throw "Failed to compile the docs" }
-
-    $generatedDocs[$csproj.BaseName] = $siteDirectory
-
-    Write-Host "-------------------------------Done-------------------------------`n"
+  foreach ($generatedPath in @($env:PUBLISH_DIR, $metadataDirectory, $siteDirectory)) {
+    if (Test-Path -LiteralPath $generatedPath) { Remove-Item -LiteralPath $generatedPath -Recurse -Force }
   }
 
-  if ($Serve) {
-    if (-not $generatedDocs.ContainsKey($Serve)) { throw "Documentation site not found: $Serve" }
+  # DocFX content mappings outside the config directory must use relative paths.
+  $env:DOCFX_METADATA_DIR = [System.IO.Path]::GetRelativePath((Split-Path $docfxJson), $metadataDirectory)
 
-    dotnet tool run docfx -- serve $generatedDocs[$Serve] --open-browser
+  $frameworks = dotnet msbuild $project -nologo "-getProperty:TargetFrameworks,TargetFramework" @properties
+  if ($LASTEXITCODE -ne 0) { throw "Failed to determine target frameworks" }
+
+  $frameworks = ($frameworks | ConvertFrom-Json).Properties
+  $tfm = ($(if ([string]::IsNullOrWhiteSpace($frameworks.TargetFrameworks)) {
+    $frameworks.TargetFramework
+  } else {
+    $frameworks.TargetFrameworks
+  }).Trim() -split ';')[-1]
+  Write-Host "TFM: $tfm"
+
+  dotnet publish $project -c Release -f $tfm -o $env:PUBLISH_DIR --disable-build-servers @properties
+  if ($LASTEXITCODE -ne 0) { throw "Project compilation failed" }
+
+  # DocFX prepends --output to each configured destination.
+  dotnet tool run docfx -- metadata $docfxJson --output $metadataDirectory
+  if ($LASTEXITCODE -ne 0) { throw "Failed to generate API metadata" }
+
+  dotnet tool run docfx -- build $docfxJson --output $docsDirectory
+  if ($LASTEXITCODE -ne 0) { throw "Failed to compile the docs" }
+
+  Write-Host "-------------------------------Done-------------------------------`n"
+
+  if ($Serve) {
+    dotnet tool run docfx -- serve $siteDirectory --open-browser
     if ($LASTEXITCODE -ne 0) { throw "Failed to serve the docs" }
   }
 } finally {

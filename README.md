@@ -7,10 +7,9 @@ pug/
 |-- .agents/                               Repository instructions and task-specific guides
 |-- .github/
 |   |-- actions/                           Shared GitHub Actions setup
-|   |   |-- setup-nuget/                    Cached project and tool package restore
-|   |   `-- setup-resvg/                    Cached package-icon renderer setup
+|   |   |-- setup-nuget/                   Cached project and tool package restore
+|   |   `-- setup-resvg/                   Cached package-icon renderer setup
 |   `-- workflows/                         GitHub Actions workflows
-|-- .dotnet/                               Ignored local tool state and temporary workspaces
 |-- Artifacts/                             Generated output
 |   |-- Build/                             Build logs
 |   |-- Tests/                             Unit results and coverage reports
@@ -22,13 +21,14 @@ pug/
 |-- Docker/                                Container configurations
 |   `-- Codex/                             Browser-accessible Codex desktop container
 |       `-- Image/                         Image build, startup, and diagnostic helpers
+|-- Docs/                                  Shared DocFX site for Pug and pugc
+|   `-- templates/                         Material theme and PUG-specific DocFX customization
 |-- OBJ/                                   Build and documentation intermediates and cached build tools
 |-- PACKAGES/                              Restored project packages
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
+|   |-- Pug.Cli/                           pugc command-line renderer and tool package
 |   `-- Pug/                               Library project
-|       |-- Doc/                           DocFX documentation sources
-|       |   `-- templates/                 Material theme and PUG-specific DocFX customization
 |       |-- Private/                       Internal implementation details
 |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
 |       |   |   `-- Rules/                 Concrete parser-node lowering modules
@@ -44,6 +44,8 @@ pug/
 |       `-- Public/                        Public API surface
 |           `-- Compilation/               Runtime compilation API and diagnostic results
 `-- Tests/                                 Unit, integration, and performance test projects
+    |-- Common/                            Source files shared by test projects
+    |-- Pug.Cli.Tests/                     pugc command-line rendering and provider tests
     |-- Pug.IntegrationTests/              Console-run consumer tests against a freshly built NuGet package
     |   |-- JsonFiles/                     JSON model inputs loaded by the integration tests
     |   `-- PugFiles/                      Templates compiled by the source generator during the build
@@ -85,7 +87,9 @@ pug/
 ## Projects
 
 - `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0`.
-- `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
+- `Src/Pug.Cli/Pug.Cli.csproj`: builds the `Pug.NET.Cli` tool package that provides the `pugc` command.
+- `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit tests for the library.
+- `Tests/Pug.Cli.Tests/Pug.Cli.Tests.csproj`: NUnit unit tests for the command-line tool on .NET 10 and 11.
 - `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using a freshly built NuGet package; run separately from the solution.
 - `Tests/Pug.NativeAotTests/Pug.NativeAotTests.csproj` publishes and runs source-generated templates as a standalone native executable.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
@@ -124,12 +128,8 @@ Run `./Scripts/Run-PerfTests.ps1 "*Parser*"` for a focused benchmark run, or omi
 
 Benchmark logs and reports are written to `Artifacts/BenchmarkDotNet`.
 
-## NuGet packages
-
-Run `./Scripts/Create-NuGetPackages.ps1 Pug` to create Release NuGet and symbol packages under `Artifacts/NuGet`. Rebuilding the same version replaces its `.nupkg` and `.snupkg` files.
-
 ## Documentation
 
-Build the documentation with `./Scripts/Build-Docs.ps1`. To build it and open the Pug documentation in a local preview, run `./Scripts/Build-Docs.ps1 -Serve Pug`; press Ctrl+C to stop the preview server.
+Run `./Scripts/Build-Docs.ps1` to build the documentation. Run `./Scripts/Build-Docs.ps1 -Serve` to also open the site in your browser. Press Ctrl+C to stop the preview server.
 
-Published assemblies and DocFX API metadata are refreshed under `OBJ/Documentation`. Generated sites are refreshed under `Artifacts/docs/<site>`; `-Serve Pug` previews `Artifacts/docs/Pug`. CI uploads the same sites, preserving their published URLs.
+Published assemblies and DocFX API metadata are refreshed under `OBJ/Documentation`. The generated site is written to `Artifacts/docs/Pug`, which CI publishes at the existing URL.

@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Common\FilterProviderTypes.cs" Link="Common\FilterProviderTypes.cs" />
     <PackageReference Include="Moq" Version="4.21.0" />
     <PackageReference Include="System.Text.Json" Version="11.0.0" />
   </ItemGroup>
@@ -46,6 +47,9 @@
     </Compile>
     <Compile Update="Pug\PugTests.*.cs">
       <DependentUpon>PugTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="RenderOptionsTests.*.cs">
+      <DependentUpon>RenderOptionsTests.cs</DependentUpon>
     </Compile>
     <Compile Update="Runtime\JsonObjectTests.*.cs">
       <DependentUpon>JsonObjectTests.cs</DependentUpon>

@@ -41,6 +41,27 @@ first spelling and the last implementation in enumeration order.
 Subsequent `WithFilter` and `WithFilters` calls use the
 same comparer and apply supplied entries in order.
 
+## Filter providers
+
+Implement `IFilterProvider` to group filters in a reusable registry. Register a
+provider instance with `WithFilterProvider(provider)`, or pass a provider type to
+construct it once for that registration:
+
+```csharp
+RenderOptions options = RenderOptions.Default
+    .WithFilterProvider(typeof(TextFilters));
+```
+
+The type must be a public, concrete, non-generic class with a public parameterless
+constructor. The `Type` overload and `FilterProvider.Create(Type)` support trimming
+and Native AOT when the provider itself is compatible.
+
+Register an instance when the application supplies constructor arguments or
+manages the provider's lifetime. The overload accepting an assembly-qualified
+type name still carries trimming and Native AOT warnings.
+
+## Filter execution
+
 PUG filters run during rendering. Pug interpolations containing C# expressions
 and named arguments are evaluated before invocation; a valueless argument
 becomes Boolean `true`. Repeated argument names are allowed, including in

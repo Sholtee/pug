@@ -1,6 +1,4 @@
 *.user
-.appdata
-.dotnet
 .nuget
 .serena
 .vs
@@ -8,4 +6,3 @@ Artifacts/
 BIN/
 OBJ/
 PACKAGES/
-launchSettings.json

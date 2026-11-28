@@ -13,7 +13,7 @@ using NUnit.Framework;
 namespace Pug.Tests
 {
     [TestFixture]
-    internal sealed class RenderOptionsTests
+    internal sealed partial class RenderOptionsTests
     {
         private static void AssertRejectsInvalidSourceRegistry(Action<RenderOptions> copy)
         {
@@ -143,6 +143,19 @@ namespace Pug.Tests
         );
 
         [Test]
+        public static void WithFilterNameComparer_ShouldRejectNullOptions()
+        {
+            RenderOptions options = null!;
+
+            ArgumentNullException? error = Assert.Throws<ArgumentNullException>
+            (
+                () => options.WithFilterNameComparer(StringComparer.OrdinalIgnoreCase)
+            );
+
+            Assert.That(error!.ParamName, Is.EqualTo("options"));
+        }
+
+        [Test]
         public static void WithFilterNameComparer_ShouldThrowForNullComparer()
         {
             ArgumentNullException? exception = Assert.Throws<ArgumentNullException>
@@ -201,7 +214,7 @@ namespace Pug.Tests
                 first = static _ => new ValueTask<string>("first"),
                 second = static _ => new ValueTask<string>("second");
 
-            RenderOptions 
+            RenderOptions
                 options = new()
                 {
                     Filters = new SortedDictionary<string, AsyncFilterDelegate>(StringComparer.OrdinalIgnoreCase) { ["MARKDOWN"] = first }
@@ -216,6 +229,20 @@ namespace Pug.Tests
                     Assert.That(updated.Filters["markdown"], Is.SameAs(second));
                 }
             );
+        }
+
+        [Test]
+        public static void WithFilter_ShouldRejectNullOptions()
+        {
+            RenderOptions options = null!;
+            AsyncFilterDelegate filter = static _ => new ValueTask<string>(string.Empty);
+
+            ArgumentNullException? error = Assert.Throws<ArgumentNullException>
+            (
+                () => options.WithFilter("filter", filter)
+            );
+
+            Assert.That(error!.ParamName, Is.EqualTo("options"));
         }
 
         [Test]
@@ -291,7 +318,7 @@ namespace Pug.Tests
             AsyncFilterDelegate filter = static _ => new ValueTask<string>(string.Empty);
 
             Dictionary<string, AsyncFilterDelegate> filters = new(comparer.Object) { ["one"] = filter };
-            
+
             RenderOptions
                 options = new() { Filters = filters },
                 updated = options.WithFilters();
@@ -362,6 +389,21 @@ namespace Pug.Tests
         (
             static options => options.WithFilters()
         );
+
+        [Test]
+        public static void WithFilters_ShouldRejectNullOptions()
+        {
+            RenderOptions options = null!;
+            AsyncFilterDelegate filter = static _ => new ValueTask<string>(string.Empty);
+            KeyValuePair<string, AsyncFilterDelegate> entry = new("filter", filter);
+
+            ArgumentNullException? error = Assert.Throws<ArgumentNullException>
+            (
+                () => options.WithFilters(entry)
+            );
+
+            Assert.That(error!.ParamName, Is.EqualTo("options"));
+        }
 
         [Test]
         public static void WithFilters_ShouldThrowForNullSequence()

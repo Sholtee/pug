@@ -40,6 +40,15 @@ namespace Pug.NativeAotTests
             return MatchesHtml("<section><h1>Stock</h1></section>", html);
         }
 
+        private static async Task<bool> WithFilterProvider_ShouldRenderFromAType()
+        {
+            RenderOptions options = RenderOptions.Default
+                .WithFilterProvider(typeof(RegisteredFilterProvider));
+            string html = await Templates.Panels.RenderStringAsync(EmptyModel.Instance, options)
+                .ConfigureAwait(false);
+            return MatchesHtml("<section><h2>Stock</h2></section>", html);
+        }
+
         private static async Task<bool> Iteration_ShouldRenderTypedCollections()
         {
             Inventory model = new
@@ -68,6 +77,7 @@ namespace Pug.NativeAotTests
             if
             (
                 !await Panels_ShouldRender().ConfigureAwait(false) ||
+                !await WithFilterProvider_ShouldRenderFromAType().ConfigureAwait(false) ||
                 !await Iteration_ShouldRenderTypedCollections().ConfigureAwait(false)
             )
                 return 1;

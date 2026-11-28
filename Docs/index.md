@@ -11,6 +11,8 @@ templates, start with the [PugJS migration guide](pugjs-migration.md).
 
 ## Get started
 
+To render templates from the command line, follow the [pugc user guide](pugc.md).
+
 Install the [`Pug.NET`](https://www.nuget.org/packages/Pug.NET) package from
 NuGet. See the [installation guide](installation.md) for .NET CLI, Visual
 Studio Package Manager Console, and project-file instructions.

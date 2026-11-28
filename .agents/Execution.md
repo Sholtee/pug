@@ -1,48 +1,46 @@
 # Execution and Workspace Management
 
-This guide supplements the [repository instructions](Repository.md).
+## Process Setup
 
-## Process Setup and Global-State Safeguards
+Follow the global-state safeguards in the agent instructions that apply to the current session. The environment disables .NET SDK and PowerShell telemetry by default.
 
-Global-state rules are defined in the shared [agent instructions](../Docker/Codex/Image/AGENTS.md#global-computer-state-changes-prohibited).
+## Validation Tools
 
-- Before invoking `dotnet`, set these process-scoped safeguards in the environment inherited by every child process, including nested shells:
+The repository's PowerShell runners live in [Scripts/](../Scripts/). Run the commands below from the repository root.
 
-```powershell
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-$env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
-```
+| Task | Example command |
+| --- | --- |
+| [Run unit tests and collect coverage](../README.md#tests) | `./Scripts/Run-Tests.ps1` |
+| [Test the NuGet packages as a consumer](../Tests/Pug.IntegrationTests/README.md) | `./Scripts/Run-IntegrationTests.ps1` |
+| [Publish and run the Native AOT test consumer](../README.md#tests) | `./Scripts/Run-NativeAotTests.ps1` |
+| [Run performance benchmarks](../README.md#performance-tests) | `./Scripts/Run-PerfTests.ps1 '*Parser*'` |
+| [Build a NuGet package](../README.md#nuget-packages) | `./Scripts/Create-NuGetPackages.ps1 Pug` or `./Scripts/Create-NuGetPackages.ps1 Pug.Cli` |
+| [Build the documentation sites](../README.md#documentation) | `./Scripts/Build-Docs.ps1` |
 
-Fresh `DOTNET_CLI_HOME` directories can trigger SDK first-run initialization. The safeguards prevent automatic persistent `PATH` updates and development-certificate generation; they do not replace checking for other global side effects. `DOTNET_SKIP_FIRST_TIME_EXPERIENCE` is not a substitute for these safeguards.
+- Before starting a selected check, confirm only its required SDK, runtime, tool, and native prerequisites using the documented configuration.
+- Use documented tools and checked-in runners with their supported filters, framework selections, and restore steps. Do not bypass their behavior with wrappers, shims, aliases, command-resolution overrides, substitute runners, or weakened checks.
+- Ordinary project dependency restore is permitted through the existing repository configuration within the global-state safeguards.
 
-## Telemetry
+### Missing Prerequisites
 
-- Before invoking `dotnet` or a repository runner, disable SDK and PowerShell telemetry in the launching process. Child processes inherit the settings; do not persist them in user or machine configuration.
-- Set `POWERSHELL_TELEMETRY_OPTOUT` before starting each PowerShell process; setting it inside a running shell only affects subsequently launched child processes.
-
-```powershell
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
-$env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
-```
+- If a prerequisite is missing, stop that check. Promptly report the missing prerequisite, the exact check left unverified, and the resulting gap. Continue independent checks that can run.
+- Download or assemble missing toolchains, runtimes, native libraries, or validation tools only when the user explicitly requests that setup.
 
 ## Build Checks
 
-- When a build is needed for the task, disable telemetry and run `dotnet build '<solution-or-project>' --configuration Debug --verbosity normal --disable-build-servers -p:UseSharedCompilation=false`.
-- Replace `<solution-or-project>` with `Pug.slnx` or the relevant project path.
-- Use `--configuration Release` for a Release build. Each project builds its declared target frameworks; solution builds also follow the solution's configuration mappings.
+- When a build is needed, run `dotnet build '<solution-or-project>' --configuration Debug --verbosity normal`.
+- If you suspect a build server or its cached state is causing a failure, retry with `--disable-build-servers`.
+- Choose the smallest project and framework set that covers the identified impact; use `Pug.slnx` only when a solution-wide build is warranted. Use `--framework` to select a target when appropriate.
+- Use `--configuration Release` for a Release build. Without a framework selection, each project builds its declared target frameworks; solution builds also follow the solution's configuration mappings.
 
 ## Workspace Reuse and Cleanup
 
-- Keep project outputs and intermediates in root `BIN` and `OBJ`, and any repository-local package cache in root `PACKAGES`. The repository configures these locations by default; rely on those defaults and set the paths explicitly only when justified by the task.
-- Run builds, tests, benchmarks, formatting, and other commands that write to shared project paths sequentially within each checkout. This applies to direct `dotnet` commands and repository scripts.
-- Use separate checkouts for parallel runs. Commands in the same checkout share output and intermediate directories.
-- Results use stable directories under `Artifacts`: `Build`, `Tests`, `IntegrationTests`, `BenchmarkDotNet`, `NuGet`, and `docs`. Copy results elsewhere before a later invocation if they must be preserved.
-- Reuse `BIN`, `OBJ`, and `PACKAGES` for sequential work. Before finishing, preserve useful results under `Artifacts`, then remove only additional task-owned temporary workspaces and helpers after their processes exit, including failed or cancelled runs.
-- When a fresh build is needed, agents may delete any of the repository-root `BIN`, `OBJ`, and `PACKAGES` directories after confirming no active process or other task is using the selected directories.
-- Before deletion, verify resolved absolute paths are inside the repository and are task-owned or explicitly permitted for fresh-build cleanup above.
-- Outside that fresh-build cleanup, never delete shared caches, the entire `.dotnet` directory, or another task's files.
+Keep project output and artifact paths stable across runs. Change or override those paths only when the task calls for a different layout.
+
+- Run the [repository runners](#validation-tools) and other commands that write to shared paths, including builds and formatting, sequentially in the current checkout. Project outputs go in `BIN`, intermediates in `OBJ`, and repository-local packages in `PACKAGES`.
+- Results go under `Artifacts` in `Build`, `Tests`, `IntegrationTests`, `BenchmarkDotNet`, `NuGet`, and `docs`. Copy any results you need to keep before a later run overwrites them.
+- For a fresh build, limit cleanup to the repository-root `BIN`, `OBJ`, and `PACKAGES` directories. Before deleting a directory, verify its resolved path and confirm no active process or other task uses it.
 
 ## Formatting
 
-- After implementation and required review fixes, disable telemetry and run `dotnet format Pug.slnx --include <changed C# files>`.
-- Resolve project-loading or missing-reference failures before accepting formatting as complete; exit code zero alone is insufficient.
+- After implementation and required review fixes, run `dotnet format Pug.slnx --include <changed C# files>` for changed C# files.

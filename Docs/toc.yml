@@ -4,6 +4,8 @@
     href: installation.md
   - name: Beginner's guide
     href: index.md
+  - name: Render templates with pugc
+    href: pugc.md
   - name: PugJS migration guide
     href: pugjs-migration.md
 - name: Learn the language

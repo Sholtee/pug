@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Pug
 {
@@ -79,12 +80,24 @@ namespace Pug
         /// <summary>Retains the name comparer for subsequent copies of a helper-created registry.</summary>
         private sealed class FilterRegistry(Dictionary<string, AsyncFilterDelegate> entries) : ReadOnlyDictionary<string, AsyncFilterDelegate>(entries)
         {
-            public IEqualityComparer<string> NameComparer { get; } = entries.Comparer;
+            public IEqualityComparer<string> Comparer { get; } = entries.Comparer;
         }
 
-        private static RenderOptions CopyFilters(RenderOptions options, IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>> filters, IEqualityComparer<string> comparer)
+        private static RenderOptions CopyFilters(RenderOptions options, IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>> filters, IEqualityComparer<string>? comparer = null)
         {
-            Dictionary<string, AsyncFilterDelegate> entries = new(options.Filters.Count + filters.Count, comparer);
+            if (options is null)
+                throw new ArgumentNullException(nameof(options));
+
+            Dictionary<string, AsyncFilterDelegate> entries = new
+            (
+                options.Filters.Count + filters.Count,
+                comparer ?? options.Filters switch
+                {
+                    FilterRegistry registry => registry.Comparer,
+                    Dictionary<string, AsyncFilterDelegate> dictionary => dictionary.Comparer,
+                    _ => StringComparer.Ordinal
+                }
+            );
 
             CopyEntries(options.Filters, nameof(options));
             CopyEntries(filters, nameof(filters));
@@ -119,7 +132,7 @@ namespace Pug
             /// RenderOptions options = RenderOptions.Default.WithFilterNameComparer(StringComparer.OrdinalIgnoreCase)
             ///     .WithFilter("markdown", RenderMarkdownAsync);
             /// </code></example>
-            /// <exception cref="ArgumentNullException"><paramref name="comparer"/> is null.</exception>
+            /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="comparer"/> is null.</exception>
             /// <exception cref="ArgumentException">The existing registry contains a null filter name or implementation.</exception>
             public RenderOptions WithFilterNameComparer(StringComparer comparer) => CopyFilters
             (
@@ -143,7 +156,7 @@ namespace Pug
             /// RenderOptions customized = options.WithFilter("markdown", CustomMarkdownAsync);
             /// </code>
             /// </example>
-            /// <exception cref="ArgumentNullException"><paramref name="filterName"/> or <paramref name="filterDelegate"/> is <see langword="null"/>.</exception>
+            /// <exception cref="ArgumentNullException"><paramref name="options"/>, <paramref name="filterName"/>, or <paramref name="filterDelegate"/> is <see langword="null"/>.</exception>
             /// <exception cref="ArgumentException">The existing registry contains a null filter name or implementation.</exception>
             public RenderOptions WithFilter(string filterName, AsyncFilterDelegate filterDelegate) => options.WithFilters
             (
@@ -178,18 +191,91 @@ namespace Pug
             /// options = options.WithFilter("markdown", CustomMarkdownAsync);
             /// </code>
             /// </example>
-            /// <exception cref="ArgumentNullException"><paramref name="filters"/> is <see langword="null"/>.</exception>
+            /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="filters"/> is <see langword="null"/>.</exception>
             /// <exception cref="ArgumentException">An existing or supplied filter entry has a null name or implementation.</exception>
             public RenderOptions WithFilters(params IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>> filters) => CopyFilters
             (
                 options,
-                filters ?? throw new ArgumentNullException(nameof(filters)),
-                options.Filters switch
-                {
-                    FilterRegistry registry => registry.NameComparer,
-                    Dictionary<string, AsyncFilterDelegate> dictionary => dictionary.Comparer,
-                    _ => StringComparer.Ordinal
-                }
+                filters ?? throw new ArgumentNullException(nameof(filters))
+            );
+
+            /// <summary>
+            /// Creates a copy of the rendering options with the supplied provider's filters registered.
+            /// </summary>
+            /// <param name="provider">The non-generic provider instance.</param>
+            /// <returns>A copy of the rendering options containing the provider's filters.</returns>
+            /// <remarks>
+            /// This overload supports Native AOT and providers constructed by the application.
+            /// It reads the provider's registry once and copies it using the comparer and replacement rules of <see cref="WithFilters"/>.
+            /// The caller owns the provider and any resources used by its delegates.
+            /// </remarks>
+            /// <example><code>
+            /// RenderOptions options = RenderOptions.Default.WithFilterProvider(new TextFilters());
+            /// </code></example>
+            /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="provider"/> is null.</exception>
+            /// <exception cref="ArgumentException">The provider's type is generic, its registry is null, or an existing or supplied entry has a null name or implementation.</exception>
+            public RenderOptions WithFilterProvider(IFilterProvider provider)
+            {
+                if (provider is null)
+                    throw new ArgumentNullException(nameof(provider));
+
+                if (provider.GetType().IsGenericType)
+                    throw new ArgumentException(Resources.RenderOptionsExtensions_GenericFilterProvider, nameof(provider));
+
+                return options.WithFilters
+                (
+                     provider.Filters ?? throw new ArgumentException(Resources.RenderOptionsExtensions_NullProviderFilters, nameof(provider))
+                );
+            }
+
+            /// <summary>
+            /// Creates a provider of the specified type and registers its filters in a copy of the rendering options.
+            /// </summary>
+            /// <param name="providerType">A public, concrete, non-generic class implementing <see cref="IFilterProvider"/> with a public parameterless constructor.</param>
+            /// <returns>A copy of the rendering options containing the provider's filters.</returns>
+            /// <remarks>
+            /// The provider is constructed once per call. For explicit lifetime management, use <see cref="FilterProvider.Create"/> and register the returned instance.
+            /// Filter registration follows <see cref="RenderOptionsExtensions.WithFilterProvider(RenderOptions, IFilterProvider)"/>.
+            /// Exceptions thrown by the provider's constructor propagate to the caller.
+            /// This overload supports trimming and Native AOT when the provider is compatible. The type parameter preserves its public parameterless constructor.
+            /// </remarks>
+            /// <example><code>
+            /// RenderOptions options = RenderOptions.Default.WithFilterProvider(typeof(TextFilters));
+            /// </code></example>
+            /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="providerType"/> is null.</exception>
+            /// <exception cref="ArgumentException">The type does not meet the provider requirements, its registry is null, or an existing or supplied entry has a null name or implementation.</exception>
+            public RenderOptions WithFilterProvider([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type providerType) => options.WithFilterProvider
+            (
+                FilterProvider.Create(providerType)
+            );
+
+            /// <summary>
+            /// Resolves an assembly-qualified provider type name and registers its filters in a copy of the rendering options.
+            /// </summary>
+            /// <param name="assemblyQualifiedTypeName">The provider's fully qualified type name followed by its assembly name.</param>
+            /// <returns>A copy of the rendering options containing the provider's filters.</returns>
+            /// <remarks>
+            /// Resolution uses the runtime's assembly search rules; the assembly name is not a file path.
+            /// The type must meet the requirements of <see cref="RenderOptionsExtensions.WithFilterProvider(RenderOptions, Type)"/>.
+            /// Exceptions thrown by the provider's constructor propagate to the caller.
+            /// This overload is not compatible with trimming or Native AOT; register an instance instead.
+            /// </remarks>
+            /// <example><code>
+            /// RenderOptions options = RenderOptions.Default.WithFilterProvider("Acme.TextFilters, Acme.Filters");
+            /// </code></example>
+            /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="assemblyQualifiedTypeName"/> is null.</exception>
+            /// <exception cref="ArgumentException">The type name is invalid, the type does not meet the provider requirements, or its filter registry is invalid.</exception>
+            /// <exception cref="TypeLoadException">The provider type cannot be found.</exception>
+            /// <exception cref="System.IO.FileNotFoundException">The provider's assembly cannot be found.</exception>
+            [RequiresDynamicCode("Dynamic filter provider loading is not supported by Native AOT. Register a provider instance instead.")]
+            [RequiresUnreferencedCode("Filter provider names and constructors may be removed by trimming. Register a provider instance instead.")]
+            public RenderOptions WithFilterProvider(string assemblyQualifiedTypeName) => options.WithFilterProvider
+            (
+                Type.GetType
+                (
+                    assemblyQualifiedTypeName ?? throw new ArgumentNullException(nameof(assemblyQualifiedTypeName)),
+                    throwOnError: true
+                )!
             );
         }
     }

@@ -1,54 +1,40 @@
 # Documentation Conventions
 
-This guide supplements the [repository instructions](Repository.md).
-
 ## Agent Instructions
 
-Apply these conventions when writing or extending `AGENTS.md` and `.agents/*.md`:
+Apply these conventions when writing or editing `AGENTS.md` and `.agents/*.md`.
 
-- Use concise bullets for rules, with one independently actionable rule per bullet.
-- Use numbered lists for procedures whose order matters.
-- Use short paragraphs to explain behavior, rationale, or tradeoffs when connected prose is clearer.
-- Keep conditions, exceptions, and brief clarifications with the rule they qualify.
-- Group related rules under descriptive headings. Avoid unnecessary nesting.
-- Remove repetition and unnecessary prose while retaining useful explanations.
+- Group related rules under descriptive headings. State each rule once and link to it when another section needs it.
+- Use concise bullets for independently actionable rules and numbered lists for ordered procedures. Keep conditions and exceptions with their rule.
+- Use short paragraphs when behavior, rationale, or tradeoffs need explanation.
 - Preserve requirement strength, scope, conditions, exceptions, and required ordering when rephrasing.
+
+## Documentation Updates
+
+- When code or structure changes, update the affected design documents, public documentation, and public API comments.
+- Update the directory tree in the root `README.md` for added, removed, renamed, or repurposed directories. List directories only.
+- Keep the package history in `HISTORY.md` current when a change affects it.
 
 ## Design Documentation
 
-Keep `Design.md` files concise and independent of implementation details. They must accurately describe the existing design and be understandable without reading the source code.
+Write each `Design.md` so a reader can understand how the existing module works without reading its source. Keep paragraphs short.
 
-Judge conciseness by relevance and repetition. Remove detail that does not advance understanding; retain enough explanation for a reader to follow how the design works without consulting the implementation.
+- Describe the problem the module solves, its scope, and its place in the system.
+- Give a table of the components needed to understand the design.
+- Include a diagram when it clarifies a flow or relationship. Show the participants, major stages, and significant branches, as in the [AST Lowerer workflow](../Src/Pug/Private/ASTLowerer/Design.md#workflow). For independent declarations such as those in Polyfills, the component table is sufficient.
+- When components cooperate, explain what the inputs mean, how they change, and who consumes the outputs. Call out ordering constraints and handoffs where they matter.
+- Keep each detailed contract with its owning module. Elsewhere, describe only the local responsibility. Give each explanation once within a document.
+- Include feature semantics only where they explain the architecture. Keep usage and configuration reference in public documentation. Keep internal behavioral details, representations, algorithms, helper sequences, optimizations, and generated-code mechanics in [source documentation](Coding.md#source-comments).
+- Omit reference catalogues, exhaustive inventories, option and default lists, diagnostic and exception catalogues, examples, and standalone further-reading sections. Component names may link to their source.
 
-The core content is:
+Use headings that fit the module. Answer these questions where they help explain its design.
 
-1. **General module description:** the problem solved, purpose, scope, and place in the system.
-2. **Key components table:** component names and concise purposes. Include only components needed to understand the design.
-3. **Workflow diagram:** the main data flow, participating components, major stages, and significant branches.
-4. **Workflow explanation:** inputs and their meaning, operations performed on the data, outputs and their consumers, important ordering, and responsibility handoffs.
-
-Explain the operating model: how the key abstractions cooperate to perform the module's work. A component inventory and a sequence of stage names are insufficient.
-
-Preserve explanatory detail. Include important state distinctions, interaction contracts, and conceptual transformations when they are necessary to understand the design. Keep their implementation algorithms in source documentation.
-
-Add brief information from these general categories only where it materially explains the design:
-
-- **State, ownership, and lifetime:** per-operation and shared state, mutability, resource ownership, and how long resources and results remain valid.
-- **Contracts and constraints:** preconditions, guarantees, responsibility boundaries, and rules collaborators and future changes must preserve, including relevant concurrency, invalidation, failure, and cancellation guarantees.
-- **Design decisions and rationale:** known reasons for significant boundaries or approaches, accepted tradeoffs, and resulting limitations. Do not invent rationale from the current implementation.
-
-Use headings suited to the module. The general categories are coverage criteria, not a required section structure. Integrate relevant points into the core content or use module-specific sections to explain the concepts that organize the design. Subjects such as caching or source mapping are not required in every document. Omit empty or repetitive sections.
-
-Include detailed feature semantics only when necessary to explain the architecture. Keep full user-facing behavior and configuration reference in public documentation, and internal behavioral details in source documentation.
-
-Exclude reference catalogues, exhaustive class/member/node/rule inventories, option/default lists, diagnostic ID and exception catalogues, examples, and standalone supporting-reference or further-reading sections. Component names may link directly to their source.
-
-Keep implementation mechanics, internal representations, algorithms, helper-call sequences, optimization details, and generated-code details in source documentation. Describe the architectural guarantee and any known rationale without narrating how method bodies implement it.
-
-Keep each detailed contract with its owning module. Elsewhere, summarize the local responsibility without repeating the full contract. Do not repeat the same explanation in the component overview, workflow, and additional sections.
+- What data belongs to one operation, and what do operations share? Who can change that data, who manages resources, and how long are results valid?
+- What must the caller provide or check, and what does the module guarantee in return? Mention overlapping calls, failure, or cancellation when they affect those guarantees.
+- Why was an important design choice made? Give the known reason and any cost or limitation the choice introduced.
 
 ## Public Documentation
 
-Write public documentation, especially `Src/Pug/Doc/*.md`, from the library user's perspective: what a feature does, when to use it, how to configure it, and which observable behaviors or limitations matter. Prefer practical examples and plain language.
-
-Include technical details only when they help users write templates, integrate the library, make a usage decision, or troubleshoot a problem. Omit internal representations, compiler phases, generated-code structure, and implementation rationale when they do not affect usage. Document relevant architectural responsibilities, relationships, constraints, and design rationale in internal `Design.md` files under the Design Documentation contract above; keep implementation mechanics in source documentation.
+- Write public documentation, especially `Docs/*.md`, from the perspective of someone using the library or CLI. Explain what a feature does, when to use it, how to configure it, and its observable behavior and limitations. Prefer practical examples and plain language.
+- Include technical details only when they help users write templates, integrate the library, make a usage decision, or troubleshoot a problem.
+- For public API additions or behavior changes, write or update XML documentation with useful examples and an `<exception>` entry for every directly thrown exception.

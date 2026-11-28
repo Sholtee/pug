@@ -58,7 +58,7 @@ namespace Pug.Compilation
     /// <exception cref="NotSupportedException">Accessibility bypass was requested, but the loaded C# compiler does not support it.</exception>
     [RequiresDynamicCode("Runtime template compilation requires dynamic code generation. Use source-generated templates instead.")]
     [RequiresUnreferencedCode("Runtime template compilation inspects model and assembly metadata that may be removed by trimming. Use source-generated templates instead.")]
-    public sealed class TemplateCompiler(CompilationOptions options)
+    public sealed class TemplateCompiler(CompilationOptions options) : ITemplateCompiler
     {
         #region Private
         private readonly AssemblyReferenceProvider _assemblyReferenceProvider = new(options.AssemblyLoader);
