@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -9,9 +9,14 @@
     <ToolCommandName>pugc</ToolCommandName>
     <Description>Render Pug templates and JSON models to files from the command line.</Description>
     <PackageTags>pug;template-engine;html;dotnet-tool</PackageTags>
-    <PackageReleaseNotes>See https://github.com/Sholtee/pug/blob/master/Src/Pug/HISTORY.md</PackageReleaseNotes>
     <NoWarn>CA2007</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Pug/Pug.csproj" />
+    <PackageReference Include="System.CommandLine" Version="3.0.0" />
+    <InternalsVisibleTo Include="Pug.Compiler.Tests" Condition="'$(Configuration)' == 'Debug'" />
+  </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Update="Properties\Resources.resx">
@@ -19,12 +24,6 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources.resx" StronglyTypedLanguage="C#" StronglyTypedNamespace="Pug.Compiler" StronglyTypedClassName="Resources" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="../Pug/Pug.csproj" />
-    <PackageReference Include="System.CommandLine" Version="3.0.0" />
-    <InternalsVisibleTo Include="Pug.Compiler.Tests" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
 
   <ItemGroup>
