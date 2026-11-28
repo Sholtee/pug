@@ -15,9 +15,12 @@ namespace Pug.Compiler
     using Properties;
 
     /// <summary>Declares the pugc command and runs one ordered render batch per invocation.</summary>
-    internal static class Program
+    internal sealed class Program(Action<string, ReadOnlySpan<byte>> writeOutput, Func<string, Assembly> loadAssembly, TextWriter errorOutput)
     {
-        public static Task<int> Main(string[] args)
+        public static Task<int> Main(string[] args) => new Program(RenderBatch.DefaultOutputWriter, FilterProviders.DefaultAssemblyLoader, Console.Error)
+            .RunAsync(args);
+
+        public Task<int> RunAsync(string[] args)
         {
             Option<string>
                 root = new("--root") { Description = Resources.Help_Root },
@@ -53,8 +56,8 @@ namespace Pug.Compiler
                             result.Tokens,
                             result.GetValue(root) ?? Directory.GetCurrentDirectory(),
                             result.GetRequiredValue(output),
-                            Console.Error,
-                            RenderBatch.DefaultOutputWriter
+                            errorOutput,
+                            writeOutput
                         );
 
                         await batch
@@ -77,7 +80,7 @@ namespace Pug.Compiler
                                     Filters = FilterProviders.Load
                                     (
                                         result.GetValue(providers) ?? [],
-                                        FilterProviders.DefaultAssemblyLoader,
+                                        loadAssembly,
                                         cancellationToken
                                     )
                                 },
@@ -89,8 +92,7 @@ namespace Pug.Compiler
                     }
                     catch (Exception error) when (error is not OperationCanceledException)
                     {
-                        await Console
-                            .Error
+                        await errorOutput
                             .WriteAsync(error.Message)
                             .ConfigureAwait(false);
 
@@ -99,7 +101,13 @@ namespace Pug.Compiler
                 }
             );
 
-            return command.Parse(args).InvokeAsync();
+            return command.Parse(args).InvokeAsync
+            (
+                new InvocationConfiguration
+                {
+                    Error = errorOutput
+                }
+            );
 
             static Option<string[]> Repeated(string name, string description, bool required = false) => new(name)
             {
