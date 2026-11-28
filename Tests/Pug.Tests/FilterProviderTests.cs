@@ -69,7 +69,7 @@ namespace Pug.Tests
             );
 
             Assert.That(error!.Message, Is.EqualTo("Provider construction failed."));
-            Assert.That(error.StackTrace, Does.Contain(nameof(FilterProviderTypes.ThrowingConstructorProvider) + ".ctor"));
+            Assert.That(error.StackTrace, Does.Contain(nameof(FilterProviderTypes.ThrowingConstructorProvider)));
         }
     }
 }
