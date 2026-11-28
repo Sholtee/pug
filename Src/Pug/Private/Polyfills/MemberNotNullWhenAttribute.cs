@@ -9,6 +9,7 @@ namespace System.Diagnostics.CodeAnalysis
     /// Guarantees non-null members when the method or property returns the specified value.
     /// </summary>
     [AttributeUsage(AttributeTargets.Method | AttributeTargets.Property, AllowMultiple = true, Inherited = false)]
+    [ExcludeFromCodeCoverage]
     internal sealed class MemberNotNullWhenAttribute(bool returnValue, params string[] members) : Attribute
     {
         public MemberNotNullWhenAttribute(bool returnValue, string member) : this(returnValue, [member])
