@@ -1,0 +1,117 @@
+# Render templates with pugc
+
+Use the `pugc` command from the `Pug.Compiler` .NET tool to render templates directly to files. A single command can render several templates or produce several pages from one template by giving it different JSON models.
+
+## Install and render your first page
+
+With the .NET 10 SDK installed, run the following command to make `pugc` available from any directory.
+
+```console
+dotnet tool install --global Pug.Compiler --prerelease
+```
+
+For a project-local installation, run these commands in the project directory. Skip the first command if the project already has a tool manifest.
+
+```console
+dotnet new tool-manifest
+dotnet tool install --local Pug.Compiler --prerelease
+```
+
+Commit the manifest so other contributors can install the same version with `dotnet tool restore`. For a local tool, replace `pugc` in the examples with `dotnet tool run pugc --`.
+
+Create `views/index.pug` with this content.
+
+```pug
+h1 Welcome
+```
+
+From the directory containing `views`, run the following command.
+
+```console
+pugc --template views/index.pug --output-directory dist
+```
+
+The compiler creates `dist/views/index.html` containing `<h1>Welcome</h1>`. Add `--prettify` to indent the markup. Run `pugc --help` for the full option list.
+
+## Render several pages with JSON data
+
+Each `--template` starts a group. A template with no model renders once. Within a group, each `--model-json` or `--model-file` supplies one JSON object and produces one page. Read its properties through `JsonData`, as in this `views/greeting.pug` template.
+
+```pug
+p Hello, #{JsonData.name}!
+```
+
+Save `{"name":"Lin"}` in `models/lin.json`. This PowerShell command renders two greetings and the model-free index page from the first example.
+
+```powershell
+pugc --output-directory dist --root views `
+  --template views/greeting.pug `
+    --model-json '{"name":"Ada"}' --name ada `
+    --model-file models/lin.json --name lin `
+  --template views/index.pug
+```
+
+| Output file | Contents |
+| --- | --- |
+| `dist/ada.html` | `<p>Hello, Ada!</p>` |
+| `dist/lin.html` | `<p>Hello, Lin!</p>` |
+| `dist/index.html` | `<h1>Welcome</h1>` |
+
+Place `--name` immediately after the model it names, or after `--template` for a model-free page. For nested objects and property naming rules, see [JSON models and dynamic properties](data-and-csharp.md#json-models-and-dynamic-properties).
+
+## Choose output paths and filenames
+
+Relative input paths resolve from the working directory. `--root` controls which part of each template path appears under `--output-directory`. It defaults to the working directory, and every template must be inside it. For example, `views/blog/post.pug` renders to `dist/views/blog/post.html` by default and to `dist/blog/post.html` with `--root views`. In both commands, pass `--template views/blog/post.pug`.
+
+By default the output filename is the template basename with an `.html` extension. Use `--name` to set a filename within the same output subdirectory. If you omit the extension, `pugc` adds `.html`. To render XML, put `doctype xml` in the template and use a name such as `--name feed.xml`. See [doctypes](doctype.md).
+
+The compiler renders each page before opening its output file. If a template fails, any existing output for that page stays intact, earlier pages remain on disk, and the command exits with an error identifying the template and the cause. A disk error during a write can leave a partial file.
+
+## Use types from a .NET assembly
+
+Pass `--reference` once per DLL to make its public types available to C# expressions in every template in the batch. For example, if `views/page.pug` contains `p= Site.Helpers.PageTitle.Format(JsonData.title)` and `models/page.json` contains `{"title":"Welcome"}`, supply the DLL that defines `PageTitle`.
+
+```console
+pugc --output-directory dist --reference lib/Site.Helpers.dll --template views/page.pug --model-file models/page.json
+```
+
+The example uses the fully qualified type name `Site.Helpers.PageTitle`. You can also import its namespace with a `using` directive in the [template preamble](code.md#namespace-imports) and use `PageTitle` directly.
+
+```pug
+using Site.Helpers
+
+p= PageTitle.Format(JsonData.title)
+```
+
+Quote assembly paths that contain spaces. If a referenced assembly depends on DLLs the compiler cannot already load, supply them with additional `--reference` options.
+
+## Load a filter provider
+
+In a .NET class library, reference the matching `Pug.NET` package and implement `Pug.IFilterProvider`. Set `<EnableDynamicLoading>true</EnableDynamicLoading>` in the provider project so its build output includes the dependency manifest and private dependencies. This provider registers a filter named `upper`.
+
+```csharp
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Pug;
+
+public sealed class TextFilters : IFilterProvider
+{
+    public IReadOnlyDictionary<string, AsyncFilterDelegate> Filters { get; } =
+        new Dictionary<string, AsyncFilterDelegate>
+        {
+            ["upper"] = request => new ValueTask<string>(request.Content.ToUpperInvariant())
+        };
+}
+```
+
+Keep the provider DLL with its build output. Pass the assembly path and fully qualified type name together as one quoted argument.
+
+```console
+pugc --output-directory dist --filter-provider "filters/TextFilters.dll, TextFilters" --template views/guide.pug
+```
+
+The last comma separates the path from the type name, so the path may contain spaces or commas. Type names are case-sensitive. Include the namespace when present and use `+` between enclosing and nested types.
+
+Use `:upper` for a filter block or `include:upper article.txt` for a filtered include. Repeat `--filter-provider` to select more providers, including different classes from the same DLL. The tool creates one instance of each selected provider per batch. Providers from the same assembly share its load context.
+
+Providers must be public, concrete, non-generic classes with public parameterless constructors. Filter names are case-sensitive and must be unique across providers. Use trusted templates and providers because both execute .NET code in the tool process. See [filters](filters.md) for template examples.
