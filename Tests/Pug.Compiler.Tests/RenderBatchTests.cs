@@ -3,8 +3,10 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Text;
 
 using Moq;
 using NUnit.Framework;
@@ -17,16 +19,18 @@ namespace Pug.Compiler.Tests
     [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "NUnit constructs the fixture.")]
     internal sealed partial class RenderBatchTests
     {
-        private DirectoryInfo _workspace = null!;
-
         private Mock<ITemplateCompiler> _compiler = null!;
 
-        private string Template => Path.Combine(_workspace.FullName, "page.pug");
+        private Mock<Action<string, byte[]>> _flushOutput = null!;
+
+        private static string Root => Path.Combine(TestContext.CurrentContext.TestDirectory, nameof(RenderBatchTests));
+
+        private static string Template => Path.Combine(Root, "page.pug");
 
         private RenderBatch Plan(params string[] arguments) => PlanBatch
         (
-            _workspace.FullName,
-            _workspace.FullName,
+            Root,
+            Root,
             TextWriter.Null,
             [
                 "--template",
@@ -35,22 +39,32 @@ namespace Pug.Compiler.Tests
             ]
         );
 
+        private void VerifyOutput(string output, string relativePath, string expected)
+        {
+            string destination = Path.GetFullPath(relativePath, output);
+            byte[] bytes = Encoding.UTF8.GetBytes(expected);
+            _flushOutput.Verify
+            (
+                flush => flush(destination, bytes),
+                Times.Once()
+            );
+        }
+
         [SetUp]
         public void SetUp()
         {
-            _workspace = Directory.CreateDirectory
-            (
-                Path.Combine(TestContext.CurrentContext.TestDirectory, Path.GetRandomFileName())
-            );
-            File.WriteAllText(Template, "");
-
             _compiler = new Mock<ITemplateCompiler>(MockBehavior.Strict);
             _compiler
                 .SetupGet(compiler => compiler.Options)
-                .Returns(CompilationOptions.Default);
-        }
+                .Returns
+                (
+                    CompilationOptions.Default with
+                    {
+                        SourceFactory = static _ => TextReader.Null
+                    }
+                );
 
-        [TearDown]
-        public void TearDown() => _workspace.Delete(recursive: true);
+            _flushOutput = new Mock<Action<string, byte[]>>(MockBehavior.Loose);
+        }
     }
 }

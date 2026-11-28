@@ -17,7 +17,7 @@ namespace Pug.Compiler.Tests
 
     internal sealed partial class RenderBatchTests
     {
-        private static RenderBatch PlanBatch(string root, string output, TextWriter diagnostics, params string[] arguments)
+        private RenderBatch PlanBatch(string root, string output, TextWriter diagnostics, params string[] arguments)
         {
             RootCommand command = new()
             {
@@ -33,7 +33,13 @@ namespace Pug.Compiler.Tests
                 command.Parse(arguments).Tokens,
                 root,
                 output,
-                diagnostics
+                diagnostics,
+                // Capture the bytes so the mock can verify them after the callback returns.
+                (destination, bytes) => _flushOutput.Object
+                (
+                    destination,
+                    bytes.ToArray()
+                )
             );
 
             static Option<string[]> Repeated(string name) => new(name) { Arity = ArgumentArity.ZeroOrMore };
@@ -43,35 +49,26 @@ namespace Pug.Compiler.Tests
         public void Plan_ShouldDeferInputReadsAndOutputCreation()
         {
             string
-                output = Path.Combine(_workspace.FullName, "output"),
-                template = Path.Combine(_workspace.FullName, "views", "missing.pug"),
-                model = Path.Combine(_workspace.FullName, "missing.json");
+                output = Path.Combine(Root, "output"),
+                template = Path.Combine(Root, "views", "missing.pug"),
+                model = Path.Combine(Root, "missing.json");
 
-            PlanBatch(_workspace.FullName, output, TextWriter.Null, "--template", template, "--model-file", model);
+            PlanBatch(Root, output, TextWriter.Null, "--template", template, "--model-file", model);
 
-            Assert.That(Directory.Exists(output), Is.False);
+            _flushOutput.VerifyNoOtherCalls();
         }
 
         [Test]
         public async Task Plan_ShouldBindEachModelAndNameToItsRender()
         {
-            DirectoryInfo posts = _workspace.CreateSubdirectory("posts");
             string
-                output = Path.Combine(_workspace.FullName, "output"),
-                model = Path.Combine(_workspace.FullName, "model.json"),
-                next = Path.Combine(posts.FullName, "page.pug"),
-                relativeTemplate = Path.GetRelativePath
-                (
-                    Directory.GetCurrentDirectory(),
-                    Template
-                );
-            await File.WriteAllTextAsync(Template, "p= JsonData.name").ConfigureAwait(false);
-            await File.WriteAllTextAsync(model, """{"name":"Lin"}""").ConfigureAwait(false);
-            await File.WriteAllTextAsync(next, "h1 Posts").ConfigureAwait(false);
+                output = Path.Combine(Root, "output"),
+                next = Path.Combine(Root, "posts", "page.pug"),
+                relativeTemplate = Path.GetRelativePath(Environment.CurrentDirectory, Template);
 
             RenderBatch batch = PlanBatch
             (
-                _workspace.FullName,
+                Root,
                 output,
                 TextWriter.Null,
                 "--template",
@@ -81,39 +78,38 @@ namespace Pug.Compiler.Tests
                 "--prettify",
                 "--name",
                 "inline",
-                "--model-file",
-                model,
+                "--model-json",
+                """{"name":"Lin"}""",
                 "--reference",
                 "library.dll",
                 "--name",
-                "from-file.txt",
+                "second.txt",
                 "--template",
                 next
             );
-            TemplateCompiler compiler = new(CompilationOptions.Default);
+            TemplateCompiler compiler = new
+            (
+                CompilationOptions.Default with
+                {
+                    SourceFactory = document => new StringReader(document.FilePath == Template ? "p= JsonData.name" : "h1 Posts")
+                }
+            );
             await batch.RenderAsync(compiler, RenderOptions.Default, default).ConfigureAwait(false);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(await ReadOutput(output, "inline.html").ConfigureAwait(false), Is.EqualTo("<p>Ada</p>"));
-                Assert.That(await ReadOutput(output, "from-file.txt").ConfigureAwait(false), Is.EqualTo("<p>Lin</p>"));
-                Assert.That(await ReadOutput(output, "posts/page.html").ConfigureAwait(false), Is.EqualTo("<h1>Posts</h1>"));
-            }
-
-            static Task<string> ReadOutput(string directory, string name) => File.ReadAllTextAsync
-            (
-                Path.Combine(directory, name)
-            );
+            VerifyOutput(output, "inline.html", "<p>Ada</p>");
+            VerifyOutput(output, "second.txt", "<p>Lin</p>");
+            VerifyOutput(output, "posts/page.html", "<h1>Posts</h1>");
+            _flushOutput.VerifyNoOtherCalls();
         }
 
         [TestCase("--template")]
         [TestCase("--template", "--prettify")]
-        public void Plan_ShouldRequireAnOptionValue(string[] arguments)
+        public void Plan_ShouldRequireAnOptionValue(params string[] arguments)
         {
             string expected = string.Format(Resources.Culture, Resources.MissingValue, "--template");
             Assert.That
             (
-                () => PlanBatch(_workspace.FullName, _workspace.FullName, TextWriter.Null, arguments),
+                () => PlanBatch(Root, Root, TextWriter.Null, arguments),
                 Throws.TypeOf<InvalidOperationException>().With.Message.EqualTo(expected)
             );
         }
@@ -126,7 +122,7 @@ namespace Pug.Compiler.Tests
             string expected = string.Format(Resources.Culture, Resources.RequiresTemplate, option);
             Assert.That
             (
-                () => PlanBatch(_workspace.FullName, _workspace.FullName, TextWriter.Null, option, "value"),
+                () => PlanBatch(Root, Root, TextWriter.Null, option, "value"),
                 Throws.TypeOf<InvalidOperationException>().With.Message.EqualTo(expected)
             );
         }
@@ -163,11 +159,11 @@ namespace Pug.Compiler.Tests
         public void Plan_ShouldRejectTemplatesOutsideTheRoot()
         {
             string
-                root = Path.Combine(_workspace.FullName, "views"),
+                root = Path.Combine(Root, "views"),
                 expected = string.Format(Resources.Culture, Resources.OutsideRoot, Template, root);
             Assert.That
             (
-                () => PlanBatch(root, _workspace.FullName, TextWriter.Null, "--template", Template),
+                () => PlanBatch(root, Root, TextWriter.Null, "--template", Template),
                 Throws.TypeOf<InvalidOperationException>().With.Message.EqualTo(expected)
             );
         }
@@ -176,7 +172,7 @@ namespace Pug.Compiler.Tests
         public void Plan_ShouldRejectDuplicateOutputPaths()
         {
             string
-                destination = Path.Combine(_workspace.FullName, "page.html"),
+                destination = Path.Combine(Root, "page.html"),
                 expected = string.Format(Resources.Culture, Resources.OutputCollision, destination);
             Assert.That
             (

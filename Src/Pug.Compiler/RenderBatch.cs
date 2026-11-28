@@ -16,7 +16,7 @@ namespace Pug.Compiler
     using Properties;
 
     /// <summary>Plans destinations in argument order before opening any output, then renders each job.</summary>
-    internal sealed class RenderBatch(TextWriter diagnostics)
+    internal sealed class RenderBatch(TextWriter diagnostics, Action<string, ReadOnlySpan<byte>> flushOutput)
     {
         #region Private
         private readonly record struct ModelSource(string Value, bool IsFile)
@@ -35,7 +35,7 @@ namespace Pug.Compiler
 
         private readonly List<Job> _jobs = [];
 
-        private static async Task WriteAsync<T>
+        private async Task WriteAsync<T>
         (
             AsyncRenderDelegate<T> render,
             T model,
@@ -58,12 +58,7 @@ namespace Pug.Compiler
                 options
             ).ConfigureAwait(false);
 
-            Directory.CreateDirectory
-            (
-                Path.GetDirectoryName(destination)!
-            );
-
-            File.WriteAllBytes
+            flushOutput
             (
                 destination,
                 output
@@ -111,7 +106,23 @@ namespace Pug.Compiler
         private void AddJob(Job job) => _jobs.Add(job);
         #endregion
 
-        public static RenderBatch Plan(IReadOnlyList<Token> tokens, string root, string output, TextWriter diagnostics)
+        public static Action<string, ReadOnlySpan<byte>> DefaultOutputWriter { get; } = static (destination, output) =>
+        {
+            Directory.CreateDirectory
+            (
+                Path.GetDirectoryName(destination)!
+            );
+            File.WriteAllBytes(destination, output);
+        };
+
+        public static RenderBatch Plan
+        (
+            IReadOnlyList<Token> tokens,
+            string root,
+            string output,
+            TextWriter diagnostics,
+            Action<string, ReadOnlySpan<byte>> flushOutput
+        )
         {
             root = Path.GetFullPath(root);
             output = Path.TrimEndingDirectorySeparator
@@ -119,7 +130,7 @@ namespace Pug.Compiler
                 Path.GetFullPath(output)
             );
 
-            RenderBatch batch = new(diagnostics);
+            RenderBatch batch = new(diagnostics, flushOutput);
 
             // A case-insensitive volume can be mounted on any host. Keep batch outputs portable.
             HashSet<string> destinations = new(StringComparer.OrdinalIgnoreCase);

@@ -53,7 +53,8 @@ namespace Pug.Compiler
                             result.Tokens,
                             result.GetValue(root) ?? Directory.GetCurrentDirectory(),
                             result.GetRequiredValue(output),
-                            Console.Error
+                            Console.Error,
+                            RenderBatch.DefaultOutputWriter
                         );
 
                         await batch

@@ -40,12 +40,9 @@ namespace Pug.Compiler.Tests
             return renderer;
         }
 
-        private async Task AssertPartialRenderPreservesOutputAsync(Func<CancellationToken, ValueTask> afterWrite, IResolveConstraint expectedException, CancellationToken cancellationToken)
+        private async Task AssertPartialRenderIsNotFlushedAsync(Func<CancellationToken, ValueTask> afterWrite, IResolveConstraint expectedException, CancellationToken cancellationToken)
         {
-            const string c_previousOutput = "previous output";
             RenderBatch batch = Plan();
-            string destination = Path.Combine(_workspace.FullName, "page.html");
-            await File.WriteAllTextAsync(destination, c_previousOutput, cancellationToken).ConfigureAwait(false);
 
             SetUpRenderer<EmptyModel>(cancellationToken)
                 .Setup
@@ -73,11 +70,7 @@ namespace Pug.Compiler.Tests
                 )
                 .ConfigureAwait(false);
 
-            Assert.That
-            (
-                await File.ReadAllTextAsync(destination, CancellationToken.None).ConfigureAwait(false),
-                Is.EqualTo(c_previousOutput)
-            );
+            _flushOutput.VerifyNoOtherCalls();
         }
         #endregion
 
@@ -114,9 +107,7 @@ namespace Pug.Compiler.Tests
         [Test]
         public async Task RenderAsync_ShouldStopBeforeTheNextJob()
         {
-            string next = Path.Combine(_workspace.FullName, "next.pug");
-            await File.WriteAllTextAsync(next, "").ConfigureAwait(false);
-
+            string next = Path.Combine(Root, "next.pug");
             RenderBatch batch = Plan("--template", next);
 
             using CancellationTokenSource cancellation = new();
@@ -142,17 +133,15 @@ namespace Pug.Compiler.Tests
                 .ConfigureAwait(false);
 
             Assert.That(error!.CancellationToken, Is.EqualTo(cancellation.Token));
-            Assert.That(File.Exists(Path.Combine(_workspace.FullName, "page.html")), Is.True);
-            Assert.That(File.Exists(Path.Combine(_workspace.FullName, "next.html")), Is.False);
+            VerifyOutput(Root, "page.html", "");
+            _flushOutput.VerifyNoOtherCalls();
         }
 
-        // The renderer writes to an in-memory buffer. RenderBatch writes the destination only after
-        // rendering succeeds, so canceling after the first byte leaves the previous file intact.
         [Test]
-        public async Task RenderAsync_ShouldPreserveExistingOutputWhenRenderingIsCanceled()
+        public async Task RenderAsync_ShouldSkipFlushingWhenRenderingIsCanceled()
         {
             using CancellationTokenSource cancellation = new();
-            await AssertPartialRenderPreservesOutputAsync
+            await AssertPartialRenderIsNotFlushedAsync
             (
                 async token =>
                 {
@@ -170,7 +159,7 @@ namespace Pug.Compiler.Tests
 
         [TestCase(TypeArgs = [typeof(EmptyModel)])]
         [TestCase("--model-json", "{}", TypeArgs = [typeof(JsonModel)])]
-        public async Task RenderAsync_ShouldCompileARepeatedTemplateOnlyOnce<T>(string[] modelArguments) where T : notnull
+        public async Task RenderAsync_ShouldCompileARepeatedTemplateOnlyOnce<T>(params string[] modelArguments) where T : notnull
         {
             RenderBatch batch = Plan
             (
@@ -216,20 +205,21 @@ namespace Pug.Compiler.Tests
         [Test]
         public async Task RenderAsync_ShouldReportCompilationDiagnosticsForTheFailingTemplate()
         {
-            await File.WriteAllTextAsync(Template, "p= MissingValue").ConfigureAwait(false);
             using StringWriter diagnostics = new(CultureInfo.InvariantCulture);
 
-            RenderBatch batch = PlanBatch(_workspace.FullName, _workspace.FullName, diagnostics, "--template", Template);
+            RenderBatch batch = PlanBatch(Root, Root, diagnostics, "--template", Template);
 
+            TemplateCompiler compiler = new
+            (
+                CompilationOptions.Default with
+                {
+                    SourceFactory = static _ => new StringReader("p= MissingValue")
+                }
+            );
             InvalidOperationException? error = await Assert
                 .ThrowsAsync<InvalidOperationException>
                 (
-                    () => batch.RenderAsync
-                    (
-                        new TemplateCompiler(CompilationOptions.Default),
-                        RenderOptions.Default,
-                        CancellationToken.None
-                    )
+                    () => batch.RenderAsync(compiler, RenderOptions.Default, CancellationToken.None)
                 )
                 .ConfigureAwait(false);
 
@@ -238,10 +228,10 @@ namespace Pug.Compiler.Tests
         }
 
         [Test]
-        public Task RenderAsync_ShouldPreserveExistingOutputWhenRenderingFails()
+        public Task RenderAsync_ShouldSkipFlushingWhenRenderingFails()
         {
             IOException failure = new("Failed after writing {data}.");
-            return AssertPartialRenderPreservesOutputAsync
+            return AssertPartialRenderIsNotFlushedAsync
             (
                 _ => ValueTask.FromException(failure),
                 Is
@@ -259,7 +249,7 @@ namespace Pug.Compiler.Tests
         [Test]
         public async Task RenderAsync_ShouldIdentifyTheTemplateWhenAModelFileIsMissing()
         {
-            string missing = Path.Combine(_workspace.FullName, "missing.json");
+            string missing = Path.Combine(Root, "missing.json");
             RenderBatch batch = Plan("--model-file", missing);
 
             Mock<AsyncRenderDelegate<JsonModel>> renderer = SetUpRenderer<JsonModel>(CancellationToken.None);
