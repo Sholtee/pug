@@ -38,7 +38,6 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <PackageId>$(MSBuildProjectName)</PackageId>
     <CreateNupkg>true</CreateNupkg>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

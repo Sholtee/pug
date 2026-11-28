@@ -4,7 +4,7 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <Version>$(PugVersion)</Version>
-    <PackageId>Pug.Compiler</PackageId>
+    <PackageId>Pug.NET.Cli</PackageId>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>pugc</ToolCommandName>
     <Description>Render Pug templates and JSON models to files from the command line.</Description>
