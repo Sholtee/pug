@@ -124,6 +124,12 @@ dotnet tool install --local Pug.NET.Cli --prerelease
 <p>Relative input paths resolve from the working directory. <code>--root</code> controls which part of each template path appears under <code>--output-directory</code>. It defaults to the working directory, and every template must be inside it. For example, <code>views/blog/post.pug</code> renders to <code>dist/views/blog/post.html</code> by default and to <code>dist/blog/post.html</code> with <code>--root views</code>. In both commands, pass <code>--template views/blog/post.pug</code>.</p>
 <p>By default the output filename is the template basename with an <code>.html</code> extension. Use <code>--name</code> to set a filename within the same output subdirectory. If you omit the extension, <code>pugc</code> adds <code>.html</code>. To render XML, put <code>doctype xml</code> in the template and use a name such as <code>--name feed.xml</code>. See <a href="doctype.html">doctypes</a>.</p>
 <p>The compiler renders each page before opening its output file. If a template fails, any existing output for that page stays intact, earlier pages remain on disk, and the command exits with an error identifying the template and the cause. A disk error during a write can leave a partial file.</p>
+<h2 id="read-compilation-diagnostics">Read compilation diagnostics</h2>
+<p><code>pugc</code> shows the path of the entry template being compiled.</p>
+<p>When the compiler reports diagnostics, each item lists its source, severity, code, and message. The line and column, when available, identify the expression in the entry template, include, or layout. Here a JSON-backed page includes a partial that uses an unknown name.</p>
+<pre><code class="lang-text">✖ Compiling '/site/pages/summary.pug'
+    - heading.pug(1,5): Error CS0103: The name 'Title' does not exist in the current context
+</code></pre>
 <h2 id="use-types-from-a-net-assembly">Use types from a .NET assembly</h2>
 <p>Pass <code>--reference</code> once per DLL to make its public types available to C# expressions in every template in the batch. For example, if <code>views/page.pug</code> contains <code>p= Site.Helpers.PageTitle.Format(JsonData.title)</code> and <code>models/page.json</code> contains <code>{&quot;title&quot;:&quot;Welcome&quot;}</code>, supply the DLL that defines <code>PageTitle</code>.</p>
 <pre><code class="lang-console">pugc --output-directory dist --reference lib/Site.Helpers.dll --template views/page.pug --model-file models/page.json
