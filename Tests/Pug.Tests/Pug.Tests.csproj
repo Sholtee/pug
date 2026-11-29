@@ -8,7 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="..\Common\FilterProviderTypes.cs" Link="Common\FilterProviderTypes.cs" />
     <PackageReference Include="Moq" Version="4.21.0" />
     <PackageReference Include="System.Text.Json" Version="11.0.0" />
   </ItemGroup>
@@ -18,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Common\FilterProviderTypes.cs" Link="Common\FilterProviderTypes.cs" />
     <Compile Update="ASTLowerer\LoweringContextTests.*.cs">
       <DependentUpon>LoweringContextTests.cs</DependentUpon>
     </Compile>

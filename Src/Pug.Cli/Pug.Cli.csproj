@@ -13,8 +13,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Pug/Pug.csproj" />
     <PackageReference Include="System.CommandLine" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Pug/Pug.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Pug.Cli.Tests" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
 
