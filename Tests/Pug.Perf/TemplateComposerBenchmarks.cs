@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 
@@ -17,7 +16,6 @@ namespace Pug.Perf
     using CodeAnalysis;
     using Composition;
 
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public abstract class TemplateComposerBenchmarksBase
     {
         private readonly Func<SourceDocument, TextReader> _sourceFactory;
@@ -73,7 +71,6 @@ namespace Pug.Perf
     }
 
     [MemoryDiagnoser]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class TemplateComposerMixedTemplateBenchmarks() : TemplateComposerBenchmarksBase
     (
         new()
@@ -90,7 +87,6 @@ namespace Pug.Perf
 
     [MemoryDiagnoser]
     [ShortRunJob]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class TemplateComposerSharedDependencyCacheBenchmarks() : TemplateComposerBenchmarksBase([])
     {
         private SourceDocument[] _documents = null!;
@@ -155,7 +151,6 @@ namespace Pug.Perf
     [MemoryDiagnoser]
     [WarmupCount(3)]
     [IterationCount(3)]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class TemplateComposerLiteralFragmentCacheBenchmarks() : TemplateComposerBenchmarksBase
     (
         new()
@@ -198,7 +193,6 @@ namespace Pug.Perf
 
     [MemoryDiagnoser]
     [ShortRunJob]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class TemplateComposerIncludeSlotsBenchmarks() : TemplateComposerBenchmarksBase
     (
         new()

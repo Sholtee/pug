@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Diagnostics.CodeAnalysis;
 
 using BenchmarkDotNet.Attributes;
 
@@ -13,7 +12,6 @@ namespace Pug.Perf
     [MemoryDiagnoser]
     [WarmupCount(3)]
     [IterationCount(3)]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class FingerprintBenchmarks
     {
         private FingerprintComponent[] _components = null!;

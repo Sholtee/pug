@@ -3,8 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Diagnostics.CodeAnalysis;
-
 using BenchmarkDotNet.Attributes;
 
 namespace Pug.Perf
@@ -12,7 +10,6 @@ namespace Pug.Perf
     [MemoryDiagnoser]
     [WarmupCount(3)]
     [IterationCount(3)]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class JsonScalarConversionBenchmarks
     {
         private readonly dynamic _raw = 42L;

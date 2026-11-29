@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
 
@@ -18,7 +17,6 @@ namespace Pug.Perf
 
     [MemoryDiagnoser]
     [ShortRunJob]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class InheritanceComposerBenchmarks
     {
         private readonly Lexer _lexer = new(CSharpParseOptions.Latest);

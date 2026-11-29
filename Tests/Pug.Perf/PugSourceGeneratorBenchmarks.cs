@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -25,7 +24,6 @@ namespace Pug.Perf
     using SourceGeneration;
 
     [MemoryDiagnoser]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class PugSourceGeneratorBenchmarks
     {
         #region Private
