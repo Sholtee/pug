@@ -21,7 +21,6 @@ namespace Pug.Cli.Tests
     using static Pug.Tests.FilterProviderTypes;
 
     [TestFixture]
-    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "NUnit constructs the fixture.")]
     internal sealed class FilterProvidersTests
     {
         private const string c_assemblyName = "providers.dll";

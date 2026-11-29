@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
 
@@ -16,7 +15,6 @@ namespace Pug.Cli.Tests
     using Compilation;
 
     [TestFixture]
-    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "NUnit constructs the fixture.")]
     internal sealed partial class RenderBatchTests
     {
         private Mock<ITemplateCompiler> _compiler = null!;
