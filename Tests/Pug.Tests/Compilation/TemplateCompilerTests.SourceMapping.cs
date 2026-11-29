@@ -51,6 +51,8 @@ namespace Pug.Compilation.Tests
                     Assert.That(result.IsSuccess, Is.False);
                     if (result is CompilationResult<EmptyModel> compilation)
                         Assert.That(compilation.RenderDelegate, Is.Null);
+                    Assert.That(result.EntryDocument, Is.SameAs(document));
+                    Assert.That(result.ModelType, Is.EqualTo(typeof(EmptyModel)));
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(3));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[]
@@ -147,7 +149,54 @@ namespace Pug.Compilation.Tests
             sourceFactory.VerifyNoOtherCalls();
         }
 
-        public static IEnumerable<TestCaseData> Cases
+        [Test]
+        [SetUICulture("en-US")] // Roslyn localizes CS0103, and this test checks the exact English message.
+        public static void TemplateChecking_ShouldBindSharedPartialForEachEntry([Values] bool diagnosticsOnly)
+        {
+            const string
+                c_validEntry = "Article.pug",
+                c_invalidEntry = "Index.pug",
+                c_partial = "Partial.pug",
+                c_layout = "Layout.pug";
+
+            Dictionary<string, string> sources = new()
+            {
+                [c_validEntry] = $"extends {c_layout}",
+                [c_invalidEntry] = $"extends {c_layout}",
+                [c_layout] = $"include {c_partial}",
+                [c_partial] = "p Heading\np= ElementName"
+            };
+
+            TemplateCompiler compiler = new
+            (
+                CreateOptions(sources, out _)
+            );
+
+            TemplateDiagnostics
+                valid = diagnosticsOnly ? compiler.GetDiagnosticsFile<TemplateData>(c_validEntry) : compiler.CompileFile<TemplateData>(c_validEntry),
+                invalid = diagnosticsOnly ? compiler.GetDiagnosticsFile<EmptyModel>(c_invalidEntry) : compiler.CompileFile<EmptyModel>(c_invalidEntry);
+
+            Diagnostic error = invalid.Diagnostics.Single(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(valid.IsSuccess, Is.True);
+                    Assert.That(valid.EntryDocument?.Name, Is.EqualTo(c_validEntry));
+                    Assert.That(valid.ModelType, Is.EqualTo(typeof(TemplateData)));
+                    Assert.That(invalid.IsSuccess, Is.False);
+                    Assert.That(invalid.EntryDocument?.Name, Is.EqualTo(c_invalidEntry));
+                    Assert.That(invalid.ModelType, Is.EqualTo(typeof(EmptyModel)));
+                    Assert.That(error.Code, Is.EqualTo("CS0103"));
+                    Assert.That(error.Message, Is.EqualTo("The name 'ElementName' does not exist in the current context"));
+                    Assert.That(error.Document?.Name, Is.EqualTo(c_partial));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 4)));
+                }
+            );
+        }
+
+        public static IEnumerable<TestCaseData> TemplateChecking_ShouldReportExpectedMappedDiagnostics_Cases
         {
             get
             {
@@ -163,12 +212,11 @@ namespace Pug.Compilation.Tests
             }
         }
 
-        [TestCaseSource(nameof(Cases))]
+        [TestCaseSource(nameof(TemplateChecking_ShouldReportExpectedMappedDiagnostics_Cases))]
         public static void TemplateChecking_ShouldReportExpectedMappedDiagnostics(string pugFile, string expectedFile, bool diagnosticsOnly)
         {
             ExpectedResult expected = JsonSerializer.Deserialize<ExpectedResult>(File.ReadAllText(expectedFile))!;
-            CompilationOptions options = TestUtilities.TestCompilationOptions.Default with { LanguageVersion = expected.LanguageVersion };
-            TemplateCompiler compiler = new(options);
+            TemplateCompiler compiler = new(TestUtilities.TestCompilationOptions.Default with { LanguageVersion = expected.LanguageVersion });
             string source = File.ReadAllText(pugFile);
             SourceDocument document = new(Path.GetFileName(pugFile), pugFile);
             TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText<EmptyModel>(source, document) : compiler.CompileText<EmptyModel>(source, document);

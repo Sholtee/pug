@@ -172,7 +172,7 @@ namespace Pug.Compilation
                     cancellationToken
                 )
             )
-                return new CompilationResult<TModel>(diagnostics, null);
+                return new CompilationResult<TModel>(diagnostics, null, document);
 
             if (Options.IgnoreAccessibility)
                 compilation = AccessCheckAttributes.AddTo(compilation, dependencyCollector.AssemblyNames, _compositionContext.ParseOptions);
@@ -182,7 +182,7 @@ namespace Pug.Compilation
             using (MemoryStream image = new())
             {
                 if (!Compiler.TryEmit(compilation, image, diagnostics, cancellationToken))
-                    return new CompilationResult<TModel>(diagnostics, null);
+                    return new CompilationResult<TModel>(diagnostics, null, document);
 
                 assembly = Options.AssemblyLoader.Load
                 (
@@ -201,7 +201,8 @@ namespace Pug.Compilation
                     DocumentLowerer.RenderMethodName.Text,
                     ignoreCase: false,
                     throwOnBindFailure: true
-                )
+                ),
+                document
             );
         }
 
@@ -239,7 +240,7 @@ namespace Pug.Compilation
             )
                 Compiler.GetDiagnostics(compilation, diagnostics, cancellationToken);
 
-            return new TemplateDiagnostics(diagnostics);
+            return new TemplateDiagnostics(diagnostics, document, typeof(TModel));
         }
     }
 }

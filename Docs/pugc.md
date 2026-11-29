@@ -67,6 +67,17 @@ By default the output filename is the template basename with an `.html` extensio
 
 The compiler renders each page before opening its output file. If a template fails, any existing output for that page stays intact, earlier pages remain on disk, and the command exits with an error identifying the template and the cause. A disk error during a write can leave a partial file.
 
+## Read compilation diagnostics
+
+`pugc` shows the path of the entry template being compiled.
+
+When the compiler reports diagnostics, each item lists its source, severity, code, and message. The line and column, when available, identify the expression in the entry template, include, or layout. Here a JSON-backed page includes a partial that uses an unknown name.
+
+```text
+✖ Compiling '/site/pages/summary.pug'
+    - heading.pug(1,5): Error CS0103: The name 'Title' does not exist in the current context
+```
+
 ## Use types from a .NET assembly
 
 Pass `--reference` once per DLL to make its public types available to C# expressions in every template in the batch. For example, if `views/page.pug` contains `p= Site.Helpers.PageTitle.Format(JsonData.title)` and `models/page.json` contains `{"title":"Welcome"}`, supply the DLL that defines `PageTitle`.

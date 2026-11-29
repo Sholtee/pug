@@ -127,6 +127,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
 
+      - name: Initialize documentation theme
+        shell: pwsh
+        run: git submodule update --init -- Docs/templates/docfx-material
+
       - name: Setup resvg
         uses: ./.github/actions/setup-resvg
 

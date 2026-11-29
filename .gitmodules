@@ -2,3 +2,7 @@
 	path = Docker/Codex
 	url = https://github.com/Sholtee/codex-sandbox.git
 	branch = main
+[submodule "Docs/templates/docfx-material"]
+    path = Docs/templates/docfx-material
+    url = https://github.com/ovasquez/docfx-material.git
+    branch = main

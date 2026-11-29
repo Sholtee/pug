@@ -27,7 +27,7 @@
     "template": [
       "default",
       "modern",
-      "templates/material",
+      "templates/docfx-material/material",
       "templates/pug"
     ],
     "globalMetadata": {

@@ -167,6 +167,8 @@ namespace Pug.Compilation.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(result.IsSuccess, Is.False);
+                Assert.That(result.EntryDocument, Is.Null);
+                Assert.That(result.ModelType, Is.EqualTo(typeof(EmptyModel)));
                 Assert.That(result.Diagnostics, Has.Count.EqualTo(2));
                 Assert.That(result.Diagnostics.Select(diagnostic => diagnostic.Origin), Is.EqualTo(new[] { DiagnosticOrigin.Lexer, DiagnosticOrigin.Parser }));
             });
