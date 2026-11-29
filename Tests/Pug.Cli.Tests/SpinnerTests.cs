@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
@@ -13,7 +12,6 @@ using NUnit.Framework;
 namespace Pug.Cli.Tests
 {
     [TestFixture]
-    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "NUnit constructs the fixture.")]
     internal sealed class SpinnerTests
     {
         [TestCase(true, Spinner.SuccessMarker)]

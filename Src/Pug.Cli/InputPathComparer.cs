@@ -21,36 +21,26 @@ namespace Pug.Cli
     /// </remarks>
     internal sealed class InputPathComparer : IEqualityComparer<string>
     {
-        /// <summary>
-        /// Checks whether a directory lists both exact spellings as separate entries.
-        /// </summary>
-        private static bool HasBothSpellings(string parent, string name, string otherName)
-        {
-            bool
-                foundName = false,
-                foundOtherName = false;
-
-            foreach (string entry in Directory.EnumerateFileSystemEntries(parent))
-            {
-                string spelling = Path.GetFileName(entry);
-
-                if ((foundName |= spelling == name) && (foundOtherName |= spelling == otherName))
-                    return true;
-            }
-
-            return false;
-        }
-
         public static InputPathComparer Instance { get; } = new();
 
         public bool Equals(string? x, string? y)
         {
+            // Identical paths compare equal even when the file is missing.
             if (x == y)
                 return true;
 
+            // Case rules can vary by directory on the same OS. For example, compare
+            // Home.pug and home.pug in one directory.
+            //
+            // Both pass File.Exists?   Exact spellings in the listing   Equal?
+            // No                       Listing skipped                  No
+            // Yes                      Both                             No
+            // Yes                      At most one                      Yes
             if (!string.Equals(x, y, StringComparison.OrdinalIgnoreCase) || !File.Exists(x) || !File.Exists(y))
                 return false;
 
+            // Check each component up to the common parent. Views and views may be separate
+            // directories even when both files have exactly the same name.
             while
             (
                 x != y &&
@@ -58,16 +48,37 @@ namespace Pug.Cli
                 Path.GetDirectoryName(y) is string otherParent
             )
             {
-                string name = Path.GetFileName(x), otherName = Path.GetFileName(y);
-                if (name != otherName && HasBothSpellings(parent, name, otherName))
-                    return false;
+                string
+                    name = Path.GetFileName(x),
+                    otherName = Path.GetFileName(y);
+
+                if (name != otherName)
+                {
+                    bool
+                        foundName = false,
+                        foundOtherName = false;
+
+                    foreach (string entry in Directory.EnumerateFileSystemEntries(parent))
+                    {
+                        string spelling = Path.GetFileName(entry);
+
+                        foundName |= spelling == name;
+                        foundOtherName |= spelling == otherName;
+
+                        if (foundName && foundOtherName)
+                            return false;
+                    }
+                }
 
                 x = parent;
                 y = otherParent;
             }
+
             return true;
         }
 
+        // The template and assembly caches use this hash to choose a dictionary bucket.
+        // Case variants must reach the same bucket so Equals can decide whether they share a key.
         public int GetHashCode(string obj) => StringComparer.OrdinalIgnoreCase.GetHashCode(obj);
     }
 }

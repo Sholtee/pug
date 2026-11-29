@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 using BenchmarkDotNet.Attributes;
@@ -13,7 +12,6 @@ namespace Pug.Perf
     using Lexer;
 
     [MemoryDiagnoser]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class SourceReaderConsumeBenchmark
     {
         private string _source = null!;
@@ -38,7 +36,6 @@ namespace Pug.Perf
     }
 
     [MemoryDiagnoser]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class SourceReaderGrowthBenchmark
     {
         private string _source = null!;
@@ -61,7 +58,6 @@ namespace Pug.Perf
 
     [MemoryDiagnoser]
     [ShortRunJob]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class SourceReaderBufferBenchmarks
     {
         private string _source = null!;
@@ -100,7 +96,6 @@ namespace Pug.Perf
 
     [MemoryDiagnoser]
     [ShortRunJob]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class SourceReaderReadToEndBenchmarks
     {
         private string _source = null!;

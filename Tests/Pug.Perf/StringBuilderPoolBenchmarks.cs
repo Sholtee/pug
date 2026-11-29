@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 using BenchmarkDotNet.Attributes;
@@ -14,7 +13,6 @@ namespace Pug.Perf
 
     [MemoryDiagnoser]
     [ShortRunJob]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class StringBuilderPoolBenchmarks
     {
         private readonly StringBuilderPool _pool = new();

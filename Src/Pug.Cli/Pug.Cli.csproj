@@ -9,12 +9,19 @@
     <ToolCommandName>pugc</ToolCommandName>
     <Description>Render Pug templates and JSON models to files from the command line.</Description>
     <PackageTags>pug;template-engine;html;dotnet-tool</PackageTags>
+    <!-- CA2007 recommends an explicit ConfigureAwait call. The CLI has no synchronization context to capture. -->
     <NoWarn>CA2007</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Pug/Pug.csproj" />
     <PackageReference Include="System.CommandLine" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Pug/Pug.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Pug.Cli.Tests" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
 

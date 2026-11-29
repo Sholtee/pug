@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -6,6 +6,8 @@
     <AssemblyName>Pug.Perf</AssemblyName>
     <RootNamespace>Pug.Perf</RootNamespace>
     <Configurations>Debug;Release</Configurations>
+    <!-- CA1515 recommends internal types in executables. BenchmarkDotNet requires public benchmark classes. -->
+    <NoWarn>$(NoWarn);CA1515</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,7 +15,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Src\Pug\Pug.csproj" />
+    <ProjectReference Include="..\..\Src\Pug\Pug.csproj" Condition="'$(PugPerfPackageVersion.Trim())' == ''" />
+    <!-- A bare NuGet version is a minimum. Equal inclusive bounds pin the exact CI version and make comma-separated input such as "1.2,1.3" fail restore. -->
+    <PackageReference Include="Pug.NET" Version="[$(PugPerfPackageVersion),$(PugPerfPackageVersion)]" Condition="'$(PugPerfPackageVersion.Trim())' != ''" />
   </ItemGroup>
 
   <ItemGroup>

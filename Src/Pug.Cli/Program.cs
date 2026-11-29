@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.CommandLine;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -26,6 +27,7 @@ namespace Pug.Cli
         bool animateProgress = false
     )
     {
+        [ExcludeFromCodeCoverage]
         public static Task<int> Main(string[] args)
         {
             Console.InputEncoding = Console.OutputEncoding = Encoding.UTF8;

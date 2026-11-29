@@ -15,7 +15,6 @@ namespace Pug.Perf
     using Lexer;
 
     [MemoryDiagnoser]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class ExpressionReaderBenchmarks : IDisposable
     {
         [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "Provides access to the protected expression reader without adding tokenization to the benchmark.")]

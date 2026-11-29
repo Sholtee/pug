@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
@@ -20,7 +19,6 @@ namespace Pug.Cli.Tests
     using static Pug.Tests.FilterProviderTypes;
 
     [TestFixture]
-    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "NUnit constructs the fixture.")]
     internal sealed class ProgramTests
     {
         private Mock<Action<string, byte[]>> _writeOutput = null!;

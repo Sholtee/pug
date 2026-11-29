@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 using BenchmarkDotNet.Attributes;
@@ -19,7 +18,6 @@ namespace Pug.Perf
     using Parser;
 
     [MemoryDiagnoser]
-    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class DocumentLowererBenchmarks
     {
         private readonly TemplateCompositionContext _compositionContext = new(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest);
