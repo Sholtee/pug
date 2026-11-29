@@ -23,7 +23,7 @@ pug/
 |       `-- Image/                         Image build, startup, and diagnostic helpers
 |-- Docs/                                  Shared DocFX site for Pug and pugc
 |   `-- templates/                         DocFX themes and PUG-specific customization
-|       |-- docfx-material/                 Upstream Material theme (Git submodule)
+|       |-- docfx-material/                Upstream Material theme (Git submodule)
 |       `-- pug/                           PUG styles and navbar configuration
 |-- OBJ/                                   Build and documentation intermediates and cached build tools
 |-- PACKAGES/                              Restored project packages
