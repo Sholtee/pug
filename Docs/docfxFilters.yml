@@ -1,4 +1,8 @@
 apiRules:
+  # Generated templates call these helpers across assemblies, so they must be public.
+  # They remain implementation details and are excluded from the public API docs.
+  - exclude:
+      uidRegex: ^Pug\.Runtime($|\.)
   - exclude:
       hasAttribute:
         uid: System.Runtime.CompilerServices.CompilerGeneratedAttribute

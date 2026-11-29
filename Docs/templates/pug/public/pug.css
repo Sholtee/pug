@@ -1,0 +1,21 @@
+/* PUG-specific additions to the Material theme. */
+.navbar-brand > img {
+  width: 32px;
+  height: 32px;
+}
+
+.navbar-nav .dropdown-menu:has(a[href$="/language-reference.html"]),
+.navbar-nav .dropdown-menu:has(a[href$="/rendering.html"]) {
+  min-width: 15rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  white-space: nowrap;
+}
+
+.navbar-nav .dropdown-menu a[href$="/language-reference.html"],
+.navbar-nav .dropdown-menu a[href$="/rendering.html"] {
+  margin-block-start: var(--bs-dropdown-divider-margin-y);
+  padding-block-start: var(--bs-dropdown-divider-margin-y);
+  border-top: var(--bs-border-width) solid var(--bs-dropdown-divider-bg);
+  font-weight: 600;
+}
