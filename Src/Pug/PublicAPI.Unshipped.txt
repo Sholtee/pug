@@ -1,6 +1,6 @@
 #nullable enable
-Pug.Compilation.CompilationResult<TModel>.CompilationResult(System.Collections.Generic.IEnumerable<Pug.Diagnostic!>! diagnostics, Pug.AsyncRenderDelegate<TModel>! renderDelegate) -> void
-Pug.Compilation.TemplateDiagnostics.TemplateDiagnostics(System.Collections.Generic.IEnumerable<Pug.Diagnostic!>! diagnostics) -> void
+Pug.Compilation.CompilationResult<TModel>.CompilationResult(System.Collections.Generic.IEnumerable<Pug.Diagnostic!>! diagnostics, Pug.AsyncRenderDelegate<TModel>! renderDelegate, Pug.SourceDocument? entryDocument) -> void
+Pug.Compilation.TemplateDiagnostics.TemplateDiagnostics(System.Collections.Generic.IEnumerable<Pug.Diagnostic!>! diagnostics, Pug.SourceDocument? entryDocument, System.Type? modelType) -> void
 Pug.FilterProvider
 static Pug.FilterProvider.Create(System.Type! providerType) -> Pug.IFilterProvider!
 Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!).WithFilterProvider(Pug.IFilterProvider! provider) -> Pug.RenderOptions!
@@ -195,6 +195,8 @@ virtual Pug.AsyncRenderDelegate<TModel>.Invoke(Pug.RenderRequest<TModel> request
 Pug.Compilation.TemplateCompiler.GetDiagnostics<TModel>(System.IO.TextReader! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
 Pug.Compilation.TemplateDiagnostics
 Pug.Compilation.TemplateDiagnostics.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Pug.Diagnostic!>!
+Pug.Compilation.TemplateDiagnostics.EntryDocument.get -> Pug.SourceDocument?
+Pug.Compilation.TemplateDiagnostics.ModelType.get -> System.Type?
 virtual Pug.Compilation.TemplateDiagnostics.IsSuccess.get -> bool
 Pug.Compilation.CompilationResult<TModel>
 Pug.Compilation.CompilationResult<TModel>.RenderDelegate.get -> Pug.AsyncRenderDelegate<TModel>?

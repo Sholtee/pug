@@ -35,7 +35,7 @@ namespace Pug.Cli.Tests
                 )
                 .Returns
                 (
-                    new CompilationResult<T>([], renderer.Object)
+                    new CompilationResult<T>([], renderer.Object, null)
                 );
             return renderer;
         }

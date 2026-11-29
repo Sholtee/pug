@@ -15,15 +15,16 @@ namespace Pug.Compilation
     /// <typeparam name="TModel">The model type accepted by the renderer.</typeparam>
     public sealed class CompilationResult<TModel> : TemplateDiagnostics where TModel : notnull
     {
-        internal CompilationResult(DiagnosticBag diagnostics, AsyncRenderDelegate<TModel>? renderDelegate) : base(diagnostics) => RenderDelegate = renderDelegate;
+        internal CompilationResult(DiagnosticBag diagnostics, AsyncRenderDelegate<TModel>? renderDelegate, SourceDocument? entryDocument) : base(diagnostics, entryDocument, typeof(TModel)) => RenderDelegate = renderDelegate;
 
         /// <summary>
-        /// Creates a successful compilation result with the supplied diagnostics and renderer.
+        /// Creates a successful compilation result for the specified entry document.
         /// </summary>
         /// <param name="diagnostics">The diagnostics in reporting order.</param>
         /// <param name="renderDelegate">The renderer to return to the caller.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="renderDelegate"/> is <see langword="null"/>.</exception>
-        public CompilationResult(IEnumerable<Diagnostic> diagnostics, AsyncRenderDelegate<TModel> renderDelegate) : base(diagnostics) => RenderDelegate = renderDelegate;
+        /// <param name="entryDocument">The entry document, or <see langword="null"/> for anonymous input.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="diagnostics"/> is <see langword="null"/>.</exception>
+        public CompilationResult(IEnumerable<Diagnostic> diagnostics, AsyncRenderDelegate<TModel> renderDelegate, SourceDocument? entryDocument) : base(diagnostics, entryDocument, typeof(TModel)) => RenderDelegate = renderDelegate;
 
         /// <summary>
         /// Gets the reusable renderer, or <see langword="null"/> when compilation failed.
