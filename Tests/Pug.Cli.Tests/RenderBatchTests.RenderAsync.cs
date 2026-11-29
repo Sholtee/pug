@@ -20,7 +20,7 @@ namespace Pug.Cli.Tests
     internal sealed partial class RenderBatchTests
     {
         #region Private
-        private Mock<AsyncRenderDelegate<T>> SetUpRenderer<T>(CancellationToken token) where T : notnull
+        private Mock<AsyncRenderDelegate<T>> SetUpRenderer<T>(CancellationToken token, SourceDocument? entry = null, params Diagnostic[] diagnostics) where T : notnull
         {
             Mock<AsyncRenderDelegate<T>> renderer = new(MockBehavior.Strict);
             _compiler
@@ -35,7 +35,7 @@ namespace Pug.Cli.Tests
                 )
                 .Returns
                 (
-                    new CompilationResult<T>([], renderer.Object, null)
+                    new CompilationResult<T>(diagnostics, renderer.Object, entry)
                 );
             return renderer;
         }
@@ -229,9 +229,57 @@ namespace Pug.Cli.Tests
                 () =>
                 {
                     Assert.That(error!.Message, Does.Contain(Template));
-                    Assert.That(messages, Does.Contain($"{Template}(").And.Contain("CS0103").And.Contain("MissingValue"));
-                    Assert.That(messages, Does.Contain($"{Spinner.FailureMarker} Compiling: \"{Template}\""));
+                    Assert.That
+                    (
+                        messages,
+                        Does.StartWith
+                        (
+                            $"{Spinner.FailureMarker} Compiling '{Template}'{diagnostics.NewLine}" +
+                            $"    - {Template}(1,4): Error CS0103:"
+                        ).And.Contain("MissingValue")
+                    );
                 }
+            );
+        }
+
+        // A warning without a line or column uses its source document's path.
+        // If the warning has no document, the CLI uses the entry template name.
+        [TestCase("partial.pug", "/templates/partial.pug", "/templates/partial.pug")]
+        [TestCase(null, null, "entry.pug")]
+        public async Task RenderAsync_ShouldReportUnlocatedWarnings(string? documentName, string? filePath, string expectedPath)
+        {
+            using StringWriter output = new(CultureInfo.InvariantCulture);
+       
+            SourceDocument? document = documentName is null ? null : new SourceDocument(documentName, filePath);
+            Mock<AsyncRenderDelegate<EmptyModel>> renderer = SetUpRenderer<EmptyModel>
+            (
+                CancellationToken.None,
+                new SourceDocument("entry.pug"),
+                new Diagnostic("CS0168", "Unused variable", DiagnosticSeverity.Warning, Document: document)
+            );
+            renderer
+                .Setup
+                (
+                    render => render
+                    (
+                        It.IsAny<RenderRequest<EmptyModel>>(),
+                        RenderOptions.Default
+                    )
+                )
+                .Returns(ValueTask.CompletedTask);
+
+            await PlanBatch(Root, Root, output, "--template", Template)
+                .RenderAsync(_compiler.Object, RenderOptions.Default, CancellationToken.None)
+                .ConfigureAwait(false);
+
+            Assert.That
+            (
+                output.ToString(),
+                Does.StartWith
+                (
+                    $"{Spinner.SuccessMarker} Compiling '{Template}'{output.NewLine}" +
+                    $"    - {expectedPath}: Warning CS0168: Unused variable{output.NewLine}"
+                )
             );
         }
 

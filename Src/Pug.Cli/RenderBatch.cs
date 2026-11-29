@@ -44,7 +44,7 @@ namespace Pug.Cli
             CancellationToken cancellationToken
         ) where T : notnull
         {
-            await using Spinner s = new($"Rendering: \"{destination}\"", stdOut, animateProgress);
+            await using Spinner s = new($"Rendering '{destination}'", stdOut, animateProgress);
 
             // A template failure must leave any existing output intact.
             using MemoryStream output = new();
@@ -78,17 +78,25 @@ namespace Pug.Cli
 
             CompilationResult<T> result;
 
-            await using (Spinner s = new($"Compiling: \"{path}\"", stdOut, animateProgress))
+            await using (Spinner s = new($"Compiling '{path}'", stdOut, animateProgress))
             {
                 result = compiler.CompileFile<T>(path, cancellationToken);
                 s.Success = result.IsSuccess;
             }
 
-            foreach (Diagnostic diagnostic in result.Diagnostics)
-                await stdOut.WriteLineAsync
-                (
-                    $"{diagnostic.Document?.FilePath ?? path}({diagnostic.Location?.Line},{diagnostic.Location?.Column}): {diagnostic.Code}: {diagnostic.Message}"
-                );
+            if (result.Diagnostics.Count > 0)
+            {
+                string entryPath = result.EntryDocument?.FilePath ?? result.EntryDocument?.Name ?? path;
+
+                foreach (Diagnostic diagnostic in result.Diagnostics)
+                {
+                    string
+                        sourcePath = diagnostic.Document?.FilePath ?? diagnostic.Document?.Name ?? entryPath,
+                        position = diagnostic.Location is { } location ? $"({location.Line},{location.Column})" : string.Empty;
+
+                    await stdOut.WriteLineAsync($"    - {sourcePath}{position}: {diagnostic.Severity} {diagnostic.Code}: {diagnostic.Message}");
+                }
+            }
 
             if (result.RenderDelegate is null)
                 InvalidOperationException.Throw(Resources.CompilationFailed);

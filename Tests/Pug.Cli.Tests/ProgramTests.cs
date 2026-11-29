@@ -53,18 +53,19 @@ namespace Pug.Cli.Tests
                 .Verifiable(Times.Once);
         }
 
+        private void SetUpSource(string path, string source) => _sourceFactory
+            .Setup
+            (
+                open => open
+                (
+                    It.Is<SourceDocument>(document => document.FilePath == path)
+                )
+            )
+            .Returns(() => new StringReader(source));
+
         private Task<int> RunWithTemplateAsync(Program program, string source, params string[] options)
         {
-            _sourceFactory
-                .Setup
-                (
-                    open => open
-                    (
-                        It.Is<SourceDocument>(document => document.FilePath == TemplatePath)
-                    )
-                )
-                .Returns(() => new StringReader(source));
-
+            SetUpSource(TemplatePath, source);
             return program.RunAsync(["--root", TestDirectory, "--template", TemplatePath, "--output-directory", TestDirectory, .. options]);
         }
 
@@ -99,8 +100,8 @@ namespace Pug.Cli.Tests
                 stdout.ToString(),
                 Is.EqualTo
                 (
-                    $"{Spinner.SuccessMarker} Compiling: \"{TemplatePath}\"{stdout.NewLine}" +
-                    $"{Spinner.SuccessMarker} Rendering: \"{Path.Combine(TestDirectory, "page.html")}\"{stdout.NewLine}"
+                    $"{Spinner.SuccessMarker} Compiling '{TemplatePath}'{stdout.NewLine}" +
+                    $"{Spinner.SuccessMarker} Rendering '{Path.Combine(TestDirectory, "page.html")}'{stdout.NewLine}"
                 )
             );
             Assert.That(errors.ToString(), Is.Empty);
@@ -150,23 +151,43 @@ namespace Pug.Cli.Tests
         public async Task RunAsync_ShouldReportCompilationFailures()
         {
             using StringWriter
-                stdout = new(CultureInfo.InvariantCulture),
-                stderr = new(CultureInfo.InvariantCulture);
+                stdOut = new(CultureInfo.InvariantCulture),
+                stdErr = new(CultureInfo.InvariantCulture);
+
+            SetUpSource
+            (
+                Path.Combine(TestDirectory, "layout.pug"),
+                "include partial.pug"
+            );
+            SetUpSource
+            (
+                Path.Combine(TestDirectory, "partial.pug"),
+                "p= FirstMissing\np= SecondMissing"
+            );
 
             int result = await RunWithTemplateAsync
             (
-                CreateProgram(stdout, stderr),
-                "p= MissingValue"
+                CreateProgram(stdOut, stdErr),
+                "extends layout.pug",
+                "--model-json",
+                "{}"
             )
             .ConfigureAwait(false);
 
+            string[] lines = stdOut
+                .ToString()
+                .Split(stdOut.NewLine, StringSplitOptions.RemoveEmptyEntries);
+
             Assert.That(result, Is.EqualTo(-1));
+            Assert.That(lines, Has.Length.EqualTo(3));
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(stdout.ToString(), Does.Match("CS0103:.*MissingValue"));
-                    Assert.That(stderr.ToString().TrimEnd(), Is.EqualTo($"{TemplatePath}: {Resources.CompilationFailed}"));
+                    Assert.That(lines[0], Is.EqualTo($"{Spinner.FailureMarker} Compiling '{TemplatePath}'"));
+                    Assert.That(lines[1], Does.StartWith("    - partial.pug(1,4): Error CS0103:").And.Contain("FirstMissing"));
+                    Assert.That(lines[2], Does.StartWith("    - partial.pug(2,4): Error CS0103:").And.Contain("SecondMissing"));
+                    Assert.That(stdErr.ToString().TrimEnd(), Is.EqualTo($"{TemplatePath}: {Resources.CompilationFailed}"));
                 }
             );
         }

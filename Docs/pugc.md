@@ -69,14 +69,13 @@ The compiler renders each page before opening its output file. If a template fai
 
 ## Read compilation diagnostics
 
-`pugc` writes each diagnostic to standard output with its source, severity, code, and message. When a line and column are available, they point to the expression in the entry, include, or layout where the problem occurred.
+`pugc` shows the path of the entry template being compiled.
 
-On a compilation failure, the last two diagnostic lines identify the entry template and its declared model. In this example, a JSON-backed page includes a partial that uses an unknown name.
+When the compiler reports diagnostics, each item lists its source, severity, code, and message. The line and column, when available, identify the expression in the entry template, include, or layout. Here a JSON-backed page includes a partial that uses an unknown name.
 
 ```text
-heading.pug(1,5): Error CS0103: The name 'Title' does not exist in the current context
-  Entry template: /site/pages/summary.pug
-  Model: Pug.JsonModel
+✖ Compiling '/site/pages/summary.pug'
+    - heading.pug(1,5): Error CS0103: The name 'Title' does not exist in the current context
 ```
 
 ## Use types from a .NET assembly
