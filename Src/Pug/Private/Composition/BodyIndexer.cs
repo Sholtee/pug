@@ -21,6 +21,8 @@ namespace Pug.Composition
     internal sealed class BodyIndexer(TokenizedTemplate owner)
     {
         #region Private
+        private const int c_noIndex = -1;
+
         private readonly ImmutableArray<IncludeSlot>.Builder _includes = ImmutableArray.CreateBuilder<IncludeSlot>();
 
         private readonly ImmutableArray<BlockSlot>.Builder _blocks = ImmutableArray.CreateBuilder<BlockSlot>(0);
@@ -34,11 +36,11 @@ namespace Pug.Composition
         private int
             _indentationWidth,
             // Retains the filter header's start so recovery removes its header and arguments with the path.
-            _filteredIncludeStartIndex = -1,
+            _filteredIncludeStartIndex = c_noIndex,
             // Retain the declaration across blank lines so inheritance still captures its indented body.
-            _pendingBlock = -1,
-            // Index in _mixins of the top-level mixin awaiting its end boundary; -1 means none is open.
-            _openMixin = -1;
+            _pendingBlock = c_noIndex,
+            // Index in _mixins of the top-level mixin awaiting its end boundary.
+            _openMixin = c_noIndex;
 
         private bool _atTopLevel = true;
 
@@ -75,7 +77,7 @@ namespace Pug.Composition
         {
             // Leave a block pending across blank lines. The next non-newline token opens its
             // body if it is an indent; otherwise, the block keeps its declaration-only range.
-            if (_pendingBlock >= 0 && token is not NewlineToken)
+            if (_pendingBlock != c_noIndex && token is not NewlineToken)
             {
                 if (token is IndentToken indent)
                 {
@@ -86,7 +88,7 @@ namespace Pug.Composition
 
                     _openBlocks.Push(_pendingBlock);
                 }
-                _pendingBlock = -1;
+                _pendingBlock = c_noIndex;
             }
 
             switch (token)
@@ -137,7 +139,7 @@ namespace Pug.Composition
                         _indentationWidth = indentation.Width;
 
                     // The saved header belongs only to the current statement; a layout boundary ends that scope.
-                    _filteredIncludeStartIndex = -1;
+                    _filteredIncludeStartIndex = c_noIndex;
                     break;
             }
 
@@ -148,13 +150,13 @@ namespace Pug.Composition
             // Only top-level declarations need slots. The boundary before the next declaration
             // closes the current range; nested declarations remain within its tokens.
             // EOF also closes malformed declarations without bodies.
-            if (_openMixin >= 0 && (token is EosToken || _atTopLevel))
+            if (_openMixin != c_noIndex && (token is EosToken || _atTopLevel))
             {
                 _mixins[_openMixin] = _mixins[_openMixin] with
                 {
                     EndIndex = token is EosToken ? index : index + 1
                 };
-                _openMixin = -1;
+                _openMixin = c_noIndex;
             }
 
             // At a stable top-level boundary, no pending block or open block/mixin spans
@@ -280,7 +282,7 @@ namespace Pug.Composition
         /// Gets whether indexing can resume later without retaining structural state.
         /// </summary>
         // A pending declaration must survive until its body is found or ruled out, even at top level.
-        public bool IsStable => _atTopLevel && _pendingBlock < 0 && _openBlocks.Count is 0 && _openMixin < 0;
+        public bool IsStable => _atTopLevel && _pendingBlock == c_noIndex && _openBlocks.Count is 0 && _openMixin == c_noIndex;
 
         /// <summary>
         /// Consumes the completed indexes.
