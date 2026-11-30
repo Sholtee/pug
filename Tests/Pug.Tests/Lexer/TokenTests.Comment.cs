@@ -14,17 +14,20 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class RenderedCommentTokenTests : TokenTest
+    internal sealed class CommentTokenTests : TokenTest
     {
-        [TestCase("// This comment is rendered.", " This comment is rendered.")]
-        [TestCase("//", "")]
-        [TestCase("///", "/")]
-        public static void TryTokenize_ShouldReturnComment(string input, string value)
+        [TestCase("// This comment is rendered.", " This comment is rendered.", true)]
+        [TestCase("//", "", true)]
+        [TestCase("///", "/", true)]
+        [TestCase("//- This comment is silent.", " This comment is silent.", false)]
+        [TestCase("//-", "", false)]
+        [TestCase("//--", "-", false)]
+        public static void TryTokenize_ShouldReturnComment(string input, string value, bool isRendered)
         {
             using SourceReader source = new(new StringReader(input));
             Mock<IStringBuilderPool> pool = new(MockBehavior.Strict);
 
-            Token token = AssertTokenizes<RenderedCommentToken>
+            Token token = AssertTokenizes<CommentToken>
             (
                 CreateStateFor(source, stringBuilderPool: pool.Object)
             );
@@ -33,7 +36,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo
                 (
-                    new RenderedCommentToken
+                    new CommentToken
                     {
                         SourceSpan = new
                         (
@@ -41,6 +44,7 @@ namespace Pug.Lexer.Tests
                             new SourceLocation(1, 1),
                             new SourceLocation(1, input.Length + 1)
                         ),
+                        IsRendered = isRendered,
                         Value = value
                     }
                 )
@@ -50,33 +54,37 @@ namespace Pug.Lexer.Tests
             pool.VerifyNoOtherCalls();
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
-        public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
+        [TestCase("// comment", "\n", true)]
+        [TestCase("// comment", "\r\n", true)]
+        [TestCase("//- comment", "\n", false)]
+        [TestCase("//- comment", "\r\n", false)]
+        public static void TryTokenize_ShouldStopBeforeLineBreak(string comment, string lineBreak, bool isRendered)
         {
-            const string c_comment = "// comment";
-            string input = c_comment + lineBreak + "p Next";
-            using SourceReader source = new(new StringReader(input));
+            using SourceReader source = new
+            (
+                new StringReader(comment + lineBreak + "p Next")
+            );
 
-            Token token = AssertTokenizes<RenderedCommentToken>(CreateStateFor(source));
+            Token token = AssertTokenizes<CommentToken>(CreateStateFor(source));
             Assert.That
             (
                 token,
                 Is.EqualTo
                 (
-                    new RenderedCommentToken
+                    new CommentToken
                     {
                         SourceSpan = new
                         (
                             null,
                             new SourceLocation(1, 1),
-                            new SourceLocation(1, c_comment.Length + 1)
+                            new SourceLocation(1, comment.Length + 1)
                         ),
+                        IsRendered = isRendered,
                         Value = " comment"
                     }
                 )
             );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_comment.Length + 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, comment.Length + 1)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 
@@ -84,20 +92,22 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n", TestName = "TryTokenize_ShouldReturnMultilineComment_WithCrLf")]
         public static void TryTokenize_ShouldReturnMultilineComment(string lineBreak)
         {
-            string input = "// comment" + lineBreak + "    first" + lineBreak + lineBreak + "      second" + lineBreak + "  sibling";
-            using SourceReader source = new(new StringReader(input));
+            using SourceReader source = new
+            (
+                new StringReader("// comment" + lineBreak + "    first" + lineBreak + lineBreak + "      second" + lineBreak + "  sibling")
+            );
             Mock<IStringBuilderPool> pool = CreatePool();
             LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
             state.Indentation.PushIndent(2);
 
-            Token token = AssertTokenizes<RenderedCommentToken>(state);
+            Token token = AssertTokenizes<CommentToken>(state);
 
             Assert.That
             (
                 token,
                 Is.EqualTo
                 (
-                    new RenderedCommentToken
+                    new CommentToken
                     {
                         SourceSpan = new
                         (
@@ -105,6 +115,7 @@ namespace Pug.Lexer.Tests
                             new SourceLocation(1, 1),
                             new SourceLocation(4, 13)
                         ),
+                        IsRendered = true,
                         Value = " comment\n  first\n\n    second"
                     }
                 )
@@ -112,6 +123,40 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(4, 13)));
             Assert.That(source.Read(0, lineBreak.Length + 9).ToString(), Is.EqualTo(lineBreak + "  sibling"));
             pool.Verify();
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldReturnTopLevelMultilineComment(string lineBreak)
+        {
+            using SourceReader source = new
+            (
+                new StringReader("//- comment" + lineBreak + "  first" + lineBreak + "    second" + lineBreak + "sibling")
+            );
+            LexerState state = CreateStateFor(source);
+
+            Token token = AssertTokenizes<CommentToken>(state);
+
+            Assert.That
+            (
+                token,
+                Is.EqualTo
+                (
+                    new CommentToken
+                    {
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 1),
+                            new SourceLocation(3, 11)
+                        ),
+                        IsRendered = false,
+                        Value = " comment\n  first\n    second"
+                    }
+                )
+            );
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 11)));
+            Assert.That(source.Read(0, lineBreak.Length + 7).ToString(), Is.EqualTo(lineBreak + "sibling"));
         }
 
         [Test]
@@ -124,7 +169,7 @@ namespace Pug.Lexer.Tests
             Mock<IStringBuilderPool> pool = CreatePool();
             LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
 
-            Diagnostic error = AssertReportsError<RenderedCommentToken>(state);
+            Diagnostic error = AssertReportsError<CommentToken>(state);
 
             Assert.That(error.Code, Is.EqualTo("PUG002"));
             pool.Verify();
@@ -141,21 +186,23 @@ namespace Pug.Lexer.Tests
 
             IOException actual = Assert.Throws<IOException>
             (
-                () => TryTokenize<RenderedCommentToken>(state)
+                () => TryTokenize<CommentToken>(state)
             )!;
 
             Assert.That(actual, Is.SameAs(failure));
             pool.Verify();
         }
 
-        [TestCase("\n")]
-        [TestCase("\r\n")]
-        public static void TryTokenize_ShouldPreserveLongMultilineContent(string lineBreak)
+        [TestCase("//", "\n")]
+        [TestCase("//", "\r\n")]
+        [TestCase("//-", "\n")]
+        [TestCase("//-", "\r\n")]
+        public static void TryTokenize_ShouldPreserveLongMultilineContent(string prefix, string lineBreak)
         {
             string content = new('x', 8192);
-            using SourceReader source = new(new StringReader("// comment" + lineBreak + "  " + content + lineBreak + "p Next"));
+            using SourceReader source = new(new StringReader(prefix + " comment" + lineBreak + "  " + content + lineBreak + "p Next"));
 
-            RenderedCommentToken token = (RenderedCommentToken) AssertTokenizes<RenderedCommentToken>(CreateStateFor(source));
+            CommentToken token = (CommentToken) AssertTokenizes<CommentToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
@@ -168,37 +215,44 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("\n", "\n")]
-        [TestCase("\r\n", "\n")]
-        [TestCase("\n \t", "\n \t")]
-        public static void TryTokenize_ShouldPreserveTrailingBlankLine(string suffix, string expectedSuffix)
+        [TestCase("//", "\n", "\n")]
+        [TestCase("//", "\r\n", "\n")]
+        [TestCase("//", "\n \t", "\n \t")]
+        [TestCase("//-", "\n", "\n")]
+        [TestCase("//-", "\r\n", "\n")]
+        [TestCase("//-", "\n \t", "\n \t")]
+        public static void TryTokenize_ShouldPreserveTrailingBlankLine(string prefix, string suffix, string expectedSuffix)
         {
-            using SourceReader source = new(new StringReader("// comment" + suffix));
+            using SourceReader source = new(new StringReader(prefix + " comment" + suffix));
 
-            RenderedCommentToken token = (RenderedCommentToken) AssertTokenizes<RenderedCommentToken>(CreateStateFor(source));
+            CommentToken token = (CommentToken) AssertTokenizes<CommentToken>(CreateStateFor(source));
 
             Assert.That(token.Value, Is.EqualTo(" comment" + expectedSuffix));
         }
 
-        [TestCase("  child")]
-        [TestCase("\tchild")]
-        public static void TryTokenize_ShouldLeaveIndentationUnset(string content)
+        [TestCase("//", "  child")]
+        [TestCase("//", "\tchild")]
+        [TestCase("//-", "  child")]
+        [TestCase("//-", "\tchild")]
+        public static void TryTokenize_ShouldLeaveIndentationUnset(string prefix, string content)
         {
-            using SourceReader source = new(new StringReader("// comment\n" + content));
+            using SourceReader source = new(new StringReader(prefix + " comment\n" + content));
             LexerState state = CreateStateFor(source);
 
-            AssertTokenizes<RenderedCommentToken>(state);
+            AssertTokenizes<CommentToken>(state);
 
             Assert.That(state.Indentation.IndentCharacter, Is.Null);
         }
 
-        [TestCase(" \tchild", 2)]
-        [TestCase("  valid\n\t child", 3)]
-        public static void TryTokenize_ShouldReportMixedIndentation(string content, int line)
+        [TestCase("//", " \tchild", 2)]
+        [TestCase("//", "  valid\n\t child", 3)]
+        [TestCase("//-", " \tchild", 2)]
+        [TestCase("//-", "  valid\n\t child", 3)]
+        public static void TryTokenize_ShouldReportMixedIndentation(string prefix, string content, int line)
         {
-            using SourceReader source = new(new StringReader("// comment\n" + content));
+            using SourceReader source = new(new StringReader(prefix + " comment\n" + content));
 
-            Diagnostic error = AssertReportsError<RenderedCommentToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<CommentToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
@@ -215,8 +269,6 @@ namespace Pug.Lexer.Tests
         [TestCase("")]
         [TestCase("/")]
         [TestCase("/-")]
-        [TestCase("//-")]
-        [TestCase("//--")]
         [TestCase("/ comment")]
         [TestCase("-// comment")]
         [TestCase("text")]
@@ -224,11 +276,11 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<RenderedCommentToken>(CreateStateFor(source));
+            AssertRejects<CommentToken>(CreateStateFor(source));
         }
 
         [Test]
-        public static void Tokenize_ShouldClosePreamble()
+        public static void Tokenize_ShouldClosePreambleAfterRenderedComment()
         {
             const string c_input = """
                 // Rendered comment
@@ -245,185 +297,9 @@ namespace Pug.Lexer.Tests
                 Is.EqualTo(expected)
             );
         }
-    }
-
-    [TestFixture]
-    internal sealed class SilentCommentTokenTests : TokenTest
-    {
-        [TestCase("//- This comment is silent.", " This comment is silent.")]
-        [TestCase("//-", "")]
-        [TestCase("//--", "-")]
-        public static void TryTokenize_ShouldReturnComment(string input, string value)
-        {
-            using SourceReader source = new(new StringReader(input));
-            Mock<IStringBuilderPool> pool = new(MockBehavior.Strict);
-
-            Token token = AssertTokenizes<SilentCommentToken>
-            (
-                CreateStateFor(source, stringBuilderPool: pool.Object)
-            );
-            Assert.That
-            (
-                token,
-                Is.EqualTo
-                (
-                    new SilentCommentToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(1, 1),
-                            new SourceLocation(1, input.Length + 1)
-                        ),
-                        Value = value
-                    }
-                )
-            );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
-            pool.VerifyNoOtherCalls();
-        }
-
-        [TestCase("\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
-        public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
-        {
-            const string c_comment = "//- comment";
-            string input = c_comment + lineBreak + "p Next";
-            using SourceReader source = new(new StringReader(input));
-
-            Token token = AssertTokenizes<SilentCommentToken>(CreateStateFor(source));
-            Assert.That
-            (
-                token,
-                Is.EqualTo
-                (
-                    new SilentCommentToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(1, 1),
-                            new SourceLocation(1, c_comment.Length + 1)
-                        ),
-                        Value = " comment"
-                    }
-                )
-            );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_comment.Length + 1)));
-            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
-        }
-
-        [TestCase("\n", TestName = "TryTokenize_ShouldReturnMultilineComment_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldReturnMultilineComment_WithCrLf")]
-        public static void TryTokenize_ShouldReturnMultilineComment(string lineBreak)
-        {
-            string input = "//- comment" + lineBreak + "  first" + lineBreak + "    second" + lineBreak + "sibling";
-            using SourceReader source = new(new StringReader(input));
-            LexerState state = CreateStateFor(source);
-
-            Token token = AssertTokenizes<SilentCommentToken>(state);
-
-            Assert.That
-            (
-                token,
-                Is.EqualTo
-                (
-                    new SilentCommentToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(1, 1),
-                            new SourceLocation(3, 11)
-                        ),
-                        Value = " comment\n  first\n    second"
-                    }
-                )
-            );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 11)));
-            Assert.That(source.Read(0, lineBreak.Length + 7).ToString(), Is.EqualTo(lineBreak + "sibling"));
-        }
-
-        [TestCase("\n")]
-        [TestCase("\r\n")]
-        public static void TryTokenize_ShouldPreserveLongMultilineContent(string lineBreak)
-        {
-            string content = new('x', 8192);
-            using SourceReader source = new(new StringReader("//- comment" + lineBreak + "  " + content + lineBreak + "p Next"));
-
-            SilentCommentToken token = (SilentCommentToken) AssertTokenizes<SilentCommentToken>(CreateStateFor(source));
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(token.Value, Is.EqualTo(" comment\n  " + content));
-                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(2, content.Length + 3)));
-                    Assert.That(source.Read(0, lineBreak.Length + 6).ToString(), Is.EqualTo(lineBreak + "p Next"));
-                }
-            );
-        }
-
-        [TestCase("\n", "\n")]
-        [TestCase("\r\n", "\n")]
-        [TestCase("\n \t", "\n \t")]
-        public static void TryTokenize_ShouldPreserveTrailingBlankLine(string suffix, string expectedSuffix)
-        {
-            using SourceReader source = new(new StringReader("//- comment" + suffix));
-
-            SilentCommentToken token = (SilentCommentToken) AssertTokenizes<SilentCommentToken>(CreateStateFor(source));
-
-            Assert.That(token.Value, Is.EqualTo(" comment" + expectedSuffix));
-        }
-
-        [TestCase("  child")]
-        [TestCase("\tchild")]
-        public static void TryTokenize_ShouldLeaveIndentationUnset(string content)
-        {
-            using SourceReader source = new(new StringReader("//- comment\n" + content));
-            LexerState state = CreateStateFor(source);
-
-            AssertTokenizes<SilentCommentToken>(state);
-
-            Assert.That(state.Indentation.IndentCharacter, Is.Null);
-        }
-
-        [TestCase(" \tchild", 2)]
-        [TestCase("  valid\n\t child", 3)]
-        public static void TryTokenize_ShouldReportMixedIndentation(string content, int line)
-        {
-            using SourceReader source = new(new StringReader("//- comment\n" + content));
-
-            Diagnostic error = AssertReportsError<SilentCommentToken>(CreateStateFor(source));
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(line, 2)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-                }
-            );
-        }
-
-        [TestCase("")]
-        [TestCase("/")]
-        [TestCase("//")]
-        [TestCase("///")]
-        [TestCase("/ comment")]
-        [TestCase("-// comment")]
-        [TestCase("text")]
-        public static void TryTokenize_ShouldRejectOtherInput(string input)
-        {
-            using SourceReader source = new(new StringReader(input));
-
-            AssertRejects<SilentCommentToken>(CreateStateFor(source));
-        }
 
         [Test]
-        public static void Tokenize_ShouldKeepPreambleOpen()
+        public static void Tokenize_ShouldKeepPreambleOpenAfterSilentComment()
         {
             const string c_input = """
                 //- Before imports

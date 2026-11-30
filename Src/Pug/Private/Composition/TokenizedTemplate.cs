@@ -102,7 +102,7 @@ namespace Pug.Composition
                 {
                     switch (token)
                     {
-                        case NewlineToken or SilentCommentToken:
+                        case NewlineToken or CommentToken { IsRendered: false }:
                             if (usings.Count is 0 && extends is null)
                                 Add(token);
                             continue;

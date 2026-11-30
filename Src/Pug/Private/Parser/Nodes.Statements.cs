@@ -30,16 +30,7 @@ namespace Pug.Parser
         /// <summary>
         /// Parses a comment and records whether it should be rendered.
         /// </summary>
-        public static CommentNode Parse(CommentToken token) => new
-        (
-            token.SourceSpan,
-            token.Value,
-            IsRendered: token switch
-            {
-                RenderedCommentToken => true,
-                SilentCommentToken => false
-            }
-        );
+        public static CommentNode Parse(CommentToken token) => new(token.SourceSpan, token.Value, token.IsRendered);
     }
 
     /// <summary>

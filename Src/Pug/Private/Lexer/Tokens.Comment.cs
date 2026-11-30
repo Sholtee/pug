@@ -4,37 +4,56 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace Pug.Lexer
 {
     /// <summary>
-    /// Provides shared parsing and serialization for inline or indentation-delimited comments.
+    /// Represents a rendered (<c>//</c>) or silent (<c>//-</c>) comment and its indentation-delimited content.
     /// </summary>
-    internal closed record CommentToken : ValueToken
+    internal sealed record CommentToken : ValueToken
     {
-        protected static bool TryReadValue(LexerState state, int valueStart, [NotNullWhen(true)] out string? value, out SourceLocation end)
+        #region Private
+        private const string
+            c_renderedPrefix = "//",
+            c_silentPrefix = "//-";
+
+        private static TokenizationResult TryTokenize(LexerState state, string requiredPrefix, out CommentToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
+
+            if (!source.Read(0, requiredPrefix.Length).Equals(requiredPrefix, StringComparison.Ordinal))
+                return TokenizationResult.NoMatch;
+
+            bool isRendered = source.Peek(c_renderedPrefix.Length) is not '-';
+            int valueStart = isRendered ? c_renderedPrefix.Length : c_silentPrefix.Length;
             string firstLine = source
                 .ReadUntil(valueStart, c_lineBreakCharacters)
                 .ToString();
 
             StringBuilder? lines = null;
-            int tokenEnd = valueStart + firstLine.Length;
+            int
+                tokenEnd = valueStart + firstLine.Length,
+                parentIndent = state.Indentation.CurrentIndent;
 
             try
             {
-                TokenizationResult result;
-
-                while ((result = LineIndentation.TryRead(state, tokenEnd, out LineIndentation lineIndentation)) is TokenizationResult.Matched)
+                while (true)
                 {
-                    if (!source.IsEndOfLine(tokenEnd + lineIndentation.PrefixLength) /*not blank line*/ && lineIndentation.Indents <= state.Indentation.CurrentIndent)
+                    TokenizationResult result = LineIndentation.TryRead(state, tokenEnd, out LineIndentation lineIndentation);
+
+                    if (result is TokenizationResult.Error)
+                        return result;
+
+                    if (result is TokenizationResult.NoMatch)
+                        break;
+
+                    if (!source.IsEndOfLine(tokenEnd + lineIndentation.PrefixLength) /*not blank line*/ && lineIndentation.Indents <= parentIndent)
                         break;
 
                     int
-                        contentStart = tokenEnd + lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent),
+                        contentStart = tokenEnd + lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, parentIndent),
                         contentLength = source.ReadUntil(contentStart, c_lineBreakCharacters).Length;
 
                     if (lines is null)
@@ -53,16 +72,18 @@ namespace Pug.Lexer
                     tokenEnd = contentStart + contentLength;
                 }
 
-                if (result is TokenizationResult.Error)
-                {
-                    value = null;
-                    end = default;
-                    return false;
-                }
+                SourceLocation
+                    start = source.Location,
+                    end = source.Consume(tokenEnd);
 
-                end = source.Consume(tokenEnd);
-                value = lines?.ToString() ?? firstLine;
-                return true;
+                token = new CommentToken
+                {
+                    Value = lines?.ToString() ?? firstLine,
+                    IsRendered = isRendered,
+                    SourceSpan = new(source.Document, start, end)
+                };
+
+                return TokenizationResult.Matched;
             }
             finally
             {
@@ -70,90 +91,29 @@ namespace Pug.Lexer
                     state.StringBuilderPool.Return(lines);
             }
         }
-    }
+        #endregion
 
-    /// <summary>
-    /// Represents an inline or indentation-delimited comment that is included in the rendered output.
-    /// </summary>
-    /// <example><code><![CDATA[// This comment is rendered.
-    ///   Multiline content is retained.]]></code></example>
-    internal sealed record RenderedCommentToken : CommentToken
-    {
-        private const string c_prefix = "//";
+        /// <summary>
+        /// Gets whether the comment is included in the rendered output.
+        /// </summary>
+        public required bool IsRendered { get; init; }
 
-        public static TokenizationResult TryTokenize(LexerState state, out RenderedCommentToken token)
-        {
-            token = null!;
-            SourceReader source = state.Source;
+        /// <summary>
+        /// Attempts to read a rendered or silent comment, including its indentation-delimited content.
+        /// </summary>
+        public static TokenizationResult TryTokenize(LexerState state, out CommentToken token) =>
+            TryTokenize(state, c_renderedPrefix, out token);
 
-            if (!source.Read(0, c_prefix.Length).Equals(c_prefix, StringComparison.Ordinal) || source.Peek(c_prefix.Length) is '-')
-                return TokenizationResult.NoMatch;
+        /// <summary>
+        /// Matches only silent comments so a rendered comment can end the template preamble.
+        /// </summary>
+        public static TokenizationResult TryTokenizeSilent(LexerState state, out CommentToken token) =>
+            TryTokenize(state, c_silentPrefix, out token);
 
-            SourceLocation start = source.Location;
-
-            if (!TryReadValue(state, c_prefix.Length, out string? value, out SourceLocation end))
-                return TokenizationResult.Error;
-
-            token = new RenderedCommentToken
-            {
-                Value = value,
-                SourceSpan = new
-                (
-                    source.Document,
-                    start,
-                    end
-                )
-            };
-
-            return TokenizationResult.Matched;
-        }
-
+        /// <inheritdoc/>
         public override void WriteTo(ITextOutput output)
         {
-            output.Write(c_prefix);
-            output.Write(Value);
-        }
-    }
-
-    /// <summary>
-    /// Represents an inline or indentation-delimited comment that is omitted from the rendered output.
-    /// </summary>
-    /// <example><code><![CDATA[//- This comment is silent.
-    ///   Multiline content is ignored by the renderer.]]></code></example>
-    internal sealed record SilentCommentToken : CommentToken
-    {
-        private const string c_prefix = "//-";
-
-        public static TokenizationResult TryTokenize(LexerState state, out SilentCommentToken token)
-        {
-            token = null!;
-            SourceReader source = state.Source;
-
-            if (!source.Read(0, c_prefix.Length).Equals(c_prefix, StringComparison.Ordinal))
-                return TokenizationResult.NoMatch;
-
-            SourceLocation start = source.Location;
-
-            if (!TryReadValue(state, c_prefix.Length, out string? value, out SourceLocation end))
-                return TokenizationResult.Error;
-
-            token = new SilentCommentToken
-            {
-                Value = value,
-                SourceSpan = new
-                (
-                    source.Document,
-                    start,
-                    end
-                )
-            };
-
-            return TokenizationResult.Matched;
-        }
-
-        public override void WriteTo(ITextOutput output)
-        {
-            output.Write(c_prefix);
+            output.Write(IsRendered ? c_renderedPrefix : c_silentPrefix);
             output.Write(Value);
         }
     }

@@ -63,6 +63,25 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
+        public static void Parse_ShouldRejectRenderedCommentBetweenSections()
+        {
+            Diagnostic[] diagnostics = AssertParseDiagnostics
+            (
+                "case value\n  when 1\n  // Visible\n  default: p Other"
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Has.Length.EqualTo(1));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG014"));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(3, 3)));
+                }
+            );
+        }
+
+        [Test]
         public static void Parse_ShouldRejectDuplicateDefaultAfterSilentComment()
         {
             Diagnostic[] diagnostics = AssertParseDiagnostics
