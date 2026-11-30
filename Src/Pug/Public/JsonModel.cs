@@ -25,6 +25,8 @@ namespace Pug
     /// Keywords can be accessed with the C# <c>@</c> escape.
     /// <see cref="JsonModelOptions"/> configures name normalization and case matching for the entire model.
     /// Names that collide under the selected rules are rejected at every object level.
+    /// Each object implements read-only <see cref="System.Collections.IDictionary"/> with normalized string keys.
+    /// Enumeration yields <see cref="System.Collections.DictionaryEntry"/> values.
     /// Arrays expose <c>Length</c> and support read-only indexing and enumeration. Missing members and dynamic mutation
     /// throw runtime binder exceptions; mutation through collection interfaces throws
     /// <see cref="NotSupportedException"/>. JSON null is represented by CLR null.
