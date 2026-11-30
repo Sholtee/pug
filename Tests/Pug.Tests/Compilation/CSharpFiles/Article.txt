@@ -54,7 +54,7 @@ kind
 #line default
 #line hidden
 
-                    ) });
+                    , true) });
                     {
                         __pug_htmlWriter.WriteStartElement("h2");
                         {

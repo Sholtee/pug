@@ -109,7 +109,7 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_EscapedValueAttributeShouldUseDefaultEscaping()
+        public void Lower_EscapedValueAttributeShouldPassTrueEscapingFlag()
         {
             List<StatementSyntax> output = Lower
             (
@@ -120,7 +120,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            AssertCode(nameof(Lower_EscapedValueAttributeShouldUseDefaultEscaping), output);
+            AssertCode(nameof(Lower_EscapedValueAttributeShouldPassTrueEscapingFlag), output);
         }
 
         [Test]
@@ -139,7 +139,7 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_EscapedAttributeSpreadShouldUseDefaultEscaping()
+        public void Lower_EscapedAttributeSpreadShouldPassTrueEscapingFlag()
         {
             List<StatementSyntax> output = Lower
             (
@@ -150,7 +150,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            AssertCode(nameof(Lower_EscapedAttributeSpreadShouldUseDefaultEscaping), output);
+            AssertCode(nameof(Lower_EscapedAttributeSpreadShouldPassTrueEscapingFlag), output);
         }
 
         [Test]

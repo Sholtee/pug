@@ -40,7 +40,7 @@ namespace Pug.Generated
 #line default
 #line hidden
 
-                ) });
+                , true) });
                 {
                     __pug_htmlWriter.WriteStartElement("head");
                     {
@@ -71,7 +71,7 @@ Title
 #line default
 #line hidden
 
-                        ) });
+                        , true) });
                         {
                             __pug_htmlWriter.WriteStartElement("h1");
                             {
@@ -118,7 +118,7 @@ IsAdmin
 #line default
 #line hidden
 
-                                ) });
+                                , true) });
                                 {
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("Manage catalog") });
                                 }
@@ -142,7 +142,7 @@ IsAuthenticated
 #line default
 #line hidden
 
-                                ) });
+                                , true) });
                                 {
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("My account") });
                                 }
@@ -159,7 +159,7 @@ IsAuthenticated
 #line default
 #line hidden
 
-                                ) });
+                                , true) });
                                 {
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("Sign in") });
                                 }
@@ -170,28 +170,28 @@ IsAuthenticated
 
                         __pug_htmlWriter.WriteFullEndElement();
                         __pug_htmlWriter.WriteStartElement("main");
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("class", "catalog", false), new global::Pug.Runtime.AttributeItem(
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("class", "catalog", false), global::Pug.Runtime.Spread.For(
 
 #line (19, 22) - (19, 32) "Catalog.pug"
 Attributes
 #line default
 #line hidden
 
-                        ), new global::Pug.Runtime.AttributeItem("class",
+                        , true), new global::Pug.Runtime.AttributeItem("class",
 
 #line (19, 40) - (19, 70) "Catalog.pug"
 new[] { "grid", "responsive" }
 #line default
 #line hidden
 
-                        ), new global::Pug.Runtime.AttributeItem("style",
+                        , true), new global::Pug.Runtime.AttributeItem("style",
 
 #line (19, 77) - (19, 93) "Catalog.pug"
 "display: grid;"
 #line default
 #line hidden
 
-                        ), new global::Pug.Runtime.AttributeItem("data-title",
+                        , true), new global::Pug.Runtime.AttributeItem("data-title",
 
 #line (19, 106) - (19, 128) "Catalog.pug"
 "Catalog &amp; offers"
@@ -221,7 +221,7 @@ index
 #line default
 #line hidden
 
-                                ) });
+                                , true) });
                                 {
                                     __pug_htmlWriter.WriteStartElement("h2");
                                     {
@@ -401,7 +401,7 @@ product.Name
 #line default
 #line hidden
 
-                                    ) });
+                                    , true) });
                                     {
                                         global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("Add to cart") });
                                     }
@@ -471,7 +471,7 @@ page <= 3
 #line default
 #line hidden
 
-                                ) });
+                                , true) });
                                 {
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
@@ -512,7 +512,7 @@ page++
 #line default
 #line hidden
 
-                        ) });
+                        , true) });
                         {
                             global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] {
 

@@ -64,7 +64,7 @@ namespace Pug.Generated
 #line default
 #line hidden
 
-                            ) });
+                            , true) });
                             {
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("Store") });
                             }
@@ -209,7 +209,7 @@ product.Stock > 0
 #line default
 #line hidden
 
-                            ) });
+                            , true) });
                             {
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("Help") });
                             }

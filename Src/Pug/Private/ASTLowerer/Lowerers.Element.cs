@@ -52,42 +52,52 @@ namespace Pug.ASTLowerer
 
             if (node.Attributes.Count > 0)
             {
-                // Preserve source order by creating one AttributeItem expression per parser item. Constructor shape
-                // carries the item kind and escaping mode: valueless attributes pass only their name, escaped values
-                // use the default overload, and trusted values append false.
-                List<ExpressionSyntax>
-                    attributes = new(node.Attributes.Count),
-                    arguments = [];
+                // Evaluate named attributes and spread operands in template order.
+                List<ExpressionSyntax> attributes = new(node.Attributes.Count);
 
                 foreach (ElementAttributeItem attribute in node.Attributes)
-                {
-                    arguments.Clear();
-
-                    if (attribute is ElementAttribute named)
-                        arguments.Add
-                        (
-                            CreateLiteral(context, named.Name)
-                        );
-
-                    if (attribute.Expression is { } expression)
-                    {
-                        arguments.Add
-                        (
-                            context.SetSourceMapping(expression)
-                        );
-
-                        if (!attribute.MustEscape)
-                            arguments.Add
-                            (
-                                CreateLiteral(context, false)
-                            );
-                    }
-
                     attributes.Add
                     (
-                        CreateObject(context, typeof(AttributeItem), arguments)
+                        attribute switch
+                        {
+                            ElementAttribute named => CreateObject
+                            (
+                                context,
+                                typeof(AttributeItem),
+                                named.Expression is not { } expression
+                                    ? [CreateLiteral(context, named.Name)]
+                                    :
+                                    [
+                                        CreateLiteral(context, named.Name),
+                                        context.SetSourceMapping(expression),
+                                        CreateLiteral(context, named.MustEscape)
+                                    ]
+                            ),
+                            ElementAttributeSpread spread => InvocationExpression
+                            (
+                                CreateType(context, typeof(Spread)).AccessMember
+                                (
+                                    nameof(Spread.For)
+                                ),
+                                ArgumentList
+                                (
+                                    SeparatedList
+                                    (
+                                        [
+                                            Argument
+                                            (
+                                                context.SetSourceMapping(spread.Expression!)
+                                            ),
+                                            Argument
+                                            (
+                                                CreateLiteral(context, spread.MustEscape)
+                                            )
+                                        ]
+                                    )
+                                )
+                            )
+                        }
                     );
-                }
 
                 // Call the extension as a fully qualified static method because generated documents do not import
                 // Pug.Runtime.

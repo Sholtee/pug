@@ -1,3 +1,3 @@
 __pug_htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, false, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("first", firstValue), new global::Pug.Runtime.AttributeItem("second", secondValue), new global::Pug.Runtime.AttributeItem("third", thirdValue) });
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, false, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("first", firstValue, true), new global::Pug.Runtime.AttributeItem("second", secondValue, true), new global::Pug.Runtime.AttributeItem("third", thirdValue, true) });
 __pug_htmlWriter.WriteFullEndElement();

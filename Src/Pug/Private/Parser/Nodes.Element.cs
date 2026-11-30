@@ -17,7 +17,7 @@ namespace Pug.Parser
     /// <summary>
     /// Base type for an item in an element attribute list.
     /// </summary>
-    internal abstract record ElementAttributeItem(SourceSpan Source, CSharpSyntax<ExpressionSyntax>? Expression, bool MustEscape);
+    internal closed record ElementAttributeItem(SourceSpan Source, CSharpSyntax<ExpressionSyntax>? Expression, bool MustEscape);
 
     /// <summary>
     /// Represents one explicit or shorthand element attribute.
