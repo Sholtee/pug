@@ -28,14 +28,18 @@ namespace Pug.Parser
     internal sealed record CommentNode(SourceSpan Source, string Value, bool IsRendered) : Node(Source)
     {
         /// <summary>
-        /// Parses a rendered comment.
+        /// Parses a comment and records whether it should be rendered.
         /// </summary>
-        public static CommentNode Parse(RenderedCommentToken token) => new(token.SourceSpan, token.Value, true);
-
-        /// <summary>
-        /// Parses a silent comment.
-        /// </summary>
-        public static CommentNode Parse(SilentCommentToken token) => new(token.SourceSpan, token.Value, false);
+        public static CommentNode Parse(CommentToken token) => new
+        (
+            token.SourceSpan,
+            token.Value,
+            IsRendered: token switch
+            {
+                RenderedCommentToken => true,
+                SilentCommentToken => false
+            }
+        );
     }
 
     /// <summary>

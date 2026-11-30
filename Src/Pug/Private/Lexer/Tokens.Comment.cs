@@ -12,7 +12,7 @@ namespace Pug.Lexer
     /// <summary>
     /// Provides shared parsing and serialization for inline or indentation-delimited comments.
     /// </summary>
-    internal abstract record CommentToken : ValueToken
+    internal closed record CommentToken : ValueToken
     {
         protected static bool TryReadValue(LexerState state, int valueStart, [NotNullWhen(true)] out string? value, out SourceLocation end)
         {
