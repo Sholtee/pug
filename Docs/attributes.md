@@ -82,7 +82,8 @@ div.card.featured(class=AdditionalClasses)
 ```
 
 Repeated style values are also merged. A style value can be a string or an
-`IDictionary`; dictionary entries are rendered as `name:value;` declarations.
+`IDictionary`, including a JSON model object. Dictionary entries render as
+`name:value;` declarations.
 
 ## Boolean attributes
 
@@ -116,17 +117,30 @@ component(:[dynamicAttribute]=value)
 
 ## Attribute spreads
 
-Use `{...expression}` inside an attribute list to expand an `IDictionary` and
-escape its values. Use `{!...expression}` only when every expanded value is
-trusted and should be written without escaping:
+Use `{...expression}` inside an attribute list to expand an `IDictionary`, a
+PUG JSON model object, or a C# object. Dictionaries contribute their entries,
+JSON objects contribute their normalized member names, and C# objects contribute
+the public, readable, non-indexed instance properties of the expression's
+declared type. For example, `button({...JsonData.attrs})` spreads the members of
+the `attrs` object in a `JsonModel`. Each value is escaped by default.
+
+Use `!{...expression}` for trusted values that should be written without escaping.
+After a C# attribute value, use a comma before a raw spread. Without the comma,
+C# can read the bang as its postfix null-forgiving operator.
 
 ```pug
-div({...defaults} class="selected" {!...trustedOverrides})
+- var attrs = new { @class = "action", title = "Save & close" }
+- var trusted = new System.Collections.Hashtable { ["data-label"] = "A &amp; B" }
+button({...attrs} type="button", !{...trusted}) Save
+```
+
+```html
+<button class="action" title="Save &amp; close" type="button" data-label="A &amp; B">Save</button>
 ```
 
 Spreads and ordinary attributes are applied from left to right. Classes and
 styles are merged; later ordinary values replace earlier values with the same
-name. Multiple spreads are allowed, and commas remain optional:
+name. Multiple spreads can appear in the same list.
 
 ```pug
 div(attr=(Type), {...overrides})
@@ -140,7 +154,7 @@ equivalents are:
 div(attr=value)&attributes(dynamicAttributes)
 
 //- PUG, preserving PugJS escaping behavior
-div(attr=value {!...dynamicAttributes})
+div(attr=value, !{...dynamicAttributes})
 
 //- PUG, escaping the expanded values
 div(attr=value {...dynamicAttributes})
@@ -150,7 +164,7 @@ To write a literal attribute name that looks like a spread, quote the name:
 
 ```pug
 button("{...attributes}") Play
-button('{!...attributes}') Play
+button('!{...attributes}') Play
 ```
 
 These are ordinary valueless attributes. The quotes are removed from the name,
