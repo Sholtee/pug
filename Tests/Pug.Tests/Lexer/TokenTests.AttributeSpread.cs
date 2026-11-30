@@ -16,7 +16,7 @@ namespace Pug.Lexer.Tests
     internal sealed class AttributeSpreadTokenTests : ExpressionTokenTest
     {
         [TestCase("{...attrs}", 1)]
-        [TestCase("{!...attrs}", 1)]
+        [TestCase("!{...attrs}", 1)]
         [TestCase(" \t{... \tattrs \t}", 3)]
         public static void TryTokenize_ShouldReadExpression(string input, int startColumn)
         {
@@ -33,7 +33,7 @@ namespace Pug.Lexer.Tests
 
         // A closing brace bounds a missing expression, so tokenization returns a token with a diagnostic.
         [TestCase("{...}", 5)]
-        [TestCase("{!...}", 6)]
+        [TestCase("!{...}", 6)]
         public static void TryTokenize_ShouldReturnTokenForClosedEmptySpreadWithMissingExpressionDiagnostic(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
@@ -55,7 +55,7 @@ namespace Pug.Lexer.Tests
         }
 
         [TestCase("{...attrs}", true)]
-        [TestCase("{!...attrs}", false)]
+        [TestCase("!{...attrs}", false)]
         public static void TryTokenize_ShouldSetEscapingFromIndicator(string input, bool expectedMustEscape)
         {
             using SourceReader source = new(new StringReader(input));
@@ -162,9 +162,9 @@ namespace Pug.Lexer.Tests
         [TestCase("{...", "\n")]
         [TestCase("{...", "\r\n")]
         [TestCase("{...", "\r")]
-        [TestCase("{!...", "\n")]
-        [TestCase("{!...", "\r\n")]
-        [TestCase("{!...", "\r")]
+        [TestCase("!{...", "\n")]
+        [TestCase("!{...", "\r\n")]
+        [TestCase("!{...", "\r")]
         public static void TryTokenize_ShouldReportDiagnosticForUncontinuedLineBreakBeforeExpression(string prefix, string lineBreak)
         {
             using SourceReader source = new(new StringReader(prefix + " \t" + lineBreak + "    attrs}"));
@@ -185,8 +185,8 @@ namespace Pug.Lexer.Tests
         // A continuation before the expression permits a physical line break that would otherwise terminate the spread.
         [TestCase("{...", "\n")]
         [TestCase("{...", "\r\n")]
-        [TestCase("{!...", "\n")]
-        [TestCase("{!...", "\r\n")]
+        [TestCase("!{...", "\n")]
+        [TestCase("!{...", "\r\n")]
         public static void TryTokenize_ShouldReadMultilineExpressionWithLeadingBacktickContinuation(string prefix, string lineBreak)
         {
             using SourceReader source = new(new StringReader(prefix + " \t`" + lineBreak + "    attrs}"));
@@ -205,7 +205,8 @@ namespace Pug.Lexer.Tests
         [TestCase("{!")]
         [TestCase("{attrs}")]
         [TestCase("{..attrs}")]
-        [TestCase("{!..attrs}")]
+        [TestCase("!{..attrs}")]
+        [TestCase("{!...attrs}")]
         [TestCase("{!attrs}")]
         [TestCase("@attrs")]
         [TestCase("attrs")]
@@ -219,7 +220,7 @@ namespace Pug.Lexer.Tests
         }
 
         [TestCase("{...attrs", 10)]
-        [TestCase("{!...attrs", 11)]
+        [TestCase("!{...attrs", 11)]
         [TestCase("{...value;next}", 10)]
         [TestCase("{...attrs}x", 11)]
         public static void TryTokenize_ShouldReportInvalidExpressionWithoutConsumingSource(string input, int expectedColumn)
@@ -239,9 +240,9 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("div({...first} {!...second})")]
-        [TestCase("div({...first}, {!...second})")]
-        [TestCase("p #[span({...first} {!...second})]")]
+        [TestCase("div({...first} !{...second})")]
+        [TestCase("div({...first}, !{...second})")]
+        [TestCase("p #[span({...first} !{...second})]")]
         public static void Lexer_ShouldTokenizeMultipleSpreads(string input)
         {
             using SourceReader source = new(new StringReader(input));
@@ -259,7 +260,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Lexer_ShouldPreserveMixedAttributeItemOrder()
         {
-            using SourceReader source = new(new StringReader("div(first=one {...firstSpread} second=two, {!...secondSpread})"));
+            using SourceReader source = new(new StringReader("div(first=one {...firstSpread} second=two, !{...secondSpread})"));
 
             string[]
                 attributes = Tokenize(source)

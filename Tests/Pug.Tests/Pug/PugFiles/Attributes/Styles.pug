@@ -6,7 +6,7 @@ using System.Collections.Specialized
 - OrderedDictionary stringAttributes = new OrderedDictionary { ["style"] = "color:red;background:green" }
 - OrderedDictionary objectAttributes = new OrderedDictionary { ["style"] = styles }
 mixin styled(IDictionary attributes)
-  div({!...attributes})
+  div(!{...attributes})
 html
   head
     style.
@@ -16,10 +16,10 @@ html
   body
     div(style="color:red;background:green")
     div(style=new OrderedDictionary { ["color"] = "red", ["background"] = "green" })
-    div({!...stringAttributes})
-    div({!...objectAttributes})
+    div(!{...stringAttributes})
+    div(!{...objectAttributes})
     +styled(stringAttributes)
     +styled(objectAttributes)
     div(style=styles)
-    div({!...objectAttributes})
+    div(!{...objectAttributes})
     +styled(objectAttributes)
