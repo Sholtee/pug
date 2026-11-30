@@ -77,7 +77,7 @@ namespace Pug.Composition
         {
             // Leave a block pending across blank lines. The next non-newline token opens its
             // body if it is an indent; otherwise, the block keeps its declaration-only range.
-            if (_pendingBlock != c_noIndex && token is not NewlineToken)
+            if (_pendingBlock is not c_noIndex && token is not NewlineToken)
             {
                 if (token is IndentToken indent)
                 {
@@ -150,7 +150,7 @@ namespace Pug.Composition
             // Only top-level declarations need slots. The boundary before the next declaration
             // closes the current range; nested declarations remain within its tokens.
             // EOF also closes malformed declarations without bodies.
-            if (_openMixin != c_noIndex && (token is EosToken || _atTopLevel))
+            if (_openMixin is not c_noIndex && (token is EosToken || _atTopLevel))
             {
                 _mixins[_openMixin] = _mixins[_openMixin] with
                 {
@@ -282,7 +282,7 @@ namespace Pug.Composition
         /// Gets whether indexing can resume later without retaining structural state.
         /// </summary>
         // A pending declaration must survive until its body is found or ruled out, even at top level.
-        public bool IsStable => _atTopLevel && _pendingBlock == c_noIndex && _openBlocks.Count is 0 && _openMixin == c_noIndex;
+        public bool IsStable => _atTopLevel && _pendingBlock is c_noIndex && _openBlocks.Count is 0 && _openMixin is c_noIndex;
 
         /// <summary>
         /// Consumes the completed indexes.
