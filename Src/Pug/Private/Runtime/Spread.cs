@@ -94,10 +94,10 @@ namespace Pug.Runtime
         /// <param name="value">The object supplying attribute names and values.</param>
         /// <param name="mustEscape">Whether the writer should HTML-escape the contributed values.</param>
         /// <example><code>Spread.For(new { title = "Save &amp; close" })</code></example>
-        public static AttributeItem For<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(T value, bool mustEscape = true)
-        {
-            IDictionary attributes = value as IDictionary ?? new ObjectAttributes<T>(value);
-            return new AttributeItem(attributes, mustEscape);
-        }
+        public static AttributeItem For<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(T value, bool mustEscape = true) => new
+        (
+            value as IDictionary ?? new ObjectAttributes<T>(value),
+            mustEscape
+        );
     }
 }
