@@ -32,7 +32,11 @@ namespace Pug.Parser
                 (
                     token.SourceSpan,
                     token.Expression,
-                    token is UnlessToken,
+                    IsNegated: token switch
+                    {
+                        IfToken => false,
+                        UnlessToken => true
+                    },
                     parser.ParseRequiredBody(token)
                 )
             ];

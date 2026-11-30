@@ -10,7 +10,7 @@ namespace Pug.Lexer
     /// <summary>
     /// Base type for tokens that begin a conditional chain.
     /// </summary>
-    internal abstract record ConditionToken : KeywordExpressionToken
+    internal closed record ConditionToken : KeywordExpressionToken
     {
         protected static TokenizationResult TryRead(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out SourceSpan tokenSource)
         {
