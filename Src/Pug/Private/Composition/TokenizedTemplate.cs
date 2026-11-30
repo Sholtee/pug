@@ -156,30 +156,33 @@ namespace Pug.Composition
 
         private TokenizedTemplate
         (
-            TokenizedTemplate source,
-            ImmutableArray<Token> tokens,
+            // The previous snapshot supplies document metadata and reusable slot indexes.
+            TokenizedTemplate previousSnapshot,
+            // Complete body of the new snapshot. ReplaceRange supplies the edited tokens,
+            // while WithAdditionalImports shares the previous snapshot's token array.
+            ImmutableArray<Token> resultTokens,
             ImmutableHashSet<NameSyntax> imports,
             int startIndexInclusive,
             int endIndexExclusive,
             CancellationToken cancellationToken
         )
         {
-            _tokens = tokens;
+            _tokens = resultTokens;
             _imports = imports;
 
-            Extends = source.Extends;
-            DeclaredDoctype = source.DeclaredDoctype;
-            Diagnostics = source.Diagnostics;
-            IsValid = source.IsValid;
+            Extends = previousSnapshot.Extends;
+            DeclaredDoctype = previousSnapshot.DeclaredDoctype;
+            Diagnostics = previousSnapshot.Diagnostics;
+            IsValid = previousSnapshot.IsValid;
 
             int
-                delta = tokens.Length - source._tokens.Length,
-                windowStart = source.FindBoundaryBeforeOrAt(startIndexInclusive),
-                sourceWindowEnd = source.FindBoundaryAtOrAfter(endIndexExclusive),
+                delta = resultTokens.Length - previousSnapshot._tokens.Length,
+                windowStart = previousSnapshot.FindBoundaryBeforeOrAt(startIndexInclusive),
+                sourceWindowEnd = previousSnapshot.FindBoundaryAtOrAfter(endIndexExclusive),
                 tokenIndex = windowStart;
 
             BodyIndexer indexer = new(this);
-            indexer.CopyPrefix(source, windowStart, cancellationToken);
+            indexer.CopyPrefix(previousSnapshot, windowStart, cancellationToken);
 
             // Reindex the edited region
             for (int targetWindowEnd = sourceWindowEnd + delta; ; targetWindowEnd = sourceWindowEnd + delta)
@@ -188,19 +191,19 @@ namespace Pug.Composition
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    indexer.Add(tokens[tokenIndex], tokenIndex);
+                    indexer.Add(resultTokens[tokenIndex], tokenIndex);
                 }
 
                 // At a stable boundary, the indexer is at top level with no open block or mixin,
                 // so the unchanged suffix indexes can be reused. At the end of the source, all
                 // remaining tokens have been reindexed and there is no suffix left to reuse.
-                if (indexer.IsStable || sourceWindowEnd == source._tokens.Length)
+                if (indexer.IsStable || sourceWindowEnd == previousSnapshot._tokens.Length)
                     break;
 
-                sourceWindowEnd = source.FindBoundaryAtOrAfter(sourceWindowEnd + 1);
+                sourceWindowEnd = previousSnapshot.FindBoundaryAtOrAfter(sourceWindowEnd + 1);
             }
 
-            indexer.CopySuffix(source, sourceWindowEnd, delta, cancellationToken);
+            indexer.CopySuffix(previousSnapshot, sourceWindowEnd, delta, cancellationToken);
 
             (Includes, Blocks, TopLevelMixins, _indexBoundaries) = indexer.Build();
         }
