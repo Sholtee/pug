@@ -7,7 +7,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 
 namespace Pug.Runtime
 {
@@ -31,9 +30,8 @@ namespace Pug.Runtime
             /// <typeparam name="TKey">The type of each key.</typeparam>
             /// <typeparam name="TValue">The type of each value.</typeparam>
             /// <returns>
-            /// Matching typed key/value pairs, dictionary entries, or <see cref="JsonObject"/> members with
-            /// <see cref="string"/> keys; otherwise, sequence values paired with their zero-based
-            /// <see cref="int"/> indexes.
+            /// Matching typed key/value pairs, dictionary entries, or sequence values paired with their
+            /// zero-based <see cref="int"/> indexes.
             /// </returns>
             /// <remarks>
             /// JSON scalar wrappers use their dynamic conversion rules for the requested types.
@@ -50,13 +48,6 @@ namespace Pug.Runtime
             {
                 switch (enumerable)
                 {
-                    case IEnumerable<KeyValuePair<TKey, TValue>> pairs:
-                    {
-                        foreach (KeyValuePair<TKey, TValue> kvp in pairs)
-                            yield return kvp;
-                        break;
-                    }
-
                     case IDictionary dict:
                     {
                         foreach (DictionaryEntry entry in dict)
@@ -64,17 +55,6 @@ namespace Pug.Runtime
                             (
                                 JsonObject.Cast<TKey>(entry.Key),
                                 JsonObject.Cast<TValue>(entry.Value)
-                            );
-                        break;
-                    }
-
-                    case JsonObject jsonObject when typeof(TKey) == typeof(string):
-                    {
-                        foreach (KeyValuePair<string, object?> member in jsonObject)
-                            yield return new KeyValuePair<TKey, TValue>
-                            (
-                                (TKey) (object) member.Key,
-                                JsonObject.Cast<TValue>(member.Value)
                             );
                         break;
                     }
@@ -97,7 +77,7 @@ namespace Pug.Runtime
             }
 
             /// <summary>
-            /// Enumerates the source values, omitting dictionary and <see cref="JsonObject"/> keys.
+            /// Enumerates the source values, omitting dictionary keys.
             /// </summary>
             /// <typeparam name="TValue">The type of each value.</typeparam>
             /// <remarks>
@@ -109,16 +89,8 @@ namespace Pug.Runtime
             /// </exception>
             public IEnumerable<TValue> Each<TValue>()
             {
-                switch (enumerable)
-                {
-                    case IDictionary dict:
-                        enumerable = dict.Values;
-                        break;
-
-                    case JsonObject jsonObject:
-                        enumerable = jsonObject.Select(static member => member.Value);
-                        break;
-                }
+                if (enumerable is IDictionary dict)
+                    enumerable = dict.Values;
 
                 // A static cast from object bypasses a JSON wrapper's dynamic conversion hook.
                 // Keep ordinary CLR casting for other models, while JSON uses the requested type.

@@ -114,14 +114,13 @@ namespace Pug.Runtime.Tests
                 Times.Once
             );
 
-            IEnumerable<KeyValuePair<string, dynamic>> row = model.Rows[0];
-            KeyValuePair<string, dynamic> member = row.Single();
+            IDictionary row = model.Rows[0];
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(member.Key, Is.EqualTo("item-out!"));
-                    Assert.That((string) member.Value, Is.EqualTo("item-in"));
+                    Assert.That(row.Keys, Is.EquivalentTo(new[] { "item-out!" }));
+                    Assert.That((string) (dynamic) row["item-out!"]!, Is.EqualTo("item-in"));
                 }
             );
             normalizer.VerifyNoOtherCalls();
@@ -297,26 +296,24 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
-        public static void GetEnumerator_ShouldExposeNormalizedMembers()
+        public static void Dictionary_ShouldExposeNormalizedMembers()
         {
-            IEnumerable<KeyValuePair<string, dynamic?>> model = JsonObject.FromString("""{"first-name":"Ada","count":42,"missing":null}""");
-            Dictionary<string, dynamic?> members = model.ToDictionary(member => member.Key, member => member.Value);
+            IDictionary members = JsonObject.FromString("""{"first-name":"Ada","count":42,"missing":null}""");
 
             Assert.Multiple(() =>
             {
                 Assert.That(members.Keys, Is.EquivalentTo(new[] { "first_name", "count", "missing" }));
-                Assert.That((string) members["first_name"]!, Is.EqualTo("Ada"));
-                Assert.That((int) members["count"]!, Is.EqualTo(42));
-                Assert.That((object?) members["missing"], Is.Null);
+                Assert.That((string) (dynamic) members["first_name"]!, Is.EqualTo("Ada"));
+                Assert.That((int) (dynamic) members["count"]!, Is.EqualTo(42));
+                Assert.That(members["missing"], Is.Null);
             });
         }
 
         [Test]
-        public static void GetEnumerator_ShouldPreserveNestedValues()
+        public static void Dictionary_ShouldPreserveNestedValues()
         {
-            JsonObject model = JsonObject.FromString("""{"child":{"name":"Ada"},"items":[1]}""");
-            Dictionary<string, dynamic?> members = model.ToDictionary(member => member.Key, member => member.Value);
-            dynamic data = model;
+            IDictionary members = JsonObject.FromString("""{"child":{"name":"Ada"},"items":[1]}""");
+            dynamic data = members;
 
             Assert.Multiple(() =>
             {
@@ -328,25 +325,62 @@ namespace Pug.Runtime.Tests
         [Test]
         public static void GetEnumerator_ShouldSupportEmptyObjects()
         {
-            JsonObject model = JsonObject.FromString("{}");
-            using IEnumerator<KeyValuePair<string, dynamic?>> enumerator = model.GetEnumerator();
+            IDictionary model = JsonObject.FromString("{}");
 
-            Assert.That(enumerator.MoveNext(), Is.False);
-            Assert.That(((IEnumerable) model).GetEnumerator().MoveNext(), Is.False);
+            Assert.That(model.GetEnumerator().MoveNext(), Is.False);
         }
 
         [Test]
-        public static void GetEnumerator_ShouldExposePairsThroughNonGenericEnumeration()
+        public static void GetEnumerator_ShouldExposeDictionaryEntriesThroughNonGenericEnumeration()
         {
             IEnumerable model = JsonObject.FromString("""{"first-name":"Ada"}""");
-            List<KeyValuePair<string, dynamic?>> members = [];
+            DictionaryEntry member = model
+                .Cast<DictionaryEntry>()
+                .Single();
 
-            foreach (KeyValuePair<string, dynamic?> member in model!)
-                members.Add(member);
+            Assert.That(member.Key, Is.EqualTo("first_name"));
+            Assert.That((string) (dynamic) member.Value!, Is.EqualTo("Ada"));
+        }
 
-            Assert.That(members, Has.Count.EqualTo(1));
-            Assert.That(members[0].Key, Is.EqualTo("first_name"));
-            Assert.That((string) members[0].Value!, Is.EqualTo("Ada"));
+        [Test]
+        public static void Dictionary_ShouldRejectMutation()
+        {
+            IDictionary members = JsonObject.FromString("""{"existing":null}""");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(members.IsReadOnly, Is.True);
+                Assert.That(members.IsFixedSize, Is.True);
+                Assert.Throws<NotSupportedException>(() => members["existing"] = 1);
+                Assert.Throws<NotSupportedException>(() => members.Add("added", 1));
+                Assert.Throws<NotSupportedException>(() => members.Remove("existing"));
+                Assert.Throws<NotSupportedException>(members.Clear);
+                Assert.That(members.Count, Is.EqualTo(1));
+                Assert.That(members.Contains("existing"), Is.True);
+                Assert.That(members["existing"], Is.Null);
+            });
+        }
+
+        [Test]
+        public static void CopyTo_ShouldCopyEntriesAtTheRequestedOffset()
+        {
+            IDictionary members = JsonObject.FromString("""{"first-name":null}""");
+            DictionaryEntry[] entries = new DictionaryEntry[2];
+
+            members.CopyTo(entries, 1);
+
+            Assert.That(entries[0], Is.EqualTo(default(DictionaryEntry)));
+            Assert.That(entries[1], Is.EqualTo(new DictionaryEntry("first_name", null)));
+        }
+
+        [Test]
+        public static void Dictionary_ShouldExposeAStableSyncRoot()
+        {
+            ICollection members = JsonObject.FromString("{}");
+
+            Assert.That(members.IsSynchronized, Is.False);
+            Assert.That(members.SyncRoot, Is.Not.Null);
+            Assert.That(members.SyncRoot, Is.SameAs(members.SyncRoot));
         }
 
         [Test]

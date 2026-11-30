@@ -114,19 +114,22 @@ member name for lookup and enumeration. Return a spelling you can use as a C#
 identifier when templates need dot access. String values such as `"Monday"`
 are passed directly to enum conversion.
 
-Enumerate an object's members as `KeyValuePair<string, dynamic?>` values:
+Each JSON object is a read-only dictionary. Use `System.Collections.IDictionary`
+to look up normalized names or enumerate the members as `DictionaryEntry` values.
 
 ```csharp
+using System.Collections;
+
 JsonModel model = new("{\"first-name\":\"Ada\",\"count\":42}");
-foreach (KeyValuePair<string, dynamic?> member in model.JsonData)
+IDictionary members = model.JsonData;
+foreach (DictionaryEntry member in members)
     Console.WriteLine($"{member.Key}: {member.Value}");
 ```
 
 Keys use the adapted names, such as `first_name`. Values retain their dynamic
 conversions, and JSON null members are included. Nested objects support the same
-enumeration. For LINQ, cast the object to
-`IEnumerable<KeyValuePair<string, dynamic?>>` first. Enumeration order is not
-guaranteed.
+enumeration. For LINQ, use `members.Cast<DictionaryEntry>()`. Treat member
+order as unspecified.
 
 In templates, bind each value and its normalized name directly:
 

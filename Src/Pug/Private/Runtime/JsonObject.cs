@@ -7,6 +7,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Collections.ObjectModel;
 using System.Dynamic;
 using System.IO;
 using System.Text;
@@ -21,10 +22,10 @@ namespace Pug.Runtime
     /// <summary>
     /// Owns materialized JSON members without exposing mutable storage or document-backed values.
     /// </summary>
-    internal sealed partial class JsonObject : DynamicObject, IEnumerable<KeyValuePair<string, object?>>
+    internal sealed partial class JsonObject : DynamicObject, IDictionary
     {
         #region Private
-        private readonly Dictionary<string, object?> _members;
+        private readonly ReadOnlyDictionary<string, object?> _members;
 
         /// <summary>
         /// Converts the complete value graph before the parsing document is disposed.
@@ -76,6 +77,8 @@ namespace Pug.Runtime
                 return number;
             }
         }
+
+        private IDictionary Dictionary => _members;
         #endregion
 
         /// <summary>
@@ -118,7 +121,7 @@ namespace Pug.Runtime
             if (json is not { ValueKind: JsonValueKind.Object })
                 throw new ArgumentException(Resources.JsonModel_InvalidRoot, nameof(json));
 
-            _members = new Dictionary<string, object?>
+            Dictionary<string, object?> members = new
             (
                 options.IgnoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal
             );
@@ -126,15 +129,17 @@ namespace Pug.Runtime
             foreach (JsonProperty property in json.EnumerateObject())
             {
                 string name = options.NameNormalizer(property.Name);
-                if (_members.ContainsKey(name))
+                if (members.ContainsKey(name))
                     throw new ArgumentException(Resources.JsonModel_NameCollision, "json");
 
-                _members.Add
+                members.Add
                 (
                     name,
                     Materialize(property.Value, options)
                 );
             }
+
+            _members = new ReadOnlyDictionary<string, object?>(members);
         }
 
         /// <summary>
@@ -183,11 +188,40 @@ namespace Pug.Runtime
         /// <returns>True if the member exists, including when its value is null; otherwise false.</returns>
         public override bool TryGetMember(GetMemberBinder binder, out object? result) => _members.TryGetValue(binder.Name, out result);
 
-        /// <summary>
-        /// Enumerates normalized member names and their stored values, including JSON nulls.
-        /// </summary>
-        public IEnumerator<KeyValuePair<string, dynamic?>> GetEnumerator() => _members.GetEnumerator();
+        #region IDictionary
+        object? IDictionary.this[object key]
+        {
+            get => Dictionary[key];
+            set => Dictionary[key] = value;
+        }
 
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        ICollection IDictionary.Keys => Dictionary.Keys;
+
+        ICollection IDictionary.Values => Dictionary.Values;
+
+        bool IDictionary.IsReadOnly => Dictionary.IsReadOnly;
+
+        bool IDictionary.IsFixedSize => Dictionary.IsFixedSize;
+
+        int ICollection.Count => _members.Count;
+
+        bool ICollection.IsSynchronized => Dictionary.IsSynchronized;
+
+        object ICollection.SyncRoot => Dictionary.SyncRoot;
+
+        bool IDictionary.Contains(object key) => Dictionary.Contains(key);
+
+        void IDictionary.Add(object key, object? value) => Dictionary.Add(key, value);
+
+        void IDictionary.Clear() => Dictionary.Clear();
+
+        void IDictionary.Remove(object key) => Dictionary.Remove(key);
+        
+        void ICollection.CopyTo(Array array, int index) => Dictionary.CopyTo(array, index);
+
+        IDictionaryEnumerator IDictionary.GetEnumerator() => Dictionary.GetEnumerator();
+
+        IEnumerator IEnumerable.GetEnumerator() => Dictionary.GetEnumerator();
+        #endregion
     }
 }
