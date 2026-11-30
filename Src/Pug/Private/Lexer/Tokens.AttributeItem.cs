@@ -8,7 +8,7 @@ namespace Pug.Lexer
     /// <summary>
     /// Base type for an escaped or unescaped item in an attribute list.
     /// </summary>
-    internal abstract record AttributeItemToken : RenderedValueToken
+    internal closed record AttributeItemToken : RenderedValueToken
     {
         /// <summary>
         /// Gets the offset after optional trailing whitespace and a comma separator.

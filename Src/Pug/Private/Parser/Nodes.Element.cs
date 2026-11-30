@@ -212,29 +212,20 @@ namespace Pug.Parser
 
             if (parser.TryConsume<StartAttributesToken>(out _))
             {
-                while (parser.Current is AttributeToken or AttributeSpreadToken)
+                while (parser.Current is AttributeItemToken item)
                 {
-                    switch (parser.Current)
-                    {
-                        case AttributeToken attribute:
-                            if (attribute.Name is c_idAttr)
-                                RegisterId(attribute);
+                    if (item is AttributeToken { Name: c_idAttr })
+                        RegisterId(item);
 
-                            parser.Consume<AttributeToken>();
-                            attributes.Add
-                            (
-                                ElementAttribute.Parse(attribute)
-                            );
-                            break;
-
-                        case AttributeSpreadToken spread:
-                            parser.Consume<AttributeSpreadToken>();
-                            attributes.Add
-                            (
-                                ElementAttributeSpread.Parse(spread)
-                            );
-                            break;
-                    }
+                    parser.Consume<AttributeItemToken>();
+                    attributes.Add
+                    (
+                        item switch
+                        {
+                            AttributeToken attribute => ElementAttribute.Parse(attribute),
+                            AttributeSpreadToken spread => ElementAttributeSpread.Parse(spread)
+                        }
+                    );
                 }
 
                 parser.Consume<EndAttributesToken>();
