@@ -74,6 +74,7 @@ namespace Pug.Compilation.Tests
 
         private static void AssertSourceTemplateCompiles(string name, LanguageVersion languageVersion)
         {
+            CSharpParseOptions parseOptions = new(languageVersion);
             DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
             dependencyCollector.AddType(typeof(RenderRequest<>));
 
@@ -84,7 +85,7 @@ namespace Pug.Compilation.Tests
                     CSharpSyntaxTree.ParseText
                     (
                         File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "Compilation", "TemplateData.cs")),
-                        new CSharpParseOptions(languageVersion)
+                        parseOptions
                     )
                 ],
                 dependencyCollector.MetadataReferences,
@@ -97,7 +98,8 @@ namespace Pug.Compilation.Tests
                 LoweringRequest.CreateForSourceGeneration
                 (
                     compilation.GetTypeByMetadataName(typeof(TemplateData).FullName!)!,
-                    $"Views/{name}.pug"
+                    $"Views/{name}.pug",
+                    languageVersion: parseOptions.LanguageVersion
                 )
             );
 
@@ -108,7 +110,7 @@ namespace Pug.Compilation.Tests
                     CSharpSyntaxTree.ParseText
                     (
                         unit.ToFullString(),
-                        new CSharpParseOptions(languageVersion)
+                        parseOptions
                     )
                 )
             );

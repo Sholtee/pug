@@ -1,0 +1,3 @@
+__pug_htmlWriter.WriteStartElement("div");
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.None, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("disabled") });
+__pug_htmlWriter.WriteFullEndElement();

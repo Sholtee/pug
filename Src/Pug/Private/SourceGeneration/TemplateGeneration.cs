@@ -121,7 +121,13 @@ namespace Pug.SourceGeneration
             (
                 templateFiles,
                 compositionContext.ParseOptions,
-                LoweringRequest.CreateForSourceGeneration(declaration.DataType!, declaration.TemplatePath!, options),
+                LoweringRequest.CreateForSourceGeneration
+                (
+                    declaration.DataType!,
+                    declaration.TemplatePath!,
+                    options,
+                    compositionContext.ParseOptions.LanguageVersion
+                ),
                 declaration.GenerationKey
             );
 

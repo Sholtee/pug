@@ -32,6 +32,7 @@ namespace Pug.ASTLowerer
     /// <param name="DataProperties">The public readable instance properties, with optional receiver cast types and property types.</param>
     /// <param name="CodeGeneration">The code-generation options snapshot.</param>
     /// <param name="RequiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
+    /// <param name="LanguageVersion">The effective C# language version of the target compilation.</param>
     /// <param name="TemplatePath">The normalized logical template path, or <see langword="null"/> for an anonymous template.</param>
     internal sealed record LoweringRequest
     (
@@ -40,6 +41,7 @@ namespace Pug.ASTLowerer
         IReadOnlyDictionary<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)> DataProperties,
         CodeGenerationOptions CodeGeneration,
         bool RequiresSerializableOutput,
+        LanguageVersion LanguageVersion,
         string? TemplatePath
     )
     {
@@ -86,6 +88,7 @@ namespace Pug.ASTLowerer
         /// <param name="requiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
         /// <param name="codeGenerationOptions">The code-generation options, or <see langword="null"/> to use the defaults.</param>
         /// <param name="ignoreAccessibility">Whether runtime compilation bypasses normal accessibility checks.</param>
+        /// <param name="languageVersion">The effective C# language version, or <see langword="null"/> to use the compiler default.</param>
         /// <remarks>
         /// A template with a non-empty logical path produces a deterministic generated type name. Otherwise a random name
         /// is created because anonymous runtime templates have no stable identity. The physical file path is not part of
@@ -98,7 +101,8 @@ namespace Pug.ASTLowerer
             DependencyCollector dependencyCollector,
             bool requiresSerializableOutput = false,
             CodeGenerationOptions? codeGenerationOptions = null,
-            bool ignoreAccessibility = false
+            bool ignoreAccessibility = false,
+            LanguageVersion? languageVersion = null
         )
         {
             templatePath = NormalizeTemplatePath(templatePath);
@@ -119,7 +123,7 @@ namespace Pug.ASTLowerer
 
                 bool isDynamic = property.PropertyType == typeof(object) && property.GetCustomAttribute<DynamicAttribute>() is { TransformFlags: [true] };
                 hasDynamicProperties |= isDynamic;
-       
+
                 TypeSyntax
                     propertyType = isDynamic
                         // Roslyn has no predefined type syntax for dynamic, so use an identifier name.
@@ -159,6 +163,7 @@ namespace Pug.ASTLowerer
                 dataProperties,
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
                 requiresSerializableOutput,
+                languageVersion ?? CompilationOptions.Default.ParsedLanguageVersion,
                 templatePath
             )
             {
@@ -172,8 +177,9 @@ namespace Pug.ASTLowerer
         /// <param name="dataType">The semantic symbol of the template data type.</param>
         /// <param name="templatePath">The project-relative logical template path.</param>
         /// <param name="codeGenerationOptions">The code-generation options, or <see langword="null"/> to use the defaults.</param>
+        /// <param name="languageVersion">The effective C# language version, or <see langword="null"/> to use the compiler default.</param>
         /// <exception cref="ArgumentException"><paramref name="templatePath"/> is empty or whitespace.</exception>
-        public static LoweringRequest CreateForSourceGeneration(ITypeSymbol dataType, string templatePath, CodeGenerationOptions? codeGenerationOptions = null)
+        public static LoweringRequest CreateForSourceGeneration(ITypeSymbol dataType, string templatePath, CodeGenerationOptions? codeGenerationOptions = null, LanguageVersion? languageVersion = null)
         {
             templatePath = NormalizeTemplatePath(templatePath) ?? throw new ArgumentException(Resources.LoweringRequest_MissingTemplatePath, nameof(templatePath));
 
@@ -191,6 +197,7 @@ namespace Pug.ASTLowerer
                 ),
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
                 true,
+                languageVersion ?? CompilationOptions.Default.ParsedLanguageVersion,
                 templatePath
             );
 

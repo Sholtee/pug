@@ -96,7 +96,7 @@ namespace Pug.Compilation.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(options.LanguageVersion, Is.EqualTo("latest"));
-                Assert.That(options.ParsedLanguageVersion, Is.EqualTo(LanguageVersion.Latest));
+                Assert.That(options.ParsedLanguageVersion, Is.EqualTo(new CSharpParseOptions(LanguageVersion.Latest).LanguageVersion));
             });
         }
 
@@ -119,7 +119,7 @@ namespace Pug.Compilation.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(options.LanguageVersion, Is.EqualTo(value));
-                Assert.That(options.ParsedLanguageVersion, Is.EqualTo(expected));
+                Assert.That(options.ParsedLanguageVersion, Is.EqualTo(new CSharpParseOptions(expected).LanguageVersion));
             });
         }
 

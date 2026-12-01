@@ -73,8 +73,16 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected static ExpressionStatementSyntax CreateCall(ExpressionSyntax target, string method, params IEnumerable<ExpressionSyntax> arguments) => ExpressionStatement
-        (
+        protected static ExpressionStatementSyntax CreateCall(ExpressionSyntax target, string method, params IEnumerable<ExpressionSyntax> arguments) =>
+            ExpressionStatement
+            (
+                CreateInvocation(target, method, arguments)
+            );
+
+        /// <summary>
+        /// Creates an invocation expression for a named member of the target.
+        /// </summary>
+        protected static InvocationExpressionSyntax CreateInvocation(ExpressionSyntax target, string method, params IEnumerable<ExpressionSyntax> arguments) =>
             InvocationExpression
             (
                 target.AccessMember(method),
@@ -85,7 +93,6 @@ namespace Pug.ASTLowerer
                         arguments.Select(Argument)
                     )
                 )
-            )
-        );
+            );
     }
 }

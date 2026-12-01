@@ -65,22 +65,22 @@ namespace Pug.Compilation.Tests
                     IgnoreAccessibility = ignoreAccessibility
                 }
             );
-            CompilationResult<EmptyModel> result = compiler.CompileText<EmptyModel>
+            CompilationResult<JsonModel> result = compiler.CompileText<JsonModel>
             (
-                "- string value = \"<value>\";\np(title=value) Before #{value} after !{value}"
+                "p(title=JsonData.value, {...JsonData.attrs}) Before #{JsonData.value} after !{JsonData.value}"
             );
 
-            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
 
             string html = await result.RenderDelegate!
                 .RenderStringAsync
                 (
-                    EmptyModel.Instance,
+                    new JsonModel("""{"value":"<value>","attrs":{"id":"menu"}}"""),
                     new RenderOptions()
                 )
                 .ConfigureAwait(false);
 
-            Assert.That(html, Is.EqualTo("<p title=\"&lt;value&gt;\">Before &lt;value&gt; after <value></p>"));
+            Assert.That(html, Is.EqualTo("<p title=\"&lt;value&gt;\" id=\"menu\">Before &lt;value&gt; after <value></p>"));
         }
 
         [Test]

@@ -30,50 +30,54 @@ namespace Pug.Runtime.Tests
             return Encoding.UTF8.GetString(output.ToArray());
         }
 
-        [TestCase("disabled", false, "<element disabled=\"disabled\" />")]
-        [TestCase("disabled", true, "<element disabled />")]
-        [TestCase("class", false, "<element class=\"class\" />")]
-        [TestCase("class", true, "<element class />")]
-        [TestCase("style", false, "<element style=\"style\" />")]
-        [TestCase("style", true, "<element style />")]
-        public static void WriteAttributes_ShouldUnwrapExplicitJsonBooleanAttributes(string name, bool terse, string expected)
+        [TestCase("disabled", AttributeWritingFlags.None, "<element disabled=\"disabled\" />")]
+        [TestCase("disabled", AttributeWritingFlags.Terse, "<element disabled />")]
+        [TestCase("class", AttributeWritingFlags.None, "<element class=\"class\" />")]
+        [TestCase("class", AttributeWritingFlags.Terse, "<element class />")]
+        [TestCase("style", AttributeWritingFlags.None, "<element style=\"style\" />")]
+        [TestCase("style", AttributeWritingFlags.Terse, "<element style />")]
+        public static void WriteAttributes_ShouldUnwrapExplicitJsonBooleanAttributes(string name, AttributeWritingFlags flags, string expected)
         {
             dynamic model = JsonObject.FromString("{\"value\":true}");
             object value = model.value;
 
-            string result = Render
+            Assert.That
             (
-                htmlWriter => htmlWriter.WriteAttributes
+                Render
                 (
-                    terse,
-                    new AttributeItem(name, value)
-                )
+                    htmlWriter => htmlWriter.WriteAttributes
+                    (
+                        flags,
+                        Attribute.Item(name, value)
+                    )
+                ),
+                Is.EqualTo(expected)
             );
-
-            Assert.That(result, Is.EqualTo(expected));
         }
 
-        [TestCase("disabled", false, "<element disabled=\"disabled\" />")]
-        [TestCase("disabled", true, "<element disabled />")]
-        [TestCase("class", false, "<element class=\"class\" />")]
-        [TestCase("class", true, "<element class />")]
-        [TestCase("style", false, "<element style=\"style\" />")]
-        [TestCase("style", true, "<element style />")]
-        public static void WriteAttributes_ShouldUnwrapSpreadJsonBooleanAttributes(string name, bool terse, string expected)
+        [TestCase("disabled", AttributeWritingFlags.None, "<element disabled=\"disabled\" />")]
+        [TestCase("disabled", AttributeWritingFlags.Terse, "<element disabled />")]
+        [TestCase("class", AttributeWritingFlags.None, "<element class=\"class\" />")]
+        [TestCase("class", AttributeWritingFlags.Terse, "<element class />")]
+        [TestCase("style", AttributeWritingFlags.None, "<element style=\"style\" />")]
+        [TestCase("style", AttributeWritingFlags.Terse, "<element style />")]
+        public static void WriteAttributes_ShouldUnwrapSpreadJsonBooleanAttributes(string name, AttributeWritingFlags flags, string expected)
         {
             dynamic model = JsonObject.FromString("{\"value\":true}");
             Dictionary<string, object> spread = new() { [name] = model.value };
 
-            string result = Render
+            Assert.That
             (
-                htmlWriter => htmlWriter.WriteAttributes
+                Render
                 (
-                    terse,
-                    new AttributeItem(spread)
-                )
+                    htmlWriter => htmlWriter.WriteAttributes
+                    (
+                        flags,
+                        Attribute.Spread(spread)
+                    )
+                ),
+                Is.EqualTo(expected)
             );
-
-            Assert.That(result, Is.EqualTo(expected));
         }
 
         [Test]
@@ -82,15 +86,17 @@ namespace Pug.Runtime.Tests
             dynamic model = JsonObject.FromString("{\"value\":" + json + "}");
             object? value = model.value;
 
-            string result = Render
+            Assert.That
             (
-                htmlWriter => htmlWriter.WriteAttributes
+                Render
                 (
-                    new AttributeItem(name, value)
-                )
+                    htmlWriter => htmlWriter.WriteAttributes
+                    (
+                        Attribute.Item(name, value)
+                    )
+                ),
+                Is.EqualTo("<element />")
             );
-
-            Assert.That(result, Is.EqualTo("<element />"));
         }
 
         [Test]
@@ -99,15 +105,17 @@ namespace Pug.Runtime.Tests
             dynamic model = JsonObject.FromString("{\"value\":" + json + "}");
             Dictionary<string, object?> spread = new() { [name] = model.value };
 
-            string result = Render
+            Assert.That
             (
-                htmlWriter => htmlWriter.WriteAttributes
+                Render
                 (
-                    new AttributeItem(spread)
-                )
+                    htmlWriter => htmlWriter.WriteAttributes
+                    (
+                        Attribute.Spread(spread)
+                    )
+                ),
+                Is.EqualTo("<element />")
             );
-
-            Assert.That(result, Is.EqualTo("<element />"));
         }
 
         [TestCase("class", "primary", "<element class=\"primary\" />")]
@@ -115,19 +123,23 @@ namespace Pug.Runtime.Tests
         public static void WriteAttributes_ShouldMergeExplicitJsonBooleansWithText(string name, string text, string expected)
         {
             dynamic model = JsonObject.FromString("{\"yes\":true,\"no\":false}");
-            object yes = model.yes, no = model.no;
+            object
+                yes = model.yes,
+                no = model.no;
 
-            string result = Render
+            Assert.That
             (
-                htmlWriter => htmlWriter.WriteAttributes
+                Render
                 (
-                    new AttributeItem(name, yes),
-                    new AttributeItem(name, text),
-                    new AttributeItem(name, no)
-                )
+                    htmlWriter => htmlWriter.WriteAttributes
+                    (
+                        Attribute.Item(name, yes),
+                        Attribute.Item(name, text),
+                        Attribute.Item(name, no)
+                    )
+                ),
+                Is.EqualTo(expected)
             );
-
-            Assert.That(result, Is.EqualTo(expected));
         }
 
         [TestCase("class", "primary", "<element class=\"primary\" />")]
@@ -139,17 +151,19 @@ namespace Pug.Runtime.Tests
                 yes = new() { [name] = model.yes },
                 no = new() { [name] = model.no };
 
-            string result = Render
+            Assert.That
             (
-                htmlWriter => htmlWriter.WriteAttributes
+                Render
                 (
-                    new AttributeItem(yes),
-                    new AttributeItem(name, text),
-                    new AttributeItem(no)
-                )
+                    htmlWriter => htmlWriter.WriteAttributes
+                    (
+                        Attribute.Spread(yes),
+                        Attribute.Item(name, text),
+                        Attribute.Spread(no)
+                    )
+                ),
+                Is.EqualTo(expected)
             );
-
-            Assert.That(result, Is.EqualTo(expected));
         }
 
         [TestCase("{...props}")]
@@ -158,7 +172,7 @@ namespace Pug.Runtime.Tests
         {
             Assert.That
             (
-                Render(htmlWriter => htmlWriter.WriteAttributes(new AttributeItem(name))),
+                Render(htmlWriter => htmlWriter.WriteAttributes(Attribute.Item(name))),
                 Is.EqualTo($"<element {name}=\"{name}\" />")
             );
         }
@@ -168,7 +182,7 @@ namespace Pug.Runtime.Tests
         {
             Assert.That
             (
-                Render(htmlWriter => htmlWriter.WriteAttributes(new AttributeItem("@click", "submit()"))),
+                Render(htmlWriter => htmlWriter.WriteAttributes(Attribute.Item("@click", "submit()"))),
                 Is.EqualTo("<element @click=\"submit()\" />")
             );
         }
@@ -178,10 +192,13 @@ namespace Pug.Runtime.Tests
         {
             Assert.That
             (
-                Render(htmlWriter => htmlWriter.WriteAttributes
+                Render
                 (
-                    new AttributeItem("valueless"),
-                    new AttributeItem("null", null))
+                    htmlWriter => htmlWriter.WriteAttributes
+                    (
+                        Attribute.Item("valueless"),
+                        Attribute.Item("null", null)
+                    )
                 ),
                 Is.EqualTo("<element valueless=\"valueless\" />")
             );
@@ -192,11 +209,14 @@ namespace Pug.Runtime.Tests
         {
             Assert.That
             (
-                Render(htmlWriter => htmlWriter.WriteAttributes
+                Render
                 (
-                    new AttributeItem("attribute", "value"),
-                    new AttributeItem("attribute")
-                )),
+                    htmlWriter => htmlWriter.WriteAttributes
+                    (
+                        Attribute.Item("attribute", "value"),
+                        Attribute.Item("attribute")
+                    )
+                ),
                 Is.EqualTo("<element attribute=\"attribute\" />")
             );
         }
@@ -206,11 +226,14 @@ namespace Pug.Runtime.Tests
         {
             Assert.That
             (
-                Render(htmlWriter => htmlWriter.WriteAttributes
+                Render
                 (
-                    new AttributeItem("attribute"),
-                    new AttributeItem("attribute", "value")
-                )),
+                    htmlWriter => htmlWriter.WriteAttributes
+                    (
+                        Attribute.Item("attribute"),
+                        Attribute.Item("attribute", "value")
+                    )
+                ),
                 Is.EqualTo("<element attribute=\"value\" />")
             );
         }
@@ -221,7 +244,7 @@ namespace Pug.Runtime.Tests
         {
             Assert.That
             (
-                Render(htmlWriter => htmlWriter.WriteAttributes(new AttributeItem(name))),
+                Render(htmlWriter => htmlWriter.WriteAttributes(Attribute.Item(name))),
                 Is.EqualTo($"<element {name}=\"{name}\" />")
             );
         }
@@ -233,7 +256,7 @@ namespace Pug.Runtime.Tests
 
             Assert.That
             (
-                Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem("class", (object) classes))),
+                Render(xmlWriter => xmlWriter.WriteAttributes(Attribute.Item("class", (object) classes))),
                 Is.EqualTo("<element class=\"safe bad&quot; onclick=&quot;alert(1)\" />")
             );
         }
@@ -245,7 +268,7 @@ namespace Pug.Runtime.Tests
 
             Assert.That
             (
-                Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem("class", (object) classes, false))),
+                Render(xmlWriter => xmlWriter.WriteAttributes(Attribute.Item("class", (object) classes, false))),
                 Is.EqualTo("<element class=\"safe bad\" onclick=\"alert(1)\" />")
             );
         }
@@ -260,7 +283,7 @@ namespace Pug.Runtime.Tests
 
             Assert.That
             (
-                Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem("class", classes))),
+                Render(xmlWriter => xmlWriter.WriteAttributes(Attribute.Item("class", classes))),
                 Is.EqualTo("<element class=\"primary selected\" />")
             );
         }
@@ -270,7 +293,7 @@ namespace Pug.Runtime.Tests
         {
             Assert.That
             (
-                Render(xmlWriter => xmlWriter.WriteAttributes(true, new AttributeItem("class", true))),
+                Render(xmlWriter => xmlWriter.WriteAttributes(AttributeWritingFlags.Terse, Attribute.Item("class", true))),
                 Is.EqualTo("<element class />")
             );
         }
@@ -287,7 +310,7 @@ namespace Pug.Runtime.Tests
 
             Assert.That
             (
-                Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem(attributes))),
+                Render(xmlWriter => xmlWriter.WriteAttributes(Attribute.Spread(attributes))),
                 Is.EqualTo("<element class=\"primary\" style=\"display:block\" id=\"42\" />")
             );
         }
@@ -313,7 +336,7 @@ namespace Pug.Runtime.Tests
 
             Assert.That
             (
-                Render(htmlWriter => htmlWriter.WriteAttributes(new AttributeItem(spread.Object))),
+                Render(htmlWriter => htmlWriter.WriteAttributes(Attribute.Spread(spread.Object))),
                 Is.EqualTo("<element id=\"42\" />")
             );
         }
@@ -326,7 +349,7 @@ namespace Pug.Runtime.Tests
 
             Assert.That
             (
-                Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem(attributes, mustEscape))),
+                Render(xmlWriter => xmlWriter.WriteAttributes(Attribute.Spread(attributes, mustEscape))),
                 Is.EqualTo(expected)
             );
         }
@@ -337,7 +360,7 @@ namespace Pug.Runtime.Tests
         {
             Dictionary<string, object> attributes = new() { ["data-opacity"] = 0.5 };
 
-            string result = Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem(attributes)));
+            string result = Render(xmlWriter => xmlWriter.WriteAttributes(Attribute.Spread(attributes)));
 
             Assert.That(result, Is.EqualTo("<element data-opacity=\"0.5\" />"));
         }
@@ -364,10 +387,10 @@ namespace Pug.Runtime.Tests
                 (
                     xmlWriter => xmlWriter.WriteAttributes
                     (
-                        new AttributeItem(defaults),
-                        new AttributeItem("id", "explicit"),
-                        new AttributeItem(overrides),
-                        new AttributeItem("title", "final")
+                        Attribute.Spread(defaults),
+                        Attribute.Item("id", "explicit"),
+                        Attribute.Spread(overrides),
+                        Attribute.Item("title", "final")
                     )
                 ),
                 Is.EqualTo("<element data-base=\"base\" id=\"spread\" data-extra=\"extra\" title=\"final\" />")
@@ -382,11 +405,14 @@ namespace Pug.Runtime.Tests
 
             Assert.That
             (
-                Render(xmlWriter => xmlWriter.WriteAttributes
+                Render
                 (
-                    new AttributeItem("title", c_unsafeValue, !mustEscape),
-                    new AttributeItem("title", c_unsafeValue, mustEscape)
-                )),
+                    xmlWriter => xmlWriter.WriteAttributes
+                    (
+                        Attribute.Item("title", c_unsafeValue, !mustEscape),
+                        Attribute.Item("title", c_unsafeValue, mustEscape)
+                    )
+                ),
                 Is.EqualTo(expected)
             );
         }
@@ -402,8 +428,8 @@ namespace Pug.Runtime.Tests
                 (
                     xmlWriter => xmlWriter.WriteAttributes
                     (
-                        new AttributeItem("class", "explicit-class"),
-                        new AttributeItem(spread)
+                        Attribute.Item("class", "explicit-class"),
+                        Attribute.Spread(spread)
                     )
                 ),
                 Is.EqualTo("<element class=\"explicit-class spread-class\" />")
@@ -421,8 +447,8 @@ namespace Pug.Runtime.Tests
                 (
                     xmlWriter => xmlWriter.WriteAttributes
                     (
-                        new AttributeItem(spread),
-                        new AttributeItem
+                        Attribute.Spread(spread),
+                        Attribute.Item
                         (
                             "style",
                             new Dictionary<string, object>
@@ -523,8 +549,8 @@ namespace Pug.Runtime.Tests
             (
                 xmlWriter => xmlWriter.WriteAttributes
                 (
-                    new AttributeItem("style", "color:red"),
-                    new AttributeItem
+                    Attribute.Item("style", "color:red"),
+                    Attribute.Item
                     (
                         "style",
                         new Dictionary<string, object>
@@ -532,7 +558,7 @@ namespace Pug.Runtime.Tests
                             ["display"] = "block"
                         }
                     ),
-                    new AttributeItem("style", "width:1px;")
+                    Attribute.Item("style", "width:1px;")
                 )
             );
 
@@ -546,8 +572,8 @@ namespace Pug.Runtime.Tests
             (
                 Render(xmlWriter => xmlWriter.WriteAttributes
                 (
-                    new AttributeItem("style", "color:red"),
-                    new AttributeItem("style", "display:block")
+                    Attribute.Item("style", "color:red"),
+                    Attribute.Item("style", "display:block")
                 )),
                 Is.EqualTo("<element style=\"color:red;display:block\" />")
             );
@@ -560,8 +586,8 @@ namespace Pug.Runtime.Tests
             (
                 Render(xmlWriter => xmlWriter.WriteAttributes
                 (
-                    new AttributeItem("style", "  "),
-                    new AttributeItem("style", "display:block"))
+                    Attribute.Item("style", "  "),
+                    Attribute.Item("style", "display:block"))
                 ),
                 Is.EqualTo("<element style=\"  display:block\" />")
             );
@@ -573,7 +599,7 @@ namespace Pug.Runtime.Tests
         {
             Dictionary<string, object> styles = new() { ["opacity"] = 0.5 };
 
-            string style = Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem("style", styles)));
+            string style = Render(xmlWriter => xmlWriter.WriteAttributes(Attribute.Item("style", styles)));
 
             Assert.That(style, Is.EqualTo("<element style=\"opacity:0.5;\" />"));
         }
@@ -586,7 +612,7 @@ namespace Pug.Runtime.Tests
 
             Assert.That
             (
-                Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem("style", styles, mustEscape))),
+                Render(xmlWriter => xmlWriter.WriteAttributes(Attribute.Item("style", styles, mustEscape))),
                 Is.EqualTo(expected)
             );
         }

@@ -13,6 +13,24 @@ using System.Xml;
 namespace Pug.Runtime
 {
     /// <summary>
+    /// Controls how the HTML writer writes attributes.
+    /// </summary>
+    [Flags]
+    [SuppressMessage("ApiDesign", "RS0016:Add public types and members to the declared API", Justification = "Public accessibility is required by generated code.")]
+    public enum AttributeWritingFlags : byte
+    {
+        /// <summary>
+        /// Writes boolean attributes with their name as the value.
+        /// </summary>
+        None = 0,
+
+        /// <summary>
+        /// Writes boolean attributes as bare names.
+        /// </summary>
+        Terse = 1 << 0
+    }
+
+    /// <summary>
     /// Provides extension methods for the <see cref="HtmlWriter"/> class.
     /// </summary>
     /// <remarks>
@@ -226,19 +244,21 @@ namespace Pug.Runtime
             /// earlier values with the same name.
             /// </param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteAttributes(params IReadOnlyList<AttributeItem> attributes) => htmlWriter.WriteAttributes(false, attributes);
+            public HtmlWriter WriteAttributes(params IReadOnlyList<AttributeItem> attributes) => htmlWriter.WriteAttributes(AttributeWritingFlags.None, attributes);
 
             /// <summary>
             /// Writes an ordered sequence of explicit attributes and attribute spreads.
             /// </summary>
-            /// <param name="terse">Whether boolean attributes use terse HTML syntax.</param>
+            /// <param name="flags">The settings for writing attributes.</param>
             /// <param name="attributes">
             /// The evaluated attribute items. Class and style values are merged; later ordinary values replace
             /// earlier values with the same name.
             /// </param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteAttributes(bool terse, params IReadOnlyList<AttributeItem> attributes)
+            public HtmlWriter WriteAttributes(AttributeWritingFlags flags, params IReadOnlyList<AttributeItem> attributes)
             {
+                bool terse = (flags & AttributeWritingFlags.Terse) is not 0;
+
                 WriteMergedAttribute(htmlWriter, attributes, c_class, false, terse, WriteClassValues);
                 WriteMergedAttribute(htmlWriter, attributes, c_style, true, terse, WriteStyleValues);
 
@@ -256,7 +276,7 @@ namespace Pug.Runtime
                             AddOrReplaceAttribute
                             (
                                 resolvedAttributes,
-                                new AttributeItem
+                                Attribute.Item
                                 (
                                     Stringify(entry.Key),
                                     entry.Value,

@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -22,6 +23,58 @@ namespace Pug.ASTLowerer
     internal sealed class ElementLowerer : LowererBase, ILoweringRuleRegistrar
     {
         #region Private
+        /// <summary>
+        /// Builds the writer call that evaluates attribute factories in template order.
+        /// </summary>
+        private static ExpressionStatementSyntax LowerAttributes(IReadOnlyList<ElementAttributeItem> attributes, LoweringContext context, bool terse)
+        {
+            TypeSyntax attributeFactory = CreateType(context, typeof(Attribute));
+
+            ExpressionSyntax flags = CreateType(context, typeof(AttributeWritingFlags)).AccessMember
+            (
+                terse ? nameof(AttributeWritingFlags.Terse) : nameof(AttributeWritingFlags.None)
+            );
+
+            return CreateCall
+            (
+                CreateType(context, typeof(HtmlWriterExtensions)),
+                nameof(HtmlWriterExtensions.WriteAttributes),
+                context.HtmlWriter,
+                flags,
+                CreateArray
+                (
+                    context,
+                    typeof(AttributeItem),
+                    attributes.Select(LowerAttribute)
+                )
+            );
+
+            ExpressionSyntax LowerAttribute(ElementAttributeItem attribute) => attribute switch
+            {
+                ElementAttribute { Expression: { } expression } named => CreateInvocation
+                (
+                    attributeFactory,
+                    nameof(Attribute.Item),
+                    CreateLiteral(context, named.Name),
+                    context.SetSourceMapping(expression),
+                    CreateLiteral(context, named.MustEscape)
+                ),
+                ElementAttribute named => CreateInvocation
+                (
+                    attributeFactory,
+                    nameof(Attribute.Item),
+                    CreateLiteral(context, named.Name)
+                ),
+                ElementAttributeSpread spread => CreateInvocation
+                (
+                    attributeFactory,
+                    nameof(Attribute.Spread),
+                    context.SetSourceMapping(spread.Expression!),
+                    CreateLiteral(context, spread.MustEscape)
+                )
+            };
+        }
+
         private void Lower(ElementNode node, LoweringContext context, IList<StatementSyntax> output)
         {
             bool
@@ -51,70 +104,10 @@ namespace Pug.ASTLowerer
             );
 
             if (node.Attributes.Count > 0)
-            {
-                // Evaluate named attributes and spread operands in template order.
-                List<ExpressionSyntax> attributes = new(node.Attributes.Count);
-
-                foreach (ElementAttributeItem attribute in node.Attributes)
-                    attributes.Add
-                    (
-                        attribute switch
-                        {
-                            ElementAttribute named => CreateObject
-                            (
-                                context,
-                                typeof(AttributeItem),
-                                named.Expression is not { } expression
-                                    ? [CreateLiteral(context, named.Name)]
-                                    :
-                                    [
-                                        CreateLiteral(context, named.Name),
-                                        context.SetSourceMapping(expression),
-                                        CreateLiteral(context, named.MustEscape)
-                                    ]
-                            ),
-                            ElementAttributeSpread spread => InvocationExpression
-                            (
-                                CreateType(context, typeof(Spread)).AccessMember
-                                (
-                                    nameof(Spread.For)
-                                ),
-                                ArgumentList
-                                (
-                                    SeparatedList
-                                    (
-                                        [
-                                            Argument
-                                            (
-                                                context.SetSourceMapping(spread.Expression!)
-                                            ),
-                                            Argument
-                                            (
-                                                CreateLiteral(context, spread.MustEscape)
-                                            )
-                                        ]
-                                    )
-                                )
-                            )
-                        }
-                    );
-
-                // Call the extension as a fully qualified static method because generated documents do not import
-                // Pug.Runtime.
-
                 output.Add
                 (
-                    CreateCall
-                    (
-                        CreateType(context, typeof(HtmlWriterExtensions)),
-                        nameof(HtmlWriterExtensions.WriteAttributes),
-                        context.HtmlWriter,
-                        CreateLiteral(context, terse),
-                        // An explicit array avoids requiring expanded collection params before C# 13.
-                        CreateArray(context, typeof(AttributeItem), attributes)
-                    )
+                    LowerAttributes(node.Attributes, context, terse)
                 );
-            }
 
             // Emit non-empty bodies as blocks so generated C# indentation and lexical scope mirror the element tree.
             if (!empty && node.Body.Nodes.Count > 0)

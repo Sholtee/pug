@@ -124,7 +124,7 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_BooleanAttributeShouldUseNameOnlyConstructor()
+        public void Lower_BooleanAttributeShouldPassOnlyNameToFactory()
         {
             List<StatementSyntax> output = Lower
             (
@@ -135,7 +135,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            AssertCode(nameof(Lower_BooleanAttributeShouldUseNameOnlyConstructor), output);
+            AssertCode(nameof(Lower_BooleanAttributeShouldPassOnlyNameToFactory), output);
         }
 
         [Test]

@@ -1,5 +1,5 @@
 /********************************************************************************
-* SpreadTests.cs                                                                *
+* AttributeTests.Spread.cs                                                      *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -12,8 +12,7 @@ using NUnit.Framework;
 
 namespace Pug.Runtime.Tests
 {
-    [TestFixture]
-    internal static class SpreadTests
+    internal static partial class AttributeTests
     {
         private sealed class AttributeSource(Func<string> readTitle)
         {
@@ -39,10 +38,10 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
-        public static void For_ShouldPassThroughDictionaries()
+        public static void Spread_ShouldPassThroughDictionaries()
         {
             Hashtable attributes = new() { ["title"] = "Save" };
-            AttributeItem spread = Spread.For<object>(attributes);
+            AttributeItem spread = Attribute.Spread<object>(attributes);
 
             Assert.Multiple
             (
@@ -56,45 +55,45 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
-        public static void For_ShouldHonorUnescapedValues()
+        public static void Spread_ShouldHonorUnescapedValues()
         {
-            AttributeItem spread = Spread.For(new object(), false);
+            AttributeItem spread = Attribute.Spread(new object(), false);
 
             Assert.That(spread.Flags, Is.EqualTo(AttributeItemFlags.Spread));
         }
 
         [Test]
-        public static void For_ShouldPassThroughJsonObjects()
+        public static void Spread_ShouldPassThroughJsonObjects()
         {
             JsonObject model = JsonObject.FromString("""{"title":"Save"}""");
-            IDictionary attributes = (IDictionary) Spread.For<object>(model).Value!;
+            IDictionary attributes = (IDictionary) Attribute.Spread<object>(model).Value!;
 
             Assert.That(attributes, Is.SameAs(model));
             Assert.That(attributes.IsReadOnly, Is.True);
         }
 
         [Test]
-        public static void For_ShouldIncludeOnlyPublicReadableInstancePropertiesWithoutParameters()
+        public static void Spread_ShouldIncludeOnlyPublicReadableInstancePropertiesWithoutParameters()
         {
-            IDictionary attributes = (IDictionary) Spread.For(new AttributeSource(() => "Save")).Value!;
+            IDictionary attributes = (IDictionary) Attribute.Spread(new AttributeSource(() => "Save")).Value!;
 
             Assert.That(attributes.Keys, Is.EquivalentTo(new[] { "Title" }));
         }
 
         [Test]
-        public static void For_ShouldSnapshotGettersOncePerSpread()
+        public static void Spread_ShouldSnapshotGettersOncePerSpread()
         {
             Mock<Func<string>> readTitle = new(MockBehavior.Strict);
             readTitle
                 .Setup(read => read())
                 .Returns("first");
             AttributeSource source = new(readTitle.Object);
-            IDictionary first = (IDictionary) Spread.For(source).Value!;
+            IDictionary first = (IDictionary) Attribute.Spread(source).Value!;
 
             readTitle
                 .Setup(read => read())
                 .Returns("second");
-            IDictionary second = (IDictionary) Spread.For(source).Value!;
+            IDictionary second = (IDictionary) Attribute.Spread(source).Value!;
 
             Assert.That(first["Title"], Is.EqualTo("first"));
             Assert.That(second["Title"], Is.EqualTo("second"));
@@ -106,25 +105,25 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
-        public static void For_ShouldSpreadAnonymousObjectProperties()
+        public static void Spread_ShouldSpreadAnonymousObjectProperties()
         {
-            IDictionary attributes = (IDictionary) Spread.For(new { @class = "action", tabindex = 2 }).Value!;
+            IDictionary attributes = (IDictionary) Attribute.Spread(new { @class = "action", tabindex = 2 }).Value!;
 
             Assert.That(attributes, Is.EqualTo(new Hashtable { ["class"] = "action", ["tabindex"] = 2 }));
         }
 
         [Test]
-        public static void For_ShouldUsePropertiesOfTheDeclaredType()
+        public static void Spread_ShouldUsePropertiesOfTheDeclaredType()
         {
             object source = new { Title = "Save" };
-            IDictionary attributes = (IDictionary) Spread.For(source).Value!;
+            IDictionary attributes = (IDictionary) Attribute.Spread(source).Value!;
 
             Assert.That(attributes, Is.Empty);
         }
 
         // Both Title getters use the same sequence so the last value is independent of reflection order.
         [Test]
-        public static void For_ShouldEnumerateOneDictionaryEntryForHiddenProperties()
+        public static void Spread_ShouldEnumerateOneDictionaryEntryForHiddenProperties()
         {
             Mock<Func<string>> readTitle = new(MockBehavior.Strict);
             readTitle
@@ -132,7 +131,7 @@ namespace Pug.Runtime.Tests
                 .Returns("first")
                 .Returns("last");
             HiddenAttributes source = new(readTitle.Object);
-            IDictionary attributes = (IDictionary) Spread.For(source).Value!;
+            IDictionary attributes = (IDictionary) Attribute.Spread(source).Value!;
 
             Assert.That(attributes.Values.Cast<string>().Single(), Is.EqualTo("last"));
         }

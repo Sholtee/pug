@@ -47,7 +47,7 @@ string kind = "details"
                 , global::Pug.Runtime.MixinBlock block = default)
                 {
                     __pug_htmlWriter.WriteStartElement("section");
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, false, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("class",
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.None, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class",
 
 #line (2, 17) - (2, 21) "Panel.pug"
 kind
@@ -104,7 +104,7 @@ string label
                 , global::Pug.Runtime.MixinBlock block = default)
                 {
                     __pug_htmlWriter.WriteStartElement("strong");
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, false, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("class", "badge", false) });
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.None, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "badge", false) });
                     {
                         global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
 
@@ -120,7 +120,7 @@ string label
                 }
 
                 __pug_htmlWriter.WriteStartElement("article");
-                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, false, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("class", "story", false) });
+                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.None, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "story", false) });
                 {
 
 

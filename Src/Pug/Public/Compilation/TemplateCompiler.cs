@@ -116,7 +116,8 @@ namespace Pug.Compilation
                 document?.Name,
                 dependencyCollector,
                 codeGenerationOptions: Options.CodeGeneration,
-                ignoreAccessibility: Options.IgnoreAccessibility
+                ignoreAccessibility: Options.IgnoreAccessibility,
+                languageVersion: Options.ParsedLanguageVersion
             );
 
             CompilationUnitSyntax unit = DocumentLowerer.Default.Lower(parsed, request, dependencyCollector, cancellationToken);

@@ -17,14 +17,13 @@ options. Runtime helpers operate on evaluated values and content; template
 structure and source resolution belong to compilation.
 
 Attribute items, content segments, and filter arguments enter through ordered
-read-only list interfaces. Helpers consume these collections without modifying
-them; callers can supply arrays or other list implementations.
+read-only list interfaces. Callers can supply arrays or other list implementations.
 
 | Type | Purpose |
 | --- | --- |
 | [HtmlWriter](HtmlWriter.cs) | Writes UTF-8 markup under PUG conventions while preserving caller ownership of the output stream. |
-| [HtmlWriterExtensions](HtmlWriterExtensions.cs) | Writes escaped or trusted content and resolves explicit attributes and spreads. |
-| [Spread](Spread.cs) | Supplies the writer with dictionary entries from dictionaries, JSON members, or readable C# properties. |
+| [HtmlWriterExtensions / AttributeWritingFlags](HtmlWriterExtensions.cs) | Writes escaped or trusted content and resolves explicit attributes and spreads. |
+| [Attribute](Attribute.cs) | Creates items for explicit attributes and adapts dictionaries, JSON members, and readable C# properties through [spreads](Attribute.Spread.cs). |
 | [AttributeItem / AttributeItemFlags](AttributeItem.cs) | Carry attribute contributions and their escaping and value-presence semantics from lowering to rendering. |
 | [FilterHelpers](FilterHelpers.cs) | Connect template filter content and arguments to callbacks supplied in render options. |
 | [IEnumerableExtensions](IEnumerableExtensions.cs) | Adapts sequences and dictionaries to the value or key/value shape required by generated `each` loops. |

@@ -1,5 +1,5 @@
 /********************************************************************************
-* Spread.cs                                                                     *
+* Attribute.Spread.cs                                                           *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -10,14 +10,11 @@ using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace Pug.Runtime
 {
-    /// <summary>
-    /// Adapts template attribute spreads to the dictionary consumed by the HTML writer.
-    /// </summary>
-    [SuppressMessage("ApiDesign", "RS0016:Add public types and members to the declared API", Justification = "Public accessibility is required by generated code.")]
-    public static class Spread
+    public static partial class Attribute
     {
         #region Private
         /// <summary>
@@ -93,11 +90,13 @@ namespace Pug.Runtime
         /// </summary>
         /// <param name="value">The object supplying attribute names and values.</param>
         /// <param name="mustEscape">Whether the writer should HTML-escape the contributed values.</param>
-        /// <example><code>Spread.For(new { title = "Save &amp; close" })</code></example>
-        public static AttributeItem For<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(T value, bool mustEscape = true) => new
+        /// <example><code>Attribute.Spread(new { title = "Save &amp; close" })</code></example>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static AttributeItem Spread<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(T value, bool mustEscape = true) => new
         (
+            null,
             value as IDictionary ?? new ObjectAttributes<T>(value),
-            mustEscape
+            AttributeItemFlags.Spread | (mustEscape ? AttributeItemFlags.MustEscape : AttributeItemFlags.None)
         );
     }
 }
