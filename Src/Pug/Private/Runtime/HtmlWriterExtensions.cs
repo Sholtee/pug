@@ -41,10 +41,15 @@ namespace Pug.Runtime
             if (attribute.Flags.HasFlag(AttributeItemFlags.Spread))
             {
                 IDictionary spread = (IDictionary) attribute.Value!;
-                return (value = JsonObject.Unwrap(spread[name])) is not null || spread.Contains(name);
-            }
 
-            if (attribute.Name == name && attribute.Flags.HasFlag(AttributeItemFlags.HasValue))
+                // Some IDictionary indexers throw when a key is absent.
+                if (spread.Contains(name))
+                {
+                    value = JsonObject.Unwrap(spread[name]);
+                    return true;
+                }
+            }
+            else if (attribute.Name == name && attribute.Flags.HasFlag(AttributeItemFlags.HasValue))
             {
                 value = JsonObject.Unwrap(attribute.Value);
                 return true;

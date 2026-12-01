@@ -4,10 +4,12 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Runtime.Tests
@@ -287,6 +289,32 @@ namespace Pug.Runtime.Tests
             (
                 Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem(attributes))),
                 Is.EqualTo("<element class=\"primary\" style=\"display:block\" id=\"42\" />")
+            );
+        }
+
+        // A spread dictionary can reject indexer calls for missing keys.
+        [Test]
+        public static void WriteAttributes_ShouldSkipMissingSpreadKeys()
+        {
+            Hashtable entries = new() { ["id"] = "42" };
+            Mock<IDictionary> spread = new(MockBehavior.Strict);
+            spread
+                .Setup
+                (
+                    dictionary => dictionary.Contains(It.IsAny<object>())
+                )
+                .Returns<object>(entries.Contains);
+            spread
+                .Setup
+                (
+                    dictionary => dictionary.GetEnumerator()
+                )
+                .Returns(entries.GetEnumerator);
+
+            Assert.That
+            (
+                Render(htmlWriter => htmlWriter.WriteAttributes(new AttributeItem(spread.Object))),
+                Is.EqualTo("<element id=\"42\" />")
             );
         }
 

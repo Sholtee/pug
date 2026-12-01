@@ -65,8 +65,7 @@ namespace Pug.Tests
         [TestCase("!{...JsonData.attrs}", "Save & close")]
         public static async Task RenderStringAsync_ShouldSpreadJsonMembers(string spread, string expectedTitle)
         {
-            CompilationResult<JsonModel> result = s_compiler
-                .CompileText<JsonModel>($"button({spread})");
+            CompilationResult<JsonModel> result = s_compiler.CompileText<JsonModel>($"button({spread})");
             JsonModel model = new("""{"attrs":{"data-title":"Save & close","disabled":false}}""");
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
@@ -79,8 +78,7 @@ namespace Pug.Tests
         [Test]
         public static async Task RenderStringAsync_ShouldRenderJsonStyleEntries()
         {
-            CompilationResult<JsonModel> result = s_compiler
-                .CompileText<JsonModel>("p(style=JsonData.style)");
+            CompilationResult<JsonModel> result = s_compiler.CompileText<JsonModel>("p(style=JsonData.style)");
             JsonModel model = new("""{"style":{"color":"red"}}""");
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
