@@ -11,8 +11,8 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    [TestFixture(typeof(IfToken), "if")]
-    [TestFixture(typeof(UnlessToken), "unless")]
+    [TestFixture(typeof(ConditionToken), "if")]
+    [TestFixture(typeof(ConditionToken), "unless")]
     [TestFixture(typeof(ElseIfToken), "else if")]
     [TestFixture(typeof(WhileToken), "while")]
     [TestFixture(typeof(CaseToken), "case")]

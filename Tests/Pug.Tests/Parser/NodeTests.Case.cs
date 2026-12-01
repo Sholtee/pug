@@ -161,7 +161,7 @@ namespace Pug.Parser.Tests
         }
 
         // An invalid section's else belongs to that rejected owner; the next when remains an independent section.
-        [TestCase("if ready", nameof(IfToken))]
+        [TestCase("if ready", nameof(ConditionToken))]
         [TestCase("each (Item item) in items", nameof(EachToken))]
         public static void Parse_ShouldResumeSectionsAfterRejectedBranchOwner(string owner, string tokenName)
         {

@@ -79,10 +79,10 @@ namespace Pug.Lexer.Tests
         // An unfinished expression still identifies an if statement. Keep its typed token and
         // expression diagnostic, then tokenize p Valid normally. Variants omit the expression or
         // use unless, else if, case, when, while, or each.
-        [TestCase("if", typeof(IfToken))]
-        [TestCase("if items[0", typeof(IfToken))]
-        [TestCase("unless", typeof(UnlessToken))]
-        [TestCase("unless items[0", typeof(UnlessToken))]
+        [TestCase("if", typeof(ConditionToken))]
+        [TestCase("if items[0", typeof(ConditionToken))]
+        [TestCase("unless", typeof(ConditionToken))]
+        [TestCase("unless items[0", typeof(ConditionToken))]
         [TestCase("else if", typeof(ElseIfToken))]
         [TestCase("else if items[0", typeof(ElseIfToken))]
         [TestCase("case", typeof(CaseToken))]
