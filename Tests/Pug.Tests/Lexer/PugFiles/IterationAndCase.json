@@ -64,6 +64,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-index",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "Model.Items[GetIndex(\u0022featured\u0022)].Metadata[\u0022index\u0022] ?? index",
     "Start": {

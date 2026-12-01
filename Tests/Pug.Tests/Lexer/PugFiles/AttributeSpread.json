@@ -25,6 +25,7 @@
   {
     "$type": "Pug.Lexer.AttributeSpreadToken",
     "HasFollowingItem": true,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "base",
     "Start": {
@@ -40,6 +41,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "attr",
     "HasFollowingItem": true,
+    "RequiresCommaAfterValue": true,
     "MustEscape": true,
     "Expression": "value",
     "Start": {
@@ -54,6 +56,7 @@
   {
     "$type": "Pug.Lexer.AttributeSpreadToken",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": false,
     "Expression": "overrides",
     "Start": {
