@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Pug;
 using Pug.NativeAotTests;
 
+[assembly: PugTemplate("PugFiles/Attributes.pug", "Attributes")]
 [assembly: PugTemplate("PugFiles/Iteration.pug", typeof(Inventory), "Iteration")]
 [assembly: PugTemplate("PugFiles/Panels.pug", "Panels")]
 
@@ -25,6 +26,13 @@ namespace Pug.NativeAotTests
 
             Console.Error.WriteLine($"{test} failed.\nExpected [{expected}]\nActual   [{actual}]");
             return false;
+        }
+
+        private static async Task<bool> Attributes_ShouldSpreadAnonymousProperties()
+        {
+            string html = await Templates.Attributes.RenderStringAsync(EmptyModel.Instance, RenderOptions.Default)
+                .ConfigureAwait(false);
+            return MatchesHtml("""<button class="action" title="Save &amp; close" type="button" data-label="A &amp; B">Save</button>""", html);
         }
 
         private static async Task<bool> Panels_ShouldRender()
@@ -76,6 +84,7 @@ namespace Pug.NativeAotTests
 
             if
             (
+                !await Attributes_ShouldSpreadAnonymousProperties().ConfigureAwait(false) ||
                 !await Panels_ShouldRender().ConfigureAwait(false) ||
                 !await WithFilterProvider_ShouldRenderFromAType().ConfigureAwait(false) ||
                 !await Iteration_ShouldRenderTypedCollections().ConfigureAwait(false)
