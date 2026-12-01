@@ -353,7 +353,7 @@ __pug_htmlWriter.WriteFullEndElement();
 ## Attributes
 
 Each source attribute becomes one `AttributeItem`: a valueless name, a name/value
-pair, or an `IDictionary` spread, with a `MustEscape` setting. Constructor arguments
+pair, or an `IDictionary` spread, with a `MustEscape` setting. Attribute operands
 are evaluated once, left to right, before `WriteAttributes`; no evaluation locals
 are needed.
 
@@ -364,14 +364,14 @@ are needed.
 - Write valueless items without adding a value.
 - Apply a spread's setting to all its values.
 
-Constructors escape values by default; generated code passes `false` only for
-trusted values.
+Generated code passes `true` for escaped values and `false` for trusted values.
 
 ### Attribute spread
 
+Generated code calls `Spread.For` to adapt the operand to the writer's dictionary contract.
 Each spread looks up `class` and `style` separately, in source order. Missing keys
 do not block later spreads; names with no contributing items are omitted.
-Escaped `{...expression}` uses the default `MustEscape`; unescaped `{!...expression}`
+Escaped `{...expression}` passes `true`. Trusted `!{...expression}`
 passes `false`.
 
 ```pug
@@ -380,15 +380,15 @@ div({...attributes})
 
 ```csharp
 __pug_htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem(attributes) });
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, false, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Spread.For(attributes, true) });
 {
     // ...child output...
 }
 __pug_htmlWriter.WriteFullEndElement();
 ```
 
-For `{!...attributes}`, the generated call is
-`global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem(attributes, false) });`.
+For `!{...attributes}`, the generated call is
+`global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, false, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Spread.For(attributes, false) });`.
 
 ### Quoted attribute names
 
@@ -441,9 +441,9 @@ global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     {
         new global::Pug.Runtime.AttributeItem("class", "class-1", false),
         new global::Pug.Runtime.AttributeItem("id", "identifier", false),
-        new global::Pug.Runtime.AttributeItem("class", classes),
-        new global::Pug.Runtime.AttributeItem("style", styles),
-        new global::Pug.Runtime.AttributeItem("attr-1", attrValue),
+        new global::Pug.Runtime.AttributeItem("class", classes, true),
+        new global::Pug.Runtime.AttributeItem("style", styles, true),
+        new global::Pug.Runtime.AttributeItem("attr-1", attrValue, true),
         new global::Pug.Runtime.AttributeItem("disabled")
     });
 {
@@ -462,7 +462,7 @@ Spread values merge with explicit classes in source order.
   string[] arrayClasses = ["class-3"];
   global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> overrides = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["class"] = "class-4" };
 
-.class-1({...defaults} class=arrayClasses {!...overrides})
+.class-1({...defaults} class=arrayClasses, !{...overrides})
 ```
 
 ```csharp
@@ -472,12 +472,13 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     __pug_htmlWriter,
+    false,
     new global::Pug.Runtime.AttributeItem[]
     {
         new global::Pug.Runtime.AttributeItem("class", "class-1", false),
-        new global::Pug.Runtime.AttributeItem(defaults),
-        new global::Pug.Runtime.AttributeItem("class", arrayClasses),
-        new global::Pug.Runtime.AttributeItem(overrides, false)
+        global::Pug.Runtime.Spread.For(defaults, true),
+        new global::Pug.Runtime.AttributeItem("class", arrayClasses, true),
+        global::Pug.Runtime.Spread.For(overrides, false)
     });
 ```
 
@@ -491,7 +492,7 @@ Spread values merge with explicit styles in source order.
   global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> styles = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["width"] = "100%" };
   global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> overrides = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["style"] = "position: absolute;" };
 
-div({...defaults} style=styles {!...overrides})
+div({...defaults} style=styles, !{...overrides})
 ```
 
 ```csharp
@@ -501,11 +502,12 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     __pug_htmlWriter,
+    false,
     new global::Pug.Runtime.AttributeItem[]
     {
-        new global::Pug.Runtime.AttributeItem(defaults),
-        new global::Pug.Runtime.AttributeItem("style", styles),
-        new global::Pug.Runtime.AttributeItem(overrides, false)
+        global::Pug.Runtime.Spread.For(defaults, true),
+        new global::Pug.Runtime.AttributeItem("style", styles, true),
+        global::Pug.Runtime.Spread.For(overrides, false)
     });
 ```
 
@@ -535,7 +537,7 @@ duplicate HTML attributes from multiple spreads.
     ["attr-3"] = "added"
   };
 
-div({...defaults} attr-1=attrValue {!...overrides} attr-2!="raw")
+div({...defaults} attr-1=attrValue, !{...overrides} attr-2!="raw")
 ```
 
 ```csharp
@@ -553,11 +555,12 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     __pug_htmlWriter,
+    false,
     new global::Pug.Runtime.AttributeItem[]
     {
-        new global::Pug.Runtime.AttributeItem(defaults),
-        new global::Pug.Runtime.AttributeItem("attr-1", attrValue),
-        new global::Pug.Runtime.AttributeItem(overrides, false),
+        global::Pug.Runtime.Spread.For(defaults, true),
+        new global::Pug.Runtime.AttributeItem("attr-1", attrValue, true),
+        global::Pug.Runtime.Spread.For(overrides, false),
         new global::Pug.Runtime.AttributeItem("attr-2", "raw", false)
     });
 ```
