@@ -545,24 +545,26 @@ namespace Pug.Runtime.Tests
         [Test]
         public static void WriteAttributes_ShouldMergeStyleFragmentsAndDictionaryEntries()
         {
-            string style = Render
+            Assert.That
             (
-                xmlWriter => xmlWriter.WriteAttributes
+                Render
                 (
-                    Attribute.Item("style", "color:red"),
-                    Attribute.Item
+                    xmlWriter => xmlWriter.WriteAttributes
                     (
-                        "style",
-                        new Dictionary<string, object>
-                        {
-                            ["display"] = "block"
-                        }
-                    ),
-                    Attribute.Item("style", "width:1px;")
-                )
+                        Attribute.Item("style", "color:red"),
+                        Attribute.Item
+                        (
+                            "style",
+                            new Dictionary<string, object>
+                            {
+                                ["display"] = "block"
+                            }
+                        ),
+                        Attribute.Item("style", "width:1px;")
+                    )
+                ),
+                Is.EqualTo("<element style=\"color:red;display:block;width:1px;\" />")
             );
-
-            Assert.That(style, Is.EqualTo("<element style=\"color:red;display:block;width:1px;\" />"));
         }
 
         [Test]
@@ -570,11 +572,14 @@ namespace Pug.Runtime.Tests
         {
             Assert.That
             (
-                Render(xmlWriter => xmlWriter.WriteAttributes
+                Render
                 (
-                    Attribute.Item("style", "color:red"),
-                    Attribute.Item("style", "display:block")
-                )),
+                    xmlWriter => xmlWriter.WriteAttributes
+                    (
+                        Attribute.Item("style", "color:red"),
+                        Attribute.Item("style", "display:block")
+                    )
+                ),
                 Is.EqualTo("<element style=\"color:red;display:block\" />")
             );
         }
@@ -599,9 +604,14 @@ namespace Pug.Runtime.Tests
         {
             Dictionary<string, object> styles = new() { ["opacity"] = 0.5 };
 
-            string style = Render(xmlWriter => xmlWriter.WriteAttributes(Attribute.Item("style", styles)));
-
-            Assert.That(style, Is.EqualTo("<element style=\"opacity:0.5;\" />"));
+            Assert.That
+            (
+                Render
+                (
+                    xmlWriter => xmlWriter.WriteAttributes(Attribute.Item("style", styles))
+                ),
+                Is.EqualTo("<element style=\"opacity:0.5;\" />")
+            );
         }
 
         [TestCase(true, "<element style=\"color:red&quot; onclick=&quot;alert(1);\" />")]
