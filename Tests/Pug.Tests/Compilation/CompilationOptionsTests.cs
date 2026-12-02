@@ -123,7 +123,20 @@ namespace Pug.Compilation.Tests
             });
         }
 
-        [TestCase(null)]
+        [Test]
+        public static void LanguageVersion_NullShouldThrowDuringInitialization()
+        {
+            ArgumentNullException exception = Assert.Throws<ArgumentNullException>
+            (
+                () => new CompilationOptions
+                {
+                    LanguageVersion = null!
+                }
+            )!;
+
+            Assert.That(exception.ParamName, Is.EqualTo("value"));
+        }
+
         [TestCase("")]
         [TestCase(" ")]
         [TestCase("\t")]
@@ -136,9 +149,15 @@ namespace Pug.Compilation.Tests
         [TestCase("7")]
         [TestCase("7.0")]
         [TestCase("7.3")]
-        public static void LanguageVersion_InvalidValueShouldThrowDuringInitialization(string? value)
+        public static void LanguageVersion_InvalidValueShouldThrowDuringInitialization(string value)
         {
-            ArgumentException exception = Assert.Throws<ArgumentException>(() => new CompilationOptions { LanguageVersion = value! })!;
+            ArgumentException exception = Assert.Throws<ArgumentException>
+            (
+                () => new CompilationOptions
+                {
+                    LanguageVersion = value
+                }
+            )!;
 
             Assert.That(exception.ParamName, Is.EqualTo("value"));
         }
@@ -173,14 +192,21 @@ namespace Pug.Compilation.Tests
             });
         }
 
-        [TestCase(null)]
-        [TestCase("unknown")]
-        [TestCase("7.3")]
-        public static void LanguageVersion_InvalidRecordCopyShouldThrowAndPreserveOriginal(string? value)
+        [TestCase(null, typeof(ArgumentNullException))]
+        [TestCase("unknown", typeof(ArgumentException))]
+        [TestCase("7.3", typeof(ArgumentException))]
+        public static void LanguageVersion_InvalidRecordCopyShouldThrowAndPreserveOriginal(string? value, Type exceptionType)
         {
             CompilationOptions original = new() { LanguageVersion = "9.0" };
 
-            Assert.Throws<ArgumentException>(() => _ = original with { LanguageVersion = value! });
+            Assert.Throws
+            (
+                exceptionType,
+                () => _ = original with
+                {
+                    LanguageVersion = value!
+                }
+            );
 
             Assert.Multiple(() =>
             {
