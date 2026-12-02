@@ -60,7 +60,7 @@ namespace Pug.Runtime
             {
                 IDictionary spread = (IDictionary) attribute.Value!;
 
-                // Some IDictionary indexers throw when a key is absent.
+                // Some IDictionary indexers throw for missing keys, so only read the value after Contains succeeds.
                 if (spread.Contains(name))
                 {
                     value = JsonObject.Unwrap(spread[name]);

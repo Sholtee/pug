@@ -315,7 +315,8 @@ namespace Pug.Runtime.Tests
             );
         }
 
-        // A spread dictionary can reject indexer calls for missing keys.
+        // The writer checks every spread for class and style. This one contains only id, so both Contains
+        // calls should return false. The writer can then enumerate id without reading either missing key by indexer.
         [Test]
         public static void WriteAttributes_ShouldSkipMissingSpreadKeys()
         {
@@ -339,6 +340,19 @@ namespace Pug.Runtime.Tests
                 Render(htmlWriter => htmlWriter.WriteAttributes(Attribute.Spread(spread.Object))),
                 Is.EqualTo("<element id=\"42\" />")
             );
+
+            spread.Verify
+            (
+                dictionary => dictionary.Contains("class"),
+                Times.Once
+            );
+            spread.Verify
+            (
+                dictionary => dictionary.Contains("style"),
+                Times.Once
+            );
+            spread.VerifyGet(dictionary => dictionary["class"], Times.Never);
+            spread.VerifyGet(dictionary => dictionary["style"], Times.Never);
         }
 
         [TestCase(true, "<element title=\"bad&quot; data-injected=&quot;true\" />")]
@@ -469,12 +483,15 @@ namespace Pug.Runtime.Tests
 
             Assert.That
             (
-                Render(htmlWriter => HtmlWriterExtensions.WriteContent
+                Render
                 (
-                    htmlWriter,
-                    "before ",
-                    escaped,
-                    " after")
+                    htmlWriter => HtmlWriterExtensions.WriteContent
+                    (
+                        htmlWriter,
+                        "before ",
+                        escaped,
+                        " after"
+                    )
                 ),
                 Is.EqualTo("<element>before &lt;escaped&gt; after</element>")
             );
