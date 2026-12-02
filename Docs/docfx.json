@@ -31,8 +31,8 @@
       "templates/pug"
     ],
     "globalMetadata": {
-      "_appTitle": "PUG",
-      "_appName": "PUG",
+      "_appTitle": "Pug.NET",
+      "_appName": "Pug.NET",
       "_appLogoPath": "pug.svg",
       "_appFaviconPath": "pug.svg",
       "_disableNavbar": false,

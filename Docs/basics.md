@@ -1,6 +1,6 @@
-# PUG basics
+# Pug basics
 
-PUG describes an HTML document through indentation instead of closing tags.
+Pug describes an HTML document through indentation instead of closing tags.
 Each indented line belongs to the statement above it:
 
 ```pug
@@ -74,7 +74,7 @@ output and escaping rules.
 
 ## C# expressions and control flow
 
-PUG evaluates C#, not JavaScript. Public readable properties on the template
+Pug.NET evaluates C#, not JavaScript. Public readable properties on the template
 model are available directly by name:
 
 ```pug

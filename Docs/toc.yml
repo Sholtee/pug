@@ -10,7 +10,7 @@
     href: pugjs-migration.md
 - name: Learn the language
   items:
-  - name: PUG basics
+  - name: Pug basics
     href: basics.md
   - name: Template data and C#
     href: data-and-csharp.md

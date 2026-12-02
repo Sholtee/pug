@@ -1,6 +1,6 @@
 # Includes
 
-`include` inserts another PUG template or a file's raw text into the current
+`include` inserts another Pug template or a file's raw text into the current
 template during compilation:
 
 ```pug
@@ -9,7 +9,7 @@ main
 ```
 
 Relative paths resolve against the physical path of the source containing the
-include. If the file name has no extension, PUG appends `.pug`, so
+include. If the file name has no extension, Pug.NET appends `.pug`, so
 `include Partials/Article` opens `Partials/Article.pug`. Explicit extensions are
 preserved. This rule also applies to `extends` and filtered includes, in both
 runtime compilation and source generation.
@@ -22,12 +22,12 @@ source generation, they must also be declared as additional compiler inputs.
 See [runtime compilation](compilation.md#template-source-loading) and
 [source-generated templates](source-generation.md#declare-template-inputs).
 
-Includes may be nested. PUG detects circular file references and reports the
+Includes may be nested. Pug.NET detects circular file references and reports the
 reference chain as a source diagnostic.
 
-Included PUG templates must not declare a doctype, including through an inherited
+Included Pug templates must not declare a doctype, including through an inherited
 layout. Put the declaration in the entry template or its root layout instead.
-PUG reports the error at the included declaration. See [doctypes](doctype.md).
+Pug.NET reports the error at the included declaration. See [doctypes](doctype.md).
 
 ## Raw includes
 
@@ -44,7 +44,7 @@ body
     include script.js
 ```
 
-Raw content is not HTML-escaped or interpreted as PUG. Whitespace and line endings
+Raw content is not HTML-escaped or interpreted as Pug. Whitespace and line endings
 are preserved. 
 Included files still use the source factory and must be declared as additional compiler
 inputs when using source generation.
@@ -52,7 +52,7 @@ inputs when using source generation.
 The `.pug` extension check is case-sensitive: `include Partial.PUG` includes raw
 text. 
 
-Entry templates and `extends` targets are parsed as PUG regardless of their extension.
+Entry templates and `extends` targets are parsed as Pug regardless of their extension.
 
 ## Filtered includes
 
@@ -64,6 +64,6 @@ article
 ```
 
 The external file is supplied to the filter as literal, unescaped text; its own
-PUG interpolation is not evaluated. See [filters](filters.md#filtered-includes).
+Pug interpolation is not evaluated. See [filters](filters.md#filtered-includes).
 Omitting the extension still selects a `.pug` file, but its content remains
 literal when passed to the filter.

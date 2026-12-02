@@ -1,6 +1,6 @@
 # Code
 
-PUG embeds C# through namespace imports, rendered expressions, and unbuffered
+Pug.NET embeds C# through namespace imports, rendered expressions, and unbuffered
 statements.
 
 ## Namespace imports
@@ -43,9 +43,9 @@ Unbuffered code must contain one or more syntactically valid C# statements. An
 empty bare `-` is rejected. Compilation-unit constructs such as namespace and
 type declarations are not statements and are also rejected.
 
-## Unbuffered code cannot own PUG blocks
+## Unbuffered code cannot own Pug blocks
 
-PUG does not attach indented template content to an unbuffered C# statement:
+Pug.NET does not attach indented template content to an unbuffered C# statement:
 
 ```pug
 //- Not supported
@@ -53,7 +53,7 @@ PUG does not attach indented template content to an unbuffered C# statement:
   li= x
 ```
 
-Structural control flow over rendered content must use PUG constructs. A
+Structural control flow over rendered content must use Pug constructs. A
 counting loop can normally use `each`:
 
 ```pug

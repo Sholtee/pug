@@ -1,7 +1,6 @@
 # Installation
 
-PUG is distributed as [`Pug.NET`](https://www.nuget.org/packages/Pug.NET) on
-NuGet.
+Install [`Pug.NET`](https://www.nuget.org/packages/Pug.NET) from NuGet.
 
 ## .NET CLI
 

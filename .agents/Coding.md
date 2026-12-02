@@ -82,7 +82,7 @@ namespace Pug
 - Use C# type keywords such as `string`, `int`, and `bool` instead of their framework names.
 - Prefer target-typed `new(...)` when the declared type is already explicit. Keep an explicit constructed type when it identifies a concrete implementation or improves clarity within an expression.
 - Prefer collection expressions such as `[]` when the target collection type is known.
-- Spell out the type when constructing a call argument or a collection element, including individual `params` arguments and elements in collection initializers or `[...]` expressions. For example, write `new AttributeItem("id", value)` in each position.
+- Spell out the type when constructing a call argument or a collection element, including individual `params` arguments and elements in collection initializers or `[...]` expressions. For example, write `new KeyValuePair<string, object?>("id", value)` in each position.
 
 ```csharp
 List<Token> tokens = [];

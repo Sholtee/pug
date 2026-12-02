@@ -352,10 +352,13 @@ __pug_htmlWriter.WriteFullEndElement();
 
 ## Attributes
 
-Each source attribute becomes one `AttributeItem`: a valueless name, a name/value
-pair, or an `IDictionary` spread, with a `MustEscape` setting. Attribute operands
-are evaluated once, left to right, before `WriteAttributes`; no evaluation locals
-are needed.
+Each source attribute becomes one `AttributeItem` through `Attribute.Item` or
+`Attribute.Spread`. On every supported C# version, the lowerer passes an
+explicit `AttributeItem[]` to `WriteAttributes`. The array initializer evaluates
+each operand once in source order. The array's type keeps the writer call
+statically bound even when a factory takes a dynamic operand. The writer flags
+are `AttributeWritingFlags.Terse` in HTML mode and `AttributeWritingFlags.None`
+otherwise.
 
 `WriteAttributes` handles runtime attributes:
 
@@ -368,7 +371,7 @@ Generated code passes `true` for escaped values and `false` for trusted values.
 
 ### Attribute spread
 
-Generated code calls `Spread.For` to adapt the operand to the writer's dictionary contract.
+Generated code calls `Attribute.Spread` to adapt the operand to the writer's dictionary contract.
 Each spread looks up `class` and `style` separately, in source order. Missing keys
 do not block later spreads; names with no contributing items are omitted.
 Escaped `{...expression}` passes `true`. Trusted `!{...expression}`
@@ -380,15 +383,14 @@ div({...attributes})
 
 ```csharp
 __pug_htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, false, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Spread.For(attributes, true) });
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.None, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Spread(attributes, true) });
 {
     // ...child output...
 }
 __pug_htmlWriter.WriteFullEndElement();
 ```
 
-For `!{...attributes}`, the generated call is
-`global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, false, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Spread.For(attributes, false) });`.
+For `!{...attributes}`, the generated call passes `false` to `Attribute.Spread`.
 
 ### Quoted attribute names
 
@@ -402,11 +404,11 @@ For example:
 button("{...props}") Submit
 ```
 
-The generated item uses the valueless constructor:
+The generated call passes only the name to `Attribute.Item`.
 
 ```csharp
 __pug_htmlWriter.WriteStartElement("button");
-global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("{...props}") });
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.None, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("{...props}") });
 {
     global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)"Submit" });
 }
@@ -416,9 +418,10 @@ __pug_htmlWriter.WriteFullEndElement();
 ### Basic attributes
 
 All element attributes use the same ordered helper call. Class and ID shorthand
-values are static and trusted. Valueless attributes use the name-only constructor;
-`=` escapes its value. The parser allows only one `id` declaration per element,
-whether shorthand or ordinary, and rejects duplicates before lowering.
+values are static and trusted. Valueless attributes pass only the name to
+`Attribute.Item`. The `=` operator escapes its value. The parser allows only one
+`id` declaration per element, whether shorthand or ordinary, and rejects
+duplicates before lowering.
 
 ```pug
 -
@@ -437,14 +440,15 @@ string attrValue = "xyz";
 __pug_htmlWriter.WriteStartElement("div");
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     __pug_htmlWriter,
+    global::Pug.Runtime.AttributeWritingFlags.None,
     new global::Pug.Runtime.AttributeItem[]
     {
-        new global::Pug.Runtime.AttributeItem("class", "class-1", false),
-        new global::Pug.Runtime.AttributeItem("id", "identifier", false),
-        new global::Pug.Runtime.AttributeItem("class", classes, true),
-        new global::Pug.Runtime.AttributeItem("style", styles, true),
-        new global::Pug.Runtime.AttributeItem("attr-1", attrValue, true),
-        new global::Pug.Runtime.AttributeItem("disabled")
+        global::Pug.Runtime.Attribute.Item("class", "class-1", false),
+        global::Pug.Runtime.Attribute.Item("id", "identifier", false),
+        global::Pug.Runtime.Attribute.Item("class", classes, true),
+        global::Pug.Runtime.Attribute.Item("style", styles, true),
+        global::Pug.Runtime.Attribute.Item("attr-1", attrValue, true),
+        global::Pug.Runtime.Attribute.Item("disabled")
     });
 {
     // ...child output...
@@ -472,13 +476,13 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     __pug_htmlWriter,
-    false,
+    global::Pug.Runtime.AttributeWritingFlags.None,
     new global::Pug.Runtime.AttributeItem[]
     {
-        new global::Pug.Runtime.AttributeItem("class", "class-1", false),
-        global::Pug.Runtime.Spread.For(defaults, true),
-        new global::Pug.Runtime.AttributeItem("class", arrayClasses, true),
-        global::Pug.Runtime.Spread.For(overrides, false)
+        global::Pug.Runtime.Attribute.Item("class", "class-1", false),
+        global::Pug.Runtime.Attribute.Spread(defaults, true),
+        global::Pug.Runtime.Attribute.Item("class", arrayClasses, true),
+        global::Pug.Runtime.Attribute.Spread(overrides, false)
     });
 ```
 
@@ -502,12 +506,12 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     __pug_htmlWriter,
-    false,
+    global::Pug.Runtime.AttributeWritingFlags.None,
     new global::Pug.Runtime.AttributeItem[]
     {
-        global::Pug.Runtime.Spread.For(defaults, true),
-        new global::Pug.Runtime.AttributeItem("style", styles, true),
-        global::Pug.Runtime.Spread.For(overrides, false)
+        global::Pug.Runtime.Attribute.Spread(defaults, true),
+        global::Pug.Runtime.Attribute.Item("style", styles, true),
+        global::Pug.Runtime.Attribute.Spread(overrides, false)
     });
 ```
 
@@ -555,13 +559,13 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     __pug_htmlWriter,
-    false,
+    global::Pug.Runtime.AttributeWritingFlags.None,
     new global::Pug.Runtime.AttributeItem[]
     {
-        global::Pug.Runtime.Spread.For(defaults, true),
-        new global::Pug.Runtime.AttributeItem("attr-1", attrValue, true),
-        global::Pug.Runtime.Spread.For(overrides, false),
-        new global::Pug.Runtime.AttributeItem("attr-2", "raw", false)
+        global::Pug.Runtime.Attribute.Spread(defaults, true),
+        global::Pug.Runtime.Attribute.Item("attr-1", attrValue, true),
+        global::Pug.Runtime.Attribute.Spread(overrides, false),
+        global::Pug.Runtime.Attribute.Item("attr-2", "raw", false)
     });
 ```
 
@@ -574,7 +578,7 @@ div(attr-1!=attrValue)
 ```
 
 ```csharp
-global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("attr-1", attrValue, false) });
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.None, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("attr-1", attrValue, false) });
 ```
 
 ## Filters

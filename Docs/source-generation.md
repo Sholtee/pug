@@ -17,7 +17,7 @@ Add the entry templates and every file they include or extend to
 ```
 
 If an include reads a file with another extension, register that file too.
-PUG only uses files declared in `AdditionalFiles`; it does not search for
+Pug.NET only uses files declared in `AdditionalFiles`; it does not search for
 other templates automatically.
 
 Declare each exported renderer with an assembly attribute. For example, if
@@ -50,7 +50,7 @@ you can put the same declarations in the `.csproj` file. Use one
 `AssemblyAttribute` item per export and keep the `AdditionalFiles` inputs
 shown above. Declare each export name only once across C# and the project file.
 
-The `AdditionalFiles` glob is relative to the project directory. PUG resolves
+The `AdditionalFiles` glob is relative to the project directory. Pug.NET resolves
 `_Parameter1` from the directory containing the SDK-generated
 `<project>.AssemblyInfo.cs`. With the usual `obj/Debug/<target-framework>/`
 layout, `../../../` reaches the project directory. Adjust that prefix if your

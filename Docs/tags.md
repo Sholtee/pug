@@ -80,7 +80,7 @@ p Hello
   strong world
 ```
 
-PUG treats inline content as the complete tag body and rejects the following
+Pug.NET treats inline content as the complete tag body and rejects the following
 indentation. Keep both parts inline with [tag interpolation](interpolation.md#tag-interpolation):
 
 ```pug

@@ -68,7 +68,7 @@ a(
 ```
 
 The continuation line's leading whitespace belongs to the C# expression and
-does not affect PUG block indentation. The backtick must immediately precede
+does not affect Pug block indentation. The backtick must immediately precede
 the line break; trailing spaces after it disable continuation. See
 [C# expressions](data-and-csharp.md#c-expressions) for the general rule.
 
@@ -118,7 +118,7 @@ component(:[dynamicAttribute]=value)
 ## Attribute spreads
 
 Use `{...expression}` inside an attribute list to expand an `IDictionary`, a
-PUG JSON model object, or a C# object. Dictionaries contribute their entries,
+Pug.NET JSON model object, or a C# object. Dictionaries contribute their entries,
 JSON objects contribute their normalized member names, and C# objects contribute
 the public, readable, non-indexed instance properties of the expression's
 declared type. For example, `button({...JsonData.attrs})` spreads the members of
@@ -146,17 +146,17 @@ name. Multiple spreads can appear in the same list.
 div(attr=(Type), {...overrides})
 ```
 
-PugJS uses a separate, unescaped `&attributes(...)` modifier. The PUG
+PugJS uses a separate, unescaped `&attributes(...)` modifier. The Pug.NET
 equivalents are:
 
 ```pug
 //- PugJS
 div(attr=value)&attributes(dynamicAttributes)
 
-//- PUG, preserving PugJS escaping behavior
+//- Pug.NET, preserving PugJS escaping behavior
 div(attr=value, !{...dynamicAttributes})
 
-//- PUG, escaping the expanded values
+//- Pug.NET, escaping the expanded values
 div(attr=value {...dynamicAttributes})
 ```
 
@@ -171,4 +171,4 @@ These are ordinary valueless attributes. The quotes are removed from the name,
 and `attributes` is not evaluated. Doubled braces have no special meaning.
 
 If you use the PugJS `&attributes(expression)` syntax, the error message shows
-the escaped and unescaped PUG alternatives.
+the escaped and unescaped Pug.NET alternatives.

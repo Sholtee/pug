@@ -76,7 +76,7 @@ append content
 The longer `block prepend content` and `block append content` forms are also
 accepted.
 
-Block names are case-sensitive. PUG reports errors for unknown block names and
+Block names are case-sensitive. Pug.NET reports errors for unknown block names and
 circular template references.
 
 ## Repeated block names and operations

@@ -1,6 +1,6 @@
 # Iteration
 
-PUG provides `each` for enumerating .NET collections and `while` for
+Pug.NET provides `each` for enumerating .NET collections and `while` for
 condition-controlled iteration.
 
 ## Each
@@ -52,7 +52,7 @@ Always specify the binding type; untyped bindings and `var` are not supported.
 
 ## While
 
-`while` accepts a C# Boolean expression and requires a PUG body:
+`while` accepts a C# Boolean expression and requires a Pug body:
 
 ```pug
 while enumerator.MoveNext()

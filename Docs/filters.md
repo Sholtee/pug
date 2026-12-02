@@ -62,7 +62,7 @@ type name still carries trimming and Native AOT warnings.
 
 ## Filter execution
 
-PUG filters run during rendering. Pug interpolations containing C# expressions
+Pug.NET filters run during rendering. Pug interpolations containing C# expressions
 and named arguments are evaluated before invocation; a valueless argument
 becomes Boolean `true`. Repeated argument names are allowed, including in
 filtered includes. All entries are passed to the filter in source order; the

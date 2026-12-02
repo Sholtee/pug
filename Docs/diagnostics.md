@@ -35,7 +35,7 @@ C# analysis; compilation exposes those returned by emission. The two diagnostic
 lists are not guaranteed to be identical. A successful diagnostic query establishes
 that analysis found no errors; it does not test assembly loading or rendering.
 
-PUG continues checking independent content after syntax errors and failed includes
+Pug.NET continues checking independent content after syntax errors and failed includes
 when the remaining structure is usable. For example, a missing include and a
 later duplicate element ID can both be reported by one operation:
 
@@ -67,7 +67,7 @@ name, but their physical `FilePath` is not available.
 
 ## Diagnostic codes
 
-Use `Code` to identify a diagnostic without depending on its message text. PUG
+Use `Code` to identify a diagnostic without depending on its message text. Pug.NET
 codes use `PUG0xx` for regular template diagnostics and `PUG9xx` for
 source-generator-specific diagnostics. Template diagnostic identifiers are
 preserved across runtime compilation, diagnostic queries, and source generation.
@@ -100,7 +100,7 @@ These codes appear in `Diagnostic.Code` from runtime compilation, diagnostic que
 | `PUG002` | Indentation mixes spaces and tabs. | A line's indentation contains a space followed by a tab. |
 | `PUG003` | An outdent does not match an earlier indentation level. | A line outdents from four spaces to two without an enclosing two-space level. |
 | `PUG004` | The unsupported `&attributes` syntax is used. | `div&attributes(attrs)`. |
-| `PUG005` | An embedded expression is missing its PUG delimiter or has an invalid template boundary. | `p #{value` is missing its closing brace. |
+| `PUG005` | An embedded expression is missing its Pug delimiter or has an invalid template boundary. | `p #{value` is missing its closing brace. |
 | `PUG006` | An extends declaration is indented beneath another construct. | `extends Base.pug` is indented beneath `div`. |
 | `PUG007` | A keyword is missing its required value. | `if` appears without a condition. |
 | `PUG008` | Mixin parameters contain unsupported declarations. | `mixin list(ref string item)`. |
