@@ -1,6 +1,6 @@
 # Comments
 
-PUG supports rendered comments for HTML readers and silent comments for
+Pug.NET supports rendered comments for HTML readers and silent comments for
 template authors.
 
 ## Rendered comments
@@ -15,7 +15,7 @@ nav
 ```
 
 The first comment renders as `<!-- Main navigation-->`. Indented comment text is
-captured as part of the same comment rather than parsed as PUG statements.
+captured as part of the same comment rather than parsed as Pug statements.
 
 ## Silent comments
 

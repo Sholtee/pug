@@ -17,13 +17,13 @@ options. Runtime helpers operate on evaluated values and content; template
 structure and source resolution belong to compilation.
 
 Attribute items, content segments, and filter arguments enter through ordered
-read-only list interfaces. Helpers consume these collections without modifying
-them; callers can supply arrays or other list implementations.
+read-only list interfaces. Callers can supply arrays or other list implementations.
 
 | Type | Purpose |
 | --- | --- |
 | [HtmlWriter](HtmlWriter.cs) | Writes UTF-8 markup under PUG conventions while preserving caller ownership of the output stream. |
-| [HtmlWriterExtensions](HtmlWriterExtensions.cs) | Writes escaped or trusted content and resolves explicit attributes and spreads. |
+| [HtmlWriterExtensions / AttributeWritingFlags](HtmlWriterExtensions.cs) | Writes escaped or trusted content and resolves explicit attributes and spreads. |
+| [Attribute](Attribute.cs) | Creates items for explicit attributes and adapts dictionaries, JSON members, and readable C# properties through [spreads](Attribute.Spread.cs). |
 | [AttributeItem / AttributeItemFlags](AttributeItem.cs) | Carry attribute contributions and their escaping and value-presence semantics from lowering to rendering. |
 | [FilterHelpers](FilterHelpers.cs) | Connect template filter content and arguments to callbacks supplied in render options. |
 | [IEnumerableExtensions](IEnumerableExtensions.cs) | Adapts sequences and dictionaries to the value or key/value shape required by generated `each` loops. |
@@ -94,6 +94,8 @@ of the stream. Model copies and concurrent renders can share the graph.
 
 The model applies its naming function once per property and its case rule at
 every nesting level. Templates access the graph through a dynamic property.
+JSON objects implement read-only `IDictionary`. Iteration and attribute spreads
+use the same dictionary and its normalized keys.
 Typed iteration uses the same scalar conversions as dynamic access.
 JSON scalars own their dynamic conversions so a source-generated template can
 iterate ordinary CLR collections under Native AOT.

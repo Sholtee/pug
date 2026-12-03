@@ -82,6 +82,34 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
+        public static void EachWithKey_ShouldRejectIntegerKeysForJsonObjects()
+        {
+            IEnumerable source = JsonObject.FromString("""{"answer":42}""");
+
+            Assert.Throws<InvalidCastException>(() => source.Each<int, object?>().ToArray());
+        }
+
+        [Test]
+        public static void EachWithKey_ShouldIndexJsonObjectValues()
+        {
+            IDictionary dict = JsonObject.FromString("""{"left":42,"right":17}""");
+
+            KeyValuePair<int, int>[] result = dict
+                .Values
+                .Each<int, int>()
+                .ToArray();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.Select(pair => pair.Key), Is.EqualTo(new[] { 0, 1 }));
+                    Assert.That(result.Select(pair => pair.Value), Is.EquivalentTo(new[] { 42, 17 }));
+                }
+            );
+        }
+
+        [Test]
         public static void EachWithKey_ShouldAddIndexesToTypedSequence()
         {
             IEnumerable source = new[] { "first", "second" };

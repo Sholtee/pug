@@ -120,9 +120,9 @@ namespace Pug.Compilation.Tests
 
         // The names deliberately reference missing variables; quoting keeps them literal.
         [TestCase("div(\"{...attributes}\"=\"literal\")", "<div {...attributes}=\"literal\"></div>")]
-        [TestCase("div('{!...attributes}'=\"literal\")", "<div {!...attributes}=\"literal\"></div>")]
+        [TestCase("div('!{...attributes}'=\"literal\")", "<div !{...attributes}=\"literal\"></div>")]
         [TestCase("div(\"{...attributes}\")", "<div {...attributes}=\"{...attributes}\"></div>")]
-        [TestCase("p #[span('{!...attributes}')]", "<p><span {!...attributes}=\"{!...attributes}\"></span></p>")]
+        [TestCase("p #[span('!{...attributes}')]", "<p><span !{...attributes}=\"!{...attributes}\"></span></p>")]
         public static async Task Compile_ShouldRenderQuotedSpreadShapedAttributeName(string source, string expected)
         {
             CompilationResult<TemplateData> result = s_compiler

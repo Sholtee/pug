@@ -34,7 +34,8 @@
     }
   },
   {
-    "$type": "Pug.Lexer.RenderedCommentToken",
+    "$type": "Pug.Lexer.CommentToken",
+    "IsRendered": true,
     "Value": " Main navigation",
     "Start": {
       "Line": 3,
@@ -93,7 +94,8 @@
     }
   },
   {
-    "$type": "Pug.Lexer.SilentCommentToken",
+    "$type": "Pug.Lexer.CommentToken",
+    "IsRendered": false,
     "Value": " The current page is selected by the renderer",
     "Start": {
       "Line": 5,
@@ -142,6 +144,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "href",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "\u0022/\u0022",
     "Start": {
@@ -236,6 +239,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "href",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "\u0022/about\u0022",
     "Start": {

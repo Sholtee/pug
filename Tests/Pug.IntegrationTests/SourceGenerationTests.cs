@@ -11,7 +11,6 @@ using NUnit.Framework;
 
 [assembly: Pug.PugTemplate("PugFiles/Hello.pug", "Hello")]
 [assembly: Pug.PugTemplate("PugFiles/Hello.pug", typeof(int), "ValueHello")]
-[assembly: Pug.PugTemplate("PugFiles/Greeting.pug", typeof(Pug.IntegrationTests.PageData), "Greeting")]
 [assembly: Pug.PugTemplate("PugFiles/Page.pug", typeof(Pug.IntegrationTests.PageData), "Page")]
 
 namespace Pug.IntegrationTests

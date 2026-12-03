@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -182,8 +183,8 @@ namespace Pug.Tests
             JsonModel model = new("""{"child":{"first-name":"Ada"},"missing":null}""");
             Dictionary<string, dynamic?> members = [];
 
-            foreach (KeyValuePair<string, dynamic?> member in model.JsonData)
-                members.Add(member.Key, member.Value);
+            foreach (DictionaryEntry member in model.JsonData)
+                members.Add((string) member.Key, member.Value);
 
             Assert.That(members, Has.Count.EqualTo(2));
             Assert.That((string) members["child"]!.first_name, Is.EqualTo("Ada"));

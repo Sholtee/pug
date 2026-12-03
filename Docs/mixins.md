@@ -1,6 +1,6 @@
 # Mixins
 
-Mixins define reusable blocks of PUG. Give each parameter an explicit C# type
+Mixins define reusable blocks of Pug. Give each parameter an explicit C# type
 and name:
 
 ```pug
@@ -65,7 +65,7 @@ A caller block may use colon expansion for one statement:
 
 ## Call syntax
 
-Unlike PugJS, PUG treats a mixin invocation as complete after its ordinary
+Unlike PugJS, Pug.NET treats a mixin invocation as complete after its ordinary
 argument list, apart from an optional caller block. It does not accept a second
 parenthesized attribute list, `.class` or `#id` shorthand, an attribute spread,
 inline text, rendered expressions, or a dot/pipeless-text continuation.

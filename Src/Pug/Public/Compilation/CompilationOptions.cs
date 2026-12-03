@@ -46,7 +46,7 @@ namespace Pug.Compilation
         }
 
         /// <summary>
-        /// Gets the language version selected for embedded C# and runtime compilation.
+        /// Gets the effective language version used to parse, lower, and compile templates.
         /// </summary>
         internal CSharpLanguageVersion ParsedLanguageVersion { get; private init; }
 
@@ -60,31 +60,35 @@ namespace Pug.Compilation
         /// This setting applies to runtime compilation.
         /// </remarks>
         /// <example><code>CompilationOptions options = new() { LanguageVersion = "9.0" };</code></example>
-        /// <exception cref="ArgumentException">The assigned value is null, is not a recognized C# language version, or selects a version earlier than C# 8.0.</exception>
+        /// <exception cref="ArgumentNullException">The assigned value is null</exception>
+        /// <exception cref="ArgumentException">The assigned value is not a recognized C# language version, or selects a version earlier than C# 8.0.</exception>
         public string LanguageVersion
         {
             get;
             init
             {
-                if
-                (
-                    value is null ||
-                    !LanguageVersionFacts.TryParse(value, out CSharpLanguageVersion parsed) ||
-                    parsed.MapSpecifiedToEffectiveVersion() < CSharpParseOptions.Minimum.LanguageVersion
-                )
-                    throw new ArgumentException
-                    (
-                        string.Format
-                        (
-                            Resources.Culture,
-                            Resources.CompilationOptions_InvalidLanguageVersion,
-                            CSharpParseOptions.Minimum.LanguageVersion.ToDisplayString()
-                        ),
-                        nameof(value)
-                    );
+                if (LanguageVersionFacts.TryParse(value ?? throw new ArgumentNullException(nameof(value)), out CSharpLanguageVersion parsed))
+                {
+                    CSharpLanguageVersion effective = parsed.MapSpecifiedToEffectiveVersion();
 
-                field = value;
-                ParsedLanguageVersion = parsed;
+                    if (effective >= CSharpParseOptions.Minimum.LanguageVersion)
+                    {
+                        field = value;
+                        ParsedLanguageVersion = effective;
+                        return;
+                    }
+                }
+
+                throw new ArgumentException
+                (
+                    string.Format
+                    (
+                        Resources.Culture,
+                        Resources.CompilationOptions_InvalidLanguageVersion,
+                        CSharpParseOptions.Minimum.LanguageVersion.ToDisplayString()
+                    ),
+                    nameof(value)
+                );
             }
         }
 
@@ -201,7 +205,7 @@ namespace Pug.Compilation
             /// <exception cref="ArgumentNullException"><paramref name="references"/> is <see langword="null"/>.</exception>
             public CompilationOptions WithReferences(params IReadOnlyCollection<Assembly> references) => (options ?? throw new ArgumentNullException(nameof(options))) with
             {
-                References = [..options.References, ..references ?? throw new ArgumentNullException(nameof(references))]
+                References = [.. options.References, .. references ?? throw new ArgumentNullException(nameof(references))]
             };
         }
     }

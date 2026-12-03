@@ -9,59 +9,41 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
-    using Properties;
-
     /// <summary>
     /// Represents an escaped or unescaped object expansion inside an attribute list.
     /// </summary>
-    /// <example><code><![CDATA[div#foo(attr-1="foo" {...dynamicAttrs} {!...trustedAttrs})]]></code></example>
+    /// <example><code><![CDATA[div#foo(attr-1="foo" {...dynamicAttrs} !{...trustedAttrs})]]></code></example>
     internal sealed record AttributeSpreadToken : AttributeItemToken
     {
-        private const string c_operator = "...";
+        private const string c_prefix = "{...";
 
         public static TokenizationResult TryTokenize(LexerState state, out AttributeSpreadToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
-            int
-                leadingWhitespace = source.Skip(0, c_whitespaceCharacters),
-                operatorStart = leadingWhitespace + 1;
+            int leadingWhitespace = source.Skip(0, c_whitespaceCharacters);
+            bool mustEscape = source.Peek(leadingWhitespace) is not '!';
+            int prefixStart = mustEscape ? leadingWhitespace : leadingWhitespace + 1;
 
-            if (source.Peek(leadingWhitespace) is not '{')
+            if (!source.Read(prefixStart, c_prefix.Length).Equals(c_prefix, StringComparison.Ordinal))
                 return TokenizationResult.NoMatch;
 
-            bool mustEscape = source.Peek(operatorStart) is not '!';
-            if (!mustEscape)
-                operatorStart++;  // skip the !
-
-            if (!source.Read(operatorStart, c_operator.Length).Equals(c_operator, StringComparison.Ordinal))
-                return TokenizationResult.NoMatch;
-
-            int expressionStart = operatorStart + c_operator.Length;
+            int expressionStart = prefixStart + c_prefix.Length;
             expressionStart += source.Skip(expressionStart, c_inlineWhitespaceCharacters);
 
-            if (!TryReadExpression(state, expressionStart, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int expressionEnd))
+            if
+            (
+                !TryReadExpression(state, expressionStart, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int expressionEnd) ||
+                !ValidateExpressionBoundary(state, expressionEnd)
+            )
                 return TokenizationResult.Error;
 
-            int next = source.Peek(expressionEnd);
-            if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
-            {
-                state.Diagnostics.AddLexerError
-                (
-                    DiagnosticCode.InvalidExpression,
-                    Resources.ValueToken_InvalidExpression,
-                    source.GetLocation(expressionEnd),
-                    source.Document
-                );
-                return TokenizationResult.Error;
-            }
-
-            int trailingOffset = GetTrailingOffset(source, expressionEnd);
+            int trailingOffset = GetTrailingOffset(source, expressionEnd, out char? followingItemStart);
 
             token = new AttributeSpreadToken
             {
-                HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
+                HasFollowingItem = followingItemStart.HasValue,
                 SourceSpan = new
                 (
                     source.Document,
@@ -79,7 +61,7 @@ namespace Pug.Lexer
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write(MustEscape ? "{..." : "{!...");
+            output.Write(MustEscape ? c_prefix : "!" + c_prefix);
             output.Write(Expression.Syntax.ToFullString());
             output.Write("}");
 

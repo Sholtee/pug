@@ -1,6 +1,6 @@
 # Plain text
 
-PUG supports inline text, piped text, and indentation-delimited pipeless text.
+Pug.NET supports inline text, piped text, and indentation-delimited pipeless text.
 Template-authored text is trusted and preserves HTML markup and entities
 exactly.
 
@@ -48,7 +48,7 @@ interpolation remain available inside the block.
 
 ## Raw HTML lines
 
-Unlike PugJS, PUG rejects unprefixed HTML-looking lines:
+Unlike PugJS, Pug.NET rejects unprefixed HTML-looking lines:
 
 ```pug
 <strong>Raw HTML</strong>

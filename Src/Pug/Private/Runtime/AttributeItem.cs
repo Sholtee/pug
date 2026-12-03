@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Pug.Runtime
@@ -48,52 +47,5 @@ namespace Pug.Runtime
     /// the supported public API.
     /// </remarks>
     [SuppressMessage("ApiDesign", "RS0016:Add public types and members to the declared API", Justification = "Internal members are not public API; public accessibility is required by generated code.")]
-    public readonly record struct AttributeItem(string? Name, object? Value, AttributeItemFlags Flags)
-    {
-        /// <summary>
-        /// Creates an escaped attribute-spread item.
-        /// </summary>
-        /// <param name="spread">The attributes contributed by the spread.</param>
-        public AttributeItem(IDictionary spread) : this(spread, true) { }
-
-        /// <summary>
-        /// Creates an attribute-spread item.
-        /// </summary>
-        /// <param name="spread">The attributes contributed by the spread.</param>
-        /// <param name="mustEscape">Whether the contributed values must be HTML escaped.</param>
-        public AttributeItem(IDictionary spread, bool mustEscape) : this
-        (
-            null,
-            spread,
-            AttributeItemFlags.Spread | (mustEscape ? AttributeItemFlags.MustEscape : AttributeItemFlags.None)
-        )
-        { }
-
-        /// <summary>
-        /// Creates a valueless explicit attribute item.
-        /// </summary>
-        /// <param name="name">The attribute name.</param>
-        public AttributeItem(string name) : this(name, null, AttributeItemFlags.None) { }
-
-        /// <summary>
-        /// Creates an escaped explicit attribute item.
-        /// </summary>
-        /// <param name="name">The attribute name.</param>
-        /// <param name="value">The attribute value.</param>
-        public AttributeItem(string name, object? value) : this(name, value, true) { }
-
-        /// <summary>
-        /// Creates an explicit attribute item.
-        /// </summary>
-        /// <param name="name">The attribute name.</param>
-        /// <param name="value">The attribute value.</param>
-        /// <param name="mustEscape">Whether the value must be HTML escaped.</param>
-        public AttributeItem(string name, object? value, bool mustEscape) : this
-        (
-            name,
-            value,
-            AttributeItemFlags.HasValue | (mustEscape ? AttributeItemFlags.MustEscape : AttributeItemFlags.None)
-        )
-        { }
-    }
+    public readonly record struct AttributeItem(string? Name, object? Value, AttributeItemFlags Flags);
 }

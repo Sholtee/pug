@@ -5,6 +5,8 @@
 ********************************************************************************/
 using System.IO;
 
+using Microsoft.CodeAnalysis.CSharp;
+
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -153,11 +155,26 @@ namespace Pug.Lexer.Tests
             Assert.That(token.HasFollowingItem, Is.EqualTo(expected));
         }
 
-        [TestCase("{...attrs}")]
-        [TestCase("{!...attrs}")]
-        public static void TryTokenize_ShouldLeaveFollowingSpreadUnread(string remaining)
+        [TestCase("attr=value, !{...attrs}", true)]
+        [TestCase("attr!=value, !{...attrs}", true)]
+        [TestCase("attr, !{...attrs}", false)]
+        [TestCase("attr=value, {...attrs}", false)]
+        [TestCase("attr=value, next", false)]
+        [TestCase("attr=value)", false)]
+        public static void TryTokenize_ShouldDetermineWhetherValueRequiresComma(string input, bool expected)
         {
-            using SourceReader source = new(new StringReader($"attr=value {remaining}"));
+            using SourceReader source = new(new StringReader(input));
+
+            AttributeToken token = (AttributeToken) AssertTokenizes<AttributeToken>(CreateStateFor(source));
+
+            Assert.That(token.RequiresCommaAfterValue, Is.EqualTo(expected));
+        }
+
+        [TestCase(" ", "{...attrs}")]
+        [TestCase(",", "!{...attrs}")]
+        public static void TryTokenize_ShouldLeaveFollowingSpreadUnread(string separator, string remaining)
+        {
+            using SourceReader source = new(new StringReader($"attr=value{separator}{remaining}"));
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
@@ -179,11 +196,11 @@ namespace Pug.Lexer.Tests
         }
 
         [TestCase("\"value {...notSpread}\"")]
-        [TestCase("\"value {!...notSpread}\"")]
+        [TestCase("\"value !{...notSpread}\"")]
         [TestCase("value // {...notSpread}")]
-        [TestCase("value // {!...notSpread}")]
+        [TestCase("value // !{...notSpread}")]
         [TestCase("value /* {...notSpread} */")]
-        [TestCase("value /* {!...notSpread} */")]
+        [TestCase("value /* !{...notSpread} */")]
         public static void TryTokenize_ShouldKeepEmbeddedSpreadSyntaxInExpression(string expression)
         {
             string input = $"class={expression}";
@@ -317,8 +334,8 @@ namespace Pug.Lexer.Tests
         [TestCase("\"checked\"", "checked")]
         [TestCase("'{...attributes}'", "{...attributes}")]
         [TestCase("\"{...attributes}\"", "{...attributes}")]
-        [TestCase("'{!...attributes}'", "{!...attributes}")]
-        [TestCase("\"{!...attributes}\"", "{!...attributes}")]
+        [TestCase("'!{...attributes}'", "!{...attributes}")]
+        [TestCase("\"!{...attributes}\"", "!{...attributes}")]
         public static void TryTokenize_ShouldReadQuotedValuelessName(string input, string name)
         {
             using SourceReader source = new(new StringReader(input));
@@ -362,6 +379,28 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<AttributeToken>(CreateStateFor(source));
+        }
+
+        [TestCase(false, false, "attr=value\n")]
+        [TestCase(true, false, "attr=value \n")]
+        [TestCase(true, true, "attr=value, \n")]
+        public static void WriteTo_ShouldWriteFollowingItemSeparator(bool hasFollowingItem, bool requiresComma, string expected)
+        {
+            AttributeToken token = new()
+            {
+                Name = "attr",
+                SourceSpan = default,
+                Expression = new
+                (
+                    SyntaxFactory.IdentifierName("value"),
+                    null
+                ),
+                MustEscape = true,
+                HasFollowingItem = hasFollowingItem,
+                RequiresCommaAfterValue = requiresComma
+            };
+
+            Assert.That(TokenWriter.Stringify(token), Is.EqualTo(expected));
         }
 
         [TestCase("'(click)'=\"play()\"")]

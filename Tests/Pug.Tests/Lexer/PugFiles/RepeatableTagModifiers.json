@@ -73,6 +73,7 @@
   {
     "$type": "Pug.Lexer.AttributeSpreadToken",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "attrs",
     "Start": {

@@ -1,6 +1,6 @@
 # Conditionals
 
-PUG supports `if`, `else if`, `else`, and `unless`. Conditions are C# Boolean
+Pug.NET supports `if`, `else if`, `else`, and `unless`. Conditions are C# Boolean
 expressions:
 
 ```pug
@@ -19,7 +19,7 @@ unless Disabled
   button Save
 ```
 
-Conditional bodies may contain any ordinary PUG statements. Use block
+Conditional bodies may contain any ordinary Pug statements. Use block
 expansion for a single inline statement:
 
 ```pug

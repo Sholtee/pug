@@ -153,7 +153,7 @@ namespace Pug.Composition.Tests
             TokenizedTemplate owner = CreateTemplate("\n//- Comment\nmixin top()\n  p Body");
             BodyIndexer indexer = new(owner);
             indexer.Add(owner.Tokens[0], 0);
-            indexer.Add(owner.Tokens.OfType<SilentCommentToken>().Single(), 1);
+            indexer.Add(owner.Tokens.OfType<CommentToken>().Single(), 1);
 
             Assert.That(indexer.IsStable, Is.False);
 

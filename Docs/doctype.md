@@ -6,7 +6,7 @@ A doctype declaration appears in the template preamble:
 doctype html
 ```
 
-A bare `doctype` is equivalent to `doctype html`. PUG also recognizes the PugJS
+A bare `doctype` is equivalent to `doctype html`. Pug.NET also recognizes the PugJS
 shortcuts `xml`, `transitional`, `strict`, `frameset`, `1.1`, `basic`, `mobile`,
 and `plist`. Any other value is emitted verbatim; for example:
 
@@ -19,7 +19,7 @@ doctype custom stuff
 ```
 
 Declare the doctype in the entry template or, when using inheritance, in the
-root layout. Included PUG templates must omit doctype declarations; an included
+root layout. Included Pug templates must omit doctype declarations; an included
 template that inherits a layout with a doctype is also rejected.
 
 ## Document-sensitive markup

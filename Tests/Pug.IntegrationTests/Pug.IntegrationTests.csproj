@@ -15,6 +15,18 @@
     </None>
   </ItemGroup>
 
+  <!-- Compute the path after the SDK selects the directory for the generated AssemblyInfo file. -->
+  <Target Name="DeclareGreetingTemplate" BeforeTargets="GetAssemblyAttributes">
+    <ItemGroup>
+      <AssemblyAttribute Include="Pug.PugTemplateAttribute">
+        <_Parameter1>$([MSBuild]::MakeRelative('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)/PugFiles/Greeting.pug'))</_Parameter1>
+        <_Parameter2>Pug.IntegrationTests.PageData</_Parameter2>
+        <_Parameter2_TypeName>System.Type</_Parameter2_TypeName>
+        <_Parameter3>Greeting</_Parameter3>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+
   <Target Name="RequireIntegrationTestRunner"
           BeforeTargets="CollectPackageReferences;PrepareForBuild;VSTest"
           Condition="'$(PugPackageTestRunner)' != 'true'">

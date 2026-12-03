@@ -46,7 +46,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(tokens.OfType<IfToken>().Count(), Is.EqualTo(1));
+                    Assert.That(tokens.OfType<ConditionToken>().Count(), Is.EqualTo(1));
                     Assert.That(tokens.OfType<TagToken>().Count(), Is.EqualTo(2));
                     Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
                     Assert.That(tokens[^1], Is.TypeOf<EosToken>());
@@ -90,7 +90,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(tokens.OfType<IfToken>().Select(static token => token.SourceSpan.Document!.Name), Is.EqualTo(new[] { "Layout.pug", "Middle.pug", "Entry.pug" }));
+                    Assert.That(tokens.OfType<ConditionToken>().Select(static token => token.SourceSpan.Document!.Name), Is.EqualTo(new[] { "Layout.pug", "Middle.pug", "Entry.pug" }));
                     Assert.That(tokens.OfType<ErrorToken>(), Is.Empty);
                     Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Document!.Name), Is.EqualTo(new[] { "Entry.pug", "Middle.pug", "Layout.pug" }));

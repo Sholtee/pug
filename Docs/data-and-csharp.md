@@ -1,6 +1,6 @@
 # Template data and C#
 
-PUG binds templates directly to .NET models and evaluates C# in interpolation,
+Pug.NET binds templates directly to .NET models and evaluates C# in interpolation,
 code, attributes, and control flow.
 
 ## Data scope
@@ -15,7 +15,7 @@ Source-generated templates declare the same contract at assembly scope:
 ```
 
 Template expressions can use public readable instance properties of
-`RenderRequest<TModel>.Model` directly by name, with C# type checking. PUG
+`RenderRequest<TModel>.Model` directly by name, with C# type checking. Pug.NET
 reads these properties once at the start of each render, so use inexpensive
 getters without side effects.
 
@@ -114,19 +114,22 @@ member name for lookup and enumeration. Return a spelling you can use as a C#
 identifier when templates need dot access. String values such as `"Monday"`
 are passed directly to enum conversion.
 
-Enumerate an object's members as `KeyValuePair<string, dynamic?>` values:
+Each JSON object is a read-only dictionary. Use `System.Collections.IDictionary`
+to look up normalized names or enumerate the members as `DictionaryEntry` values.
 
 ```csharp
+using System.Collections;
+
 JsonModel model = new("{\"first-name\":\"Ada\",\"count\":42}");
-foreach (KeyValuePair<string, dynamic?> member in model.JsonData)
+IDictionary members = model.JsonData;
+foreach (DictionaryEntry member in members)
     Console.WriteLine($"{member.Key}: {member.Value}");
 ```
 
 Keys use the adapted names, such as `first_name`. Values retain their dynamic
 conversions, and JSON null members are included. Nested objects support the same
-enumeration. For LINQ, cast the object to
-`IEnumerable<KeyValuePair<string, dynamic?>>` first. Enumeration order is not
-guaranteed.
+enumeration. For LINQ, use `members.Cast<DictionaryEntry>()`. Treat member
+order as unspecified.
 
 In templates, bind each value and its normalized name directly:
 
@@ -157,13 +160,13 @@ The input must have an object root. Nested arrays and null are allowed.
 
 ## C# expressions
 
-PugJS evaluates JavaScript expressions. PUG evaluates C# expressions instead,
+PugJS evaluates JavaScript expressions. Pug.NET evaluates C# expressions instead,
 so JavaScript-specific syntax, truthiness rules, object literals, and runtime
 helpers are not expected to work unchanged.
 
 C# expressions normally end at the next physical line break, even when it
 appears inside parentheses, brackets, or braces. Without an explicit
-continuation, PUG cannot infer whether an indented line belongs to the C#
+continuation, Pug.NET cannot infer whether an indented line belongs to the C#
 condition or describes a nested template node:
 
 ```pug
@@ -172,7 +175,7 @@ if user
   p Welcome
 ```
 
-Here the condition ends after `user`; PUG interprets the following lines as
+Here the condition ends after `user`; Pug.NET interprets the following lines as
 template syntax. A backtick immediately followed by an LF or CRLF line break
 makes the member-access line part of the condition instead:
 
@@ -183,12 +186,12 @@ if user `
 ```
 
 The continuation line's leading whitespace belongs to the C# expression and
-does not affect PUG block indentation. The backtick must be the final character
+does not affect Pug block indentation. The backtick must be the final character
 before the line break; intervening spaces disable continuation.
 
 ## Reserved generated names
 
-PUG reserves names beginning with `__pug_` for its own use. Choose a different
+Pug.NET reserves names beginning with `__pug_` for its own use. Choose a different
 prefix if your model properties or template variables already use those names.
 
 Runtime compilation configures the prefix through

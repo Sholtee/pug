@@ -1,4 +1,4 @@
-// Load PUG styles after the base theme without changing the upstream template.
+// Load Pug.NET styles after the base theme without changing the upstream template.
 const stylesheet = document.createElement('link')
 stylesheet.rel = 'stylesheet'
 stylesheet.href = new URL('pug.css', import.meta.url)
@@ -9,7 +9,7 @@ export default {
     {
       icon: 'github',
       href: 'https://github.com/Sholtee/pug',
-      title: 'PUG on GitHub'
+      title: 'Pug.NET on GitHub'
     }
   ]
 }

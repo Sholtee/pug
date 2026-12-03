@@ -51,6 +51,9 @@
     <Compile Update="RenderOptionsTests.*.cs">
       <DependentUpon>RenderOptionsTests.cs</DependentUpon>
     </Compile>
+    <Compile Update="Runtime\AttributeTests.*.cs">
+      <DependentUpon>AttributeTests.cs</DependentUpon>
+    </Compile>
     <Compile Update="Runtime\JsonObjectTests.*.cs">
       <DependentUpon>JsonObjectTests.cs</DependentUpon>
     </Compile>

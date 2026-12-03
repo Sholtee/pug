@@ -25,7 +25,7 @@ namespace Pug.Lexer
         ///   Pipe | StartText                    -&gt; Text
         ///   Block | UnbufferedCode | Case       -&gt; LineEnd
         ///   RenderedExpression                  -&gt; LineEnd
-        ///   RenderedComment | SilentComment     -&gt; LineEnd
+        ///   Comment                             -&gt; LineEnd
         ///   Extends | Include | MixinBlock      -&gt; LineEnd
         ///   FilteredInclude                     -&gt; FilteredInclude
         ///   Call | Mixin | Default | Each       -&gt; BlockEnd
@@ -51,7 +51,7 @@ namespace Pug.Lexer
         ///   Pipe                                -&gt; Text
         ///   UnbufferedCode | Case               -&gt; LineEnd
         ///   RenderedExpression                  -&gt; LineEnd
-        ///   RenderedComment | SilentComment     -&gt; LineEnd
+        ///   Comment                             -&gt; LineEnd
         ///   MixinBlock                          -&gt; LineEnd
         ///   Call | Mixin | Each | If | While    -&gt; BlockEnd
         ///   Unless                              -&gt; BlockEnd
@@ -164,13 +164,11 @@ namespace Pug.Lexer
                 .Register<MixinToken>(MixinToken.TryTokenize, blockEndMode)
                 .Register<CaseToken>(CaseToken.TryTokenize, lineEnd)
                 .Register<ClassToken>(ClassToken.TryTokenize, tagMode)
-                .Register<RenderedCommentToken>(RenderedCommentToken.TryTokenize, lineEnd)
-                .Register<SilentCommentToken>(SilentCommentToken.TryTokenize, lineEnd)
+                .Register<CommentToken>(CommentToken.TryTokenize, lineEnd)
                 .Register<EachToken>(EachToken.TryTokenize, blockEndMode)
                 .Register<FilterToken>(FilterToken.TryTokenize, filterMode)
                 .Register<IdToken>(IdToken.TryTokenize, tagMode)
-                .Register<IfToken>(IfToken.TryTokenize, blockEndMode)
-                .Register<UnlessToken>(UnlessToken.TryTokenize, blockEndMode)
+                .Register<ConditionToken>(ConditionToken.TryTokenize, blockEndMode)
                 .Register<DynamicTagToken>(DynamicTagToken.TryTokenize, tagMode)
                 .Register<MixinBlockToken>(MixinBlockToken.TryTokenize, lineEnd)
                 .Register<WhileToken>(WhileToken.TryTokenize, blockEndMode)
@@ -195,7 +193,7 @@ namespace Pug.Lexer
             // therefore close the preamble.
             preambleMode
                 .Register<NewlineToken>(NewlineToken.TryTokenize)
-                .Register<SilentCommentToken>(SilentCommentToken.TryTokenize)
+                .Register<CommentToken>(CommentToken.TryTokenizeSilent)
                 .Register<UsingToken>(UsingToken.TryTokenize)
                 .Register<DoctypeToken>(DoctypeToken.TryTokenize, lineEnd)
                 .Include(statementMode);

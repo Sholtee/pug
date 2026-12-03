@@ -1,6 +1,6 @@
 # Iteration
 
-PUG provides `each` for enumerating .NET collections and `while` for
+Pug.NET provides `each` for enumerating .NET collections and `while` for
 condition-controlled iteration.
 
 ## Each
@@ -28,11 +28,15 @@ each (Product product, string sku) in ProductsBySku
   article(data-sku=sku)= product.Name
 ```
 
-JSON objects support `dynamic` values and normalized `string` keys:
+JSON objects follow the dictionary rules. A value-only loop receives the member
+values. A second binding receives the normalized `string` key for each member.
 
 ```pug
 each (dynamic Value, string Key) in JsonData.child
   p #{Key}:#{Value}
+
+each (dynamic Value, int Index) in ((System.Collections.IDictionary)JsonData.child).Values
+  p #{Index}:#{Value}
 ```
 
 The optional `else` body renders when the source contains no values:
@@ -48,7 +52,7 @@ Always specify the binding type; untyped bindings and `var` are not supported.
 
 ## While
 
-`while` accepts a C# Boolean expression and requires a PUG body:
+`while` accepts a C# Boolean expression and requires a Pug body:
 
 ```pug
 while enumerator.MoveNext()

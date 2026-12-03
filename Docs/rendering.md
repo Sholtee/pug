@@ -1,6 +1,6 @@
 # Rendering options
 
-PUG templates can render to a string or write markup directly to a stream.
+Pug templates can render to a string or write markup directly to a stream.
 
 ## Render to a string
 
@@ -30,7 +30,7 @@ String rendering buffers the complete output in memory.
 ## Render to a stream
 
 Invoke the render delegate with a stream to write directly to a file or response.
-PUG writes UTF-8 markup and leaves the supplied stream open:
+Pug.NET writes UTF-8 markup and leaves the supplied stream open:
 
 ```csharp
 await greeting(RenderRequest.Empty with { Output = output }, RenderOptions.Default);
@@ -71,7 +71,7 @@ p= await LoadTitleAsync(cancellation)
 
 Avoid declaring your own variable or parameter named `cancellation`: where C#
 allows shadowing, that declaration hides the invocation token from your code.
-PUG does not add a separate name-reservation check. Generated output and filter
+Pug.NET does not add a separate name-reservation check. Generated output and filter
 checks continue to use the invocation token even if your code shadows this name.
 
 Observed cancellation throws `OperationCanceledException` carrying the invocation

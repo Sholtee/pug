@@ -121,7 +121,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldPreserveAttributeItemOrder()
         {
-            ElementNode node = AssertParses<ElementNode>("div.card#content({...base} attr=@value {!...overrides})");
+            ElementNode node = AssertParses<ElementNode>("div.card#content({...base} attr=@value, !{...overrides})");
 
             Assert.That(node.Attributes, Has.Count.EqualTo(5));
             Assert.Multiple

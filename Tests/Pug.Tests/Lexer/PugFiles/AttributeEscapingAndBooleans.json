@@ -26,6 +26,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "type",
     "HasFollowingItem": true,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "\u0022checkbox\u0022",
     "Start": {
@@ -41,6 +42,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "checked",
     "HasFollowingItem": true,
+    "RequiresCommaAfterValue": false,
     "MustEscape": false,
     "Expression": null,
     "Start": {
@@ -56,6 +58,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-model",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "model",
     "Start": {
@@ -127,6 +130,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-html",
     "HasFollowingItem": true,
+    "RequiresCommaAfterValue": false,
     "MustEscape": false,
     "Expression": "rawHtml",
     "Start": {
@@ -142,6 +146,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "class",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "classes",
     "Start": {

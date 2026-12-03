@@ -61,6 +61,33 @@ namespace Pug.Tests
             });
         }
 
+        [TestCase("{...JsonData.attrs}", "Save &amp; close")]
+        [TestCase("!{...JsonData.attrs}", "Save & close")]
+        public static async Task RenderStringAsync_ShouldSpreadJsonMembers(string spread, string expectedTitle)
+        {
+            CompilationResult<JsonModel> result = s_compiler.CompileText<JsonModel>($"button({spread})");
+            JsonModel model = new("""{"attrs":{"data-title":"Save & close","disabled":false}}""");
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            string html = await result.RenderDelegate!.RenderStringAsync(model, RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo($"<button data_title=\"{expectedTitle}\"></button>"));
+        }
+
+        [Test]
+        public static async Task RenderStringAsync_ShouldRenderJsonStyleEntries()
+        {
+            CompilationResult<JsonModel> result = s_compiler.CompileText<JsonModel>("p(style=JsonData.style)");
+            JsonModel model = new("""{"style":{"color":"red"}}""");
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            string html = await result.RenderDelegate!.RenderStringAsync(model, RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<p style=\"color:red;\"></p>"));
+        }
+
         [TestCase("dynamic", """{"first-name":"Ada"}""", "<p>first_name:Ada</p>")]
         [TestCase("string", """{"first-name":"Ada"}""", "<p>first_name:Ada</p>")]
         [TestCase("dynamic", """{"missing":null}""", "<p>missing:</p>")]

@@ -1,6 +1,6 @@
 # Migrating from PugJS
 
-PUG is inspired by Pug syntax, but it is not a PugJS compatibility layer.
+Pug.NET is inspired by Pug syntax, but it is not a PugJS compatibility layer.
 It uses C# expressions and typed .NET models.
 Start with one page, then migrate its partials and layouts. Install
 [`Pug.NET`](installation.md) in your .NET project first.
@@ -78,7 +78,7 @@ provides an alternative that also supports Native AOT.
 Use this checklist when porting the rest of your templates. The linked
 language-reference pages describe each feature in detail.
 
-| Area | PUG behavior |
+| Area | Pug.NET behavior |
 | --- | --- |
 | Expressions | Expressions use C#, and physical line breaks require an explicit continuation marker. See [C# expressions](data-and-csharp.md#c-expressions). |
 | Mixin parameters | Nonempty parameter lists require explicitly typed, by-value C# parameters, such as `mixin card(string title)`. See [mixins](mixins.md). |
@@ -90,13 +90,13 @@ language-reference pages describe each feature in detail.
 | Content outside child blocks | In extending templates, only top-level block operations and mixin definitions contribute content; other top-level content is silently discarded. See [inheritance](inheritance.md). |
 | Include caller bodies | Indented caller bodies on includes and `yield` are not supported. Use [mixin caller blocks](mixins.md#caller-blocks). |
 | Each bindings | Bindings are parenthesized, explicitly typed C# declarations; `var` is not accepted. See [iteration](iteration.md). |
-| Unbuffered code | Code must contain complete C# statements and cannot own an indented PUG block. See [code](code.md#unbuffered-code). |
+| Unbuffered code | Code must contain complete C# statements and cannot own an indented Pug block. See [code](code.md#unbuffered-code). |
 | Filters | Register .NET filter delegates through rendering options. Filters run during rendering, evaluate arguments and interpolation, and return trusted markup. Filtered includes remain literal. See [filters](filters.md). |
 | Tag interpolation | `#[...]` supports inline tags, but not indentation-based nesting, statements, mixins, or nested tag interpolation. See [tag interpolation](interpolation.md#tag-interpolation). |
 | Tag attributes | Keep leading shorthand before the list. Combine later attributes and spreads in one list, in their original order. Convert trailing shorthand to a named attribute at the same position. For example, write `p(class=classes class="tail")` for `p(class=classes).tail`. See [attributes](attributes.md). |
-| Attribute spreads | Replace `div&attributes(attrs)` with `div({...attrs})` for escaped dictionary values, or `div({!...attrs})` only for trusted values that should remain unescaped. See [attribute spreads](attributes.md#attribute-spreads). |
+| Attribute spreads | Replace `div&attributes(attrs)` with `div({...attrs})` for escaped values, or `div(!{...attrs})` only for trusted values that should remain unescaped. See [attribute spreads](attributes.md#attribute-spreads). |
 | Inline tag content | Inline content completes the tag body; an indented body cannot follow it. See [tags](tags.md#inline-content-completes-the-body). |
-| Raw HTML lines | Unprefixed HTML-looking lines are rejected; use PUG syntax or a trusted unescaped expression. See [raw HTML lines](plain-text.md#raw-html-lines). |
+| Raw HTML lines | Unprefixed HTML-looking lines are rejected; use Pug syntax or a trusted unescaped expression. See [raw HTML lines](plain-text.md#raw-html-lines). |
 | Mixin call decorations | Mixin calls accept their argument list and an optional caller block, but not tag-style attributes, shorthand, spreads, or inline content. Pass attribute values as regular parameters. See [call syntax](mixins.md#call-syntax). |
 
 ## 4. Verify rendered output

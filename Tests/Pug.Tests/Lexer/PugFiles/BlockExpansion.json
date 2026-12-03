@@ -85,6 +85,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "href",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "\u0022/\u0022",
     "Start": {
@@ -215,6 +216,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "href",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "\u0022/docs\u0022",
     "Start": {

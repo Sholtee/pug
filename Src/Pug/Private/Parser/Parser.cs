@@ -115,9 +115,7 @@ namespace Pug.Parser
                                     return TextNode.Parse(expression);
                                 case DoctypeToken doctype:
                                     return DoctypeNode.Parse(parser, doctype);
-                                case RenderedCommentToken comment:
-                                    return CommentNode.Parse(comment);
-                                case SilentCommentToken comment:
+                                case CommentToken comment:
                                     return CommentNode.Parse(comment);
                                 case UnbufferedCodeToken code:
                                     return CodeNode.Parse(code);

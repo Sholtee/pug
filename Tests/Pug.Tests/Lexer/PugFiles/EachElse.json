@@ -76,6 +76,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-index",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "index",
     "Start": {

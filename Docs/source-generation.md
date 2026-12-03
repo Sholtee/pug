@@ -17,7 +17,7 @@ Add the entry templates and every file they include or extend to
 ```
 
 If an include reads a file with another extension, register that file too.
-PUG only uses files declared in `AdditionalFiles`; it does not search for
+Pug.NET only uses files declared in `AdditionalFiles`; it does not search for
 other templates automatically.
 
 Declare each exported renderer with an assembly attribute. For example, if
@@ -40,8 +40,58 @@ The export name must be a non-keyword C# identifier other than `Templates`,
 and each export name must be unique in the project. Multiple names may export
 the same template and data type.
 
-For a source-generated template without model data, declare 
+For a source-generated template without model data, declare
 `[assembly: PugTemplate("Views/Hello.pug", "Hello")]`.
+
+### Declare renderers in the project file
+
+In an SDK-style C# project with `GenerateAssemblyInfo` enabled (the default),
+you can put the same declarations in the `.csproj` file. Use one
+`AssemblyAttribute` item per export and keep the `AdditionalFiles` inputs
+shown above. Declare each export name only once across C# and the project file.
+
+The `AdditionalFiles` glob is relative to the project directory. Pug.NET resolves
+`_Parameter1` from the directory containing the SDK-generated
+`<project>.AssemblyInfo.cs`. With the usual `obj/Debug/<target-framework>/`
+layout, `../../../` reaches the project directory. Adjust that prefix if your
+build places the generated file elsewhere.
+
+```xml
+<ItemGroup>
+  <AssemblyAttribute Include="Pug.PugTemplateAttribute">
+    <_Parameter1>../../../Views/Page.pug</_Parameter1>
+    <_Parameter2>MyApp.PageData</_Parameter2>
+    <_Parameter2_TypeName>System.Type</_Parameter2_TypeName>
+    <_Parameter3>Page</_Parameter3>
+  </AssemblyAttribute>
+  <AssemblyAttribute Include="Pug.PugTemplateAttribute">
+    <_Parameter1>../../../Views/Hello.pug</_Parameter1>
+    <_Parameter2>Hello</_Parameter2>
+  </AssemblyAttribute>
+</ItemGroup>
+```
+
+For a typed renderer, use the fully qualified model name. MSBuild 17.7 or
+later supports `_Parameter2_TypeName` and emits `typeof(MyApp.PageData)`.
+For a model-free renderer such as `Hello`, the second argument is the export
+name. See the [MSBuild assembly attribute reference](https://learn.microsoft.com/en-us/visualstudio/msbuild/writecodefragment-task).
+
+A fixed relative path works in a top-level `ItemGroup`. If your build can move
+the intermediate directory, you can compute the path in a target. For example,
+replace the `Hello` item above with this target at project scope. It runs just
+before the SDK collects assembly attributes and computes the path from
+`$(IntermediateOutputPath)`, where the SDK writes the assembly info file by default.
+
+```xml
+<Target Name="DeclareHelloTemplate" BeforeTargets="GetAssemblyAttributes">
+  <ItemGroup>
+    <AssemblyAttribute Include="Pug.PugTemplateAttribute">
+      <_Parameter1>$([MSBuild]::MakeRelative('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)/Views/Hello.pug'))</_Parameter1>
+      <_Parameter2>Hello</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Target>
+```
 
 ## Render from the generated catalog
 

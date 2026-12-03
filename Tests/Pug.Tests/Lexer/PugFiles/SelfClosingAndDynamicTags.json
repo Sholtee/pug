@@ -50,6 +50,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "charset",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "\u0022utf-8\u0022",
     "Start": {
@@ -121,6 +122,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "rel",
     "HasFollowingItem": true,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "\u0022stylesheet\u0022",
     "Start": {
@@ -136,6 +138,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "href",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "styleUrl",
     "Start": {
@@ -232,6 +235,7 @@
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-id",
     "HasFollowingItem": false,
+    "RequiresCommaAfterValue": false,
     "MustEscape": true,
     "Expression": "item.Id",
     "Start": {

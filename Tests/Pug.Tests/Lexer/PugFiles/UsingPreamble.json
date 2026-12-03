@@ -23,7 +23,8 @@
     }
   },
   {
-    "$type": "Pug.Lexer.SilentCommentToken",
+    "$type": "Pug.Lexer.CommentToken",
+    "IsRendered": false,
     "Value": " Between imports",
     "Start": {
       "Line": 2,
@@ -69,7 +70,8 @@
     }
   },
   {
-    "$type": "Pug.Lexer.SilentCommentToken",
+    "$type": "Pug.Lexer.CommentToken",
+    "IsRendered": false,
     "Value": " After imports",
     "Start": {
       "Line": 4,

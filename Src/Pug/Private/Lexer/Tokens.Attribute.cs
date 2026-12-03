@@ -10,15 +10,17 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
-    using Properties;
-
     /// <summary>
     /// Represents an <c>attribute</c> token for a single attribute name and its optional C# value expression.
     /// </summary>
     /// <example><code><![CDATA[input(type="checkbox" checked)]]></code></example>
-    internal record AttributeToken : AttributeItemToken
+    internal sealed record AttributeToken : AttributeItemToken
     {
         #region Private
+        private const char
+            c_equalsSign = '=',
+            c_bangSign = '!';
+
         private const string c_nameTerminators = "),!=" + c_whitespaceCharacters;
 
         private static bool TryReadName(SourceReader source, ref int offset, out string name, out char? quote)
@@ -61,12 +63,12 @@ namespace Pug.Lexer
 
             switch (source.Peek(offsetAfterName))
             {
-                case '=':
+                case c_equalsSign:
                     mustEscape = true;
                     offsetAfterName++;
                     break;
 
-                case '!' when source.Peek(offsetAfterName + 1) is '=':
+                case c_bangSign when source.Peek(offsetAfterName + 1) is c_equalsSign:
                     mustEscape = false;
                     offsetAfterName += 2;
                     break;
@@ -92,19 +94,8 @@ namespace Pug.Lexer
             )
                 return false;
 
-            int next = source.Peek(offset);
-
-            // End of source is a valid boundary for the expression itself. The surrounding lexer mode
-            // remains responsible for requiring EndAttributesToken, so an unclosed attribute list still fails.
-            if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
+            if (!ValidateExpressionBoundary(state, offset))
             {
-                state.Diagnostics.AddLexerError
-                (
-                    DiagnosticCode.InvalidExpression,
-                    Resources.ValueToken_InvalidExpression,
-                    source.GetLocation(offset),
-                    source.Document
-                );
                 expression = null;
                 return false;
             }
@@ -138,11 +129,12 @@ namespace Pug.Lexer
             if (!TryReadOptionalValue(state, ref offset, out CSharpSyntax<ExpressionSyntax>? expression, out bool mustEscape))
                 return TokenizationResult.Error;
 
-            int trailingOffset = GetTrailingOffset(source, offset);
+            int trailingOffset = GetTrailingOffset(source, offset, out char? followingItemStart);
 
             token = new AttributeToken
             {
-                HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
+                HasFollowingItem = followingItemStart.HasValue,
+                RequiresCommaAfterValue = expression != CSharpSyntax.Empty && followingItemStart is c_bangSign,
                 SourceSpan = new
                 (
                     source.Document,
@@ -177,7 +169,7 @@ namespace Pug.Lexer
             }
 
             if (HasFollowingItem)
-                output.Write(" ");
+                output.Write(RequiresCommaAfterValue ? ", " : " ");
         }
     }
 }

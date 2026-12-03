@@ -1,6 +1,6 @@
 # Language reference
 
-The PUG language follows the indentation-oriented structure of PugJS while
+Pug.NET follows the indentation-oriented structure of PugJS while
 using C# expressions and .NET data types. This reference is organized by
 language feature.
 

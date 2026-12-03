@@ -113,7 +113,7 @@ namespace Pug.Lexer.Tests
         }
 
         // Whether recovery retains the statement token type or emits an error token, both neighbors remain intact.
-        [TestCase("if", typeof(IfToken))]
+        [TestCase("if", typeof(ConditionToken))]
         [TestCase("include", typeof(ErrorToken))]
         [TestCase("?", typeof(ErrorToken))]
         public static void Tokenize_ShouldPreserveStatementsSurroundingInvalidInput(string invalid, Type errorType)
@@ -177,7 +177,7 @@ namespace Pug.Lexer.Tests
                     Assert.That
                     (
                         tokens.Select(static token => token.GetType()),
-                        Is.EqualTo(new[] { typeof(IfToken), typeof(IndentToken), typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(OutdentToken), typeof(EosToken) })
+                        Is.EqualTo(new[] { typeof(ConditionToken), typeof(IndentToken), typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(OutdentToken), typeof(EosToken) })
                     );
                     Assert.That(tokens.OfType<TextToken>().Single().Value, Is.EqualTo("Child"));
                 }

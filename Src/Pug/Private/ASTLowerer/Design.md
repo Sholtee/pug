@@ -18,7 +18,7 @@ stateless and reusable; `LoweringContext` owns the state of one operation.
 | Class | Purpose |
 | --- | --- |
 | [DocumentLowerer](DocumentLowerer.cs) | Coordinates translation of a complete document into a render implementation. |
-| [LoweringRequest](LoweringRequest.cs) | Describes the model, template identity, and output requirements. |
+| [LoweringRequest](LoweringRequest.cs) | Describes the model, template identity, target C# language version, and output requirements. |
 | [LoweringRuleSet](LoweringRuleSet.cs) | Associates each supported parser node type with its lowering behavior. |
 | [LoweringContext](LoweringContext.cs) | Provides node lowerers with shared services and state for one operation. |
 | [SyntaxLowererBase](Rules/SyntaxLowererBase.cs) | Connects node lowerers to common C# construction and dependency services. |
@@ -72,6 +72,11 @@ Duplicate or missing registrations are errors. New parser constructs need a
 corresponding lowering behavior before they can participate in the shared pipeline.
 
 ## Runtime and source-generation inputs
+
+Each request carries the effective C# language version. Runtime compilation
+resolves it in `CompilationOptions`. Source generation reads it from the
+consuming project's Roslyn parse options. The version is available to node
+lowerers through the lowering context.
 
 Both compilation paths describe the model type and its public readable properties
 through `LoweringRequest`, preserving explicitly dynamic property types in both

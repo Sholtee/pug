@@ -63,6 +63,25 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
+        public static void Parse_ShouldRejectRenderedCommentBetweenSections()
+        {
+            Diagnostic[] diagnostics = AssertParseDiagnostics
+            (
+                "case value\n  when 1\n  // Visible\n  default: p Other"
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Has.Length.EqualTo(1));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG014"));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(3, 3)));
+                }
+            );
+        }
+
+        [Test]
         public static void Parse_ShouldRejectDuplicateDefaultAfterSilentComment()
         {
             Diagnostic[] diagnostics = AssertParseDiagnostics
@@ -142,7 +161,7 @@ namespace Pug.Parser.Tests
         }
 
         // An invalid section's else belongs to that rejected owner; the next when remains an independent section.
-        [TestCase("if ready", nameof(IfToken))]
+        [TestCase("if ready", nameof(ConditionToken))]
         [TestCase("each (Item item) in items", nameof(EachToken))]
         public static void Parse_ShouldResumeSectionsAfterRejectedBranchOwner(string owner, string tokenName)
         {

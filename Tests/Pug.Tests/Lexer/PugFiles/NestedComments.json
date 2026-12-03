@@ -24,7 +24,8 @@
     }
   },
   {
-    "$type": "Pug.Lexer.RenderedCommentToken",
+    "$type": "Pug.Lexer.CommentToken",
+    "IsRendered": true,
     "Value": " Rendered section\n  p Inside rendered comment",
     "Start": {
       "Line": 2,
@@ -47,7 +48,8 @@
     }
   },
   {
-    "$type": "Pug.Lexer.SilentCommentToken",
+    "$type": "Pug.Lexer.CommentToken",
+    "IsRendered": false,
     "Value": " Silent section\n  p Inside silent comment",
     "Start": {
       "Line": 4,
