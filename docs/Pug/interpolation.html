@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Interpolation | PUG </title>
+      <title>Interpolation | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Interpolation | PUG ">
+      <meta name="title" content="Interpolation | Pug.NET ">
       
       
       <link rel="icon" href="pug.svg">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="index.html">
-            <img id="logo" class="svg" src="pug.svg" alt="PUG">
-            PUG
+            <img id="logo" class="svg" src="pug.svg" alt="Pug.NET">
+            Pug.NET
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -69,7 +69,7 @@
         <article data-uid="">
 <h1 id="interpolation">Interpolation</h1>
 
-<p>PUG evaluates C# expressions and escapes their output by default. Use trusted
+<p>Pug.NET evaluates C# expressions and escapes their output by default. Use trusted
 output forms only for content that is already safe to render as markup.</p>
 <h2 id="rendered-expressions">Rendered expressions</h2>
 <p>Use <code>=</code> to render an escaped expression as a complete statement or tag body:</p>
@@ -89,7 +89,7 @@ h1= Title
 <p>Expressions may use <code>await</code>. A multiline C# expression requires the explicit
 continuation described in <a href="data-and-csharp.html#c-expressions">C# expressions</a>.</p>
 <h2 id="tag-interpolation">Tag interpolation</h2>
-<p>Use <code>#[...]</code> to place an inline PUG tag inside text:</p>
+<p>Use <code>#[...]</code> to place an inline Pug tag inside text:</p>
 <pre><code class="lang-pug">div This is #[span(class=importance): strong important] text
 </code></pre>
 <p>Interpolation content must start with a tag. Tag-local syntax remains
@@ -102,13 +102,13 @@ Colon expansion provides inline tag nesting:</p>
 supported. C# expressions within attributes, dynamic tag names, and value
 interpolation may use explicit continuation markers. Rendered expressions,
 statements, piped text, mixin calls, pipeless content,
-and nested <code>#[...]</code> interpolation are not supported. PUG keywords are treated
+and nested <code>#[...]</code> interpolation are not supported. Pug keywords are treated
 as tag names here.</p>
 <h2 id="escaping-model">Escaping model</h2>
 <p>Template-authored literal text is trusted. Evaluated <code>=</code>, <code>#{...}</code>, and normal
 attribute values are escaped; <code>!=</code>, <code>!{...}</code>, and <code>attribute!=value</code> are not.
 Attribute spreads follow the same rule: <code>{...attributes}</code> escapes the expanded
-values, while <code>{!...trustedAttributes}</code> writes them without escaping.</p>
+values, while <code>!{...trustedAttributes}</code> writes them without escaping.</p>
 
 </article>
 

@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Code | PUG </title>
+      <title>Code | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Code | PUG ">
+      <meta name="title" content="Code | Pug.NET ">
       
       
       <link rel="icon" href="pug.svg">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="index.html">
-            <img id="logo" class="svg" src="pug.svg" alt="PUG">
-            PUG
+            <img id="logo" class="svg" src="pug.svg" alt="Pug.NET">
+            Pug.NET
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -69,7 +69,7 @@
         <article data-uid="">
 <h1 id="code">Code</h1>
 
-<p>PUG embeds C# through namespace imports, rendered expressions, and unbuffered
+<p>Pug.NET embeds C# through namespace imports, rendered expressions, and unbuffered
 statements.</p>
 <h2 id="namespace-imports">Namespace imports</h2>
 <p>Place <code>using</code> directives in the template preamble, before the doctype and
@@ -98,13 +98,13 @@ statement lists and require their normal semicolons.</p>
 <p>Unbuffered code must contain one or more syntactically valid C# statements. An
 empty bare <code>-</code> is rejected. Compilation-unit constructs such as namespace and
 type declarations are not statements and are also rejected.</p>
-<h2 id="unbuffered-code-cannot-own-pug-blocks">Unbuffered code cannot own PUG blocks</h2>
-<p>PUG does not attach indented template content to an unbuffered C# statement:</p>
+<h2 id="unbuffered-code-cannot-own-pug-blocks">Unbuffered code cannot own Pug blocks</h2>
+<p>Pug.NET does not attach indented template content to an unbuffered C# statement:</p>
 <pre><code class="lang-pug">//- Not supported
 - for (var x = 0; x &lt; 3; x++)
   li= x
 </code></pre>
-<p>Structural control flow over rendered content must use PUG constructs. A
+<p>Structural control flow over rendered content must use Pug constructs. A
 counting loop can normally use <code>each</code>:</p>
 <pre><code class="lang-pug">each (int x) in Enumerable.Range(0, 3)
   li= x

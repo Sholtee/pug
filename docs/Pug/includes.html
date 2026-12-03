@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Includes | PUG </title>
+      <title>Includes | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Includes | PUG ">
+      <meta name="title" content="Includes | Pug.NET ">
       
       
       <link rel="icon" href="pug.svg">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="index.html">
-            <img id="logo" class="svg" src="pug.svg" alt="PUG">
-            PUG
+            <img id="logo" class="svg" src="pug.svg" alt="Pug.NET">
+            Pug.NET
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -69,13 +69,13 @@
         <article data-uid="">
 <h1 id="includes">Includes</h1>
 
-<p><code>include</code> inserts another PUG template or a file's raw text into the current
+<p><code>include</code> inserts another Pug template or a file's raw text into the current
 template during compilation:</p>
 <pre><code class="lang-pug">main
   include Partials/Article
 </code></pre>
 <p>Relative paths resolve against the physical path of the source containing the
-include. If the file name has no extension, PUG appends <code>.pug</code>, so
+include. If the file name has no extension, Pug.NET appends <code>.pug</code>, so
 <code>include Partials/Article</code> opens <code>Partials/Article.pug</code>. Explicit extensions are
 preserved. This rule also applies to <code>extends</code> and filtered includes, in both
 runtime compilation and source generation.</p>
@@ -85,11 +85,11 @@ physical path before it can use relative includes.</p>
 source generation, they must also be declared as additional compiler inputs.
 See <a href="compilation.html#template-source-loading">runtime compilation</a> and
 <a href="source-generation.html#declare-template-inputs">source-generated templates</a>.</p>
-<p>Includes may be nested. PUG detects circular file references and reports the
+<p>Includes may be nested. Pug.NET detects circular file references and reports the
 reference chain as a source diagnostic.</p>
-<p>Included PUG templates must not declare a doctype, including through an inherited
+<p>Included Pug templates must not declare a doctype, including through an inherited
 layout. Put the declaration in the entry template or its root layout instead.
-PUG reports the error at the included declaration. See <a href="doctype.html">doctypes</a>.</p>
+Pug.NET reports the error at the included declaration. See <a href="doctype.html">doctypes</a>.</p>
 <h2 id="raw-includes">Raw includes</h2>
 <p>An ordinary include with an extension other than <code>.pug</code> inserts the file's text
 directly into the output:</p>
@@ -101,20 +101,20 @@ body
   script
     include script.js
 </code></pre>
-<p>Raw content is not HTML-escaped or interpreted as PUG. Whitespace and line endings
+<p>Raw content is not HTML-escaped or interpreted as Pug. Whitespace and line endings
 are preserved.
 Included files still use the source factory and must be declared as additional compiler
 inputs when using source generation.</p>
 <p>The <code>.pug</code> extension check is case-sensitive: <code>include Partial.PUG</code> includes raw
 text.</p>
-<p>Entry templates and <code>extends</code> targets are parsed as PUG regardless of their extension.</p>
+<p>Entry templates and <code>extends</code> targets are parsed as Pug regardless of their extension.</p>
 <h2 id="filtered-includes">Filtered includes</h2>
 <p>Apply a registered filter to an external file with <code>include:filter</code>:</p>
 <pre><code class="lang-pug">article
   include:markdown(breaks=true) article.md
 </code></pre>
 <p>The external file is supplied to the filter as literal, unescaped text; its own
-PUG interpolation is not evaluated. See <a href="filters.html#filtered-includes">filters</a>.
+Pug interpolation is not evaluated. See <a href="filters.html#filtered-includes">filters</a>.
 Omitting the extension still selects a <code>.pug</code> file, but its content remains
 literal when passed to the filter.</p>
 

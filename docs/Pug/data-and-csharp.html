@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Template data and C# | PUG </title>
+      <title>Template data and C# | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Template data and C# | PUG ">
+      <meta name="title" content="Template data and C# | Pug.NET ">
       
       
       <link rel="icon" href="pug.svg">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="index.html">
-            <img id="logo" class="svg" src="pug.svg" alt="PUG">
-            PUG
+            <img id="logo" class="svg" src="pug.svg" alt="Pug.NET">
+            Pug.NET
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -69,7 +69,7 @@
         <article data-uid="">
 <h1 id="template-data-and-c">Template data and C#</h1>
 
-<p>PUG binds templates directly to .NET models and evaluates C# in interpolation,
+<p>Pug.NET binds templates directly to .NET models and evaluates C# in interpolation,
 code, attributes, and control flow.</p>
 <h2 id="data-scope">Data scope</h2>
 <p>Runtime compilation declares its data contract through
@@ -79,7 +79,7 @@ Source-generated templates declare the same contract at assembly scope:</p>
 <pre><code class="lang-csharp">[assembly: PugTemplate(&quot;Views/Page.pug&quot;, typeof(PageData), &quot;Page&quot;)]
 </code></pre>
 <p>Template expressions can use public readable instance properties of
-<code>RenderRequest&lt;TModel&gt;.Model</code> directly by name, with C# type checking. PUG
+<code>RenderRequest&lt;TModel&gt;.Model</code> directly by name, with C# type checking. Pug.NET
 reads these properties once at the start of each render, so use inexpensive
 getters without side effects.</p>
 <p>For example, given this public model type:</p>
@@ -153,16 +153,19 @@ including properties of objects inside arrays. Its return value becomes the
 member name for lookup and enumeration. Return a spelling you can use as a C#
 identifier when templates need dot access. String values such as <code>&quot;Monday&quot;</code>
 are passed directly to enum conversion.</p>
-<p>Enumerate an object's members as <code>KeyValuePair&lt;string, dynamic?&gt;</code> values:</p>
-<pre><code class="lang-csharp">JsonModel model = new(&quot;{\&quot;first-name\&quot;:\&quot;Ada\&quot;,\&quot;count\&quot;:42}&quot;);
-foreach (KeyValuePair&lt;string, dynamic?&gt; member in model.JsonData)
+<p>Each JSON object is a read-only dictionary. Use <code>System.Collections.IDictionary</code>
+to look up normalized names or enumerate the members as <code>DictionaryEntry</code> values.</p>
+<pre><code class="lang-csharp">using System.Collections;
+
+JsonModel model = new(&quot;{\&quot;first-name\&quot;:\&quot;Ada\&quot;,\&quot;count\&quot;:42}&quot;);
+IDictionary members = model.JsonData;
+foreach (DictionaryEntry member in members)
     Console.WriteLine($&quot;{member.Key}: {member.Value}&quot;);
 </code></pre>
 <p>Keys use the adapted names, such as <code>first_name</code>. Values retain their dynamic
 conversions, and JSON null members are included. Nested objects support the same
-enumeration. For LINQ, cast the object to
-<code>IEnumerable&lt;KeyValuePair&lt;string, dynamic?&gt;&gt;</code> first. Enumeration order is not
-guaranteed.</p>
+enumeration. For LINQ, use <code>members.Cast&lt;DictionaryEntry&gt;()</code>. Treat member
+order as unspecified.</p>
 <p>In templates, bind each value and its normalized name directly:</p>
 <pre><code class="lang-pug">each (dynamic Value, string Key) in JsonData
   p #{Key}:#{Value}
@@ -183,18 +186,18 @@ numbers, and integers outside the <code>long</code> range, have <code>double</co
 or precise values can lose accuracy.</p>
 <p>The input must have an object root. Nested arrays and null are allowed.</p>
 <h2 id="c-expressions">C# expressions</h2>
-<p>PugJS evaluates JavaScript expressions. PUG evaluates C# expressions instead,
+<p>PugJS evaluates JavaScript expressions. Pug.NET evaluates C# expressions instead,
 so JavaScript-specific syntax, truthiness rules, object literals, and runtime
 helpers are not expected to work unchanged.</p>
 <p>C# expressions normally end at the next physical line break, even when it
 appears inside parentheses, brackets, or braces. Without an explicit
-continuation, PUG cannot infer whether an indented line belongs to the C#
+continuation, Pug.NET cannot infer whether an indented line belongs to the C#
 condition or describes a nested template node:</p>
 <pre><code class="lang-pug">if user
   .IsItAClassOrTheConditionContinuation
   p Welcome
 </code></pre>
-<p>Here the condition ends after <code>user</code>; PUG interprets the following lines as
+<p>Here the condition ends after <code>user</code>; Pug.NET interprets the following lines as
 template syntax. A backtick immediately followed by an LF or CRLF line break
 makes the member-access line part of the condition instead:</p>
 <pre><code class="lang-pug">if user `
@@ -202,10 +205,10 @@ makes the member-access line part of the condition instead:</p>
   p Welcome
 </code></pre>
 <p>The continuation line's leading whitespace belongs to the C# expression and
-does not affect PUG block indentation. The backtick must be the final character
+does not affect Pug block indentation. The backtick must be the final character
 before the line break; intervening spaces disable continuation.</p>
 <h2 id="reserved-generated-names">Reserved generated names</h2>
-<p>PUG reserves names beginning with <code>__pug_</code> for its own use. Choose a different
+<p>Pug.NET reserves names beginning with <code>__pug_</code> for its own use. Choose a different
 prefix if your model properties or template variables already use those names.</p>
 <p>Runtime compilation configures the prefix through
 <code>CompilationOptions.CodeGeneration.InternalVariableNamePrefix</code>:</p>

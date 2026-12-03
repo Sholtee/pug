@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Attributes | PUG </title>
+      <title>Attributes | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Attributes | PUG ">
+      <meta name="title" content="Attributes | Pug.NET ">
       
       
       <link rel="icon" href="pug.svg">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="index.html">
-            <img id="logo" class="svg" src="pug.svg" alt="PUG">
-            PUG
+            <img id="logo" class="svg" src="pug.svg" alt="Pug.NET">
+            Pug.NET
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -116,7 +116,7 @@ the final character before an LF or CRLF line break to continue the expression:<
 ) Documentation
 </code></pre>
 <p>The continuation line's leading whitespace belongs to the C# expression and
-does not affect PUG block indentation. The backtick must immediately precede
+does not affect Pug block indentation. The backtick must immediately precede
 the line break; trailing spaces after it disable continuation. See
 <a href="data-and-csharp.html#c-expressions">C# expressions</a> for the general rule.</p>
 <h2 id="classes-and-styles">Classes and styles</h2>
@@ -125,7 +125,8 @@ value can be a string or an enumerable of values:</p>
 <pre><code class="lang-pug">div.card.featured(class=AdditionalClasses)
 </code></pre>
 <p>Repeated style values are also merged. A style value can be a string or an
-<code>IDictionary</code>; dictionary entries are rendered as <code>name:value;</code> declarations.</p>
+<code>IDictionary</code>, including a JSON model object. Dictionary entries render as
+<code>name:value;</code> declarations.</p>
 <h2 id="boolean-attributes">Boolean attributes</h2>
 <p>An attribute without a value is Boolean. An evaluated <code>true</code> value emits the
 attribute, while <code>false</code> and <code>null</code> omit it:</p>
@@ -145,35 +146,45 @@ button(@click=handler @[dynamicEvent]=handler)
 component(:[dynamicAttribute]=value)
 </code></pre>
 <h2 id="attribute-spreads">Attribute spreads</h2>
-<p>Use <code>{...expression}</code> inside an attribute list to expand an <code>IDictionary</code> and
-escape its values. Use <code>{!...expression}</code> only when every expanded value is
-trusted and should be written without escaping:</p>
-<pre><code class="lang-pug">div({...defaults} class=&quot;selected&quot; {!...trustedOverrides})
+<p>Use <code>{...expression}</code> inside an attribute list to expand an <code>IDictionary</code>, a
+Pug.NET JSON model object, or a C# object. Dictionaries contribute their entries,
+JSON objects contribute their normalized member names, and C# objects contribute
+the public, readable, non-indexed instance properties of the expression's
+declared type. For example, <code>button({...JsonData.attrs})</code> spreads the members of
+the <code>attrs</code> object in a <code>JsonModel</code>. Each value is escaped by default.</p>
+<p>Use <code>!{...expression}</code> for trusted values that should be written without escaping.
+After a C# attribute value, use a comma before a raw spread. Without the comma,
+C# can read the bang as its postfix null-forgiving operator.</p>
+<pre><code class="lang-pug">- var attrs = new { @class = &quot;action&quot;, title = &quot;Save &amp; close&quot; }
+- var trusted = new System.Collections.Hashtable { [&quot;data-label&quot;] = &quot;A &amp;amp; B&quot; }
+button({...attrs} type=&quot;button&quot;, !{...trusted}) Save
+</code></pre>
+<pre><code class="lang-html">&lt;button class=&quot;action&quot; title=&quot;Save &amp;amp; close&quot; type=&quot;button&quot; data-label=&quot;A &amp;amp; B&quot;&gt;Save&lt;/button&gt;
 </code></pre>
 <p>Spreads and ordinary attributes are applied from left to right. Classes and
 styles are merged; later ordinary values replace earlier values with the same
-name. Multiple spreads are allowed, and commas remain optional:</p>
+name. Multiple spreads can appear in the same list.</p>
 <pre><code class="lang-pug">div(attr=(Type), {...overrides})
 </code></pre>
-<p>PugJS uses a separate, unescaped <code>&amp;attributes(...)</code> modifier. The PUG
+<p>PugJS uses a separate, unescaped <code>&amp;attributes(...)</code> modifier. The Pug.NET
 equivalents are:</p>
 <pre><code class="lang-pug">//- PugJS
 div(attr=value)&amp;attributes(dynamicAttributes)
 
-//- PUG, preserving PugJS escaping behavior
-div(attr=value {!...dynamicAttributes})
+//- Pug.NET, preserving PugJS escaping behavior
+div(attr=value, !{...dynamicAttributes})
 
-//- PUG, escaping the expanded values
+//- Pug.NET, escaping the expanded values
 div(attr=value {...dynamicAttributes})
 </code></pre>
 <p>To write a literal attribute name that looks like a spread, quote the name:</p>
 <pre><code class="lang-pug">button(&quot;{...attributes}&quot;) Play
-button('{!...attributes}') Play
+button('!{...attributes}') Play
 </code></pre>
 <p>These are ordinary valueless attributes. The quotes are removed from the name,
 and <code>attributes</code> is not evaluated. Doubled braces have no special meaning.</p>
 <p>If you use the PugJS <code>&amp;attributes(expression)</code> syntax, the error message shows
-the escaped and unescaped PUG alternatives.</p>
+the escaped and unescaped Pug.NET alternatives.</p>
 
 </article>
 

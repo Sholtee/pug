@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Runtime compilation | PUG </title>
+      <title>Runtime compilation | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Runtime compilation | PUG ">
+      <meta name="title" content="Runtime compilation | Pug.NET ">
       
       
       <link rel="icon" href="pug.svg">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="index.html">
-            <img id="logo" class="svg" src="pug.svg" alt="PUG">
-            PUG
+            <img id="logo" class="svg" src="pug.svg" alt="Pug.NET">
+            Pug.NET
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -123,8 +123,9 @@ against the supplied model type, including C# member and type errors:</p>
 </code></pre>
 <h2 id="configure-compilation">Configure compilation</h2>
 <h3 id="c-language-version">C# language version</h3>
-<p><code>CompilationOptions.LanguageVersion</code> selects the C# version used for embedded
-expressions, statements, and runtime compilation. PUG requires C# 8.0 or newer.
+<p><code>CompilationOptions.LanguageVersion</code> selects the C# version for embedded
+expressions and statements as well as the renderer Pug.NET generates and compiles
+at runtime. Pug.NET requires C# 8.0 or newer.
 Assigning an older or unrecognized version throws <code>ArgumentException</code> immediately.</p>
 <pre><code class="lang-csharp">CompilationOptions options = new() { LanguageVersion = &quot;8.0&quot; };
 TemplateCompiler compiler = new(options);
@@ -137,7 +138,7 @@ that project must also support C# 8.0 or newer.</p>
 <h3 id="additional-assembly-references">Additional assembly references</h3>
 <p><code>CompilationOptions.References</code> adds assemblies available to inline C#
 expressions. It accepts loaded <code>Assembly</code> instances, so an application can use
-its own assembly-loading mechanism and pass the result to PUG:</p>
+its own assembly-loading mechanism and pass the result to Pug.NET:</p>
 <pre><code class="lang-csharp">using System.Reflection;
 
 Assembly templateHelpers = Assembly.LoadFrom(&quot;Plugins/TemplateHelpers.dll&quot;);
@@ -193,7 +194,7 @@ results, must remain unchanged for the compiler's lifetime. Create a new
 <code>TemplateCompiler</code> after changing them.</p>
 <h3 id="generated-identifiers">Generated identifiers</h3>
 <p><code>CompilationOptions.CodeGeneration.InternalVariableNamePrefix</code> changes the
-prefix reserved for PUG's generated names. Set it before constructing the
+prefix reserved for Pug.NET's generated names. Set it before constructing the
 <code>TemplateCompiler</code>:</p>
 <pre><code class="lang-csharp">CompilationOptions options = new()
 {
@@ -208,7 +209,7 @@ TemplateCompiler compiler = new(options);
 for the equivalent source-generation setting and the identifiers that template
 authors must avoid.</p>
 <h3 id="isolated-assembly-loading">Isolated assembly loading</h3>
-<p>PUG's default assembly loader does not use a dedicated
+<p>Pug.NET's default assembly loader does not use a dedicated
 <code>System.Runtime.Loader.AssemblyLoadContext</code>.</p>
 <p>Some test runners and plug-in hosts load model types in an isolated context.
 In these environments, supply an <code>IAssemblyLoader</code> that loads compiled templates
@@ -233,7 +234,7 @@ concurrent calls.</p>
 from that compilation; later source changes do not affect it. Reuse the delegate
 for subsequent renders. You can invoke it concurrently when its output streams,
 model objects, and filters are safe for concurrent use.</p>
-<p>Every successful compilation loads a new assembly, even for the same template name. PUG
+<p>Every successful compilation loads a new assembly, even for the same template name. Pug.NET
 does not cache compiled renderers, reload templates automatically, or unload
 compiled assemblies.</p>
 <p>Runtime compilation requires dynamic code generation and access to model and

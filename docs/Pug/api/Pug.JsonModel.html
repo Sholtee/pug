@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Struct JsonModel | PUG </title>
+      <title>Struct JsonModel | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Struct JsonModel | PUG ">
+      <meta name="title" content="Struct JsonModel | Pug.NET ">
       
       <meta name="description" content="Supplies a read-only JSON object as a reusable template model.">
       <link rel="icon" href="../pug.svg">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../index.html">
-            <img id="logo" class="svg" src="../pug.svg" alt="PUG">
-            PUG
+            <img id="logo" class="svg" src="../pug.svg" alt="Pug.NET">
+            Pug.NET
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -150,6 +150,8 @@ receives an underscore prefix. C# ignores Unicode formatting characters in the r
 Keywords can be accessed with the C# <code>@</code> escape.
 <a class="xref" href="Pug.JsonModelOptions.html">JsonModelOptions</a> configures name normalization and case matching for the entire model.
 Names that collide under the selected rules are rejected at every object level.
+Each object implements read-only <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.idictionary">IDictionary</a> with normalized string keys.
+Enumeration yields <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.dictionaryentry">DictionaryEntry</a> values.
 Arrays expose <code>Length</code> and support read-only indexing and enumeration. Missing members and dynamic mutation
 throw runtime binder exceptions; mutation through collection interfaces throws
 <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a>. JSON null is represented by CLR null.

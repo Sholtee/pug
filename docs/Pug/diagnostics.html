@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Diagnostics | PUG </title>
+      <title>Diagnostics | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Diagnostics | PUG ">
+      <meta name="title" content="Diagnostics | Pug.NET ">
       
       
       <link rel="icon" href="pug.svg">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="index.html">
-            <img id="logo" class="svg" src="pug.svg" alt="PUG">
-            PUG
+            <img id="logo" class="svg" src="pug.svg" alt="Pug.NET">
+            Pug.NET
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -96,7 +96,7 @@ are available only from compilation. Queries expose the diagnostics returned by
 C# analysis; compilation exposes those returned by emission. The two diagnostic
 lists are not guaranteed to be identical. A successful diagnostic query establishes
 that analysis found no errors; it does not test assembly loading or rendering.</p>
-<p>PUG continues checking independent content after syntax errors and failed includes
+<p>Pug.NET continues checking independent content after syntax errors and failed includes
 when the remaining structure is usable. For example, a missing include and a
 later duplicate element ID can both be reported by one operation:</p>
 <pre><code class="lang-pug">include Missing.pug
@@ -119,7 +119,7 @@ loading or other infrastructure failures still throw ordinary exceptions.</p>
 <p>Source documents from C# compiler diagnostics include the template's logical
 name, but their physical <code>FilePath</code> is not available.</p>
 <h2 id="diagnostic-codes">Diagnostic codes</h2>
-<p>Use <code>Code</code> to identify a diagnostic without depending on its message text. PUG
+<p>Use <code>Code</code> to identify a diagnostic without depending on its message text. Pug.NET
 codes use <code>PUG0xx</code> for regular template diagnostics and <code>PUG9xx</code> for
 source-generator-specific diagnostics. Template diagnostic identifiers are
 preserved across runtime compilation, diagnostic queries, and source generation.
@@ -194,7 +194,7 @@ matching <code>CSxxxx</code>.</p>
 </tr>
 <tr>
 <td><code>PUG005</code></td>
-<td>An embedded expression is missing its PUG delimiter or has an invalid template boundary.</td>
+<td>An embedded expression is missing its Pug delimiter or has an invalid template boundary.</td>
 <td><code>p #{value</code> is missing its closing brace.</td>
 </tr>
 <tr>

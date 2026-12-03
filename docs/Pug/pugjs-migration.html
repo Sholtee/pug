@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Migrating from PugJS | PUG </title>
+      <title>Migrating from PugJS | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Migrating from PugJS | PUG ">
+      <meta name="title" content="Migrating from PugJS | Pug.NET ">
       
       
       <link rel="icon" href="pug.svg">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="index.html">
-            <img id="logo" class="svg" src="pug.svg" alt="PUG">
-            PUG
+            <img id="logo" class="svg" src="pug.svg" alt="Pug.NET">
+            Pug.NET
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -69,7 +69,7 @@
         <article data-uid="">
 <h1 id="migrating-from-pugjs">Migrating from PugJS</h1>
 
-<p>PUG is inspired by Pug syntax, but it is not a PugJS compatibility layer.
+<p>Pug.NET is inspired by Pug syntax, but it is not a PugJS compatibility layer.
 It uses C# expressions and typed .NET models.
 Start with one page, then migrate its partials and layouts. Install
 <a href="installation.html"><code>Pug.NET</code></a> in your .NET project first.</p>
@@ -135,7 +135,7 @@ language-reference pages describe each feature in detail.</p>
 <thead>
 <tr>
 <th>Area</th>
-<th>PUG behavior</th>
+<th>Pug.NET behavior</th>
 </tr>
 </thead>
 <tbody>
@@ -181,7 +181,7 @@ language-reference pages describe each feature in detail.</p>
 </tr>
 <tr>
 <td>Unbuffered code</td>
-<td>Code must contain complete C# statements and cannot own an indented PUG block. See <a href="code.html#unbuffered-code">code</a>.</td>
+<td>Code must contain complete C# statements and cannot own an indented Pug block. See <a href="code.html#unbuffered-code">code</a>.</td>
 </tr>
 <tr>
 <td>Filters</td>
@@ -197,7 +197,7 @@ language-reference pages describe each feature in detail.</p>
 </tr>
 <tr>
 <td>Attribute spreads</td>
-<td>Replace <code>div&amp;attributes(attrs)</code> with <code>div({...attrs})</code> for escaped dictionary values, or <code>div({!...attrs})</code> only for trusted values that should remain unescaped. See <a href="attributes.html#attribute-spreads">attribute spreads</a>.</td>
+<td>Replace <code>div&amp;attributes(attrs)</code> with <code>div({...attrs})</code> for escaped values, or <code>div(!{...attrs})</code> only for trusted values that should remain unescaped. See <a href="attributes.html#attribute-spreads">attribute spreads</a>.</td>
 </tr>
 <tr>
 <td>Inline tag content</td>
@@ -205,7 +205,7 @@ language-reference pages describe each feature in detail.</p>
 </tr>
 <tr>
 <td>Raw HTML lines</td>
-<td>Unprefixed HTML-looking lines are rejected; use PUG syntax or a trusted unescaped expression. See <a href="plain-text.html#raw-html-lines">raw HTML lines</a>.</td>
+<td>Unprefixed HTML-looking lines are rejected; use Pug syntax or a trusted unescaped expression. See <a href="plain-text.html#raw-html-lines">raw HTML lines</a>.</td>
 </tr>
 <tr>
 <td>Mixin call decorations</td>

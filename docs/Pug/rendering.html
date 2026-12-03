@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Rendering options | PUG </title>
+      <title>Rendering options | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Rendering options | PUG ">
+      <meta name="title" content="Rendering options | Pug.NET ">
       
       
       <link rel="icon" href="pug.svg">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="index.html">
-            <img id="logo" class="svg" src="pug.svg" alt="PUG">
-            PUG
+            <img id="logo" class="svg" src="pug.svg" alt="Pug.NET">
+            Pug.NET
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -69,7 +69,7 @@
         <article data-uid="">
 <h1 id="rendering-options">Rendering options</h1>
 
-<p>PUG templates can render to a string or write markup directly to a stream.</p>
+<p>Pug templates can render to a string or write markup directly to a stream.</p>
 <h2 id="render-to-a-string">Render to a string</h2>
 <p>Import <code>Pug</code> and call <code>RenderStringAsync</code> when you need the complete HTML as a
 string:</p>
@@ -88,7 +88,7 @@ rendering to a stream.</p>
 <p>String rendering buffers the complete output in memory.</p>
 <h2 id="render-to-a-stream">Render to a stream</h2>
 <p>Invoke the render delegate with a stream to write directly to a file or response.
-PUG writes UTF-8 markup and leaves the supplied stream open:</p>
+Pug.NET writes UTF-8 markup and leaves the supplied stream open:</p>
 <pre><code class="lang-csharp">await greeting(RenderRequest.Empty with { Output = output }, RenderOptions.Default);
 </code></pre>
 <p><code>RenderRequest.Empty</code> supplies <code>EmptyModel.Instance</code>, <code>Stream.Null</code>, and a
@@ -114,7 +114,7 @@ Mixins and caller blocks can capture the token from their surrounding scope.</p>
 </code></pre>
 <p>Avoid declaring your own variable or parameter named <code>cancellation</code>: where C#
 allows shadowing, that declaration hides the invocation token from your code.
-PUG does not add a separate name-reservation check. Generated output and filter
+Pug.NET does not add a separate name-reservation check. Generated output and filter
 checks continue to use the invocation token even if your code shadows this name.</p>
 <p>Observed cancellation throws <code>OperationCanceledException</code> carrying the invocation
 token. Output already written to the stream remains; buffered output is discarded

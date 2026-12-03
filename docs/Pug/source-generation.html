@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Source-generated templates | PUG </title>
+      <title>Source-generated templates | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Source-generated templates | PUG ">
+      <meta name="title" content="Source-generated templates | Pug.NET ">
       
       
       <link rel="icon" href="pug.svg">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="index.html">
-            <img id="logo" class="svg" src="pug.svg" alt="PUG">
-            PUG
+            <img id="logo" class="svg" src="pug.svg" alt="Pug.NET">
+            Pug.NET
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -81,7 +81,7 @@ declared as compiler inputs.</p>
 &lt;/ItemGroup&gt;
 </code></pre>
 <p>If an include reads a file with another extension, register that file too.
-PUG only uses files declared in <code>AdditionalFiles</code>; it does not search for
+Pug.NET only uses files declared in <code>AdditionalFiles</code>; it does not search for
 other templates automatically.</p>
 <p>Declare each exported renderer with an assembly attribute. For example, if
 this declaration is in <code>Templates.cs</code> beside the project file:</p>
@@ -100,6 +100,47 @@ and each export name must be unique in the project. Multiple names may export
 the same template and data type.</p>
 <p>For a source-generated template without model data, declare
 <code>[assembly: PugTemplate(&quot;Views/Hello.pug&quot;, &quot;Hello&quot;)]</code>.</p>
+<h3 id="declare-renderers-in-the-project-file">Declare renderers in the project file</h3>
+<p>In an SDK-style C# project with <code>GenerateAssemblyInfo</code> enabled (the default),
+you can put the same declarations in the <code>.csproj</code> file. Use one
+<code>AssemblyAttribute</code> item per export and keep the <code>AdditionalFiles</code> inputs
+shown above. Declare each export name only once across C# and the project file.</p>
+<p>The <code>AdditionalFiles</code> glob is relative to the project directory. Pug.NET resolves
+<code>_Parameter1</code> from the directory containing the SDK-generated
+<code>&lt;project&gt;.AssemblyInfo.cs</code>. With the usual <code>obj/Debug/&lt;target-framework&gt;/</code>
+layout, <code>../../../</code> reaches the project directory. Adjust that prefix if your
+build places the generated file elsewhere.</p>
+<pre><code class="lang-xml">&lt;ItemGroup&gt;
+  &lt;AssemblyAttribute Include=&quot;Pug.PugTemplateAttribute&quot;&gt;
+    &lt;_Parameter1&gt;../../../Views/Page.pug&lt;/_Parameter1&gt;
+    &lt;_Parameter2&gt;MyApp.PageData&lt;/_Parameter2&gt;
+    &lt;_Parameter2_TypeName&gt;System.Type&lt;/_Parameter2_TypeName&gt;
+    &lt;_Parameter3&gt;Page&lt;/_Parameter3&gt;
+  &lt;/AssemblyAttribute&gt;
+  &lt;AssemblyAttribute Include=&quot;Pug.PugTemplateAttribute&quot;&gt;
+    &lt;_Parameter1&gt;../../../Views/Hello.pug&lt;/_Parameter1&gt;
+    &lt;_Parameter2&gt;Hello&lt;/_Parameter2&gt;
+  &lt;/AssemblyAttribute&gt;
+&lt;/ItemGroup&gt;
+</code></pre>
+<p>For a typed renderer, use the fully qualified model name. MSBuild 17.7 or
+later supports <code>_Parameter2_TypeName</code> and emits <code>typeof(MyApp.PageData)</code>.
+For a model-free renderer such as <code>Hello</code>, the second argument is the export
+name. See the <a href="https://learn.microsoft.com/en-us/visualstudio/msbuild/writecodefragment-task">MSBuild assembly attribute reference</a>.</p>
+<p>A fixed relative path works in a top-level <code>ItemGroup</code>. If your build can move
+the intermediate directory, you can compute the path in a target. For example,
+replace the <code>Hello</code> item above with this target at project scope. It runs just
+before the SDK collects assembly attributes and computes the path from
+<code>$(IntermediateOutputPath)</code>, where the SDK writes the assembly info file by default.</p>
+<pre><code class="lang-xml">&lt;Target Name=&quot;DeclareHelloTemplate&quot; BeforeTargets=&quot;GetAssemblyAttributes&quot;&gt;
+  &lt;ItemGroup&gt;
+    &lt;AssemblyAttribute Include=&quot;Pug.PugTemplateAttribute&quot;&gt;
+      &lt;_Parameter1&gt;$([MSBuild]::MakeRelative('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)/Views/Hello.pug'))&lt;/_Parameter1&gt;
+      &lt;_Parameter2&gt;Hello&lt;/_Parameter2&gt;
+    &lt;/AssemblyAttribute&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Target&gt;
+</code></pre>
 <h2 id="render-from-the-generated-catalog">Render from the generated catalog</h2>
 <p>Each export adds a property containing a strongly typed render delegate to
 <code>Pug.Templates</code>. The <code>memberName</code> parameter of <code>PugTemplateAttribute</code> determines

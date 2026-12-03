@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Iteration | PUG </title>
+      <title>Iteration | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Iteration | PUG ">
+      <meta name="title" content="Iteration | Pug.NET ">
       
       
       <link rel="icon" href="pug.svg">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="index.html">
-            <img id="logo" class="svg" src="pug.svg" alt="PUG">
-            PUG
+            <img id="logo" class="svg" src="pug.svg" alt="Pug.NET">
+            Pug.NET
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -69,7 +69,7 @@
         <article data-uid="">
 <h1 id="iteration">Iteration</h1>
 
-<p>PUG provides <code>each</code> for enumerating .NET collections and <code>while</code> for
+<p>Pug.NET provides <code>each</code> for enumerating .NET collections and <code>while</code> for
 condition-controlled iteration.</p>
 <h2 id="each">Each</h2>
 <p>Declare each binding with an explicit C# type inside parentheses:</p>
@@ -86,9 +86,13 @@ the second declaration receives the key and the first receives the value:</p>
 <pre><code class="lang-pug">each (Product product, string sku) in ProductsBySku
   article(data-sku=sku)= product.Name
 </code></pre>
-<p>JSON objects support <code>dynamic</code> values and normalized <code>string</code> keys:</p>
+<p>JSON objects follow the dictionary rules. A value-only loop receives the member
+values. A second binding receives the normalized <code>string</code> key for each member.</p>
 <pre><code class="lang-pug">each (dynamic Value, string Key) in JsonData.child
   p #{Key}:#{Value}
+
+each (dynamic Value, int Index) in ((System.Collections.IDictionary)JsonData.child).Values
+  p #{Index}:#{Value}
 </code></pre>
 <p>The optional <code>else</code> body renders when the source contains no values:</p>
 <pre><code class="lang-pug">each (Product product) in Products
@@ -98,7 +102,7 @@ else
 </code></pre>
 <p>Always specify the binding type; untyped bindings and <code>var</code> are not supported.</p>
 <h2 id="while">While</h2>
-<p><code>while</code> accepts a C# Boolean expression and requires a PUG body:</p>
+<p><code>while</code> accepts a C# Boolean expression and requires a Pug body:</p>
 <pre><code class="lang-pug">while enumerator.MoveNext()
   p= enumerator.Current
 </code></pre>
