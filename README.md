@@ -30,6 +30,7 @@ pug/
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
 |   |-- Pug.Cli/                           pugc command-line renderer and tool package
+|   |-- Pug.Ipc/                           IPC wire protocol and typed dispatcher
 |   `-- Pug/                               Library project
 |       |-- Private/                       Internal implementation details
 |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
@@ -48,6 +49,7 @@ pug/
 `-- Tests/                                 Unit, integration, and performance test projects
     |-- Common/                            Source files shared by test projects
     |-- Pug.Cli.Tests/                     pugc command-line rendering and provider tests
+    |-- Pug.Ipc.Tests/                     IPC protocol and dispatch tests
     |-- Pug.IntegrationTests/              Console-run consumer tests against a freshly built NuGet package
     |   |-- JsonFiles/                     JSON model inputs loaded by the integration tests
     |   `-- PugFiles/                      Templates compiled by the source generator during the build
