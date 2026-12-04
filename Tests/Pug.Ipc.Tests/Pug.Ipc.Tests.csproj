@@ -11,4 +11,10 @@
     <ProjectReference Include="..\..\Src\Pug.Ipc\Pug.Ipc.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="RpcDispatcherTests.*.cs">
+      <DependentUpon>RpcDispatcherTests.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  
 </Project>

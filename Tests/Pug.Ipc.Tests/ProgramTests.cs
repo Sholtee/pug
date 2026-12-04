@@ -1,0 +1,303 @@
+/********************************************************************************
+* ProgramTests.cs                                                               *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Pipes;
+using System.Runtime.Versioning;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+
+using Moq;
+using NUnit.Framework;
+
+namespace Pug.Ipc.Tests
+{
+    using Properties;
+
+    [TestFixture]
+    [CancelAfter(30_000)]
+    internal sealed class ProgramTests
+    {
+        #region Private
+        private readonly List<Task<int>> _hosts = [];
+
+        private CancellationTokenSource _stop = null!;
+
+        private static CancellationToken Deadline => TestContext.CurrentContext.CancellationToken;
+
+        private static string Endpoint(string suffix) => OperatingSystem.IsWindows()
+            ? $@"\\.\pipe\pug-{suffix}"
+            : Path.Combine
+            (
+                Path.GetTempPath(),
+                $"pug-{suffix}.sock"
+            );
+
+        private static NamedPipeClientStream Client(string endpoint) => new
+        (
+            ".",
+            OperatingSystem.IsWindows() ? Path.GetFileName(endpoint) : endpoint,
+            PipeDirection.InOut,
+            PipeOptions.Asynchronous
+        );
+
+        private static async Task<JsonDocument> SendRequestAsync(NamedPipeClientStream client, RpcFraming framing, string method, string id)
+        {
+            await RpcFraming.WriteAsync
+            (
+                client,
+                JsonSerializer.SerializeToUtf8Bytes
+                (
+                    new
+                    {
+                        jsonrpc = "2.0",
+                        id,
+                        method
+                    }
+                ),
+                Deadline
+            ).ConfigureAwait(false);
+
+            byte[]? body = await framing.ReadAsync(Deadline).ConfigureAwait(false);
+            Assert.That(body, Is.Not.Null);
+            return JsonDocument.Parse(body!);
+        }
+
+        /// <summary>A request following a notification must receive the first response on the connection.</summary>
+        private static async Task AssertServingAsync(string endpoint)
+        {
+            using NamedPipeClientStream client = Client(endpoint);
+            await client.ConnectAsync(Deadline).ConfigureAwait(false);
+            await RpcFraming.WriteAsync
+            (
+                client,
+                """{"jsonrpc":"2.0","method":"probe"}"""u8.ToArray(),
+                Deadline
+            ).ConfigureAwait(false);
+            RpcFraming framing = new(client);
+            using JsonDocument reply = await SendRequestAsync(client, framing, "probe", "probe-id").ConfigureAwait(false);
+            Assert.That(reply.RootElement.GetProperty("id").GetString(), Is.EqualTo("probe-id"));
+            Assert.That(reply.RootElement.GetProperty("error").GetProperty("code").GetInt32(), Is.EqualTo(-32601));
+        }
+
+        private async Task<(Task<int> Exit, string Endpoint)> StartReadyAsync(TextWriter? error = null, RpcDispatcher? dispatcher = null, string? suffix = null)
+        {
+            suffix ??= $"test-_.{Guid.NewGuid():N}";
+            TaskCompletionSource<string?> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            Mock<TextWriter> output = new(MockBehavior.Strict);
+            output
+                .Setup
+                (
+                    writer => writer.WriteLineAsync(It.IsAny<string>())
+                )
+                .Callback<string?>(ready.SetResult)
+                .Returns(Task.CompletedTask);
+
+            Program program = new(output.Object, error ?? TextWriter.Null, dispatcher ?? Program.DefaultDispatcher);
+            Task<int> exit = program.RunAsync
+            (
+                [suffix],
+                _stop.Token
+            );
+            _hosts.Add(exit);
+
+            string endpoint = Endpoint(suffix);
+            Assert.That(await ready.Task.WaitAsync(Deadline).ConfigureAwait(false), Is.EqualTo($"READY {endpoint}"));
+            return (exit.WaitAsync(Deadline), endpoint);
+        }
+        #endregion
+
+        [SetUp]
+        public void SetUp() => _stop = CancellationTokenSource.CreateLinkedTokenSource(Deadline);
+
+        [TearDown]
+        public async Task StopHosts()
+        {
+            using (_stop)
+            {
+                await _stop.CancelAsync().ConfigureAwait(false);
+                try
+                {
+                    await Task
+                        .WhenAll(_hosts)
+                        .WaitAsync
+                        (
+                            TimeSpan.FromSeconds(5)
+                        )
+                        .ConfigureAwait(false);
+                }
+                finally
+                {
+                    _hosts.Clear();
+                }
+            }
+        }
+
+        [TestCase]
+        [TestCase("")]
+        [TestCase("a/b")]
+        [TestCase("é")]
+        [TestCase("one", "two")]
+        public async Task RunAsync_ShouldRejectInvalidArguments(params string[] arguments)
+        {
+            using StringWriter error = new(CultureInfo.InvariantCulture);
+            Program program = new(TextWriter.Null, error, Program.DefaultDispatcher);
+            int exitCode = await program
+                .RunAsync(arguments, Deadline)
+                .WaitAsync(Deadline)
+                .ConfigureAwait(false);
+            Assert.That(exitCode, Is.Not.Zero);
+            Assert.That(error.ToString(), Is.Not.Empty);
+        }
+
+        [Test]
+        public async Task RunAsync_ShouldReportAnOccupiedEndpoint()
+        {
+            string suffix = $"test-{Guid.NewGuid():N}";
+            (_, string endpoint) = await StartReadyAsync(suffix: suffix).ConfigureAwait(false);
+            using StringWriter error = new(CultureInfo.InvariantCulture);
+            Program second = new(TextWriter.Null, error, Program.DefaultDispatcher);
+            int exitCode = await second
+                .RunAsync
+                (
+                    [suffix],
+                    Deadline
+                )
+                .ConfigureAwait(false);
+
+            Assert.That(exitCode, Is.EqualTo(1));
+            string expectedPrefix = string.Format(error.FormatProvider, Resources.CannotOpenEndpoint, endpoint, string.Empty);
+            Assert.That(error.ToString(), Does.StartWith(expectedPrefix));
+        }
+
+        [Test]
+        public async Task RunAsync_ShouldWriteHelpToOutput()
+        {
+            using StringWriter output = new(CultureInfo.InvariantCulture);
+            Program program = new(output, TextWriter.Null, Program.DefaultDispatcher);
+            int exitCode = await program
+                .RunAsync
+                (
+                    ["--help"],
+                    Deadline
+                )
+                .ConfigureAwait(false);
+
+            Assert.That(exitCode, Is.Zero);
+            Assert.That(output.ToString(), Does.Contain(Resources.Help_Description));
+            Assert.That(output.ToString(), Does.Contain(Resources.Help_Suffix));
+        }
+
+        [Test]
+        public async Task RunAsync_ShouldUseTheSuppliedDispatcher()
+        {
+            (_, string endpoint) = await StartReadyAsync
+            (
+                dispatcher: new RpcDispatcher()
+            ).ConfigureAwait(false);
+            using NamedPipeClientStream client = Client(endpoint);
+            await client.ConnectAsync(Deadline).ConfigureAwait(false);
+            RpcFraming framing = new(client);
+
+            using JsonDocument reply = await SendRequestAsync(client, framing, "ping", "1").ConfigureAwait(false);
+            Assert.That(reply.RootElement.GetProperty("error").GetProperty("code").GetInt32(), Is.EqualTo(-32601));
+        }
+
+        [Test]
+        public async Task RunAsync_ShouldServeSuccessiveRequestsOnTheSameConnection()
+        {
+            (Task<int> exit, string endpoint) = await StartReadyAsync().ConfigureAwait(false);
+            using NamedPipeClientStream client = Client(endpoint);
+            await client.ConnectAsync(Deadline).ConfigureAwait(false);
+            RpcFraming framing = new(client);
+
+            await AssertReplyAsync("first").ConfigureAwait(false);
+            await AssertReplyAsync("second").ConfigureAwait(false);
+            Assert.That(exit.IsCompleted, Is.False);
+
+            async Task AssertReplyAsync(string id)
+            {
+                using JsonDocument reply = await SendRequestAsync(client, framing, "ping", id).ConfigureAwait(false);
+                Assert.That(reply.RootElement.GetProperty("id").GetString(), Is.EqualTo(id));
+                Assert.That(reply.RootElement.GetProperty("result").GetString(), Is.EqualTo("pong"));
+            }
+        }
+
+        [Test]
+        public async Task RunAsync_ShouldExitWhenTheClientDisconnects()
+        {
+            (Task<int> exit, string endpoint) = await StartReadyAsync().ConfigureAwait(false);
+            using (NamedPipeClientStream client = Client(endpoint))
+            {
+                await client.ConnectAsync(Deadline).ConfigureAwait(false);
+                Assert.That(exit.IsCompleted, Is.False);
+            }
+
+            Assert.That(await exit.ConfigureAwait(false), Is.Zero);
+        }
+
+        [Test]
+        public async Task RunAsync_ShouldReportCancellationWhileWaitingForAClient()
+        {
+            using StringWriter error = new(CultureInfo.InvariantCulture);
+            (Task<int> exit, _) = await StartReadyAsync(error).ConfigureAwait(false);
+
+            await _stop.CancelAsync().ConfigureAwait(false);
+
+            Assert.That(await exit.ConfigureAwait(false), Is.EqualTo(1));
+            string expectedPrefix = string.Format(error.FormatProvider, Resources.ConnectionFailed, string.Empty);
+            Assert.That(error.ToString(), Does.StartWith(expectedPrefix));
+        }
+
+        [Test]
+        public async Task Disconnect_ShouldLeaveOtherSuffixServing()
+        {
+            (Task<int> first, string firstEndpoint) = await StartReadyAsync().ConfigureAwait(false);
+            (Task<int> second, string secondEndpoint) = await StartReadyAsync().ConfigureAwait(false);
+
+            await AssertServingAsync(firstEndpoint).ConfigureAwait(false);
+            Assert.That(await first.ConfigureAwait(false), Is.Zero);
+
+            await AssertServingAsync(secondEndpoint).ConfigureAwait(false);
+            Assert.That(await second.ConfigureAwait(false), Is.Zero);
+        }
+
+        [Test]
+        public async Task InvalidFrame_ShouldTerminateTheConnectionWithAnError()
+        {
+            using StringWriter error = new(CultureInfo.InvariantCulture);
+            (Task<int> exit, string endpoint) = await StartReadyAsync(error).ConfigureAwait(false);
+            using NamedPipeClientStream client = Client(endpoint);
+            await client.ConnectAsync(Deadline).ConfigureAwait(false);
+            await client.WriteAsync
+            (
+                "Content-Length: invalid\r\n\r\n"u8.ToArray(),
+                Deadline
+            ).ConfigureAwait(false);
+
+            Assert.That(await exit.ConfigureAwait(false), Is.Not.Zero);
+            Assert.That(error.ToString(), Is.Not.Empty);
+        }
+
+        [Test]
+        [Platform(Exclude = "Win")]
+        [UnsupportedOSPlatform("windows")]
+        public async Task Startup_ShouldLimitUnixSocketPermissionsToItsOwner()
+        {
+            (Task<int> exit, string endpoint) = await StartReadyAsync().ConfigureAwait(false);
+            Assert.That(File.GetUnixFileMode(endpoint), Is.EqualTo(UnixFileMode.UserRead | UnixFileMode.UserWrite));
+
+            using (NamedPipeClientStream client = Client(endpoint))
+                await client.ConnectAsync(Deadline).ConfigureAwait(false);
+
+            Assert.That(await exit.ConfigureAwait(false), Is.Zero);
+            Assert.That(File.Exists(endpoint), Is.False);
+        }
+    }
+}
