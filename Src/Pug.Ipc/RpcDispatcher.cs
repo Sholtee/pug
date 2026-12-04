@@ -17,6 +17,8 @@ using System.Threading.Tasks;
 
 namespace Pug.Ipc
 {
+    using Properties;
+
     /// <summary>Signals that a handler could not resolve a connection-owned handle.</summary>
     [SuppressMessage("Design", "CA1032", Justification = "This internal signal carries no exception details across the wire.")]
     [SuppressMessage("Design", "CA1064", Justification = "Only host handlers can signal an unknown handle.")]
@@ -58,25 +60,25 @@ namespace Pug.Ipc
         );
 
         private static byte[] InvalidParams(string id, params IEnumerable<FieldError> errors) =>
-            Error(id, RpcErrorCode.InvalidParams, "Invalid params", errors);
+            Error(id, RpcErrorCode.InvalidParams, Resources.InvalidParams, errors);
 
         private static byte[] InvalidField(string id, string path) => InvalidParams
         (
             id,
-            new FieldError(path, "Invalid field or value.")
+            new FieldError(path, Resources.InvalidField)
         );
 
         [SuppressMessage("Design", "CA1031", Justification = "The RPC boundary translates unexpected handler failures to a per-request internal error.")]
         private async Task<byte[]?> DispatchRequestAsync(JsonDocument document, CancellationToken cancellationToken)
         {
             if (!RpcRequest.TryRead(document.RootElement, out RpcRequest request))
-                return Error(null, RpcErrorCode.InvalidRequest, "Invalid Request");
+                return Error(null, RpcErrorCode.InvalidRequest, Resources.InvalidRequest);
 
             if (request.Id is not { } id)
                 return null;
 
             if (!_handlers.TryGetValue(request.Method, out Handler? handler))
-                return Error(id, RpcErrorCode.MethodNotFound, "Method not found");
+                return Error(id, RpcErrorCode.MethodNotFound, Resources.MethodNotFound);
 
             try
             {
@@ -84,12 +86,12 @@ namespace Pug.Ipc
             }
             catch (UnknownHandleException)
             {
-                return Error(id, RpcErrorCode.UnknownHandle, "Unknown handle");
+                return Error(id, RpcErrorCode.UnknownHandle, Resources.UnknownHandle);
             }
             catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
                 // A failed call must not expose host exceptions or break unrelated calls.
-                return Error(id, RpcErrorCode.InternalError, "Internal error");
+                return Error(id, RpcErrorCode.InternalError, Resources.InternalError);
             }
         }
         #endregion
@@ -135,7 +137,7 @@ namespace Pug.Ipc
                         select new FieldError
                         (
                             member.Length == 0 ? "$" : "$." + JsonNamingPolicy.CamelCase.ConvertName(member),
-                            error.ErrorMessage ?? "Invalid value."
+                            error.ErrorMessage ?? Resources.InvalidValue
                         )
                     );
 
@@ -173,7 +175,7 @@ namespace Pug.Ipc
             {
                 // System.Text.Json decodes escaped UTF-16 surrogate pairs on property access.
             }
-            return Error(null, RpcErrorCode.ParseError, "Parse error");
+            return Error(null, RpcErrorCode.ParseError, Resources.ParseError);
         }
     }
 }

@@ -14,8 +14,10 @@ using System.Threading.Tasks;
 
 namespace Pug.Ipc
 {
+    using Properties;
+
     /// <summary>Hosts a single client on a suffix-selected local endpoint.</summary>
-    internal class Program(string suffix, TextWriter stdOut, TextWriter stdErr, RpcDispatcher dispatcher)
+    internal sealed class Program(TextWriter stdOut, TextWriter stdErr, RpcDispatcher dispatcher)
     {
         #region Private
         /// <summary>Accepts the owner and serves framed RPC messages until disconnection or cancellation.</summary>
@@ -36,7 +38,7 @@ namespace Pug.Ipc
             RpcFraming framing = new(pipe);
 
             // Client disconnect is the shutdown signal. EOF between frames returns null and ends this loop.
-            // A truncated frame or failed write takes the error path in RunAsync. Both paths dispose the endpoint.
+            // A truncated frame or failed write takes the connection error path in RunHostAsync. Both paths dispose the endpoint.
             while (await framing.ReadAsync(cancellationToken) is { } request)
             {
                 if (await dispatcher.DispatchAsync(request, cancellationToken) is { } reply)
@@ -44,9 +46,10 @@ namespace Pug.Ipc
             }
         }
 
-        /// <summary>Opens and announces the endpoint, or reports a startup error and returns null.</summary>
-        [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A failure at any stage of endpoint setup must release any opened pipe and identify the endpoint on stderr.")]
-        private NamedPipeServerStream? CreatePipe()
+        /// <summary>Opens the endpoint, serves its owner, and returns the host exit code.</summary>
+        [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "The host reports setup and connection failures on stderr and returns a failure exit code.")]
+        [SuppressMessage("Performance", "CA1863:Use 'CompositeFormat'", Justification = "Each invocation formats at most one failure message, selected in the active UI culture.")]
+        private async Task<int> RunHostAsync(string suffix, CancellationToken cancellationToken)
         {
             string
                 name = $"pug-{suffix}",
@@ -54,10 +57,10 @@ namespace Pug.Ipc
                     ? $@"\\.\pipe\{name}"
                     : Path.Combine(Path.GetTempPath(), name + ".sock");
 
-            NamedPipeServerStream? pipe = null;
+            bool ready = false;
             try
             {
-                pipe = new
+                await using NamedPipeServerStream pipe = new
                 (
                     OperatingSystem.IsWindows() ? name : endpoint,
                     PipeDirection.InOut,
@@ -68,14 +71,18 @@ namespace Pug.Ipc
                 if (!OperatingSystem.IsWindows())
                     File.SetUnixFileMode(endpoint, UnixFileMode.UserRead | UnixFileMode.UserWrite);
 
-                stdOut.WriteLine($"READY {endpoint}");
-                return pipe;
+                await stdOut.WriteLineAsync($"READY {endpoint}");
+                ready = true;
+                await ServeAsync(pipe, cancellationToken);
+                return 0;
             }
             catch (Exception error)
             {
-                pipe?.Dispose();
-                stdErr.WriteLine($"Cannot open IPC endpoint '{endpoint}' (in use or unavailable): {error.Message}");
-                return null;
+                string message = ready
+                    ? string.Format(stdErr.FormatProvider, Resources.ConnectionFailed, error.Message)
+                    : string.Format(stdErr.FormatProvider, Resources.CannotOpenEndpoint, endpoint, error.Message);
+                await stdErr.WriteLineAsync(message);
+                return 1;
             }
         }
         #endregion
@@ -87,30 +94,14 @@ namespace Pug.Ipc
                 static (PingParams _, CancellationToken _) => Task.FromResult("pong")
             );
 
-        /// <summary>Serves a single connection and returns the host exit code.</summary>
-        [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "We want to report all failures, including cancellation")]
-        public async Task<int> RunAsync(CancellationToken cancellationToken)
+        [ExcludeFromCodeCoverage]
+        public static Task<int> Main(string[] args) => new Program(Console.Out, Console.Error, DefaultDispatcher)
+            .RunAsync(args);
+
+        /// <summary>Parses the host arguments and serves one client on the selected endpoint.</summary>
+        public Task<int> RunAsync(string[] args, CancellationToken cancellationToken = default)
         {
-            using NamedPipeServerStream? pipe = CreatePipe();
-            if (pipe is null)
-                return 1;
-
-            try
-            {
-                await ServeAsync(pipe, cancellationToken);
-            }
-            catch (Exception error)
-            {
-                await stdErr.WriteLineAsync($"IPC connection failed: {error.Message}");
-                return 1;
-            }
-
-            return 0;
-        }
-
-        public static Task<int> Main(string[] args)
-        {
-            Argument<string> suffix = new("suffix") { Description = "Unique suffix for the local IPC endpoint." };
+            Argument<string> suffix = new("suffix") { Description = Resources.Help_Suffix };
             suffix.Validators.Add
             (
                 result =>
@@ -120,35 +111,38 @@ namespace Pug.Ipc
                         result.GetValueOrDefault<string>() is not { Length: > 0 } value ||
                         !value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.')
                     )
-                        result.AddError("The suffix must contain only ASCII letters, digits, '-', '_' or '.'.");
+                        result.AddError(Resources.InvalidSuffix);
                 }
             );
 
-            RootCommand command = new("Host a local Pug IPC connection.") { suffix };
+            RootCommand command = new(Resources.Help_Description) { suffix };
 
             // System.CommandLine tracks the action after it first yields. Wait for that handoff before
             // publishing READY so an immediate Ctrl+C waits for endpoint disposal.
             TaskCompletionSource invocationStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
             command.SetAction
             (
-                async (result, cancellationToken) =>
+                async (result, commandToken) =>
                 {
                     await invocationStarted.Task;
 
-                    Program program = new
+                    return await RunHostAsync
                     (
                         result.GetRequiredValue(suffix),
-                        Console.Out,
-                        Console.Error,
-                        DefaultDispatcher
+                        commandToken
                     );
-
-                    return await program.RunAsync(cancellationToken);
                 }
             );
-            Task<int> exit = command
-                .Parse(args)
-                .InvokeAsync();
+
+            Task<int> exit = command.Parse(args).InvokeAsync
+            (
+                new InvocationConfiguration
+                {
+                    Output = stdOut,
+                    Error = stdErr
+                },
+                cancellationToken
+            );
             invocationStarted.SetResult();
             return exit;
         }

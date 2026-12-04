@@ -11,6 +11,8 @@ using System.Text.Json.Nodes;
 
 namespace Pug.Ipc
 {
+    using Properties;
+
     /// <summary>Case-sensitive wire names of the host methods.</summary>
     internal static class RpcMethods
     {
@@ -34,7 +36,7 @@ namespace Pug.Ipc
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (!Path.IsPathFullyQualified(WorkingDirectory))
-                yield return new ValidationResult("Supply an absolute working directory.", [nameof(WorkingDirectory)]);
+                yield return new ValidationResult(Resources.AbsoluteWorkingDirectoryRequired, [nameof(WorkingDirectory)]);
         }
     }
 
