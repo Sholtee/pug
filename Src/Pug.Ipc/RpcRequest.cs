@@ -12,7 +12,11 @@ namespace Pug.Ipc
     /// <summary>A validated request envelope with parameters left for the registered handler to bind.</summary>
     internal readonly struct RpcRequest
     {
-        private static readonly JsonSerializerOptions s_jsonOptions = new() { RespectNullableAnnotations = true };
+        private static readonly JsonSerializerOptions s_jsonOptions = new()
+        {
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+            RespectNullableAnnotations = true
+        };
 
         [JsonPropertyName("jsonrpc")]
         public string? Version { get; init; }
@@ -27,7 +31,7 @@ namespace Pug.Ipc
         public JsonElement Parameters { get; init; }
 
         public static bool TryRead(JsonElement root, out RpcRequest request)
-        {         
+        {
             try
             {
                 if (root.Deserialize<RpcRequest>(s_jsonOptions) is { Version: "2.0", Method: not null } envelope)

@@ -61,6 +61,7 @@ namespace Pug.Ipc.Tests
         [TestCase("""{"params":42,"method":"compiler.release","jsonrpc":"2.0","id":1}""")]
         [TestCase("""{"jsonrpc":"2.0","method":"compiler.release","id":1.5}""")]
         [TestCase("""{"jsonrpc":"2.0","method":"compiler.release","id":9223372036854775808}""")]
+        [TestCase("""{"jsonrpc":"2.0","id":"1","method":"compiler.release","params":{"compilerHandle":"c1"},"extra":true}""")]
         public async Task DispatchAsync_ShouldRejectInvalidRequests(string request)
         {
             Mock<Func<CompilerParams, CancellationToken, Task<object?>>> handler = MockHandler<CompilerParams, object?>(RpcMethods.ReleaseCompiler, out RpcDispatcher dispatcher);
