@@ -14,6 +14,8 @@ namespace Pug.Ipc
     /// <summary>Case-sensitive wire names of the host methods.</summary>
     internal static class RpcMethods
     {
+        public const string Ping = "ping";
+
         public const string CreateCompiler = "compiler.create";
 
         public const string CompileFile = "compiler.compileFile";
@@ -24,6 +26,8 @@ namespace Pug.Ipc
 
         public const string ReleaseCompilation = "compilation.release";
     }
+
+    internal sealed record PingParams;
 
     internal sealed record CreateCompilerParams([property: Required] string WorkingDirectory) : IValidatableObject
     {

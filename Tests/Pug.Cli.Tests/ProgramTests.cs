@@ -7,6 +7,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Moq;
@@ -145,6 +146,36 @@ namespace Pug.Cli.Tests
 
             Assert.That(result, Is.Not.Zero);
             Assert.That(errors.ToString(), Does.Contain(missing));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task RunAsync_ShouldReportCancellationAsAnError(bool cancelCommand)
+        {
+            using CancellationTokenSource cancellation = new();
+            OperationCanceledException error = new("Template source canceled.", cancellation.Token);
+            using StringWriter errors = new(CultureInfo.InvariantCulture);
+            _sourceFactory
+                .Setup
+                (
+                    open => open(It.IsAny<SourceDocument>())
+                )
+                .Callback(cancellation.Cancel)
+                .Throws(error);
+
+            int result = await CreateProgram(TextWriter.Null, errors)
+                .RunAsync
+                (
+                    [
+                        "--template", TemplatePath,
+                        "--output-directory", TestDirectory
+                    ],
+                    cancelCommand ? cancellation.Token : CancellationToken.None
+                )
+                .ConfigureAwait(false);
+
+            Assert.That(result, Is.EqualTo(-1));
+            Assert.That(errors.ToString(), Is.EqualTo(error.Message));
         }
 
         [Test]

@@ -9,6 +9,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Pug.Cli
@@ -44,7 +45,8 @@ namespace Pug.Cli
             .RunAsync(args);
         }
 
-        public Task<int> RunAsync(string[] args)
+        [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "The CLI reports failures from user templates and filter providers on stderr and returns a failure exit code.")]
+        public Task<int> RunAsync(string[] args, CancellationToken cancellationToken = default)
         {
             Option<string>
                 root = new("--root") { Description = Resources.Help_Root },
@@ -71,7 +73,7 @@ namespace Pug.Cli
 
             command.SetAction
             (
-                async (result, cancellationToken) =>
+                async (result, commandToken) =>
                 {
                     try
                     {
@@ -108,15 +110,15 @@ namespace Pug.Cli
                                 (
                                     result.GetValue(providers) ?? [],
                                     loadAssembly,
-                                    cancellationToken
+                                    commandToken
                                 )
                             },
-                            cancellationToken
+                            commandToken
                         );
 
                         return 0;
                     }
-                    catch (Exception error) when (error is not OperationCanceledException)
+                    catch (Exception error)
                     {
                         await errorOutput.WriteAsync(error.Message);
                         return -1;
@@ -130,7 +132,8 @@ namespace Pug.Cli
                 {
                     Output = stdOutput,
                     Error = errorOutput
-                }
+                },
+                cancellationToken
             );
 
             static Option<string[]> Repeated(string name, string description, bool required = false) => new(name)
