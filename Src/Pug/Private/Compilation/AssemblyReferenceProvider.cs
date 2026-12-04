@@ -182,16 +182,6 @@ namespace Pug.Compilation
                 : paths;
             return true;
         }
-
-        /// <summary>
-        /// Gets DLL paths from the active runtime directory.
-        /// </summary>
-        private static IEnumerable<string> GetRuntimeAssemblyPaths() => Directory.EnumerateFiles
-        (
-            RuntimeEnvironment.GetRuntimeDirectory(),
-            c_dllSearchPattern,
-            SearchOption.TopDirectoryOnly
-        );
         #endregion
 
         /// <summary>
@@ -235,7 +225,15 @@ namespace Pug.Compilation
         /// <summary>
         /// Gets deferred entries for managed assemblies in the active runtime directory, keyed by simple name.
         /// </summary>
-        public IReadOnlyDictionary<string, AssemblyReferenceEntry> RuntimeReferences { get; } = CreateReferenceEntries(GetRuntimeAssemblyPaths());
+        public IReadOnlyDictionary<string, AssemblyReferenceEntry> RuntimeReferences { get; } = CreateReferenceEntries
+        (
+            Directory.EnumerateFiles
+            (
+                RuntimeEnvironment.GetRuntimeDirectory(),
+                c_dllSearchPattern,
+                SearchOption.TopDirectoryOnly
+            )
+        );
 
         /// <summary>
         /// Gets a cached additional reference entry or creates one from the supplied assembly's location.
