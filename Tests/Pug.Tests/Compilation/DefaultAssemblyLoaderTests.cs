@@ -92,17 +92,29 @@ namespace Pug.Compilation.Tests
             );
         }
 
-        [Test]
-        public void Load_MemoryStreamSegmentShouldUseOnlyItsLogicalContents()
+        [TestCase(0, true)]
+        [TestCase(16, true)]
+        [TestCase(16, false)]
+        public void Load_MemoryStreamSegmentShouldUseOnlyItsLogicalContents(int offset, bool publiclyVisible)
         {
             using MemoryStream compiledImage = CompileAssembly();
-            byte[] bytes = new byte[compiledImage.Length + 32];
-            using MemoryStream image = new(bytes, 16, (int) compiledImage.Length, writable: true, publiclyVisible: false);
+            byte[] bytes = new byte[compiledImage.Length + offset];
+            using MemoryStream image = new(bytes, offset, (int) compiledImage.Length, writable: true, publiclyVisible: publiclyVisible);
             compiledImage.CopyTo(image);
 
             Assembly assembly = s_defaultLoader.Load(typeof(DefaultAssemblyLoaderTests).Assembly, image);
 
             Assert.That(assembly.GetExportedTypes().Single().Name, Is.EqualTo("GeneratedType"));
+        }
+
+        [Test]
+        public void Load_TruncatedMemoryStreamShouldRejectAnIncompleteImage()
+        {
+            using MemoryStream compiledImage = CompileAssembly();
+            byte[] bytes = compiledImage.ToArray();
+            using MemoryStream image = new(bytes, 0, 1, writable: false, publiclyVisible: true);
+
+            Assert.Throws<BadImageFormatException>(() => s_defaultLoader.Load(typeof(DefaultAssemblyLoaderTests).Assembly, image));
         }
     }
 }

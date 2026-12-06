@@ -20,6 +20,8 @@ namespace Pug.Compilation
         public Assembly Resolve(Assembly contextAssembly, AssemblyName assemblyName) => Array.Find
         (
             AppDomain.CurrentDomain.GetAssemblies(),
+            // ReferenceMatchesDefinition ignores version, culture, and public key token on modern .NET.
+            // Leave partial matches to the runtime binder.
             assembly => string.Equals(assembly.GetName().FullName, assemblyName.FullName, StringComparison.OrdinalIgnoreCase)
         )
         ?? Assembly.Load(assemblyName.FullName);
@@ -32,6 +34,8 @@ namespace Pug.Compilation
             if (assemblyImage is MemoryStream memoryImage)
             {
                 memoryImage.Position = memoryImage.Length;
+                // GetBuffer() can throw for a hidden buffer or include bytes outside the stream's slice.
+                // ToArray() respects the stream's offset and length.
                 return Assembly.Load(memoryImage.ToArray());
             }
 
