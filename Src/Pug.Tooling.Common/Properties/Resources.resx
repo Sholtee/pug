@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="DuplicateFilter" xml:space="preserve">
+    <value>Filter '{0}' is registered more than once.</value>
+  </data>
+  <data name="InvalidProviderSpecification" xml:space="preserve">
+    <value>Expected a filter provider in the form "assembly path, fully qualified type name".</value>
+  </data>
+  <data name="GenericFilterProvider" xml:space="preserve">
+    <value>Generic filter provider types are not supported.</value>
+  </data>
+  <data name="InvalidFilterProviderType" xml:space="preserve">
+    <value>A filter provider must be a public, concrete, non-generic class implementing IFilterProvider with a public parameterless constructor.</value>
+  </data>
+  <data name="NullProviderFilters" xml:space="preserve">
+    <value>The filter provider must return a filter registry.</value>
+  </data>
+</root>

@@ -10,7 +10,6 @@ namespace System.Diagnostics.CodeAnalysis
     internal enum DynamicallyAccessedMemberTypes
     {
         None = 0,
-        PublicParameterlessConstructor = 0x0001,
         PublicProperties = 0x0200
     }
 }

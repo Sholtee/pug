@@ -1,16 +1,6 @@
 #nullable enable
 Pug.Compilation.CompilationResult<TModel>.CompilationResult(System.Collections.Generic.IEnumerable<Pug.Diagnostic!>! diagnostics, Pug.AsyncRenderDelegate<TModel>! renderDelegate, Pug.SourceDocument? entryDocument) -> void
 Pug.Compilation.TemplateDiagnostics.TemplateDiagnostics(System.Collections.Generic.IEnumerable<Pug.Diagnostic!>! diagnostics, Pug.SourceDocument? entryDocument, System.Type? modelType) -> void
-Pug.FilterProvider
-static Pug.FilterProvider.Create(System.Type! providerType) -> Pug.IFilterProvider!
-Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!).WithFilterProvider(Pug.IFilterProvider! provider) -> Pug.RenderOptions!
-static Pug.RenderOptionsExtensions.WithFilterProvider(this Pug.RenderOptions! options, Pug.IFilterProvider! provider) -> Pug.RenderOptions!
-Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!).WithFilterProvider(System.Type! providerType) -> Pug.RenderOptions!
-static Pug.RenderOptionsExtensions.WithFilterProvider(this Pug.RenderOptions! options, System.Type! providerType) -> Pug.RenderOptions!
-Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!).WithFilterProvider(string! assemblyQualifiedTypeName) -> Pug.RenderOptions!
-static Pug.RenderOptionsExtensions.WithFilterProvider(this Pug.RenderOptions! options, string! assemblyQualifiedTypeName) -> Pug.RenderOptions!
-Pug.IFilterProvider
-Pug.IFilterProvider.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Pug.AsyncFilterDelegate!>!
 Pug.JsonModel
 Pug.JsonModel.JsonModel() -> void
 Pug.JsonModel.JsonData.get -> dynamic!
@@ -118,6 +108,38 @@ Pug.Diagnostic.Message.get -> string!
 Pug.Diagnostic.Message.init -> void
 Pug.Diagnostic.Severity.get -> Pug.DiagnosticSeverity
 Pug.Diagnostic.Severity.init -> void
+Pug.DiagnosticCode
+Pug.DiagnosticCode.CircularTemplateReference = 19 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.DuplicateExport = 904 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.ExpectedToken = 1 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.ExtendsMustBeTopLevel = 6 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.ExtendsSourceResolutionFailed = 17 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.IncludeSourceResolutionFailed = 18 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.InconsistentIndentation = 3 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.InvalidConfiguration = 903 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.InvalidDeclaration = 901 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.InvalidEachVariableDeclarations = 9 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.InvalidExpression = 5 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.InvalidExtends = 23 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.InvalidMixinParameters = 8 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.InvalidUnbufferedCode = 13 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.MissingEachInKeyword = 10 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.MissingInput = 902 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.MissingKeywordValue = 7 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.MixedIndentation = 2 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.MultipleTagNamespaceSeparators = 11 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.SourceResolutionFailed = 16 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.UnexpectedBlock = 21 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.UnexpectedIncludedDoctype = 22 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.UnexpectedToken = 14 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.UnknownBlock = 20 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.UnsupportedAndAttributes = 4 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.UnsupportedLineEnding = 12 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.VoidElementContent = 15 -> Pug.DiagnosticCode
+Pug.DiagnosticCodeExtensions
+Pug.DiagnosticCodeExtensions.extension(Pug.DiagnosticCode)
+Pug.DiagnosticCodeExtensions.extension(Pug.DiagnosticCode).ToCode() -> string!
+static Pug.DiagnosticCodeExtensions.ToCode(this Pug.DiagnosticCode self) -> string!
 Pug.DiagnosticSeverity
 Pug.DiagnosticSeverity.Error = 3 -> Pug.DiagnosticSeverity
 Pug.DiagnosticSeverity.Hidden = 0 -> Pug.DiagnosticSeverity

@@ -17,7 +17,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\Common\FilterProviderTypes.cs" Link="Common\FilterProviderTypes.cs" />
     <Compile Update="ASTLowerer\LoweringContextTests.*.cs">
       <DependentUpon>LoweringContextTests.cs</DependentUpon>
     </Compile>
@@ -47,9 +46,6 @@
     </Compile>
     <Compile Update="Pug\PugTests.*.cs">
       <DependentUpon>PugTests.cs</DependentUpon>
-    </Compile>
-    <Compile Update="RenderOptionsTests.*.cs">
-      <DependentUpon>RenderOptionsTests.cs</DependentUpon>
     </Compile>
     <Compile Update="Runtime\AttributeTests.*.cs">
       <DependentUpon>AttributeTests.cs</DependentUpon>

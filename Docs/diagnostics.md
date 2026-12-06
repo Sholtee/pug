@@ -75,7 +75,7 @@ Embedded C# syntax and compilation diagnostics keep their original Roslyn codes
 matching `CSxxxx`.
 
 ```csharp
-if (diagnostic.Code == "PUG018")
+if (diagnostic.Code == DiagnosticCode.IncludeSourceResolutionFailed.ToCode())
     Console.WriteLine("Check the included file's path.");
 ```
 

@@ -1,0 +1,11 @@
+#nullable enable
+Pug.Tooling.Common.FilterProviderExtensions
+Pug.Tooling.Common.FilterProviderExtensions.extension(Pug.RenderOptions!)
+Pug.Tooling.Common.FilterProviderExtensions.extension(Pug.RenderOptions!).WithFilterProvider(Pug.Tooling.Common.IFilterProvider! provider) -> Pug.RenderOptions!
+static Pug.Tooling.Common.FilterProviderExtensions.WithFilterProvider(this Pug.RenderOptions! options, Pug.Tooling.Common.IFilterProvider! provider) -> Pug.RenderOptions!
+Pug.Tooling.Common.FilterProviderExtensions.extension(Pug.RenderOptions!).WithFilterProvider(System.Type! providerType) -> Pug.RenderOptions!
+static Pug.Tooling.Common.FilterProviderExtensions.WithFilterProvider(this Pug.RenderOptions! options, System.Type! providerType) -> Pug.RenderOptions!
+Pug.Tooling.Common.FilterProviderExtensions.extension(Pug.RenderOptions!).WithFilterProvider(string! assemblyQualifiedTypeName) -> Pug.RenderOptions!
+static Pug.Tooling.Common.FilterProviderExtensions.WithFilterProvider(this Pug.RenderOptions! options, string! assemblyQualifiedTypeName) -> Pug.RenderOptions!
+Pug.Tooling.Common.IFilterProvider
+Pug.Tooling.Common.IFilterProvider.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Pug.AsyncFilterDelegate!>!

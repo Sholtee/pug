@@ -29,8 +29,9 @@ pug/
 |-- PACKAGES/                              Restored project packages
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
-|   |-- Pug.Cli/                           pugc command-line renderer and tool package
-|   |-- Pug.Ipc/                           IPC wire protocol
+|   |-- Pug.Tooling.Cli/                   pugc command-line renderer and tool package
+|   |-- Pug.Tooling.Common/                Filter provider API and shared tool helpers
+|   |-- Pug.Tooling.Ipc/                   Local IPC host and wire protocol
 |   `-- Pug/                               Library project
 |       |-- Private/                       Internal implementation details
 |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
@@ -48,8 +49,9 @@ pug/
 |           `-- Compilation/               Runtime compilation API and diagnostic results
 `-- Tests/                                 Unit, integration, and performance test projects
     |-- Common/                            Source files shared by test projects
-    |-- Pug.Cli.Tests/                     pugc command-line rendering and provider tests
-    |-- Pug.Ipc.Tests/                     IPC protocol tests
+    |-- Pug.Tooling.Cli.Tests/             pugc command-line rendering and provider tests
+    |-- Pug.Tooling.Common.Tests/          Shared file rendering, filter provider, and path comparison tests
+    |-- Pug.Tooling.Ipc.Tests/             IPC host and protocol tests
     |-- Pug.IntegrationTests/              Console-run consumer tests against a freshly built NuGet package
     |   |-- JsonFiles/                     JSON model inputs loaded by the integration tests
     |   `-- PugFiles/                      Templates compiled by the source generator during the build
@@ -91,9 +93,13 @@ pug/
 ## Projects
 
 - `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0`.
-- `Src/Pug.Cli/Pug.Cli.csproj`: builds the `Pug.NET.Cli` tool package that provides the `pugc` command.
+- `Src/Pug.Tooling.Cli/Pug.Tooling.Cli.csproj`: builds the `Pug.NET.Cli` tool package that provides the `pugc` command.
+- `Src/Pug.Tooling.Common/Pug.Tooling.Common.csproj` builds the `Pug.Tooling.Common` NuGet package for provider authors. The CLI and IPC host share its provider loader and file renderer.
+- `Src/Pug.Tooling.Ipc/Pug.Tooling.Ipc.csproj` builds the local host for compiling and rendering templates over JSON-RPC. See the [IPC host guide](Src/Pug.Tooling.Ipc/README.md).
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit tests for the library.
-- `Tests/Pug.Cli.Tests/Pug.Cli.Tests.csproj`: NUnit unit tests for the command-line tool on .NET 10 and 11.
+- `Tests/Pug.Tooling.Cli.Tests/Pug.Tooling.Cli.Tests.csproj`: NUnit unit tests for the command-line tool on .NET 10 and 11.
+- `Tests/Pug.Tooling.Common.Tests/Pug.Tooling.Common.Tests.csproj` tests file rendering, provider creation and registration, assembly loading, and filesystem path comparison.
+- `Tests/Pug.Tooling.Ipc.Tests/Pug.Tooling.Ipc.Tests.csproj` exercises the wire protocol and host on .NET 10 and 11.
 - `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using a freshly built NuGet package; run separately from the solution.
 - `Tests/Pug.NativeAotTests/Pug.NativeAotTests.csproj` publishes and runs source-generated templates as a standalone native executable.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
@@ -111,6 +117,16 @@ Builds and the existing test, benchmark, packaging, and documentation runners re
 GitHub Actions caches `PACKAGES` and the local tools' NuGet packages by operating system, architecture, and dependency inputs. Concrete external dependency versions allow unchanged inputs to reuse the same cache across days. Each job restores the solution and tool manifest before saving the cache, so later build or test failures do not discard downloaded dependencies. Older caches supply unchanged packages when inputs change; restore still resolves declared dependencies and runs NuGet audits on cache hits. The `master` workflow seeds Linux as well as Windows caches for pull requests. The integration runner builds and restores its own fresh Pug package after cache setup.
 
 Run helpers sequentially within a checkout. Results use stable paths under `Artifacts` and may be replaced by later invocations; copy results you need to preserve before rerunning a helper.
+
+## NuGet packages
+
+Run `./Scripts/Create-NuGetPackages.ps1 <project>` to write the package and symbols to `Artifacts/NuGet`.
+
+| Project | Package | Use |
+| --- | --- | --- |
+| `Pug` | `Pug.NET` | Compile and render templates. |
+| `Pug.Tooling.Common` | `Pug.Tooling.Common` | Implement and register filter providers for the CLI, IPC host, or an application. |
+| `Pug.Tooling.Cli` | `Pug.NET.Cli` | Install the `pugc` command. |
 
 ## Tests
 

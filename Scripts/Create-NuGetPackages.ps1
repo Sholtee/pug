@@ -6,7 +6,7 @@
 
 param(
   [Parameter(Position = 0, Mandatory = $true)]
-  [ValidateSet("Pug", "Pug.Cli")]
+  [ValidateSet("Pug", "Pug.Tooling.Common", "Pug.Tooling.Cli")]
   [string] $project
 )
 

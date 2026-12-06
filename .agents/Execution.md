@@ -14,7 +14,7 @@ The repository's PowerShell runners live in [Scripts/](../Scripts/). Run the com
 | [Test the NuGet packages as a consumer](../Tests/Pug.IntegrationTests/README.md) | `./Scripts/Run-IntegrationTests.ps1` |
 | [Publish and run the Native AOT test consumer](../README.md#tests) | `./Scripts/Run-NativeAotTests.ps1` |
 | [Run performance benchmarks](../README.md#performance-tests) | `./Scripts/Run-PerfTests.ps1 '*Parser*'` |
-| [Build a NuGet package](../README.md#nuget-packages) | `./Scripts/Create-NuGetPackages.ps1 Pug` or `./Scripts/Create-NuGetPackages.ps1 Pug.Cli` |
+| [Build a NuGet package](../README.md#nuget-packages) | `./Scripts/Create-NuGetPackages.ps1 Pug`, `./Scripts/Create-NuGetPackages.ps1 Pug.Tooling.Common`, or `./Scripts/Create-NuGetPackages.ps1 Pug.Tooling.Cli` |
 | [Build the documentation sites](../README.md#documentation) | `./Scripts/Build-Docs.ps1` |
 
 - Before starting a selected check, confirm only its required SDK, runtime, tool, and native prerequisites using the documented configuration.

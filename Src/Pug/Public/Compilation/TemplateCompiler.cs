@@ -34,6 +34,12 @@ namespace Pug.Compilation
     /// Stream, text, and file overloads are provided by <see cref="TemplateCompilerExtensions"/>.
     /// Use <see cref="EmptyModel"/> for templates that do not require model data.
     /// Runtime compilation is incompatible with Native AOT and trimming; use source-generated templates instead.
+    /// <para>
+    /// A <see cref="TemplateCompiler"/> instance is thread-safe. Multiple threads can call
+    /// <see cref="Compile{TModel}"/> and <see cref="GetDiagnostics{TModel}"/> concurrently on the same instance.
+    /// Use a separate input reader or stream for each concurrent call. Custom <see cref="CompilationOptions.SourceFactory"/>
+    /// and <see cref="CompilationOptions.AssemblyLoader"/> implementations must support concurrent calls.
+    /// </para>
     /// </remarks>
     /// <example>
     /// <code>

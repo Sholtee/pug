@@ -1,9 +1,12 @@
 <Solution>
   <Folder Name="/Tests/">
-    <Project Path="Tests/Pug.Cli.Tests/Pug.Cli.Tests.csproj">
+    <Project Path="Tests/Pug.Tooling.Cli.Tests/Pug.Tooling.Cli.Tests.csproj">
       <Build Solution="Release|*" Project="false" />
     </Project>
-    <Project Path="Tests/Pug.Ipc.Tests/Pug.Ipc.Tests.csproj">
+    <Project Path="Tests/Pug.Tooling.Common.Tests/Pug.Tooling.Common.Tests.csproj">
+      <Build Solution="Release|*" Project="false" />
+    </Project>
+    <Project Path="Tests/Pug.Tooling.Ipc.Tests/Pug.Tooling.Ipc.Tests.csproj">
       <Build Solution="Release|*" Project="false" />
     </Project>
     <Project Path="Tests/Pug.Perf/Pug.Perf.csproj" />
@@ -12,6 +15,7 @@
     </Project>
   </Folder>
   <Project Path="Src/Pug/Pug.csproj" />
-  <Project Path="Src/Pug.Cli/Pug.Cli.csproj" />
-  <Project Path="Src/Pug.Ipc/Pug.Ipc.csproj" />
+  <Project Path="Src/Pug.Tooling.Cli/Pug.Tooling.Cli.csproj" />
+  <Project Path="Src/Pug.Tooling.Common/Pug.Tooling.Common.csproj" />
+  <Project Path="Src/Pug.Tooling.Ipc/Pug.Tooling.Ipc.csproj" />
 </Solution>

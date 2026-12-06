@@ -37,24 +37,9 @@ namespace Pug.NativeAotTests
 
         private static async Task<bool> Panels_ShouldRender()
         {
-            RenderOptions options = RenderOptions.Default
-                .WithFilter
-                (
-                    "heading",
-                    static request => new ValueTask<string>($"<h1>{request.Content.Trim()}</h1>")
-                );
-            string html = await Templates.Panels.RenderStringAsync(EmptyModel.Instance, options)
+            string html = await Templates.Panels.RenderStringAsync(EmptyModel.Instance, RenderOptions.Default)
                 .ConfigureAwait(false);
             return MatchesHtml("<section><h1>Stock</h1></section>", html);
-        }
-
-        private static async Task<bool> WithFilterProvider_ShouldRenderFromAType()
-        {
-            RenderOptions options = RenderOptions.Default
-                .WithFilterProvider(typeof(RegisteredFilterProvider));
-            string html = await Templates.Panels.RenderStringAsync(EmptyModel.Instance, options)
-                .ConfigureAwait(false);
-            return MatchesHtml("<section><h2>Stock</h2></section>", html);
         }
 
         private static async Task<bool> Iteration_ShouldRenderTypedCollections()
@@ -86,7 +71,6 @@ namespace Pug.NativeAotTests
             (
                 !await Attributes_ShouldSpreadAnonymousProperties().ConfigureAwait(false) ||
                 !await Panels_ShouldRender().ConfigureAwait(false) ||
-                !await WithFilterProvider_ShouldRenderFromAType().ConfigureAwait(false) ||
                 !await Iteration_ShouldRenderTypedCollections().ConfigureAwait(false)
             )
                 return 1;

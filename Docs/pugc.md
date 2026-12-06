@@ -98,12 +98,13 @@ Quote assembly paths that contain spaces. If a referenced assembly depends on DL
 
 ## Load a filter provider
 
-In a .NET class library, reference the matching `Pug.NET` package and implement `Pug.IFilterProvider`. Set `<EnableDynamicLoading>true</EnableDynamicLoading>` in the provider project so its build output includes the dependency manifest and private dependencies. This provider registers a filter named `upper`.
+In a .NET class library, reference the `Pug.Tooling.Common` NuGet package matching the tool version and implement `Pug.Tooling.Common.IFilterProvider`. Set `<EnableDynamicLoading>true</EnableDynamicLoading>` in the provider project. This provider registers a filter named `upper`.
 
 ```csharp
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Pug;
+using Pug.Tooling.Common;
 
 public sealed class TextFilters : IFilterProvider
 {
@@ -115,7 +116,13 @@ public sealed class TextFilters : IFilterProvider
 }
 ```
 
-Keep the provider DLL with its build output. Pass the assembly path and fully qualified type name together as one quoted argument.
+Publish the provider into a directory that you can deploy with the host. This includes private dependencies for providers targeting .NET Standard 2.0 as well as .NET 10.
+
+```console
+dotnet publish TextFilters.csproj -c Release -o filters
+```
+
+Keep the contents of that directory together. Pass the assembly path and fully qualified type name as one quoted argument.
 
 ```console
 pugc --output-directory dist --filter-provider "filters/TextFilters.dll, TextFilters" --template views/guide.pug

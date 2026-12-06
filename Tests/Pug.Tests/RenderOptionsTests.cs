@@ -13,7 +13,7 @@ using NUnit.Framework;
 namespace Pug.Tests
 {
     [TestFixture]
-    internal sealed partial class RenderOptionsTests
+    internal sealed class RenderOptionsTests
     {
         private static void AssertRejectsInvalidSourceRegistry(Action<RenderOptions> copy)
         {

@@ -225,6 +225,11 @@ Every successful compilation loads a new assembly, even for the same template na
 does not cache compiled renderers, reload templates automatically, or unload
 compiled assemblies.
 
+`TemplateCompiler` is thread-safe. Multiple threads can compile templates and
+query diagnostics concurrently on the same instance. Give each concurrent call
+its own input reader or stream. If you supply a custom `SourceFactory` or
+`AssemblyLoader`, it must support concurrent calls.
+
 Runtime compilation requires dynamic code generation and access to model and
 assembly metadata. It is not compatible with Native AOT or trimming. Use
 [source-generated templates](source-generation.md) instead.

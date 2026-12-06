@@ -11,7 +11,7 @@ namespace Pug
     internal enum DiagnosticOrigin : byte
     {
         /// <summary>The diagnostic was created without an explicit origin.</summary>
-        Unknown = 0,
+        Custom = 0,
 
         /// <summary>Tokenization, including embedded C# syntax validation.</summary>
         Lexer,

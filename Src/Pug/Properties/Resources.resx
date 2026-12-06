@@ -156,15 +156,6 @@
   <data name="FilterHelpers_FilterNotFound" xml:space="preserve">
     <value>Filter "{0}" is not registered.</value>
   </data>
-  <data name="RenderOptionsExtensions_GenericFilterProvider" xml:space="preserve">
-    <value>Generic filter provider types are not supported.</value>
-  </data>
-  <data name="RenderOptionsExtensions_InvalidFilterProviderType" xml:space="preserve">
-    <value>A filter provider must be a public, concrete, non-generic class implementing IFilterProvider with a public parameterless constructor.</value>
-  </data>
-  <data name="RenderOptionsExtensions_NullProviderFilters" xml:space="preserve">
-    <value>The filter provider must return a filter registry.</value>
-  </data>
   <data name="RenderOptionsExtensions_NullFilterEntry" xml:space="preserve">
     <value>Filter names and implementations must not be null.</value>
   </data>

@@ -10,8 +10,10 @@ using System.Threading.Tasks;
 
 #pragma warning disable CA1034 // Public nested types exercise fully qualified provider names.
 
-namespace Pug.Tests
+namespace Pug.Tooling.Tests
 {
+    using Common;
+
     /// <summary>Supplies real provider shapes for reflection and assembly-loading tests.</summary>
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "These types exercise public provider activation.")]
     public static class FilterProviderTypes
@@ -31,6 +33,21 @@ namespace Pug.Tests
                     request.Content.ToUpperInvariant()
                 )
             };
+        }
+
+        /// <summary>Renders an identifier unique to this provider instance.</summary>
+        public sealed class InstanceProvider : IFilterProvider
+        {
+            public InstanceProvider()
+            {
+                string id = Guid.NewGuid().ToString("N");
+                Filters = new Dictionary<string, AsyncFilterDelegate>
+                {
+                    ["instance"] = _ => new ValueTask<string>(id)
+                };
+            }
+
+            public IReadOnlyDictionary<string, AsyncFilterDelegate> Filters { get; }
         }
 
         public sealed class IdentityProvider : IFilterProvider

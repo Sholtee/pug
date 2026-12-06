@@ -28,12 +28,6 @@ namespace Pug.Properties {
         
         private static global::System.Globalization.CultureInfo resourceCulture;
         
-        internal static string RenderOptionsExtensions_GenericFilterProvider => ResourceManager.GetString("RenderOptionsExtensions_GenericFilterProvider", resourceCulture);
-
-        internal static string RenderOptionsExtensions_InvalidFilterProviderType => ResourceManager.GetString("RenderOptionsExtensions_InvalidFilterProviderType", resourceCulture);
-
-        internal static string RenderOptionsExtensions_NullProviderFilters => ResourceManager.GetString("RenderOptionsExtensions_NullProviderFilters", resourceCulture);
-
         internal static string JsonModel_InvalidRoot => ResourceManager.GetString("JsonModel_InvalidRoot", resourceCulture);
 
         internal static string JsonModel_NameCollision => ResourceManager.GetString("JsonModel_NameCollision", resourceCulture);
