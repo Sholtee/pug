@@ -17,17 +17,13 @@ namespace Pug.Tooling.Ipc
     /// <summary>Case-sensitive wire names of the host methods.</summary>
     internal static class RpcMethods
     {
-        public const string Ping = "ping";
-
-        public const string CreateCompiler = "compiler.create";
-
-        public const string CompileFile = "compiler.compileFile";
-
-        public const string Render = "compilation.render";
-
-        public const string ReleaseCompiler = "compiler.release";
-
-        public const string ReleaseCompilation = "compilation.release";
+        public const string
+            Ping = "ping",
+            CreateCompiler = "compiler.create",
+            CompileFile = "compiler.compileFile",
+            Render = "compilation.render",
+            ReleaseCompiler = "compiler.release",
+            ReleaseCompilation = "compilation.release";
     }
 
     internal sealed record PingParams;

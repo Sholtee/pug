@@ -10,6 +10,7 @@ using System.IO;
 using System.IO.Pipes;
 using System.Runtime.Versioning;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -22,12 +23,26 @@ namespace Pug.Tooling.Ipc.Tests
 
     [TestFixture]
     [CancelAfter(30_000)]
-    internal sealed class ProgramTests
+    internal sealed partial class ProgramTests
     {
         #region Private
+        private static readonly JsonSerializerOptions s_jsonOptions = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            Converters = { new JsonStringEnumConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase) }
+        };
+
         private readonly List<Task<int>> _hosts = [];
 
         private CancellationTokenSource _stop = null!;
+
+        private readonly record struct SuccessReply
+        (
+            [property: JsonRequired] string Id,
+            [property: JsonPropertyName("jsonrpc"), JsonRequired] string JsonRpc,
+            [property: JsonRequired] JsonElement Result
+        );
 
         private static CancellationToken Deadline => TestContext.CurrentContext.CancellationToken;
 
@@ -47,34 +62,55 @@ namespace Pug.Tooling.Ipc.Tests
             PipeOptions.Asynchronous
         );
 
-        private static async Task<JsonDocument> SendRequestAsync
+        private static ValueTask WriteRequestAsync(NamedPipeClientStream client, string method, string? id = null, object? parameters = null) => RpcFraming.WriteAsync
+        (
+            client,
+            JsonSerializer.SerializeToUtf8Bytes
+            (
+                new
+                {
+                    jsonrpc = "2.0",
+                    method,
+                    id,
+                    @params = parameters
+                },
+                s_jsonOptions
+            ),
+            Deadline
+        );
+
+        private static async Task<TResult> SendRequestAsync<TResult>
         (
             NamedPipeClientStream client,
             RpcFraming framing,
             string method,
             string id,
-            object? parameters = null
+            object parameters
         )
         {
-            await RpcFraming.WriteAsync
-            (
-                client,
-                JsonSerializer.SerializeToUtf8Bytes
-                (
-                    new
-                    {
-                        jsonrpc = "2.0",
-                        id,
-                        method,
-                        @params = parameters ?? new { }
-                    }
-                ),
-                Deadline
-            ).ConfigureAwait(false);
-
+            await WriteRequestAsync(client, method, id, parameters).ConfigureAwait(false);
             byte[]? body = await framing.ReadAsync(Deadline).ConfigureAwait(false);
             Assert.That(body, Is.Not.Null);
-            return JsonDocument.Parse(body);
+
+            SuccessReply reply = JsonSerializer.Deserialize<SuccessReply>(body, s_jsonOptions);
+            Assert.That(reply.Id, Is.EqualTo(id));
+            Assert.That(reply.JsonRpc, Is.EqualTo("2.0"));
+            return reply.Result.Deserialize<TResult>(s_jsonOptions)!;
+        }
+
+        private static async Task AssertPingAsync(NamedPipeClientStream client, RpcFraming framing, string id)
+        {
+            string result = await SendRequestAsync<string>
+            (
+                client,
+                framing,
+                RpcMethods.Ping,
+                id,
+                new PingParams()
+            )
+            .ConfigureAwait(false);
+
+            Assert.That(result, Is.EqualTo("pong"));
         }
 
         /// <summary>A request following a notification must receive the first response on the connection.</summary>
@@ -82,17 +118,14 @@ namespace Pug.Tooling.Ipc.Tests
         {
             using NamedPipeClientStream client = Client(endpoint);
             await client.ConnectAsync(Deadline).ConfigureAwait(false);
-            await RpcFraming.WriteAsync
+            await WriteRequestAsync(client, RpcMethods.Ping).ConfigureAwait(false);
+            await AssertPingAsync
             (
                 client,
-                """{"jsonrpc":"2.0","method":"ping"}"""u8.ToArray(),
-                Deadline
-            ).ConfigureAwait(false);
-            RpcFraming framing = new(client);
-            using JsonDocument reply = await SendRequestAsync(client, framing, "ping", "ping-id").ConfigureAwait(false);
-
-            Assert.That(reply.RootElement.GetProperty("id").GetString(), Is.EqualTo("ping-id"));
-            Assert.That(reply.RootElement.GetProperty("result").GetString(), Is.EqualTo("pong"));
+                new RpcFraming(client),
+                "ping-id"
+            )
+            .ConfigureAwait(false);
         }
 
         private async Task<(Task<int> Exit, string Endpoint)> StartReadyAsync(TextWriter? error = null, RpcDispatcher? dispatcher = null, string? suffix = null)
@@ -211,16 +244,9 @@ namespace Pug.Tooling.Ipc.Tests
             await client.ConnectAsync(Deadline).ConfigureAwait(false);
             RpcFraming framing = new(client);
 
-            await AssertReplyAsync("first").ConfigureAwait(false);
-            await AssertReplyAsync("second").ConfigureAwait(false);
+            await AssertPingAsync(client, framing, "first").ConfigureAwait(false);
+            await AssertPingAsync(client, framing, "second").ConfigureAwait(false);
             Assert.That(exit.IsCompleted, Is.False);
-
-            async Task AssertReplyAsync(string id)
-            {
-                using JsonDocument reply = await SendRequestAsync(client, framing, "ping", id).ConfigureAwait(false);
-                Assert.That(reply.RootElement.GetProperty("id").GetString(), Is.EqualTo(id));
-                Assert.That(reply.RootElement.GetProperty("result").GetString(), Is.EqualTo("pong"));
-            }
         }
 
         [Test]

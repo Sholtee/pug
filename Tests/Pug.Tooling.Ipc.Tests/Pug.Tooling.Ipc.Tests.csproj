@@ -12,7 +12,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Greeting.pug" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Include="..\Common\FilterProviderTypes.cs" Link="Common\FilterProviderTypes.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Update="ProgramTests.*.cs">
       <DependentUpon>ProgramTests.cs</DependentUpon>
     </Compile>
