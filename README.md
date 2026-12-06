@@ -52,6 +52,7 @@ pug/
     |-- Pug.Tooling.Cli.Tests/             pugc command-line rendering and provider tests
     |-- Pug.Tooling.Common.Tests/          Shared file rendering, filter provider, and path comparison tests
     |-- Pug.Tooling.Ipc.Tests/             IPC host and protocol tests
+    |   `-- PugFiles/                      Templates for IPC compilation and rendering tests
     |-- Pug.IntegrationTests/              Console-run consumer tests against a freshly built NuGet package
     |   |-- JsonFiles/                     JSON model inputs loaded by the integration tests
     |   `-- PugFiles/                      Templates compiled by the source generator during the build

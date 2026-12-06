@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="Greeting.pug;Invalid.pug" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="PugFiles\**\*.pug" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

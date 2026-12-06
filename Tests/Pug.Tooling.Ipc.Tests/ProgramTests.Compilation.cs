@@ -14,6 +14,10 @@ namespace Pug.Tooling.Ipc.Tests
 {
     internal sealed partial class ProgramTests
     {
+        private const string
+            c_greetingPath = "PugFiles/Greeting.pug",
+            c_invalidPath = "PugFiles/Invalid.pug";
+
         private static Task<CreateCompilerResult> CreateCompilerAsync(NamedPipeClientStream client, RpcFraming framing) => SendRequestAsync<CreateCompilerResult>
         (
             client,
@@ -42,7 +46,7 @@ namespace Pug.Tooling.Ipc.Tests
         {
             using NamedPipeClientStream client = await ConnectAsync().ConfigureAwait(false);
             RpcFraming framing = new(client);
-            CompileFileResult result = await CompileAsync(client, framing, "Greeting.pug").ConfigureAwait(false);
+            CompileFileResult result = await CompileAsync(client, framing, c_greetingPath).ConfigureAwait(false);
 
             Assert.That(result.CompilationHandle, Is.Positive);
             Assert.That(result.Diagnostics, Is.Empty);
@@ -53,7 +57,7 @@ namespace Pug.Tooling.Ipc.Tests
         {
             using NamedPipeClientStream client = await ConnectAsync().ConfigureAwait(false);
             RpcFraming framing = new(client);
-            CompileFileResult result = await CompileAsync(client, framing, "Invalid.pug").ConfigureAwait(false);
+            CompileFileResult result = await CompileAsync(client, framing, c_invalidPath).ConfigureAwait(false);
 
             Assert.That(result.CompilationHandle, Is.Null);
             Assert.That
@@ -76,7 +80,7 @@ namespace Pug.Tooling.Ipc.Tests
                 client,
                 framing,
                 RpcMethods.CompileFile,
-                id => new CompileFileParams(compiler.CompilerHandle, id == invalidId ? "Invalid.pug" : "Greeting.pug")
+                id => new CompileFileParams(compiler.CompilerHandle, id == invalidId ? c_invalidPath : c_greetingPath)
             )
             .ConfigureAwait(false);
 

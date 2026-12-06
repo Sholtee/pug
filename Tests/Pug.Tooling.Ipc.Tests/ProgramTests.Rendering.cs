@@ -19,7 +19,7 @@ namespace Pug.Tooling.Ipc.Tests
         {
             using NamedPipeClientStream client = await ConnectAsync().ConfigureAwait(false);
             RpcFraming framing = new(client);
-            CompileFileResult compilation = await CompileAsync(client, framing, "Greeting.pug").ConfigureAwait(false);
+            CompileFileResult compilation = await CompileAsync(client, framing, c_greetingPath).ConfigureAwait(false);
             Assert.That(compilation.CompilationHandle, Is.Not.Null);
 
             return await SendRequestAsync<RenderResult>
@@ -51,7 +51,7 @@ namespace Pug.Tooling.Ipc.Tests
         {
             using NamedPipeClientStream client = await ConnectAsync().ConfigureAwait(false);
             RpcFraming framing = new(client);
-            CompileFileResult compilation = await CompileAsync(client, framing, "Greeting.pug").ConfigureAwait(false);
+            CompileFileResult compilation = await CompileAsync(client, framing, c_greetingPath).ConfigureAwait(false);
             Assert.That(compilation.CompilationHandle, Is.Not.Null);
 
             Dictionary<string, RenderResult> replies = await SendConcurrentRequestsAsync<RenderResult>
