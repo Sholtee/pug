@@ -26,6 +26,8 @@ namespace Pug.Tooling.Ipc.Tests
     internal sealed partial class ProgramTests
     {
         #region Private
+        private static readonly string[] s_workerIds = ["one", "two", "three", "four", "five", "six"];
+
         private static readonly JsonSerializerOptions s_jsonOptions = new()
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -89,13 +91,75 @@ namespace Pug.Tooling.Ipc.Tests
         )
         {
             await WriteRequestAsync(client, method, id, parameters).ConfigureAwait(false);
+            SuccessReply reply = await ReadReplyAsync(framing).ConfigureAwait(false);
+            Assert.That(reply.Id, Is.EqualTo(id));
+            return reply.Result.Deserialize<TResult>(s_jsonOptions)!;
+        }
+
+        private static async Task<SuccessReply> ReadReplyAsync(RpcFraming framing)
+        {
             byte[]? body = await framing.ReadAsync(Deadline).ConfigureAwait(false);
             Assert.That(body, Is.Not.Null);
 
             SuccessReply reply = JsonSerializer.Deserialize<SuccessReply>(body, s_jsonOptions);
-            Assert.That(reply.Id, Is.EqualTo(id));
             Assert.That(reply.JsonRpc, Is.EqualTo("2.0"));
-            return reply.Result.Deserialize<TResult>(s_jsonOptions)!;
+            return reply;
+        }
+
+        private static async Task<Dictionary<string, TResult>> SendConcurrentRequestsAsync<TResult>(NamedPipeClientStream client, RpcFraming framing, string method, Func<string, object> parameters)
+        {
+            CancellationToken deadline = Deadline;
+            using Barrier start = new(s_workerIds.Length);
+            using SemaphoreSlim writer = new(1, 1);
+            List<Task> writes = [];
+            foreach (string id in s_workerIds)
+                writes.Add
+                (
+                    Task.Factory.StartNew
+                    (
+                        () => WriteAsync(id),
+                        deadline,
+                        TaskCreationOptions.LongRunning,
+                        TaskScheduler.Default
+                    )
+                    .Unwrap()
+                );
+
+            await Task.WhenAll(writes).ConfigureAwait(false);
+            Dictionary<string, TResult> replies = new(StringComparer.Ordinal);
+            for (int i = 0; i < writes.Count; i++)
+            {
+                SuccessReply reply = await ReadReplyAsync(framing).ConfigureAwait(false);
+                replies.Add
+                (
+                    reply.Id,
+                    reply.Result.Deserialize<TResult>(s_jsonOptions)!
+                );
+            }
+            Assert.That(replies.Keys, Is.EquivalentTo(s_workerIds));
+            return replies;
+
+            async Task WriteAsync(string id)
+            {
+                start.SignalAndWait(deadline);
+                // Keep each frame's header and body together. Requests can overlap once written.
+                await writer.WaitAsync(deadline).ConfigureAwait(false);
+                try
+                {
+                    await WriteRequestAsync
+                    (
+                        client,
+                        method,
+                        id,
+                        parameters(id)
+                    )
+                    .ConfigureAwait(false);
+                }
+                finally
+                {
+                    writer.Release();
+                }
+            }
         }
 
         private static async Task AssertPingAsync(NamedPipeClientStream client, RpcFraming framing, string id)
@@ -126,6 +190,22 @@ namespace Pug.Tooling.Ipc.Tests
                 "ping-id"
             )
             .ConfigureAwait(false);
+        }
+
+        private async Task<NamedPipeClientStream> ConnectAsync()
+        {
+            (_, string endpoint) = await StartReadyAsync().ConfigureAwait(false);
+            NamedPipeClientStream client = Client(endpoint);
+            try
+            {
+                await client.ConnectAsync(Deadline).ConfigureAwait(false);
+                return client;
+            }
+            catch
+            {
+                await client.DisposeAsync().ConfigureAwait(false);
+                throw;
+            }
         }
 
         private async Task<(Task<int> Exit, string Endpoint)> StartReadyAsync(TextWriter? error = null, RpcDispatcher? dispatcher = null, string? suffix = null)

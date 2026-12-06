@@ -1,8 +1,9 @@
 /********************************************************************************
 * ProgramTests.Rendering.cs                                                     *
 *                                                                               *
-* Author: Codex                                                                 *
+* Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Pipes;
 using System.Threading.Tasks;
@@ -16,29 +17,9 @@ namespace Pug.Tooling.Ipc.Tests
         #region Private
         private async Task<RenderResult> RenderAsync(string name, string? outputPath = null)
         {
-            (_, string endpoint) = await StartReadyAsync().ConfigureAwait(false);
-            using NamedPipeClientStream client = Client(endpoint);
-            await client.ConnectAsync(Deadline).ConfigureAwait(false);
+            using NamedPipeClientStream client = await ConnectAsync().ConfigureAwait(false);
             RpcFraming framing = new(client);
-
-            CreateCompilerResult compiler = await SendRequestAsync<CreateCompilerResult>
-            (
-                client,
-                framing,
-                RpcMethods.CreateCompiler,
-                "create",
-                new CreateCompilerParams(TestContext.CurrentContext.TestDirectory)
-            )
-            .ConfigureAwait(false);
-            CompileFileResult compilation = await SendRequestAsync<CompileFileResult>
-            (
-                client,
-                framing,
-                RpcMethods.CompileFile,
-                "compile",
-                new CompileFileParams(compiler.CompilerHandle, "Greeting.pug")
-            )
-            .ConfigureAwait(false);
+            CompileFileResult compilation = await CompileAsync(client, framing, "Greeting.pug").ConfigureAwait(false);
             Assert.That(compilation.CompilationHandle, Is.Not.Null);
 
             return await SendRequestAsync<RenderResult>
@@ -63,6 +44,30 @@ namespace Pug.Tooling.Ipc.Tests
             RenderResult result = await RenderAsync("Ada").ConfigureAwait(false);
 
             Assert.That(result.Html, Is.EqualTo("<p>Ada</p>"));
+        }
+
+        [Test]
+        public async Task Render_ShouldKeepConcurrentModelsSeparate()
+        {
+            using NamedPipeClientStream client = await ConnectAsync().ConfigureAwait(false);
+            RpcFraming framing = new(client);
+            CompileFileResult compilation = await CompileAsync(client, framing, "Greeting.pug").ConfigureAwait(false);
+            Assert.That(compilation.CompilationHandle, Is.Not.Null);
+
+            Dictionary<string, RenderResult> replies = await SendConcurrentRequestsAsync<RenderResult>
+            (
+                client,
+                framing,
+                RpcMethods.Render,
+                id => new RenderParams(compilation.CompilationHandle!.Value)
+                {
+                    Data = { ["name"] = id }
+                }
+            )
+            .ConfigureAwait(false);
+
+            foreach ((string id, RenderResult result) in replies)
+                Assert.That(result.Html, Is.EqualTo($"<p>{id}</p>"));
         }
 
         [Test]
