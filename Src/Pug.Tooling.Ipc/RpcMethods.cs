@@ -11,6 +11,7 @@ using System.Text.Json.Serialization;
 
 namespace Pug.Tooling.Ipc
 {
+    using Compilation;
     using Properties;
 
     /// <summary>Case-sensitive wire names of the host methods.</summary>
@@ -33,7 +34,7 @@ namespace Pug.Tooling.Ipc
 
     internal sealed record CreateCompilerParams([property: Required] string WorkingDirectory) : IValidatableObject
     {
-        public string LanguageVersion { get; init; } = Compilation.CompilationOptions.Default.LanguageVersion;
+        public string LanguageVersion { get; init; } = CompilationOptions.Default.LanguageVersion;
 
         public string[] FilterProviders { get; init; } = [];
 
