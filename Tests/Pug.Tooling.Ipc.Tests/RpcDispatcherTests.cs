@@ -46,38 +46,38 @@ namespace Pug.Tooling.Ipc.Tests
         [TestCase("null")]
         [TestCase("42")]
         [TestCase("""{"jsonrpc":"2.0","id":"1","method":"\uD800"}""")]
-        [TestCase("""{"jsonrpc":"2.0","id":"\uD800","method":"compiler.release"}""")]
-        [TestCase("""{"jsonrpc":"\uD800","id":"1","method":"compiler.release"}""")]
-        [TestCase("""[{"jsonrpc":"2.0","id":"1","method":"compiler.release","params":{"handle":1}}]""")]
-        [TestCase("""{"id":"1","method":"compiler.release"}""")]
-        [TestCase("""{"jsonrpc":2,"id":"1","method":"compiler.release"}""")]
-        [TestCase("""{"jsonrpc":"1.0","id":"1","method":"compiler.release"}""")]
+        [TestCase("""{"jsonrpc":"2.0","id":"\uD800","method":"handle.release"}""")]
+        [TestCase("""{"jsonrpc":"\uD800","id":"1","method":"handle.release"}""")]
+        [TestCase("""[{"jsonrpc":"2.0","id":"1","method":"handle.release","params":{"handle":1}}]""")]
+        [TestCase("""{"id":"1","method":"handle.release"}""")]
+        [TestCase("""{"jsonrpc":2,"id":"1","method":"handle.release"}""")]
+        [TestCase("""{"jsonrpc":"1.0","id":"1","method":"handle.release"}""")]
         [TestCase("""{"jsonrpc":"2.0","id":"1"}""")]
         [TestCase("""{"jsonrpc":"2.0","method":1,"id":"1"}""")]
-        [TestCase("""{"jsonrpc":"2.0","method":"compiler.release","id":null}""")]
-        [TestCase("""{"jsonrpc":"2.0","method":"compiler.release","id":1}""")]
-        [TestCase("""{"jsonrpc":"2.0","method":"compiler.release","id":true}""")]
-        [TestCase("""{"jsonrpc":"2.0","method":"compiler.release","id":{}}""")]
-        [TestCase("""{"params":42,"method":"compiler.release","jsonrpc":"2.0","id":1}""")]
-        [TestCase("""{"jsonrpc":"2.0","method":"compiler.release","id":1.5}""")]
-        [TestCase("""{"jsonrpc":"2.0","method":"compiler.release","id":9223372036854775808}""")]
-        [TestCase("""{"jsonrpc":"2.0","id":"1","method":"compiler.release","params":{"handle":1},"extra":true}""")]
+        [TestCase("""{"jsonrpc":"2.0","method":"handle.release","id":null}""")]
+        [TestCase("""{"jsonrpc":"2.0","method":"handle.release","id":1}""")]
+        [TestCase("""{"jsonrpc":"2.0","method":"handle.release","id":true}""")]
+        [TestCase("""{"jsonrpc":"2.0","method":"handle.release","id":{}}""")]
+        [TestCase("""{"params":42,"method":"handle.release","jsonrpc":"2.0","id":1}""")]
+        [TestCase("""{"jsonrpc":"2.0","method":"handle.release","id":1.5}""")]
+        [TestCase("""{"jsonrpc":"2.0","method":"handle.release","id":9223372036854775808}""")]
+        [TestCase("""{"jsonrpc":"2.0","id":"1","method":"handle.release","params":{"handle":1},"extra":true}""")]
         public async Task DispatchAsync_ShouldRejectInvalidRequests(string request)
         {
-            Mock<Func<HandleParams, CancellationToken, Task<object?>>> handler = MockHandler<HandleParams, object?>(RpcMethods.ReleaseCompiler, out RpcDispatcher dispatcher);
+            Mock<Func<HandleParams, CancellationToken, Task<object?>>> handler = MockHandler<HandleParams, object?>(RpcMethods.ReleaseHandle, out RpcDispatcher dispatcher);
 
             JsonNode reply = await DispatchAsync(dispatcher, request)
                 .ConfigureAwait(false);
 
-            AssertReply(reply, """{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid Request","data":null}}""");
+            AssertReply(reply, $$$"""{"jsonrpc":"2.0","id":null,"error":{"code":{{{RpcErrorCode.InvalidRequest:D}}},"message":"Invalid Request","data":null}}""");
             handler.VerifyNoOtherCalls();
         }
 
-        [TestCase("""{"jsonrpc":"2.0","method":"compiler.release","params":{"handle":1}}""")]
-        [TestCase("""{"jsonrpc":"2.0","method":"compiler.release","params":null}""")]
+        [TestCase("""{"jsonrpc":"2.0","method":"handle.release","params":{"handle":1}}""")]
+        [TestCase("""{"jsonrpc":"2.0","method":"handle.release","params":null}""")]
         public async Task DispatchAsync_ShouldIgnoreNotifications(string request)
         {
-            Mock<Func<HandleParams, CancellationToken, Task<object?>>> handler = MockHandler<HandleParams, object?>(RpcMethods.ReleaseCompiler, out RpcDispatcher dispatcher);
+            Mock<Func<HandleParams, CancellationToken, Task<object?>>> handler = MockHandler<HandleParams, object?>(RpcMethods.ReleaseHandle, out RpcDispatcher dispatcher);
 
             byte[]? reply = await dispatcher.DispatchAsync
             (
@@ -89,7 +89,7 @@ namespace Pug.Tooling.Ipc.Tests
             handler.VerifyNoOtherCalls();
         }
 
-        [TestCase("""{"jsonrpc":"2.0","id":"1","id":"2","method":"compiler.release"}""")]
+        [TestCase("""{"jsonrpc":"2.0","id":"1","id":"2","method":"handle.release"}""")]
         [TestCase("""{"jsonrpc":"2.0","id":"1","method":"compilation.render","params":{"data":{"x":1,"x":2}}}""")]
         public async Task DispatchAsync_ShouldRejectMalformedJson(string request)
         {
@@ -98,7 +98,7 @@ namespace Pug.Tooling.Ipc.Tests
             JsonNode reply = await DispatchAsync(dispatcher, request)
                 .ConfigureAwait(false);
 
-            AssertReply(reply, """{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error","data":null}}""");
+            AssertReply(reply, $$$"""{"jsonrpc":"2.0","id":null,"error":{"code":{{{RpcErrorCode.ParseError:D}}},"message":"Parse error","data":null}}""");
         }
 
         [TestCase("""{"jsonrpc":"2.0","id":"1","method":"x""")]
@@ -114,7 +114,7 @@ namespace Pug.Tooling.Ipc.Tests
             AssertReply
             (
                 JsonNode.Parse(reply!)!,
-                """{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error","data":null}}"""
+                $$$"""{"jsonrpc":"2.0","id":null,"error":{"code":{{{RpcErrorCode.ParseError:D}}},"message":"Parse error","data":null}}"""
             );
         }
 
@@ -123,25 +123,25 @@ namespace Pug.Tooling.Ipc.Tests
         [TestCase("rpc-é")]
         public async Task DispatchAsync_ShouldEchoTheIdForAnUnknownMethod(string id)
         {
-            MockHandler<HandleParams, object?>(RpcMethods.ReleaseCompiler, out RpcDispatcher dispatcher);
-            string request = $$$"""{"jsonrpc":"2.0","id":"{{{id}}}","method":"Compiler.release"}""";
+            MockHandler<HandleParams, object?>(RpcMethods.ReleaseHandle, out RpcDispatcher dispatcher);
+            string request = $$$"""{"jsonrpc":"2.0","id":"{{{id}}}","method":"Handle.release"}""";
 
             JsonNode reply = await DispatchAsync(dispatcher, request)
                 .ConfigureAwait(false);
 
-            AssertReply(reply, $$$"""{"jsonrpc":"2.0","id":"{{{id}}}","error":{"code":-32601,"message":"Method not found","data":null}}""");
+            AssertReply(reply, $$$"""{"jsonrpc":"2.0","id":"{{{id}}}","error":{"code":{{{RpcErrorCode.MethodNotFound:D}}},"message":"Method not found","data":null}}""");
         }
 
         [Test]
         public async Task DispatchAsync_ShouldContinueAfterAnInvalidJsonFrame()
         {
-            const string c_request = """{"jsonrpc":"2.0","id":"2","method":"compiler.release","params":{"handle":1}}""";
+            const string c_request = """{"jsonrpc":"2.0","id":"2","method":"handle.release","params":{"handle":1}}""";
             using MemoryStream input = new
             (
                 Encoding.ASCII.GetBytes($"Content-Length: 1\r\n\r\n{{Content-Length: {c_request.Length}\r\n\r\n{c_request}")
             );
             RpcFraming reader = new(input);
-            MockHandler<HandleParams, object?>(RpcMethods.ReleaseCompiler, out RpcDispatcher dispatcher)
+            MockHandler<HandleParams, object?>(RpcMethods.ReleaseHandle, out RpcDispatcher dispatcher)
                 .Setup
                 (
                     handler => handler(new HandleParams(1), CancellationToken.None)
@@ -163,7 +163,7 @@ namespace Pug.Tooling.Ipc.Tests
             AssertReply
             (
                 JsonNode.Parse(first!)!,
-                """{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error","data":null}}"""
+                $$$"""{"jsonrpc":"2.0","id":null,"error":{"code":{{{RpcErrorCode.ParseError:D}}},"message":"Parse error","data":null}}"""
             );
             AssertReply
             (
@@ -172,13 +172,13 @@ namespace Pug.Tooling.Ipc.Tests
             );
         }
 
-        [TestCase(-32001, "Unknown handle", TypeArgs = new[] { typeof(UnknownHandleException) })]
-        [TestCase(-32603, "Internal error", TypeArgs = new[] { typeof(InvalidOperationException) })]
-        [TestCase(-32603, "Internal error", TypeArgs = new[] { typeof(JsonException) })]
-        [TestCase(-32603, "Internal error", TypeArgs = new[] { typeof(OperationCanceledException) })]
-        public async Task DispatchAsync_ShouldTranslateHandlerFailures<TException>(int code, string message) where TException : Exception, new()
+        [TestCase(RpcErrorCode.UnknownHandle, "Unknown handle", TypeArgs = new[] { typeof(UnknownHandleException) })]
+        [TestCase(RpcErrorCode.InternalError, "Internal error", TypeArgs = new[] { typeof(InvalidOperationException) })]
+        [TestCase(RpcErrorCode.InternalError, "Internal error", TypeArgs = new[] { typeof(JsonException) })]
+        [TestCase(RpcErrorCode.InternalError, "Internal error", TypeArgs = new[] { typeof(OperationCanceledException) })]
+        public async Task DispatchAsync_ShouldTranslateHandlerFailures<TException>(RpcErrorCode code, string message) where TException : Exception, new()
         {
-            MockHandler<HandleParams, object?>(RpcMethods.ReleaseCompiler, out RpcDispatcher dispatcher)
+            MockHandler<HandleParams, object?>(RpcMethods.ReleaseHandle, out RpcDispatcher dispatcher)
                 .Setup
                 (
                     handler => handler(new HandleParams(9), CancellationToken.None)
@@ -188,17 +188,17 @@ namespace Pug.Tooling.Ipc.Tests
                     new TException()
                 );
 
-            JsonNode reply = await DispatchAsync(dispatcher, """{"jsonrpc":"2.0","id":"a","method":"compiler.release","params":{"handle":9}}""")
+            JsonNode reply = await DispatchAsync(dispatcher, """{"jsonrpc":"2.0","id":"a","method":"handle.release","params":{"handle":9}}""")
                 .ConfigureAwait(false);
 
-            AssertReply(reply, $$$"""{"jsonrpc":"2.0","id":"a","error":{"code":{{{code}}},"message":"{{{message}}}","data":null}}""");
+            AssertReply(reply, $$$"""{"jsonrpc":"2.0","id":"a","error":{"code":{{{code:D}}},"message":"{{{message}}}","data":null}}""");
         }
 
         [Test]
         public async Task DispatchAsync_ShouldCorrelateOverlappingCalls()
         {
             TaskCompletionSource<object?> pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
-            Mock<Func<HandleParams, CancellationToken, Task<object?>>> release = MockHandler<HandleParams, object?>(RpcMethods.ReleaseCompilation, out RpcDispatcher dispatcher);
+            Mock<Func<HandleParams, CancellationToken, Task<object?>>> release = MockHandler<HandleParams, object?>(RpcMethods.ReleaseHandle, out RpcDispatcher dispatcher);
             release
                 .Setup
                 (
@@ -212,8 +212,8 @@ namespace Pug.Tooling.Ipc.Tests
                 )
                 .ReturnsAsync((object?) null);
 
-            Task<JsonNode> slow = DispatchAsync(dispatcher, """{"jsonrpc":"2.0","id":"slow","method":"compilation.release","params":{"handle":1}}""");
-            JsonNode fast = await DispatchAsync(dispatcher, """{"jsonrpc":"2.0","id":"1","method":"compilation.release","params":{"handle":2}}""")
+            Task<JsonNode> slow = DispatchAsync(dispatcher, """{"jsonrpc":"2.0","id":"slow","method":"handle.release","params":{"handle":1}}""");
+            JsonNode fast = await DispatchAsync(dispatcher, """{"jsonrpc":"2.0","id":"1","method":"handle.release","params":{"handle":2}}""")
                 .WaitAsync
                 (
                     TimeSpan.FromSeconds(5)
@@ -233,7 +233,7 @@ namespace Pug.Tooling.Ipc.Tests
         public async Task DispatchAsync_ShouldReportHandlerFailureAfterCancellation()
         {
             using CancellationTokenSource cancellation = new();
-            MockHandler<HandleParams, object?>(RpcMethods.ReleaseCompiler, out RpcDispatcher dispatcher)
+            MockHandler<HandleParams, object?>(RpcMethods.ReleaseHandle, out RpcDispatcher dispatcher)
                 .Setup
                 (
                     handler => handler(new HandleParams(1), cancellation.Token)
@@ -244,11 +244,11 @@ namespace Pug.Tooling.Ipc.Tests
                     new InvalidOperationException()
                 );
 
-            JsonNode reply = await DispatchAsync(dispatcher, """{"jsonrpc":"2.0","id":"1","method":"compiler.release","params":{"handle":1}}""", cancellation.Token)
+            JsonNode reply = await DispatchAsync(dispatcher, """{"jsonrpc":"2.0","id":"1","method":"handle.release","params":{"handle":1}}""", cancellation.Token)
                 .ConfigureAwait(false);
 
             Assert.That(cancellation.IsCancellationRequested, Is.True);
-            AssertReply(reply, """{"jsonrpc":"2.0","id":"1","error":{"code":-32603,"message":"Internal error","data":null}}""");
+            AssertReply(reply, $$$"""{"jsonrpc":"2.0","id":"1","error":{"code":{{{RpcErrorCode.InternalError:D}}},"message":"Internal error","data":null}}""");
         }
 
         [Test]
@@ -256,14 +256,14 @@ namespace Pug.Tooling.Ipc.Tests
         {
             using CancellationTokenSource cancellation = new();
             OperationCanceledException expected = new(cancellation.Token);
-            MockHandler<HandleParams, object?>(RpcMethods.ReleaseCompiler, out RpcDispatcher dispatcher)
+            MockHandler<HandleParams, object?>(RpcMethods.ReleaseHandle, out RpcDispatcher dispatcher)
                 .Setup
                 (
                     handler => handler(new HandleParams(1), cancellation.Token)
                 )
                 .Callback(cancellation.Cancel)
                 .ThrowsAsync(expected);
-            byte[] request = """{"jsonrpc":"2.0","id":"1","method":"compiler.release","params":{"handle":1}}"""u8.ToArray();
+            byte[] request = """{"jsonrpc":"2.0","id":"1","method":"handle.release","params":{"handle":1}}"""u8.ToArray();
 
             OperationCanceledException? error = await Assert
                 .CatchAsync<OperationCanceledException>

@@ -167,6 +167,17 @@ namespace Pug.Tooling.Ipc
             }
         }
 
+        /// <summary>Registers a synchronous handler that returns a JSON null result on success.</summary>
+        public RpcDispatcher WithHandler<TParams>(string name, Action<TParams> handler) where TParams : class => WithHandler<TParams, object?>
+        (
+            name,
+            (parameters, _) =>
+            {
+                handler(parameters);
+                return Task.FromResult<object?>(null);
+            }
+        );
+
         /// <summary>Returns a UTF-8 response body, or null for an unsupported notification.</summary>
         public async Task<byte[]?> DispatchAsync(ReadOnlyMemory<byte> body, CancellationToken cancellationToken = default)
         {

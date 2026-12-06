@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.IO.Pipes;
@@ -32,6 +33,7 @@ namespace Pug.Tooling.Ipc.Tests
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            RespectNullableAnnotations = true,
             Converters = { new JsonStringEnumConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase) }
         };
 
@@ -39,12 +41,18 @@ namespace Pug.Tooling.Ipc.Tests
 
         private CancellationTokenSource _stop = null!;
 
-        private readonly record struct SuccessReply
+        private sealed record RpcError([property: JsonRequired] RpcErrorCode Code);
+
+        private readonly record struct RpcReply
         (
             [property: JsonRequired] string Id,
             [property: JsonPropertyName("jsonrpc"), JsonRequired] string JsonRpc,
-            [property: JsonRequired] JsonElement Result
-        );
+            JsonElement Result
+        )
+        {
+            [DisallowNull]
+            public RpcError? Error { get; init; }
+        }
 
         private static CancellationToken Deadline => TestContext.CurrentContext.CancellationToken;
 
@@ -90,24 +98,46 @@ namespace Pug.Tooling.Ipc.Tests
             object parameters
         )
         {
-            await WriteRequestAsync(client, method, id, parameters).ConfigureAwait(false);
-            SuccessReply reply = await ReadReplyAsync(framing).ConfigureAwait(false);
-            Assert.That(reply.Id, Is.EqualTo(id));
+            RpcReply reply = await SendRequestAsync(client, framing, method, id, parameters).ConfigureAwait(false);
             return reply.Result.Deserialize<TResult>(s_jsonOptions)!;
         }
 
-        private static async Task<SuccessReply> ReadReplyAsync(RpcFraming framing)
+        private static async Task<RpcReply> SendRequestAsync
+        (
+            NamedPipeClientStream client,
+            RpcFraming framing,
+            string method,
+            string id,
+            object parameters
+        )
+        {
+            await WriteRequestAsync(client, method, id, parameters).ConfigureAwait(false);
+            RpcReply reply = await ReadReplyAsync(framing).ConfigureAwait(false);
+            Assert.That(reply.Id, Is.EqualTo(id));
+            return reply;
+        }
+
+        private static async Task<RpcReply> ReadReplyAsync(RpcFraming framing)
         {
             byte[]? body = await framing.ReadAsync(Deadline).ConfigureAwait(false);
             Assert.That(body, Is.Not.Null);
 
-            SuccessReply reply = JsonSerializer.Deserialize<SuccessReply>(body, s_jsonOptions);
+            RpcReply reply = JsonSerializer.Deserialize<RpcReply>(body, s_jsonOptions);
             Assert.That(reply.JsonRpc, Is.EqualTo("2.0"));
+            Assert.That(reply.Error is not null, Is.EqualTo(reply.Result.ValueKind == JsonValueKind.Undefined));
             return reply;
         }
 
-        private static async Task<Dictionary<string, TResult>> SendConcurrentRequestsAsync<TResult>(NamedPipeClientStream client, RpcFraming framing, string method, Func<string, object> parameters)
+        private static async Task<Dictionary<string, TResult>> SendConcurrentRequestsAsync<TResult>
+        (
+            NamedPipeClientStream client,
+            RpcFraming framing,
+            string method,
+            Func<string, object> parameters,
+            Func<RpcReply, TResult>? readResult = null
+        )
         {
+            readResult ??= reply => reply.Result.Deserialize<TResult>(s_jsonOptions)!;
             CancellationToken deadline = Deadline;
             using Barrier start = new(s_workerIds.Length);
             using SemaphoreSlim writer = new(1, 1);
@@ -129,11 +159,11 @@ namespace Pug.Tooling.Ipc.Tests
             Dictionary<string, TResult> replies = new(StringComparer.Ordinal);
             for (int i = 0; i < writes.Count; i++)
             {
-                SuccessReply reply = await ReadReplyAsync(framing).ConfigureAwait(false);
+                RpcReply reply = await ReadReplyAsync(framing).ConfigureAwait(false);
                 replies.Add
                 (
                     reply.Id,
-                    reply.Result.Deserialize<TResult>(s_jsonOptions)!
+                    readResult(reply)
                 );
             }
             Assert.That(replies.Keys, Is.EquivalentTo(s_workerIds));

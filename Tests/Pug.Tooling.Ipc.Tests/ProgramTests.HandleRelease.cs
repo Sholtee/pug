@@ -1,0 +1,100 @@
+/********************************************************************************
+* ProgramTests.HandleRelease.cs                                                 *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.IO.Pipes;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+using NUnit.Framework;
+
+namespace Pug.Tooling.Ipc.Tests
+{
+    internal sealed partial class ProgramTests
+    {
+        private static async Task ReleaseHandleAsync(NamedPipeClientStream client, RpcFraming framing, long handle)
+        {
+            RpcReply reply = await SendRequestAsync
+            (
+                client,
+                framing,
+                RpcMethods.ReleaseHandle,
+                "release",
+                new HandleParams(handle)
+            )
+            .ConfigureAwait(false);
+
+            Assert.That(reply.Result.ValueKind, Is.EqualTo(JsonValueKind.Null));
+        }
+
+        [Test]
+        public async Task ReleaseHandle_ShouldRejectCompilationWithAReleasedCompiler()
+        {
+            using NamedPipeClientStream client = await ConnectAsync().ConfigureAwait(false);
+            RpcFraming framing = new(client);
+            CreateCompilerResult compiler = await CreateCompilerAsync(client, framing).ConfigureAwait(false);
+            await ReleaseHandleAsync(client, framing, compiler.CompilerHandle).ConfigureAwait(false);
+
+            RpcReply reply = await SendRequestAsync
+            (
+                client,
+                framing,
+                RpcMethods.CompileFile,
+                "compile",
+                new CompileFileParams(compiler.CompilerHandle, c_greetingPath)
+            )
+            .ConfigureAwait(false);
+
+            Assert.That(reply.Error?.Code, Is.EqualTo(RpcErrorCode.UnknownHandle));
+        }
+
+        [TestCase(RpcMethods.Render)]
+        [TestCase(RpcMethods.ReleaseHandle)]
+        public async Task ReleaseHandle_ShouldRejectRequestsForAReleasedCompilation(string method)
+        {
+            using NamedPipeClientStream client = await ConnectAsync().ConfigureAwait(false);
+            RpcFraming framing = new(client);
+            CompileFileResult compilation = await CompileAsync(client, framing, c_greetingPath).ConfigureAwait(false);
+            long handle = compilation.CompilationHandle!.Value;
+            await ReleaseHandleAsync(client, framing, handle).ConfigureAwait(false);
+
+            RpcReply reply = await SendRequestAsync
+            (
+                client,
+                framing,
+                method,
+                "retry",
+                new HandleParams(handle)
+            )
+            .ConfigureAwait(false);
+
+            Assert.That(reply.Error?.Code, Is.EqualTo(RpcErrorCode.UnknownHandle));
+        }
+
+        [Test]
+        public async Task ReleaseHandle_ShouldKeepExistingCompilationsRenderable()
+        {
+            using NamedPipeClientStream client = await ConnectAsync().ConfigureAwait(false);
+            RpcFraming framing = new(client);
+            CreateCompilerResult compiler = await CreateCompilerAsync(client, framing).ConfigureAwait(false);
+            CompileFileResult compilation = await CompileAsync(client, framing, compiler.CompilerHandle, c_greetingPath).ConfigureAwait(false);
+            await ReleaseHandleAsync(client, framing, compiler.CompilerHandle).ConfigureAwait(false);
+
+            RenderResult result = await SendRequestAsync<RenderResult>
+            (
+                client,
+                framing,
+                RpcMethods.Render,
+                "render",
+                new RenderParams(compilation.CompilationHandle!.Value)
+                {
+                    Data = { ["name"] = "Ada" }
+                }
+            )
+            .ConfigureAwait(false);
+
+            Assert.That(result.Html, Is.EqualTo("<p>Ada</p>"));
+        }
+    }
+}

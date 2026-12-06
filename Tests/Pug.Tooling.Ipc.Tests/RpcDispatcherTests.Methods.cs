@@ -29,7 +29,7 @@ namespace Pug.Tooling.Ipc.Tests
                 missing = await DispatchAsync(original, c_request).ConfigureAwait(false),
                 echo = await DispatchAsync(extended, c_request).ConfigureAwait(false);
 
-            AssertReply(missing, """{"jsonrpc":"2.0","id":"a","error":{"code":-32601,"message":"Method not found","data":null}}""");
+            AssertReply(missing, $$$"""{"jsonrpc":"2.0","id":"a","error":{"code":{{{RpcErrorCode.MethodNotFound:D}}},"message":"Method not found","data":null}}""");
             AssertReply(echo, """{"jsonrpc":"2.0","id":"a","result":1}""");
         }
 

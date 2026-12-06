@@ -30,16 +30,17 @@ namespace Pug.Tooling.Ipc.Tests
         private static async Task<CompileFileResult> CompileAsync(NamedPipeClientStream client, RpcFraming framing, string path)
         {
             CreateCompilerResult compiler = await CreateCompilerAsync(client, framing).ConfigureAwait(false);
-            return await SendRequestAsync<CompileFileResult>
-            (
-                client,
-                framing,
-                RpcMethods.CompileFile,
-                "compile",
-                new CompileFileParams(compiler.CompilerHandle, path)
-            )
-            .ConfigureAwait(false);
+            return await CompileAsync(client, framing, compiler.CompilerHandle, path).ConfigureAwait(false);
         }
+
+        private static Task<CompileFileResult> CompileAsync(NamedPipeClientStream client, RpcFraming framing, long compiler, string path) => SendRequestAsync<CompileFileResult>
+        (
+            client,
+            framing,
+            RpcMethods.CompileFile,
+            "compile",
+            new CompileFileParams(compiler, path)
+        );
 
         [Test]
         public async Task Compile_ShouldReturnACompilationHandle()

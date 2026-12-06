@@ -23,7 +23,7 @@ namespace Pug.Tooling.Ipc
 
         private sealed record Session(TemplateCompiler Compiler, string WorkingDirectory, RenderOptions RenderOptions);
 
-        private sealed record CompiledTemplate(Session Owner, AsyncRenderDelegate<JsonModel> Render);
+        private sealed record CompiledTemplate(string WorkingDirectory, RenderOptions RenderOptions, AsyncRenderDelegate<JsonModel> Render);
 
         private long AddHandle(object value)
         {
@@ -122,7 +122,7 @@ namespace Pug.Tooling.Ipc
             if (result.RenderDelegate is { } render)
                 handle = AddHandle
                 (
-                    new CompiledTemplate(session, render)
+                    new CompiledTemplate(session.WorkingDirectory, session.RenderOptions, render)
                 );
 
             return new CompileFileResult(handle, result.Diagnostics);
@@ -146,7 +146,7 @@ namespace Pug.Tooling.Ipc
                 throw new InvalidRpcParameterException(nameof(parameters.Data), error);
             }
 
-            RenderOptions options = compilation.Owner.RenderOptions with { PrettyPrint = parameters.PrettyPrint };
+            RenderOptions options = compilation.RenderOptions with { PrettyPrint = parameters.PrettyPrint };
             if (parameters.OutputPath is null)
                 return new RenderResult
                 (
@@ -156,7 +156,7 @@ namespace Pug.Tooling.Ipc
             string destination;
             try
             {
-                destination = Path.GetFullPath(parameters.OutputPath, compilation.Owner.WorkingDirectory);
+                destination = Path.GetFullPath(parameters.OutputPath, compilation.WorkingDirectory);
             }
             catch (Exception error) when (error is ArgumentException or NotSupportedException)
             {
@@ -165,6 +165,13 @@ namespace Pug.Tooling.Ipc
 
             await FileRenderer.RenderFileAsync(compilation.Render, model, destination, options, FileRenderer.WriteFileAsync, cancellationToken);
             return new RenderResult(null, destination);
+        }
+
+        /// <summary>Releases a single handle. Operations that already acquired its value can finish.</summary>
+        public void ReleaseHandle(HandleParams parameters)
+        {
+            if (!_handles.TryRemove(parameters.Handle, out _))
+                throw new UnknownHandleException();
         }
     }
 }

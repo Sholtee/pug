@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,7 +24,7 @@ namespace Pug.Tooling.Ipc.Tests
                 Assert.That(reply["jsonrpc"]?.GetValue<string>(), Is.EqualTo("2.0"));
                 Assert.That(reply["id"]?.GetValue<string>(), Is.EqualTo("7"));
                 Assert.That(reply.AsObject().ContainsKey("result"), Is.False);
-                Assert.That(reply["error"]?["code"]?.GetValue<int>(), Is.EqualTo(-32602));
+                Assert.That(reply["error"]?["code"]?.Deserialize<RpcErrorCode>(), Is.EqualTo(RpcErrorCode.InvalidParams));
                 Assert.That(reply["error"]?["message"]?.GetValue<string>(), Is.Not.Null.And.Not.Empty);
             }
 
@@ -95,7 +96,7 @@ namespace Pug.Tooling.Ipc.Tests
             AssertReply
             (
                 reply,
-                """{"jsonrpc":"2.0","id":"7","error":{"code":-32602,"message":"Invalid params","data":[{"path":"$.workingDirectory","message":"Supply an absolute working directory."}]}}"""
+                $$$"""{"jsonrpc":"2.0","id":"7","error":{"code":{{{RpcErrorCode.InvalidParams:D}}},"message":"Invalid params","data":[{"path":"$.workingDirectory","message":"Supply an absolute working directory."}]}}"""
             );
         }
 

@@ -72,7 +72,16 @@ With `outputPath`, the host buffers the rendered UTF-8 bytes in memory, then cre
 
 Relative destinations use the owning compiler's working directory. The reply contains the absolute destination path, so file output can exceed the IPC frame limit.
 
-Compiler and compilation handles live until the connection closes. The [protocol definitions](RpcMethods.cs) reserve `compiler.release` and `compilation.release` for explicit cleanup in a later step.
+### Release a handle
+
+Call `handle.release` with the compiler or compilation handle you have finished using. Releasing a compiler leaves its compilation handles available for rendering. Closing the connection releases all remaining handles.
+
+```jsonl
+{"jsonrpc":"2.0","id":"5","method":"handle.release","params":{"handle":1}}
+{"jsonrpc":"2.0","id":"5","result":null}
+{"jsonrpc":"2.0","id":"6","method":"handle.release","params":{"handle":2}}
+{"jsonrpc":"2.0","id":"6","result":null}
+```
 
 ## RPC errors
 

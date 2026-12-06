@@ -22,8 +22,7 @@ namespace Pug.Tooling.Ipc
             CreateCompiler = "compiler.create",
             CompileFile = "compiler.compileFile",
             Render = "compilation.render",
-            ReleaseCompiler = "compiler.release",
-            ReleaseCompilation = "compilation.release";
+            ReleaseHandle = "handle.release";
     }
 
     internal sealed record PingParams;

@@ -47,7 +47,8 @@ namespace Pug.Tooling.Ipc
                         sessions.CompileFile(parameters, token)
                     )
                 )
-                .WithHandler<RenderParams, RenderResult>(RpcMethods.Render, sessions.RenderAsync);
+                .WithHandler<RenderParams, RenderResult>(RpcMethods.Render, sessions.RenderAsync)
+                .WithHandler<HandleParams>(RpcMethods.ReleaseHandle, sessions.ReleaseHandle);
         }
 
         /// <summary>Accepts the owner and serves framed RPC messages until disconnection or cancellation.</summary>
