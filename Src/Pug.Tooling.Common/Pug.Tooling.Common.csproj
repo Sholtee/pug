@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
     <Version>$(PugVersion)</Version>
-    <Description>Filter provider contracts and registration for Pug.NET tooling.</Description>
+    <Description>Shared contracts and helpers for Pug.NET tooling.</Description>
     <NoWarn>$(NoWarn);CA1510</NoWarn>
   </PropertyGroup>
 
