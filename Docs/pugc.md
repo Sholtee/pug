@@ -4,7 +4,7 @@ Use the `pugc` command from the `Pug.NET.Cli` .NET tool to render templates dire
 
 ## Install and render your first page
 
-With the .NET 10 SDK installed, run the following command to make `pugc` available from any directory.
+With the .NET 11 SDK installed, run the following command to make `pugc` available from any directory.
 
 ```console
 dotnet tool install --global Pug.NET.Cli --prerelease
