@@ -14,6 +14,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $true
 
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
 
@@ -60,6 +61,15 @@ try {
       Sort-Object -Property FullName
   )
   if ($testProjects.Count -eq 0) { throw "No test projects found" }
+
+  if ($Framework) {
+    $testProjects = @($testProjects | Where-Object {
+      $properties = dotnet msbuild $_.FullName -nologo -p:Configuration=Debug -getProperty:TargetFramework,TargetFrameworks
+      $targets = ($properties | ConvertFrom-Json).Properties
+      $Framework -eq $targets.TargetFramework -or $Framework -in ($targets.TargetFrameworks -split ';')
+    })
+    if ($testProjects.Count -eq 0) { throw "No test projects target '$Framework'" }
+  }
 
   $coverageFiles = @()
   foreach ($testProject in $testProjects) {
