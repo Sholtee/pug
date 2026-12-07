@@ -175,7 +175,7 @@ namespace Pug.Tooling.Ipc
                         if (value is not null)
                             result.AddError(Resources.SchemaExportWithSuffix);
                     }
-                    else if(value is not { Length: > 0 } || !value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'))
+                    else if (value is not { Length: > 0 } || !value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'))
                         result.AddError(Resources.InvalidSuffix);
                 }
             );

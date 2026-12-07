@@ -104,32 +104,20 @@ namespace Pug.Tooling.Ipc
         }
         #endregion
 
-        public static string SerializedSchema
-        {
-            get
-            {
-                if (field is null)
+        public static string SerializedSchema => field ??= new JsonSerializerOptions(Program.JsonOptions)
+            // Each top-level property names an RPC method and describes its params and result.
+            .GetJsonSchemaAsNode
+            (
+                typeof(RpcMethodsSchema),
+                new JsonSchemaExporterOptions
                 {
-                    JsonSerializerOptions serializer = new(Program.JsonOptions);
-
-                    // Each top-level property names an RPC method and describes its params and result.
-                    return serializer
-                        .GetJsonSchemaAsNode
-                        (
-                            typeof(RpcMethodsSchema),
-                            new JsonSchemaExporterOptions
-                            {
-                                // Assume non-null when annotations are unavailable so the root RPC method map must be an object.
-                                // Explicitly nullable members still allow null.
-                                TreatNullObliviousAsNonNullable = true,
-                                TransformSchemaNode = RefineSchema
-                            }
-                        )
-                        .ToJsonString();
+                    // Assume non-null when annotations are unavailable so the root RPC method map must be an object.
+                    // Explicitly nullable members still allow null.
+                    TreatNullObliviousAsNonNullable = true,
+                    TransformSchemaNode = RefineSchema
                 }
-                return field;
-            }
-        }
+            )
+            .ToJsonString();
 
         public static void Export(string path) => File.WriteAllText(path, SerializedSchema);
     }
