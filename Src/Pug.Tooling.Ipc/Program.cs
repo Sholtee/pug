@@ -9,6 +9,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -125,7 +128,7 @@ namespace Pug.Tooling.Ipc
                 if (!OperatingSystem.IsWindows())
                     File.SetUnixFileMode(endpoint, UnixFileMode.UserRead | UnixFileMode.UserWrite);
 
-                await stdOut.WriteLineAsync($"READY {endpoint}");
+                await stdOut.WriteLineAsync($"READY {endpoint}", cancellationToken);
                 ready = true;
                 await ServeAsync(pipe, cancellationToken);
                 return 0;
@@ -135,7 +138,7 @@ namespace Pug.Tooling.Ipc
                 string message = ready
                     ? string.Format(stdErr.FormatProvider, Resources.ConnectionFailed, error.Message)
                     : string.Format(stdErr.FormatProvider, Resources.CannotOpenEndpoint, endpoint, error.Message);
-                await stdErr.WriteLineAsync(message);
+                await stdErr.WriteLineAsync(message, CancellationToken.None);
                 return 1;
             }
         }
@@ -145,24 +148,37 @@ namespace Pug.Tooling.Ipc
         public static Task<int> Main(string[] args) => new Program(Console.Out, Console.Error)
             .RunAsync(args);
 
-        /// <summary>Parses the host arguments and serves one client on the selected endpoint.</summary>
+        /// <summary>Serialization settings shared by RPC messages and their exported schema.</summary>
+        public static JsonSerializerOptions JsonOptions { get; } = new()
+        {
+            // Schema export needs a resolver even before the first RPC message is serialized.
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+            RespectNullableAnnotations = true,
+            Converters = { new JsonStringEnumConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase) }
+        };
+
+        /// <summary>Exports the wire schema or serves one client on the selected endpoint.</summary>
         public Task<int> RunAsync(string[] args, CancellationToken cancellationToken = default)
         {
-            Argument<string> suffix = new("suffix") { Description = Resources.Help_Suffix };
-            suffix.Validators.Add
+            Argument<string> suffix = new("suffix") { Arity = ArgumentArity.ZeroOrOne, Description = Resources.Help_Suffix };
+            Option<string> exportSchema = new("--export-schema") { HelpName = "path", Description = Resources.Help_ExportSchema };
+            RootCommand command = new(Resources.Help_Description) { suffix, exportSchema };
+            command.Validators.Add
             (
                 result =>
                 {
-                    if
-                    (
-                        result.GetValueOrDefault<string>() is not { Length: > 0 } value ||
-                        !value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.')
-                    )
+                    string? value = result.GetValue(suffix);
+                    if (result.GetResult(exportSchema) is not null)
+                    {
+                        if (value is not null)
+                            result.AddError(Resources.SchemaExportWithSuffix);
+                    }
+                    else if(value is not { Length: > 0 } || !value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'))
                         result.AddError(Resources.InvalidSuffix);
                 }
             );
-
-            RootCommand command = new(Resources.Help_Description) { suffix };
 
             // System.CommandLine tracks the action after it first yields. Wait for that handoff before
             // publishing READY so an immediate Ctrl+C waits for endpoint disposal.
@@ -171,6 +187,12 @@ namespace Pug.Tooling.Ipc
             (
                 async (result, commandToken) =>
                 {
+                    if (result.GetValue(exportSchema) is { } path)
+                    {
+                        RpcSchemaExporter.Export(path);
+                        return 0;
+                    }
+
                     await invocationStarted.Task;
 
                     return await RunHostAsync

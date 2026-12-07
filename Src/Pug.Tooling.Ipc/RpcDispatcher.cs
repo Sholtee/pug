@@ -10,7 +10,6 @@ using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Text.Unicode;
 using System.Threading;
 using System.Threading.Tasks;
@@ -37,14 +36,6 @@ namespace Pug.Tooling.Ipc
     internal sealed class RpcDispatcher
     {
         #region Private
-        private static readonly JsonSerializerOptions s_jsonOptions = new()
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-            RespectNullableAnnotations = true,
-            Converters = { new JsonStringEnumConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase) }
-        };
-
         private readonly ReadOnlyDictionary<string, Handler> _handlers = ReadOnlyDictionary<string, Handler>.Empty;
 
         private delegate Task<byte[]> Handler(JsonElement parameters, string id, CancellationToken cancellationToken);
@@ -65,7 +56,7 @@ namespace Pug.Tooling.Ipc
                 id,
                 error = new { code = (int) code, message, data }
             },
-            s_jsonOptions
+            Program.JsonOptions
         );
 
         private static byte[] InvalidParams(string id, params IEnumerable<FieldError> errors) =>
@@ -130,10 +121,10 @@ namespace Pug.Tooling.Ipc
                         case JsonValueKind.Undefined:
                             // The protocol treats omitted params as {} so validation can report each missing field.
                             // An explicit null is invalid for the whole parameter object.
-                            model = JsonSerializer.Deserialize<TParams>("{}"u8, s_jsonOptions)!;
+                            model = JsonSerializer.Deserialize<TParams>("{}"u8, Program.JsonOptions)!;
                             break;
                         case JsonValueKind.Object:
-                            model = parameters.Deserialize<TParams>(s_jsonOptions)!;
+                            model = parameters.Deserialize<TParams>(Program.JsonOptions)!;
                             break;
                         default:
                             return InvalidField(id, "$");
@@ -145,7 +136,17 @@ namespace Pug.Tooling.Ipc
                 }
 
                 List<ValidationResult> errors = [];
-                if (!Validator.TryValidateObject(model, new ValidationContext(model), errors, validateAllProperties: true))
+                if
+                (
+                    !await Validator.TryValidateObjectAsync
+                    (
+                        model,
+                        new ValidationContext(model),
+                        errors,
+                        validateAllProperties: true,
+                        cancellationToken
+                    )
+                )
                     return InvalidParams
                     (
                         id,
@@ -162,7 +163,7 @@ namespace Pug.Tooling.Ipc
                 return JsonSerializer.SerializeToUtf8Bytes
                 (
                     new { jsonrpc = "2.0", id, result },
-                    s_jsonOptions
+                    Program.JsonOptions
                 );
             }
         }

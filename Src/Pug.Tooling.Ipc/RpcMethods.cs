@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -25,8 +26,10 @@ namespace Pug.Tooling.Ipc
             ReleaseHandle = "handle.release";
     }
 
+    [SuppressMessage("Performance", "CA1812", Justification = "System.Text.Json constructs this request record during RPC dispatch.")]
     internal sealed record PingParams;
 
+    [SuppressMessage("Performance", "CA1812", Justification = "System.Text.Json constructs this request record during RPC dispatch.")]
     internal sealed record CreateCompilerParams([property: Required] string WorkingDirectory) : IValidatableObject
     {
         public string LanguageVersion { get; init; } = CompilationOptions.Default.LanguageVersion;
@@ -42,8 +45,10 @@ namespace Pug.Tooling.Ipc
 
     internal record HandleParams([property: Range(1d, long.MaxValue)] long Handle);
 
+    [SuppressMessage("Performance", "CA1812", Justification = "System.Text.Json constructs this request record during RPC dispatch.")]
     internal sealed record CompileFileParams(long Handle, [property: Required] string Path) : HandleParams(Handle);
 
+    [SuppressMessage("Performance", "CA1812", Justification = "System.Text.Json constructs this request record during RPC dispatch.")]
     internal sealed record RenderParams(long Handle) : HandleParams(Handle)
     {
         public JsonObject Data { get; init; } = [];

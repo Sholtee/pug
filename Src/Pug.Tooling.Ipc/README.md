@@ -6,7 +6,7 @@ The host serves one local client over a duplex named pipe using JSON-RPC 2.0. On
 
 ## Start and connect
 
-Run from the repository root with the .NET 11 SDK and .NET 10 runtime installed.
+Run from the repository root with the .NET 11 SDK installed.
 
 ```console
 dotnet run --project Src/Pug.Tooling.Ipc -- editor-1
@@ -15,6 +15,14 @@ dotnet run --project Src/Pug.Tooling.Ipc -- editor-1
 The single positional argument is a unique, nonempty endpoint suffix. It accepts ASCII letters, digits, hyphens, underscores, and periods. Use `--help` in place of the suffix for usage.
 
 Wait for `READY <endpoint>` on stdout, then connect to the printed address as the same OS user. For `editor-1`, the Windows address is `\\.\pipe\pug-editor-1`. On Unix, the socket is `pug-editor-1.sock` in the host's temporary directory. Reuse the connection for successive or overlapping calls. Replies can arrive out of order. Match each one by its request ID. After receiving all replies, close the connection to stop the host with exit code `0`. An occupied endpoint or a connection failure produces a message on stderr and exit code `1`.
+
+## Export the wire schema
+
+Run the host with `--export-schema <path>` to write the RPC request and result types as JSON Schema and exit. The Node.js SDK build uses this file to generate its TypeScript wire declarations.
+
+```console
+dotnet run --project Src/Pug.Tooling.Ipc -- --export-schema RpcMethods.json
+```
 
 ## Send a request
 

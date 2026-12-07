@@ -97,6 +97,15 @@ namespace Pug.Tooling.Ipc.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Write the IPC wire schema to the specified JSON file and exit..
+        /// </summary>
+        internal static string Help_ExportSchema {
+            get {
+                return ResourceManager.GetString("Help_ExportSchema", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Unique suffix for the local IPC endpoint..
         /// </summary>
         internal static string Help_Suffix {
@@ -174,6 +183,15 @@ namespace Pug.Tooling.Ipc.Properties {
         internal static string ParseError {
             get {
                 return ResourceManager.GetString("ParseError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Omit the endpoint suffix when exporting the schema..
+        /// </summary>
+        internal static string SchemaExportWithSuffix {
+            get {
+                return ResourceManager.GetString("SchemaExportWithSuffix", resourceCulture);
             }
         }
 

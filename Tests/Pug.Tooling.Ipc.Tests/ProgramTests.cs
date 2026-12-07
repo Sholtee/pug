@@ -241,14 +241,14 @@ namespace Pug.Tooling.Ipc.Tests
         private async Task<(Task<int> Exit, string Endpoint)> StartReadyAsync(TextWriter? error = null, RpcDispatcher? dispatcher = null, string? suffix = null)
         {
             suffix ??= $"test-_.{Guid.NewGuid():N}";
-            TaskCompletionSource<string?> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            TaskCompletionSource<string> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
             Mock<TextWriter> output = new(MockBehavior.Strict);
             output
                 .Setup
                 (
-                    writer => writer.WriteLineAsync(It.IsAny<string>())
+                    writer => writer.WriteLineAsync(It.IsAny<ReadOnlyMemory<char>>(), It.IsAny<CancellationToken>())
                 )
-                .Callback<string?>(ready.SetResult)
+                .Callback<ReadOnlyMemory<char>, CancellationToken>((line, _) => ready.SetResult(line.ToString()))
                 .Returns(Task.CompletedTask);
 
             Program program = new(output.Object, error ?? TextWriter.Null, dispatcher);
@@ -296,6 +296,7 @@ namespace Pug.Tooling.Ipc.Tests
         [TestCase("a/b")]
         [TestCase("é")]
         [TestCase("one", "two")]
+        [TestCase("--export-schema")]
         public async Task RunAsync_ShouldRejectInvalidArguments(params string[] arguments)
         {
             using StringWriter error = new(CultureInfo.InvariantCulture);
@@ -329,6 +330,54 @@ namespace Pug.Tooling.Ipc.Tests
         }
 
         [Test]
+        public async Task RunAsync_ShouldExportSchemaWithoutStartingTheHost()
+        {
+            string path = Path.Combine
+            (
+                TestContext.CurrentContext.TestDirectory,
+                $"wire schema {Guid.NewGuid():N}.json"
+            );
+            using StringWriter output = new(CultureInfo.InvariantCulture);
+            Program program = new(output, TextWriter.Null);
+            try
+            {
+                int exitCode = await program
+                    .RunAsync(["--export-schema", path], Deadline)
+                    .ConfigureAwait(false);
+                using JsonDocument schema = JsonDocument.Parse
+                (
+                    await File.ReadAllTextAsync(path, Deadline)
+                        .ConfigureAwait(false)
+                );
+                Assert.Multiple
+                (
+                    () =>
+                    {
+                        Assert.That(exitCode, Is.Zero);
+                        Assert.That(output.ToString(), Is.Empty);
+                        Assert.That(schema.RootElement.GetProperty("properties").TryGetProperty("ping", out _), Is.True);
+                    }
+                );
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Test]
+        public async Task RunAsync_ShouldRejectAnEndpointSuffixDuringExport()
+        {
+            using StringWriter error = new(CultureInfo.InvariantCulture);
+            Program program = new(TextWriter.Null, error);
+            int exitCode = await program
+                .RunAsync(["suffix", "--export-schema", "."], Deadline)
+                .ConfigureAwait(false);
+            Assert.That(exitCode, Is.Not.Zero);
+            Assert.That(error.ToString(), Does.Contain(Resources.SchemaExportWithSuffix));
+        }
+
+        [Test]
         public async Task RunAsync_ShouldWriteHelpToOutput()
         {
             using StringWriter output = new(CultureInfo.InvariantCulture);
@@ -344,6 +393,7 @@ namespace Pug.Tooling.Ipc.Tests
             Assert.That(exitCode, Is.Zero);
             Assert.That(output.ToString(), Does.Contain(Resources.Help_Description));
             Assert.That(output.ToString(), Does.Contain(Resources.Help_Suffix));
+            Assert.That(output.ToString(), Does.Contain("--export-schema"));
         }
 
         [Test]
