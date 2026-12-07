@@ -75,7 +75,7 @@ namespace Pug.Tooling.Cli
                         sourcePath = diagnostic.Document?.FilePath ?? diagnostic.Document?.Name ?? entryPath,
                         position = diagnostic.Location is { } location ? $"({location.Line},{location.Column})" : string.Empty;
 
-                    await stdOut.WriteLineAsync($"    - {sourcePath}{position}: {diagnostic.Severity} {diagnostic.Code}: {diagnostic.Message}");
+                    await stdOut.WriteLineAsync($"    - {sourcePath}{position}: {diagnostic.Severity} {diagnostic.Code}: {diagnostic.Message}", CancellationToken.None);
                 }
             }
 
@@ -198,7 +198,7 @@ namespace Pug.Tooling.Cli
                     string.IsNullOrWhiteSpace(name) ||
                     name.AsSpan().ContainsAny('/', '\\', ':') ||
                     name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-                    name.EndsWith('.') || name.EndsWith(' ')
+                    name[^1] is '.' or ' '
                 )
                     InvalidOperationException.Throw(Resources.InvalidName, name);
                 else if (!Path.HasExtension(name))

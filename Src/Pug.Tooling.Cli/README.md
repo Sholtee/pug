@@ -1,6 +1,6 @@
 # Pug.NET.Cli
 
-`pugc` renders Pug templates to files from the command line. It targets .NET 10.
+`pugc` renders Pug templates to files from the command line. It requires the .NET 11 runtime.
 
 Install the tool for your account.
 

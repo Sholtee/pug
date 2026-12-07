@@ -121,7 +121,8 @@ namespace Pug.Tooling.Cli
                     }
                     catch (Exception error)
                     {
-                        await errorOutput.WriteAsync(error.Message);
+                        // Cancellation itself is reported through this writer.
+                        await errorOutput.WriteAsync(error.Message, CancellationToken.None);
                         return -1;
                     }
                 }
