@@ -4,7 +4,10 @@
 # Author: Denes Solti
 #
 
+#Requires -Version 7.4
+
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
 
 $projectName = 'Pug.NativeAotTests'
@@ -21,8 +24,6 @@ $publishDirectory = dotnet publish $project `
   -warnaserror `
   -getProperty:PublishDir `
   @consumerProperties
-if ($LASTEXITCODE -ne 0) { throw 'Native AOT publish failed' }
 
 Write-Host "`n--- Run published Native AOT tests ---"
 & (Join-Path $publishDirectory $(if ($IsWindows) { "$projectName.exe" } else { $projectName }))
-if ($LASTEXITCODE -ne 0) { throw 'Native AOT tests failed' }

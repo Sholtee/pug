@@ -4,9 +4,12 @@
 # Author: Denes Solti
 #
 
+#Requires -Version 7.4
+
 param([string] $Framework)
 
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $true
 
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
 
@@ -21,7 +24,6 @@ try {
 
   Write-Host "`n--- Build integration tests ---"
   dotnet build $project --configuration Debug --no-restore --disable-build-servers @consumerProperties
-  if ($LASTEXITCODE -ne 0) { throw "Integration test build failed" }
 
   Write-Host "`n--- Run integration tests ---"
   $resultsDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'IntegrationTests')
@@ -35,7 +37,6 @@ try {
     --results-directory $resultsDirectory `
     --logger "junit;LogFilePath=$resultsDirectory/{framework}.Results.xml" `
     @consumerProperties
-  if ($LASTEXITCODE -ne 0) { throw "Integration tests failed" }
 } finally {
   Pop-Location
 }

@@ -45,14 +45,12 @@ function Run-Tests(
     --settings ([System.IO.Path]::Combine($root, "Tests", "CoverageSettings.xml")) `
     --output $coverageFile `
     dotnet @testArguments
-  if ($LASTEXITCODE -ne 0) { throw "Test session failed" }
 }
 
 Push-Location $root
 try {
   # Keep SDK assemblies in the dotnet process; they may target a newer runtime than PowerShell.
   $solutionProjects = dotnet sln (Join-Path $root "Pug.slnx") list
-  if ($LASTEXITCODE -ne 0) { throw "Failed to list solution projects" }
 
   $testProjects = @(
     $solutionProjects |
@@ -82,7 +80,6 @@ try {
     -reports:($coverageFiles -join ';') `
     -targetdir:(Join-Path $resultsDirectory 'CoverageReport') `
     -reporttypes:Html_Dark
-  if ($LASTEXITCODE -ne 0) { throw "Failed to generate the coverage report" }
 } finally {
   Pop-Location
 }

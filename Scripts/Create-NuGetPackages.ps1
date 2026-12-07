@@ -4,6 +4,8 @@
 # Author: Denes Solti
 #
 
+#Requires -Version 7.4
+
 param(
   [Parameter(Position = 0, Mandatory = $true)]
   [ValidateSet("Pug", "Pug.Tooling.Common", "Pug.Tooling.Cli")]
@@ -11,6 +13,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $true
 
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
 
@@ -32,7 +35,6 @@ try {
     -p:SymbolPackageFormat=snupkg `
     --disable-build-servers `
     -p:UseSharedCompilation=false
-  if ($LASTEXITCODE -ne 0) { throw "Package creation failed" }
 
   Write-Host "-------------------------------Done-------------------------------`n"
 } finally {

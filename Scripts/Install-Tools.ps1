@@ -4,14 +4,16 @@
 # Author: Denes Solti
 #
 
+#Requires -Version 7.4
+
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $true
 
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
 
 Push-Location (Join-Path $PSScriptRoot "..")
 try {
   dotnet tool restore
-  if (-not $?) { throw "Failed to install dotnet tools" }
 } finally {
   Pop-Location
 }

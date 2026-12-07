@@ -4,6 +4,8 @@
 # Author: Denes Solti
 #
 
+#Requires -Version 7.4
+
 param(
   [Parameter(Position = 0, Mandatory = $true)]
   [scriptblock] $updateContent,
@@ -12,14 +14,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-
-function Invoke-Git
-{
-  $output = git @args
-  if (-not $?) { throw "Git command failed" }
-
-  return $output
-}
+$PSNativeCommandUseErrorActionPreference = $true
 
 $ROOT = Join-Path $PSScriptRoot ".." | Resolve-Path
 $GH_PAGES = Join-Path $ROOT "gh-pages"
@@ -28,23 +23,20 @@ if ([string]::IsNullOrWhiteSpace($githubToken)) { throw "GitHub token is not ava
 
 Remove-Item $GH_PAGES -Recurse -Force -ErrorAction SilentlyContinue
 
-Invoke-Git config --global user.name "github-actions[bot]"
-Invoke-Git config --global user.email "github-actions[bot]@users.noreply.github.com"
-Invoke-Git clone --branch gh-pages "https://x-access-token:$githubToken@github.com/sholtee/pug.git" $GH_PAGES
+git config --global user.name "github-actions[bot]"
+git config --global user.email "github-actions[bot]@users.noreply.github.com"
+git clone --branch gh-pages "https://x-access-token:$githubToken@github.com/sholtee/pug.git" $GH_PAGES
 
 & $updateContent $ROOT $GH_PAGES
 
 Set-Location $GH_PAGES
 
-Invoke-Git add .
+git add .
 
-# "git diff --quiet" returns 1 when differences are found.
-git diff --cached --quiet
-if ($LASTEXITCODE -eq 0) {
+if (-not (git diff --cached --name-only)) {
   Write-Host "Nothing to commit"
   return
 }
-if ($LASTEXITCODE -ne 1) { throw "Failed to inspect staged changes" }
 
-Invoke-Git commit -m "[bot] update artifacts"
-Invoke-Git push origin gh-pages
+git commit -m "[bot] update artifacts"
+git push origin gh-pages

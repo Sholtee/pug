@@ -4,11 +4,14 @@
 # Author: Denes Solti
 #
 
+#Requires -Version 7.4
+
 param(
   [switch]$Serve
 )
 
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $true
 
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
 
@@ -40,7 +43,6 @@ try {
   $env:DOCFX_METADATA_DIR = [System.IO.Path]::GetRelativePath((Split-Path $docfxJson), $metadataDirectory)
 
   $frameworks = dotnet msbuild $project -nologo "-getProperty:TargetFrameworks,TargetFramework" @properties
-  if ($LASTEXITCODE -ne 0) { throw "Failed to determine target frameworks" }
 
   $frameworks = ($frameworks | ConvertFrom-Json).Properties
   $tfm = ($(if ([string]::IsNullOrWhiteSpace($frameworks.TargetFrameworks)) {
@@ -51,20 +53,16 @@ try {
   Write-Host "TFM: $tfm"
 
   dotnet publish $project -c Release -f $tfm -o $env:PUBLISH_DIR --disable-build-servers @properties
-  if ($LASTEXITCODE -ne 0) { throw "Project compilation failed" }
 
   # DocFX prepends --output to each configured destination.
   dotnet tool run docfx -- metadata $docfxJson --output $metadataDirectory
-  if ($LASTEXITCODE -ne 0) { throw "Failed to generate API metadata" }
 
   dotnet tool run docfx -- build $docfxJson --output $docsDirectory
-  if ($LASTEXITCODE -ne 0) { throw "Failed to compile the docs" }
 
   Write-Host "-------------------------------Done-------------------------------`n"
 
   if ($Serve) {
     dotnet tool run docfx -- serve $siteDirectory --open-browser
-    if ($LASTEXITCODE -ne 0) { throw "Failed to serve the docs" }
   }
 } finally {
   Pop-Location

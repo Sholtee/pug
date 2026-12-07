@@ -4,12 +4,15 @@
 # Author: Denes Solti
 #
 
+#Requires -Version 7.4
+
 param(
   [Parameter(Position = 0)][string]$filter = "*",
   [switch]$inProcess
 )
 
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $true
 
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
 
@@ -21,10 +24,8 @@ New-Item -ItemType Directory -Path $resultsDirectory -Force | Out-Null
 Push-Location $root
 try {
   dotnet build $project --configuration Release --disable-build-servers -p:UseSharedCompilation=false
-  if ($LASTEXITCODE -ne 0) { throw "Build failed" }
 
   $benchmarkAssembly = dotnet msbuild $project -nologo -p:Configuration=Release -getProperty:TargetPath
-  if ($LASTEXITCODE -ne 0) { throw "Failed to locate the benchmark assembly" }
 
   $benchmarkArguments = @(
     "--filter", $filter
@@ -34,7 +35,6 @@ try {
   if ($inProcess) { $benchmarkArguments += "--inProcess" }
 
   dotnet $benchmarkAssembly @benchmarkArguments
-  if ($LASTEXITCODE -ne 0) { throw "Test session failed" }
 } finally {
   Pop-Location
 }

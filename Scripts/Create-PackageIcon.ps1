@@ -4,7 +4,7 @@
 # Author: Denes Solti
 #
 
-#Requires -Version 7.3
+#Requires -Version 7.4
 
 param(
   [Parameter(Position = 0, Mandatory = $true)]
@@ -12,6 +12,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $true
 
 $source = [System.IO.Path]::Combine($PSScriptRoot, "..", "pug.svg")
 $output = Join-Path (New-Item -ItemType Directory -Path $outputDirectory -Force).FullName "Icon.png"
@@ -51,7 +52,6 @@ if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) {
       Expand-Archive -LiteralPath $archive -DestinationPath $tempDirectory
     } else {
       tar -xzf $archive -C $tempDirectory
-      if ($LASTEXITCODE -ne 0) { throw "Failed to extract resvg" }
     }
 
     $extractedBinary = Get-ChildItem -LiteralPath $tempDirectory -Recurse -File -Filter $release.executable | Select-Object -First 1
@@ -59,7 +59,6 @@ if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) {
 
     if (-not $IsWindows) {
       chmod +x $extractedBinary.FullName
-      if ($LASTEXITCODE -ne 0) { throw "Failed to make resvg executable" }
     }
 
     New-Item -ItemType Directory -Path $cacheDirectory -Force | Out-Null
@@ -70,7 +69,6 @@ if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) {
 }
 
 & $binary --width 128 --height 128 $source $output
-if ($LASTEXITCODE -ne 0) { throw "Failed to render $source" }
 if (-not (Test-Path -LiteralPath $output -PathType Leaf)) { throw "resvg did not create $output" }
 
 Write-Host "Created $output"
