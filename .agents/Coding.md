@@ -5,16 +5,16 @@
 
 ## File Headers
 
-- Add the standard header at the top of each new hand-authored C# file, GitHub Actions workflow, and PowerShell script.
+- Add the standard header at the top of each new hand-authored C#, TypeScript, or JavaScript file, GitHub Actions workflow, and PowerShell script.
 - For other hand-authored file types, follow any established header convention for that type. Keep formats that lack comments in their native form.
 - Leave headers in generated files to the generator. Temporary artifacts are exempt.
 - Replace the filename and author placeholders with the actual values. Preserve existing attribution and any copyright and license text.
 
-C# file
+C#, TypeScript, or JavaScript file
 
-```csharp
+```text
 /********************************************************************************
-* <file name>.cs                                                                *
+* <file name with extension>                                                    *
 *                                                                               *
 * Author: <author_1, author_2>                                                  *
 ********************************************************************************/
@@ -234,3 +234,16 @@ Order members within a type from private implementation details toward the inher
 - Use remarks for consequential preconditions, ownership, lifetime, or ordering guarantees that callers must understand.
 - Place `//` comments next to the code whose rationale they explain. Document non-obvious ordering, invariants, recovery boundaries, and performance constraints; avoid narrating assignments and method calls.
 - Keep implementation algorithms and their explanations in source, following the boundary in [Documentation conventions](Documentation.md).
+
+## TypeScript and JavaScript
+
+- Give every `let` and `const` binding an explicit type. Use a TypeScript type annotation in TypeScript.
+- Group consecutive declarations that use the same keyword into one statement. Put `let` or `const` on its own line, then indent each binding on a separate line. Separate bindings with commas and end the statement with a semicolon.
+
+```typescript
+let
+    lineNumber: number = 1,
+    lineText: string = "";
+```
+
+- Place module-level helper functions after the module's exports. Place nested helper functions at the end of their enclosing block.
