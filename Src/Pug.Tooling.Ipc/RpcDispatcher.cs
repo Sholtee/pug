@@ -50,11 +50,16 @@ namespace Pug.Tooling.Ipc
 
         private static byte[] Error(string? id, RpcErrorCode code, string message, IEnumerable<FieldError>? data = null) => JsonSerializer.SerializeToUtf8Bytes
         (
-            new
+            new RpcErrorReply
             {
-                jsonrpc = "2.0",
-                id,
-                error = new { code = (int) code, message, data }
+                Version = RpcRequest.ProtocolVersion,
+                Id = id,
+                Error = new RpcErrorDetails
+                {
+                    Code = (int) code,
+                    Message = message,
+                    Data = data
+                }
             },
             Program.JsonOptions
         );
@@ -71,7 +76,7 @@ namespace Pug.Tooling.Ipc
         [SuppressMessage("Design", "CA1031", Justification = "The RPC boundary translates unexpected handler failures to a per-request internal error.")]
         private async Task<byte[]?> DispatchRequestAsync(JsonDocument document, CancellationToken cancellationToken)
         {
-            if (!RpcRequest.TryRead(document.RootElement, out RpcRequest request))
+            if (!RpcRequest.TryRead(document.RootElement, out RpcRequest? request))
                 return Error(null, RpcErrorCode.InvalidRequest, Resources.InvalidRequest);
 
             if (request.Id is not { } id)
@@ -162,7 +167,12 @@ namespace Pug.Tooling.Ipc
                 TResult result = await handler(model, cancellationToken);
                 return JsonSerializer.SerializeToUtf8Bytes
                 (
-                    new { jsonrpc = "2.0", id, result },
+                    new RpcSuccessReply<TResult>
+                    {
+                        Version = RpcRequest.ProtocolVersion,
+                        Id = id,
+                        Result = result
+                    },
                     Program.JsonOptions
                 );
             }

@@ -3,14 +3,14 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-import type { RpcReply } from "./reply.mjs";
+import type { RpcReply, RpcRequest } from "./rpc.mjs";
 
 const
   maxHeaderBytes: number = 128,
   maxBodyBytes: number = 16 * 1024 * 1024,
   utf8: TextDecoder = new TextDecoder("utf-8", { fatal: true });
 
-export function encodeRequest(request: object): string {
+export function encodeRequest(request: RpcRequest): string {
   const
     body: string = JSON.stringify(request),
     length: number = Buffer.byteLength(body);

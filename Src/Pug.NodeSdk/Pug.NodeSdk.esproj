@@ -20,7 +20,7 @@
     <RemoveDir Directories="$(TypeScriptStage)" />
     <MakeDir Directories="$(TypeScriptStage)" />
     <Exec Command="dotnet &quot;@(IpcHostTarget)&quot; --export-schema &quot;$(TypeScriptStage)/RpcMethods.json&quot;" />
-    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="npm run generate -- --input &quot;$(TypeScriptStage)/RpcMethods.json&quot; --output &quot;src/rpc.d.mts&quot;" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="npm run generate -- --unreachableDefinitions --input &quot;$(TypeScriptStage)/RpcMethods.json&quot; --output &quot;src/rpc.d.mts&quot;" />
     <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="npm run compile -- --outDir &quot;$(TypeScriptStage)/out&quot;" />
     <ItemGroup>
       <SdkModule Include="$(TypeScriptStage)/out/**/*" />
@@ -29,7 +29,7 @@
     <MSBuild Projects="@(ProjectReference)" Targets="Publish" RemoveProperties="RuntimeIdentifier;SelfContained;PlatformTarget"
              Properties="Configuration=$(Configuration);NoBuild=true;UseAppHost=false;PublishDir=$(BundleDir)host/" />
     <Copy SourceFiles="@(SdkModule)" DestinationFolder="$(BundleDir)%(SdkModule.RecursiveDir)" />
-    <Copy SourceFiles="src/rpc.d.mts;src/reply.d.mts" DestinationFolder="$(BundleDir)" />
+    <Copy SourceFiles="src/rpc.d.mts" DestinationFolder="$(BundleDir)" />
     <Message Text="Node.js SDK -&gt; $(BundleDir)" Importance="high" />
   </Target>
 

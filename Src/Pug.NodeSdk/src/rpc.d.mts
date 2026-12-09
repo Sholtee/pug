@@ -5,6 +5,24 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
+/**
+ * This interface was referenced by `RpcMethods`'s JSON-Schema
+ * via the `definition` "RpcReply".
+ */
+export type RpcReply =
+  | {
+      jsonrpc: "2.0";
+      id: string;
+      result: unknown;
+      error?: never;
+    }
+  | {
+      jsonrpc: "2.0";
+      id: string | null;
+      error: RpcErrorDetails;
+      result?: never;
+    };
+
 export interface RpcMethods {
   ping: {
     params: {};
@@ -67,4 +85,25 @@ export interface RpcMethods {
     };
     result: null;
   };
+}
+/**
+ * This interface was referenced by `RpcMethods`'s JSON-Schema
+ * via the `definition` "RpcRequest".
+ */
+export interface RpcRequest {
+  jsonrpc: "2.0";
+  method: string;
+  id?: string;
+  params?: {
+    [k: string]: unknown;
+  };
+}
+/**
+ * This interface was referenced by `RpcMethods`'s JSON-Schema
+ * via the `definition` "RpcErrorDetails".
+ */
+export interface RpcErrorDetails {
+  code: number;
+  message: string;
+  data?: unknown;
 }

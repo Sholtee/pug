@@ -34,6 +34,49 @@ namespace Pug.Tooling.Ipc
             [property: JsonPropertyName(RpcMethods.ReleaseHandle)] Call<HandleParams, DBNull> Release
         );
 
+        /// <summary>Exports the method map and its wire envelope definitions as one schema.</summary>
+        private static string SerializeSchema()
+        {
+            JsonSerializerOptions options = new(Program.JsonOptions);
+            JsonSchemaExporterOptions schemaOptions = new()
+            {
+                // The method map and envelopes are objects. Explicitly nullable members still allow null.
+                TreatNullObliviousAsNonNullable = true,
+                TransformSchemaNode = RefineSchema
+            };
+            JsonNode
+                methods = options.GetJsonSchemaAsNode(typeof(RpcMethodsSchema), schemaOptions),
+                request = GetEnvelope<RpcRequest>(out JsonObject requestFields),
+                success = GetEnvelope<RpcSuccessReply<object?>>(out JsonObject successFields),
+                failure = GetEnvelope<RpcErrorReply>(out JsonObject failureFields),
+                details = failureFields["error"]!;
+
+            // The nullable ID getter represents omission. The setter rejects null, and dispatch accepts named params.
+            requestFields["id"] = new JsonObject { ["type"] = "string" };
+            requestFields["params"] = new JsonObject { ["type"] = "object" };
+
+            // Explicitly forbid the opposite outcome so the generated union also rejects mixed replies.
+            successFields["error"] = false;
+            failureFields["result"] = false;
+            failureFields["error"] = new JsonObject { ["$ref"] = $"#/$defs/{nameof(RpcErrorDetails)}" };
+
+            methods["$defs"] = new JsonObject
+            {
+                [nameof(RpcRequest)] = request,
+                ["RpcReply"] = new JsonObject { ["oneOf"] = new JsonArray(success, failure) },
+                [nameof(RpcErrorDetails)] = details
+            };
+            return methods.ToJsonString();
+
+            JsonNode GetEnvelope<T>(out JsonObject fields)
+            {
+                JsonNode envelope = options.GetJsonSchemaAsNode(typeof(T), schemaOptions);
+                fields = envelope["properties"]!.AsObject();
+                fields["jsonrpc"] = new JsonObject { ["const"] = RpcRequest.ProtocolVersion };
+                return envelope;
+            }
+        }
+
         /// <summary>Applies the host's output guarantees to the serializer's input-oriented schema.</summary>
         private static JsonNode RefineSchema(JsonSchemaExporterContext context, JsonNode schema)
         {
@@ -104,20 +147,7 @@ namespace Pug.Tooling.Ipc
         }
         #endregion
 
-        public static string SerializedSchema => field ??= new JsonSerializerOptions(Program.JsonOptions)
-            // Each top-level property names an RPC method and describes its params and result.
-            .GetJsonSchemaAsNode
-            (
-                typeof(RpcMethodsSchema),
-                new JsonSchemaExporterOptions
-                {
-                    // Assume non-null when annotations are unavailable so the root RPC method map must be an object.
-                    // Explicitly nullable members still allow null.
-                    TreatNullObliviousAsNonNullable = true,
-                    TransformSchemaNode = RefineSchema
-                }
-            )
-            .ToJsonString();
+        public static string SerializedSchema => field ??= SerializeSchema();
 
         public static void Export(string path) => File.WriteAllText(path, SerializedSchema);
     }

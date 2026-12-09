@@ -9,8 +9,7 @@ import { createConnection, type Socket } from "node:net";
 import { createInterface, type Interface } from "node:readline";
 import type { Readable } from "node:stream";
 import { encodeRequest, readReplies } from "./framing.mjs";
-import type { RpcErrorDetails, RpcReply } from "./reply.mjs";
-import type { RpcMethods } from "./rpc.mjs";
+import type { RpcErrorDetails, RpcMethods, RpcReply, RpcRequest } from "./rpc.mjs";
 
 export interface Connection {
   request<M extends keyof RpcMethods>(method: M, params: RpcMethods[M]["params"]): Promise<RpcMethods[M]["result"]>;
@@ -108,13 +107,13 @@ function openSession(socket: Socket, child: ChildProcess, completed: Promise<voi
         throw closed;
 
       const
-        id: string = String(++nextId),
-        frame: string = encodeRequest({ jsonrpc: "2.0", id, method, params });
+        envelope: RpcRequest & { id: string } = { jsonrpc: "2.0", id: String(++nextId), method, params },
+        frame: string = encodeRequest(envelope);
 
       // The reply ID associates a decoded JSON result with the originating method.
       return new Promise<unknown>((resolve, reject) => {
         socket.write(frame);
-        pending.set(id, { resolve, reject });
+        pending.set(envelope.id, { resolve, reject });
       }) as Promise<RpcMethods[M]["result"]>;
     },
 
@@ -138,12 +137,11 @@ function openSession(socket: Socket, child: ChildProcess, completed: Promise<voi
 
   async function receive() {
     for await (const reply of readReplies(socket)) {
-      const
-        { id, error, result }: RpcReply = reply ?? {},
-        call: PendingCall | undefined = pending.get(id);
+      const { id, error, result }: RpcReply = reply ?? {};
+      let call: PendingCall | undefined;
       // A reply must match a pending request and contain exactly one of result or error.
       // JSON cannot encode undefined, and null is a valid result.
-      if (!call || isDefined(error) === isDefined(result))
+      if (id === null || !(call = pending.get(id)) || isDefined(error) === isDefined(result))
         throw new Error("Invalid or unmatched IPC reply.");
 
       if (isDefined(error))

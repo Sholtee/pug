@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Pug.Tooling.Ipc
 {
     /// <summary>A validated request envelope with parameters left for the registered handler to bind.</summary>
-    internal readonly struct RpcRequest
+    internal sealed record RpcRequest
     {
         private static readonly JsonSerializerOptions s_jsonOptions = new()
         {
@@ -18,23 +18,27 @@ namespace Pug.Tooling.Ipc
             RespectNullableAnnotations = true
         };
 
+        public const string ProtocolVersion = "2.0";
+
         [JsonPropertyName("jsonrpc")]
-        public string? Version { get; init; }
+        public required string Version { get; init; }
 
         [JsonPropertyName("method")]
-        public string Method { get; init; }
+        public required string Method { get; init; }
 
+        // An omitted id leaves Id null. The host ignores these notifications without invoking a handler or sending a reply.
+        // DisallowNull rejects an explicit JSON null during deserialization.
         [DisallowNull, JsonPropertyName("id")]
         public string? Id { get; init; }
 
         [JsonPropertyName("params")]
         public JsonElement Parameters { get; init; }
 
-        public static bool TryRead(JsonElement root, out RpcRequest request)
+        public static bool TryRead(JsonElement root, [NotNullWhen(true)] out RpcRequest? request)
         {
             try
             {
-                if (root.Deserialize<RpcRequest>(s_jsonOptions) is { Version: "2.0", Method: not null } envelope)
+                if (root.Deserialize<RpcRequest>(s_jsonOptions) is { Version: ProtocolVersion } envelope)
                 {
                     request = envelope;
                     return true;
@@ -44,7 +48,7 @@ namespace Pug.Tooling.Ipc
             {
             }
 
-            request = default;
+            request = null;
             return false;
         }
     }

@@ -355,7 +355,11 @@ namespace Pug.Tooling.Ipc.Tests
                     {
                         Assert.That(exitCode, Is.Zero);
                         Assert.That(output.ToString(), Is.Empty);
+
+                        JsonElement definitions = schema.RootElement.GetProperty("$defs");
                         Assert.That(schema.RootElement.GetProperty("properties").TryGetProperty("ping", out _), Is.True);
+                        Assert.That(definitions.TryGetProperty("RpcRequest", out _), Is.True);
+                        Assert.That(definitions.TryGetProperty("RpcReply", out _), Is.True);
                     }
                 );
             }
