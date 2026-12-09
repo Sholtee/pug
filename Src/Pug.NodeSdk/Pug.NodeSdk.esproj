@@ -5,7 +5,9 @@
     <!-- Refresh the bundle even when only a copied output has been removed. -->
     <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
     <BundleDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BinBase)', '$(MSBuildProjectName)'))</BundleDir>
-    <TypeScriptStage>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(ObjBase)', '$(Configuration)', 'typescript'))</TypeScriptStage>
+    <TypeScriptMapOptions Condition="'$(Configuration)' == 'Debug'">--sourceMap</TypeScriptMapOptions>
+    <!-- Match the depth of BIN/<Configuration>/Pug.NodeSdk so the staged modules' relative source maps survive the copy. -->
+    <TypeScriptStage>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(ObjBase)', '$(Configuration).typescript'))</TypeScriptStage>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,9 +23,9 @@
     <MakeDir Directories="$(TypeScriptStage)" />
     <Exec Command="dotnet &quot;@(IpcHostTarget)&quot; --export-schema &quot;$(TypeScriptStage)/RpcMethods.json&quot;" />
     <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="npm run generate -- --unreachableDefinitions --input &quot;$(TypeScriptStage)/RpcMethods.json&quot; --output &quot;src/rpc.d.mts&quot;" />
-    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="npm run compile -- --outDir &quot;$(TypeScriptStage)/out&quot;" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="npm run compile -- $(TypeScriptMapOptions) --outDir &quot;$(TypeScriptStage)&quot;" />
     <ItemGroup>
-      <SdkModule Include="$(TypeScriptStage)/out/**/*" />
+      <SdkModule Include="$(TypeScriptStage)/**/*" Exclude="$(TypeScriptStage)/RpcMethods.json" />
     </ItemGroup>
     <RemoveDir Directories="$(BundleDir)" />
     <MSBuild Projects="@(ProjectReference)" Targets="Publish" RemoveProperties="RuntimeIdentifier;SelfContained;PlatformTarget"
