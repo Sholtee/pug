@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.7204101">
+  <PropertyGroup>
+    <!-- Compile after schema export and project-reference resolution below. -->
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <!-- Refresh the bundle even when only a copied output has been removed. -->
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+    <BundleDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BinBase)', '$(MSBuildProjectName)'))</BundleDir>
+    <TypeScriptStage>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(ObjBase)', '$(Configuration)', 'typescript'))</TypeScriptStage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The JavaScript SDK declares its own target framework. This reference only builds the host. -->
+    <ProjectReference Include="../Pug.Tooling.Ipc/Pug.Tooling.Ipc.csproj" ReferenceOutputAssembly="false" Private="false"
+                      SkipGetTargetFrameworkProperties="true" OutputItemType="IpcHostTarget"
+                      GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;PlatformTarget" />
+  </ItemGroup>
+
+  <Target Name="BuildNodeSdkBundle" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!Exists('@(IpcHostTarget)')" Text="The IPC host build output is missing." />
+    <RemoveDir Directories="$(TypeScriptStage)" />
+    <MakeDir Directories="$(TypeScriptStage)" />
+    <Exec Command="dotnet &quot;@(IpcHostTarget)&quot; --export-schema &quot;$(TypeScriptStage)/RpcMethods.json&quot;" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="npm run generate -- --input &quot;$(TypeScriptStage)/RpcMethods.json&quot; --output &quot;src/rpc.d.mts&quot;" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="npm run compile -- --outDir &quot;$(TypeScriptStage)/out&quot;" />
+    <ItemGroup>
+      <SdkModule Include="$(TypeScriptStage)/out/**/*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(BundleDir)" />
+    <MSBuild Projects="@(ProjectReference)" Targets="Publish" RemoveProperties="RuntimeIdentifier;SelfContained;PlatformTarget"
+             Properties="Configuration=$(Configuration);NoBuild=true;UseAppHost=false;PublishDir=$(BundleDir)host/" />
+    <Copy SourceFiles="@(SdkModule)" DestinationFolder="$(BundleDir)%(SdkModule.RecursiveDir)" />
+    <Copy SourceFiles="src/rpc.d.mts;src/reply.d.mts" DestinationFolder="$(BundleDir)" />
+    <Message Text="Node.js SDK -&gt; $(BundleDir)" Importance="high" />
+  </Target>
+
+  <Target Name="CleanNodeSdkBundle" AfterTargets="Clean">
+    <RemoveDir Directories="$(BundleDir);$(TypeScriptStage)" />
+  </Target>
+</Project>
