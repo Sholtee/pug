@@ -20,6 +20,15 @@ updates:
     exclude-paths:
       - Tests/Pug.IntegrationTests/**
 
+  - package-ecosystem: npm
+    directories:
+      - /Src/Pug.NodeSdk
+      - /Tests/Pug.NodeSdk.Tests
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+
   - package-ecosystem: github-actions
     directories:
       - /
