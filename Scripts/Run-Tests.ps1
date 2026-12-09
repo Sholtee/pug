@@ -24,7 +24,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $resultsDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'Tests')
 New-Item -ItemType Directory -Path $resultsDirectory -Force | Out-Null
 
-function Run-Tests(
+function Run-DotNetTests(
   [Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] $project,
   [Parameter(Position=1, Mandatory=$true)][string] $coverageFile
 ) {
@@ -47,6 +47,31 @@ function Run-Tests(
     dotnet @testArguments
 }
 
+function Run-NodeTests(
+  [Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] $project,
+  [Parameter(Position=1, Mandatory=$true)][string] $coverageFile
+) {
+  $shortName = $project.BaseName
+  Write-Host "`n$shortName (Vitest with coverage)"
+  dotnet build $project.FullName --configuration Debug --disable-build-servers
+  npm `
+    --prefix `
+    $project.DirectoryName `
+    test `
+    -- `
+    --coverage `
+    "--reporter=$($Verbosity -in 'quiet', 'minimal' ? 'dot' : 'verbose')" `
+    --reporter=junit `
+    "--outputFile.junit=$resultsDirectory/$shortName.Results.xml"
+
+  # ReportGenerator uses Istanbul's root Cobertura package name as its assembly label.
+  $coverage = [xml](Get-Content -Raw -LiteralPath $coverageFile)
+  foreach ($package in $coverage.SelectNodes('/coverage/packages/package[@name="main"]')) {
+    $package.SetAttribute('name', ($shortName -replace '\.Tests?$', ''))
+  }
+  $coverage.Save($coverageFile)
+}
+
 Push-Location $root
 try {
   # Keep SDK assemblies in the dotnet process; they may target a newer runtime than PowerShell.
@@ -58,6 +83,10 @@ try {
       ForEach-Object { Get-Item -LiteralPath $_ } |
       Sort-Object -Property FullName
   )
+  if ($Filter -or $Framework) {
+    # These options apply to dotnet test.
+    $testProjects = @($testProjects | Where-Object Extension -ne '.esproj')
+  }
   if ($testProjects.Count -eq 0) { throw "No test projects found" }
 
   if ($Framework) {
@@ -71,13 +100,13 @@ try {
 
   $coverageFiles = @()
   foreach ($testProject in $testProjects) {
-    $coverageFile = Join-Path $resultsDirectory "$($testProject.BaseName).Coverage.xml"
-    Run-Tests $testProject $coverageFile
-    $coverageFiles += $coverageFile
+    & ($testProject.Extension -eq '.esproj' ? 'Run-NodeTests' : 'Run-DotNetTests') `
+      $testProject `
+      (Join-Path $resultsDirectory "$($testProject.BaseName).Coverage.xml" -OutVariable +coverageFiles)
   }
 
   dotnet tool run reportgenerator `
-    -reports:($coverageFiles -join ';') `
+    -reports:((Get-Item -LiteralPath $coverageFiles).FullName -join ';') `
     -targetdir:(Join-Path $resultsDirectory 'CoverageReport') `
     -reporttypes:Html_Dark
 } finally {
