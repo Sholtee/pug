@@ -237,6 +237,7 @@ Order members within a type from private implementation details toward the inher
 
 ## TypeScript and JavaScript
 
+- Prefer object destructuring (for example, `{ width, height }`) when reading multiple properties from the same object or reusing one property's value. Use direct access such as `object.width` for a single property read.
 - Give every `let` and `const` binding an explicit type. Use a TypeScript type annotation in TypeScript.
 - Group consecutive declarations that use the same keyword into one statement. Put `let` or `const` on its own line, then indent each binding on a separate line. Separate bindings with commas and end the statement with a semicolon.
 
