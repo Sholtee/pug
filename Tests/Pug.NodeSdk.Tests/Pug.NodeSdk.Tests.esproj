@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.7204101">
+  <PropertyGroup>
+    <!-- Test Explorer discovers named Vitest suites. Node's built-in runner has no Visual Studio adapter. -->
+    <JavaScriptTestFramework>Vitest</JavaScriptTestFramework>
+    <JavaScriptTestRoot>.</JavaScriptTestRoot>
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <!-- npm installs platform-specific binaries. -->
+    <NpmInstallCheck>$(PackageJsonDirectory)node_modules/.pug-npm-$(OS).install-check</NpmInstallCheck>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <UpToDateCheckInput Include="package.json;package-lock.json" />
+    <UpToDateCheckBuilt Include="$(NpmInstallCheck)" />
+    <ProjectReference Include="../../Src/Pug.NodeSdk/Pug.NodeSdk.esproj" ReferenceOutputAssembly="false"
+                      SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+
+  <!-- The JavaScript SDK restores npm packages on Build. Discovery can start after solution restore. -->
+  <Target Name="RestoreNodeSdkTestPackages" AfterTargets="NPMRestore" DependsOnTargets="RunNpmInstall" />
+
+  <!-- npm replaces native packages when the same checkout is restored on another OS. -->
+  <Target Name="InvalidateOtherNpmRestores" AfterTargets="RunNpmInstall" Condition="Exists('$(NpmInstallCheck)')">
+    <ItemGroup>
+      <OtherNpmInstallCheck Include="$(PackageJsonDirectory)node_modules/.pug-npm-*.install-check" Exclude="$(NpmInstallCheck)" />
+    </ItemGroup>
+    <Delete Files="@(OtherNpmInstallCheck)" />
+  </Target>
+</Project>
