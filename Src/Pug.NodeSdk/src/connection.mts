@@ -127,6 +127,7 @@ function openSession(socket: Socket, child: ChildProcess, completed: Promise<voi
     },
   };
 
+  // Reject all pending requests and close the socket when the host exits or the connection fails.
   function disconnect(error: Error) {
     closed ??= error;
     for (const { reject } of pending.values())
@@ -135,6 +136,8 @@ function openSession(socket: Socket, child: ChildProcess, completed: Promise<voi
     socket.destroy();
   }
 
+  // Listen for replies until the connection closes, even when no requests are pending.
+  // Match replies by request ID. After close() is called, keep reading until all pending calls settle.
   async function receive() {
     for await (const reply of readReplies(socket)) {
       const { id, error, result }: RpcReply = reply ?? {};
