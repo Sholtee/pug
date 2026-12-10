@@ -7,6 +7,7 @@ using System;
 using System.CodeDom.Compiler;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -26,7 +27,16 @@ namespace Pug.ASTLowerer
     internal static class GeneratedAttributes
     {
         #region Private
-        private static readonly string s_generatorVersion = typeof(GeneratedAttributes).Assembly.GetName().Version!.ToString();
+        private static readonly string
+            s_generatorName = typeof(GeneratedAttributes)
+                .Assembly
+                .GetCustomAttribute<AssemblyProductAttribute>()!
+                .Product,
+            s_generatorVersion = typeof(GeneratedAttributes)
+                .Assembly
+                .GetName()
+                .Version!
+                .ToString();
 
         private static AttributeListSyntax CreateAttributeList(DependencyCollector? dependencyCollector, Type attributeType, params LiteralValue[] arguments) => AttributeList
         (
@@ -44,7 +54,7 @@ namespace Pug.ASTLowerer
         {
             List<AttributeListSyntax> result =
             [
-                CreateAttributeList(dependencyCollector, typeof(GeneratedCodeAttribute), "Pug", s_generatorVersion),
+                CreateAttributeList(dependencyCollector, typeof(GeneratedCodeAttribute), s_generatorName, s_generatorVersion),
                 CreateAttributeList(dependencyCollector, typeof(ExcludeFromCodeCoverageAttribute))
             ];
 

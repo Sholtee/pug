@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 namespace Pug.Generated
 {
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug", "{{PUG_VERSION}}")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug.NET", "{{PUG_VERSION}}")]
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
     [global::Pug.TemplateSourceAttribute("Views/Article.pug")]
     internal static class Template_2ABDD8B6348AE91A0C5745CE1435A943968DE02EB3103080671DD42F8BE5D94A

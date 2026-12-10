@@ -35,7 +35,7 @@ One empty partial fragment carries type-level generator and coverage metadata on
 ```csharp
 namespace Pug
 {
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug", "0.1.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug.NET", "0.1.0.0")]
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
     public static partial class Templates
     {

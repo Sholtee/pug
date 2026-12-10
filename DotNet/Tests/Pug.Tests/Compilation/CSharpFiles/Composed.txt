@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace Pug.Generated
 {
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug", "{{PUG_VERSION}}")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug.NET", "{{PUG_VERSION}}")]
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
     [global::Pug.TemplateSourceAttribute("Views/Composed.pug")]
     internal static class Template_8A6EC292D5529F64C3B0F52915816F91F3AD04CEC91BE6698287006AD0F59932

@@ -1,5 +1,15 @@
 <Project>
 
+  <!--
+    MSBuild expands $(PackageId) when it evaluates Product. It imports
+    Directory.Build.props before the .csproj defines PackageId and
+    Directory.Build.targets afterward. Set Product here so it sees the project's
+    package ID, and keep the SDK default when PackageId is empty.
+  -->
+  <PropertyGroup>
+    <Product Condition="'$(PackageId)' != ''">$(PackageId)</Product>
+  </PropertyGroup>
+
   <Target Name="AddCommitHash" BeforeTargets="BeforeCompile">
     <Exec Command="git rev-parse HEAD" ConsoleToMSBuild="true" Condition="Exists('$(PugRepositoryRoot).git/HEAD')">
       <Output TaskParameter="ConsoleOutput" PropertyName="GitCommitHash" />

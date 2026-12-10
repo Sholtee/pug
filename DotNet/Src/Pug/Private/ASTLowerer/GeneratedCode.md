@@ -33,7 +33,7 @@ record their normalized logical source path; anonymous runtime holders omit
 ```csharp
 namespace Pug.Generated
 {
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug", "0.1.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug.NET", "0.1.0.0")]
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
     [global::Pug.TemplateSourceAttribute("Views/Page.pug")]
     internal static class Template_5BA3314C86029EA19677A39D75A322C2
