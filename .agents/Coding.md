@@ -122,7 +122,7 @@ if
 
 - For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
 - Keep exception messages concise.
-- Store exception message text in `Src/Pug/Properties/Resources.resx` and access it through the generated `Resources` properties; do not embed user-visible exception strings in code.
+- Store exception message text in `DotNet/Src/Pug/Properties/Resources.resx` and access it through the generated `Resources` properties; do not embed user-visible exception strings in code.
 
 ## Try Methods and Results
 

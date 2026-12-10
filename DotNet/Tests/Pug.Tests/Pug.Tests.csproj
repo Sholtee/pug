@@ -1,0 +1,103 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\UnitTests.props" />
+
+  <PropertyGroup>
+    <AssemblyName>Pug.Tests</AssemblyName>
+    <RootNamespace>Pug.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Moq" Version="4.21.0" />
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Src\Pug\Pug.csproj" Aliases="global,PugLibrary" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="ASTLowerer\LoweringContextTests.*.cs">
+      <DependentUpon>LoweringContextTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="ASTLowerer\LoweringRequestTests.*.cs">
+      <DependentUpon>LoweringRequestTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Compilation\TemplateCompilerTests.*.cs">
+      <DependentUpon>TemplateCompilerTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Composition\TemplateComposerTests.*.cs">
+      <DependentUpon>TemplateComposerTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Composition\TokenizedTemplateTests.*.cs">
+      <DependentUpon>TokenizedTemplateTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Lexer\LexerTests.*.cs">
+      <DependentUpon>LexerTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Lexer\TokenTests.*.cs">
+      <DependentUpon>TokenTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Parser\NodeTests.*.cs">
+      <DependentUpon>NodeTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Parser\ParserTests.*.cs">
+      <DependentUpon>ParserTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Pug\PugTests.*.cs">
+      <DependentUpon>PugTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Runtime\AttributeTests.*.cs">
+      <DependentUpon>AttributeTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Runtime\JsonObjectTests.*.cs">
+      <DependentUpon>JsonObjectTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="SourceGeneration\PugSourceGeneratorTests.*.cs">
+      <DependentUpon>PugSourceGeneratorTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="SourceGeneration\TemplateGenerationTests.*.cs">
+      <DependentUpon>TemplateGenerationTests.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute" Condition="'$(Configuration)'=='Debug'">
+      <_Parameter1>DynamicProxyGenAssembly2</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="ASTLowerer\CSharpFiles\**\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Include="Compilation\TemplateData.cs">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Compilation\CSharpFiles\**\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Compilation\PugFiles\**\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Composition\PugFiles\**\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Lexer\PugFiles\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Parser\PugFiles\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Pug\PugFiles\**\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="SourceGeneration\CSharpFiles\**\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="SourceGeneration\PugFiles\**\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

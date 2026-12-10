@@ -1,0 +1,13 @@
+<Project>
+
+  <Import Project="../Directory.Build.props" />
+
+  <PropertyGroup>
+    <!-- CoreCompile runs lint. The SDK bundle is compiled separately after schema export. -->
+    <BuildCommand>npm run lint</BuildCommand>
+    <ShouldRunBuildScript Condition="'$(DesignTimeBuild)' == 'true'">false</ShouldRunBuildScript>
+    <!-- Lint on every explicit build and refresh missing files in the SDK bundle. -->
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+
+</Project>

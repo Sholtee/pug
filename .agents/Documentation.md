@@ -21,7 +21,7 @@ Write each `Design.md` so a reader can understand how the existing module works 
 
 - Describe the problem the module solves, its scope, and its place in the system.
 - Give a table of the components needed to understand the design.
-- Include a diagram when it clarifies a flow or relationship. Show the participants, major stages, and significant branches, as in the [AST Lowerer workflow](../Src/Pug/Private/ASTLowerer/Design.md#workflow). For independent declarations such as those in Polyfills, the component table is sufficient.
+- Include a diagram when it clarifies a flow or relationship. Show the participants, major stages, and significant branches, as in the [AST Lowerer workflow](../DotNet/Src/Pug/Private/ASTLowerer/Design.md#workflow). For independent declarations such as those in Polyfills, the component table is sufficient.
 - When components cooperate, explain what the inputs mean, how they change, and who consumes the outputs. Call out ordering constraints and handoffs where they matter.
 - Keep each detailed contract with its owning module. Elsewhere, describe only the local responsibility. Give each explanation once within a document.
 - Include feature semantics only where they explain the architecture. Keep usage and configuration reference in public documentation. Keep internal behavioral details, representations, algorithms, helper sequences, optimizations, and generated-code mechanics in [source documentation](Coding.md#source-comments).

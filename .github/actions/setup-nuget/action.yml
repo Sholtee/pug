@@ -16,7 +16,7 @@ runs:
       uses: actions/cache/restore@v6.1.0
       with:
         path: |
-          PACKAGES
+          DotNet/PACKAGES
           ~/.nuget/packages
         key: nuget-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.csproj', '**/*.esproj', '**/*.props', '**/*.targets', '**/NuGet.Config', 'Scripts/*.NuGet.Config', 'dotnet-tools.json', 'global.json', 'Pug.slnx', '.github/actions/setup-nuget/action.yml') }}
         restore-keys: |
@@ -41,6 +41,6 @@ runs:
       uses: actions/cache/save@v6.1.0
       with:
         path: |
-          PACKAGES
+          DotNet/PACKAGES
           ~/.nuget/packages
         key: ${{ steps.cache.outputs.cache-primary-key }}

@@ -21,7 +21,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $packagesDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'NuGet')
 New-Item -ItemType Directory -Path $packagesDirectory -Force | Out-Null
 
-$csproj = @(Get-ChildItem -Path (Join-Path $root "Src") -Recurse -File -Filter *.csproj | Where-Object { $_.BaseName -eq $project })
+$csproj = @(Get-ChildItem -LiteralPath (Join-Path $root "DotNet/Src") -Recurse -File -Filter *.csproj | Where-Object { $_.BaseName -eq $project })
 if ($csproj.Length -ne 1) { throw "Expected exactly one project named '$project' but found $($csproj.Length)" }
 
 Push-Location $root

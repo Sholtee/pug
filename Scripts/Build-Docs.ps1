@@ -21,7 +21,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $runDirectory = [System.IO.Path]::Combine($root, 'OBJ', 'Documentation')
 $docsDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'docs')
 $properties = @('-p:UseSharedCompilation=false')
-$project = [System.IO.Path]::Combine($root, 'Src', 'Pug', 'Pug.csproj')
+$project = [System.IO.Path]::Combine($root, 'DotNet', 'Src', 'Pug', 'Pug.csproj')
 $docfxJson = [System.IO.Path]::Combine($root, 'Docs', 'docfx.json')
 $siteName = (Get-Content -LiteralPath $docfxJson -Raw | ConvertFrom-Json).build.dest
 $siteDirectory = Join-Path $docsDirectory $siteName

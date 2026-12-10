@@ -1,43 +1,17 @@
 <Project>
 
   <PropertyGroup>
-    <LangVersion>15.0</LangVersion>
+    <PugRepositoryRoot>$(MSBuildThisFileDirectory)</PugRepositoryRoot>
+    <PugBuildRoot Condition="'$(PugBuildRoot)' == ''">$(PugRepositoryRoot)</PugBuildRoot>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
     <Authors>Denes Solti</Authors>
     <PugVersion>0.1.0-alpha.1</PugVersion>
-    <Nullable>enable</Nullable>
-    <AnalysisMode>AllEnabledByDefault</AnalysisMode>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <!--
-      Roslyn emits the hidden CS8019 diagnostic used by IDE0005 only when XML documentation
-      processing is enabled. Keep this repository-wide so command-line builds also detect
-      unused imports in test projects. Tests/Directory.Build.props suppresses the resulting
-      CS1591 warnings because test fixtures and test methods do not require XML documentation.
-    -->
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <BinBase>..\..\BIN\$(Configuration)\</BinBase>
-    <BinBase Condition="'$(PugBuildRoot)' != ''">$(PugBuildRoot)/BIN/$(Configuration)/</BinBase>
+    <BinBase>$([MSBuild]::NormalizeDirectory('$(PugBuildRoot)', 'BIN', '$(Configuration)'))</BinBase>
     <OutputPath>$(BinBase)$(MSBuildProjectName)\</OutputPath>
-    <ObjBase>..\..\OBJ\$(MSBuildProjectName)\</ObjBase>
-    <ObjBase Condition="'$(PugBuildRoot)' != ''">$(PugBuildRoot)/OBJ/$(MSBuildProjectName)/</ObjBase>
+    <ObjBase>$([MSBuild]::NormalizeDirectory('$(PugBuildRoot)', 'OBJ', '$(MSBuildProjectName)'))</ObjBase>
     <BaseIntermediateOutputPath>$(ObjBase)</BaseIntermediateOutputPath>
     <ProjectAssetsFile>$(ObjBase)project.assets.json</ProjectAssetsFile>
     <RestoreOutputPath>$(ObjBase)</RestoreOutputPath>
-    <RestorePackagesPath>$(MSBuildThisFileDirectory)PACKAGES</RestorePackagesPath>
-    <NuGetAudit>true</NuGetAudit>
-    <NuGetAuditLevel>moderate</NuGetAuditLevel>
-    <NuGetAuditMode>all</NuGetAuditMode>
-    <WarningsAsErrors>$(WarningsAsErrors);NU1902;NU1903;NU1904</WarningsAsErrors>
-    <packageSources>
-      <add key="nuget.org" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />
-    </packageSources>
   </PropertyGroup>
-
-  <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
-    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.100">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-  </ItemGroup>
 
 </Project>

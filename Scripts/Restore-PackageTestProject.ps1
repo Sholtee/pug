@@ -19,7 +19,7 @@ $runDirectory = [System.IO.Path]::Combine($root, 'OBJ', $projectName, 'Package')
 $feed = Join-Path $runDirectory 'feed'
 
 # Reusing a version must still test the package packed by this invocation.
-foreach ($generatedPath in @($feed, ([System.IO.Path]::Combine($root, 'PACKAGES', 'pug.net')))) {
+foreach ($generatedPath in @($feed, ([System.IO.Path]::Combine($root, 'DotNet', 'PACKAGES', 'pug.net')))) {
   if (Test-Path -LiteralPath $generatedPath) { Remove-Item -LiteralPath $generatedPath -Recurse -Force }
 }
 New-Item -ItemType Directory -Path $feed -Force | Out-Null
@@ -30,7 +30,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'PackageTests.NuGet.Config') -De
 $properties = @("-p:RestoreConfigFile=$config", '-p:UseSharedCompilation=false')
 
 Write-Host "`n--- Pack Pug (Release) ---"
-dotnet pack ([System.IO.Path]::Combine($root, 'Src', 'Pug', 'Pug.csproj')) `
+dotnet pack ([System.IO.Path]::Combine($root, 'DotNet', 'Src', 'Pug', 'Pug.csproj')) `
   --configuration Release --output $feed --disable-build-servers @properties | Out-Host
 
 Write-Host "`n--- Restore $projectName ---"

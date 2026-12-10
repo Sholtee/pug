@@ -1,0 +1,74 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <Description>A Pug-inspired HTML template engine for .NET with C# expressions, runtime compilation, and compile-time source generation.</Description>
+    <Version>$(PugVersion)</Version>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeSourceGeneratorInPackage</TargetsForTfmSpecificContentInPackage>
+    <PackageId>Pug.NET</PackageId>
+    <PackageTags>pug;templating;template-engine;pug-template-engine;html;</PackageTags>   
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageReference Include="System.Memory" Version="4.6.3" />
+    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Pug.props" Pack="true" PackagePath="buildTransitive/$(PackageId).props" />
+  </ItemGroup>
+
+  <Target Name="IncludeSourceGeneratorInPackage" Condition="'$(TargetFramework)'=='netstandard2.0'" DependsOnTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="analyzers/dotnet/cs" />
+
+      <!-- Analyzer dependencies must be colocated; the compiler supplies Roslyn and System assemblies. -->
+      <_SourceGeneratorDependency
+        Include="@(RuntimeCopyLocalItems);@(ResourceCopyLocalItems)"
+        Exclude="%(RootDir)%(Directory)System.*.dll"
+        Condition="'%(NuGetPackageId)' != 'Microsoft.CodeAnalysis.Common' and '%(NuGetPackageId)' != 'Microsoft.CodeAnalysis.CSharp'" />
+      <TfmSpecificPackageFile
+        Include="@(_SourceGeneratorDependency)"
+        PackagePath="analyzers/dotnet/cs/%(_SourceGeneratorDependency.DestinationSubDirectory)" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <Compile Update="Private\ASTLowerer\Lowerers.*.cs">
+      <DependentUpon>Lowerers.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Private\Lexer\Tokens.*.cs">
+      <DependentUpon>Tokens.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Private\Parser\Nodes.*.cs">
+      <DependentUpon>Nodes.cs</DependentUpon>
+    </Compile>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute" Condition="'$(Configuration)'=='Debug'">
+      <_Parameter1>Pug.Tests</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute" Condition="'$(Configuration)'=='Debug'">
+      <_Parameter1>DynamicProxyGenAssembly2</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Pug.Perf</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Properties\Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

@@ -12,7 +12,7 @@ $env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
 
 $projectName = 'Pug.NativeAotTests'
 $project = [System.IO.Path]::Combine(
-  (Resolve-Path (Join-Path $PSScriptRoot '..')).Path, 'Tests', $projectName, "$projectName.csproj"
+  (Resolve-Path (Join-Path $PSScriptRoot '..')).Path, 'DotNet', 'Tests', $projectName, "$projectName.csproj"
 )
 $consumerProperties = & (Join-Path $PSScriptRoot 'Restore-PackageTestProject.ps1') $project '--use-current-runtime'
 

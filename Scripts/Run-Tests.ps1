@@ -42,7 +42,7 @@ function Run-DotNetTests(
 
   Write-Host "`n-------------------------------------------$shortName tests (with coverage)-------------------------------------------"
   dotnet tool run dotnet-coverage collect `
-    --settings ([System.IO.Path]::Combine($root, "Tests", "CoverageSettings.xml")) `
+    --settings ([System.IO.Path]::Combine($root, "DotNet", "Tests", "CoverageSettings.xml")) `
     --output $coverageFile `
     dotnet @testArguments
 }

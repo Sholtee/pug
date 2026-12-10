@@ -1,0 +1,17 @@
+{
+  "name": "pug-dotnet-node-sdk",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "generate": "node ./node_modules/json-schema-to-typescript/dist/src/cli.js",
+    "lint": "eslint \"src/**/*.ts\"",
+    "compile": "tsc",
+    "test": "npm --prefix ../../Tests/Pug.NodeSdk.Tests test --"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "15.0.4"
+  }
+}

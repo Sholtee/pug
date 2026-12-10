@@ -206,7 +206,7 @@ TemplateCompiler compiler = new(options);
 ```
 
 The repository test project contains a complete, tested
-[AssemblyLoadContext implementation](https://github.com/Sholtee/pug/blob/master/Tests/Pug.Tests/TestUtilities/AssemblyLoadContextLoader.cs)
+[AssemblyLoadContext implementation](https://github.com/Sholtee/pug/blob/master/DotNet/Tests/Pug.Tests/TestUtilities/AssemblyLoadContextLoader.cs)
 that can be copied into a .NET Core or modern .NET application.
 
 Implement `Load` to load a compiled template assembly and `Resolve` to find a

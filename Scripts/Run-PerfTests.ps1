@@ -18,7 +18,7 @@ $env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $resultsDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'BenchmarkDotNet')
-$project = [System.IO.Path]::Combine($root, 'Tests', 'Pug.Perf', 'Pug.Perf.csproj')
+$project = [System.IO.Path]::Combine($root, 'DotNet', 'Tests', 'Pug.Perf', 'Pug.Perf.csproj')
 New-Item -ItemType Directory -Path $resultsDirectory -Force | Out-Null
 
 Push-Location $root
