@@ -21,6 +21,7 @@ describe("Pug file compilation", () => {
   beforeAll(async () => {
     sdk = await importModule("index.mjs");
     client = await sdk.createClient();
+    // Vitest awaits the cleanup returned by beforeAll when the suite ends, so no separate afterAll hook is needed.
     return () => client.close();
   });
 
