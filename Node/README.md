@@ -4,7 +4,7 @@ Declare tools used by both the SDK and its tests in [Node/package.json](package.
 
 Keep tools used by only one project in its own `package.json`. The [SDK](Src/Pug.NodeSdk/package.json) declares its schema generator, and the [test project](Tests/Pug.NodeSdk.Tests/package.json) declares Vitest and its coverage provider.
 
-The SDK and test scripts run ESLint and TypeScript directly from `Node/node_modules/`. npm searches each project’s `node_modules/.bin` first, so an old launcher such as `eslint.cmd` can hide the shared tool and point to a package that’s no longer installed locally.
+The SDK and test scripts run ESLint and TypeScript directly from `Node/node_modules/`.
 
 ## When npm install runs
 
