@@ -7,8 +7,8 @@
   },
   "scripts": {
     "generate": "node ./node_modules/json-schema-to-typescript/dist/src/cli.js",
-    "lint": "eslint \"src/**/*.ts\"",
-    "compile": "tsc",
+    "lint": "node ../../node_modules/eslint/bin/eslint.js \"src/**/*.ts\"",
+    "compile": "node ../../node_modules/typescript/bin/tsc",
     "test": "npm --prefix ../../Tests/Pug.NodeSdk.Tests test --"
   },
   "devDependencies": {

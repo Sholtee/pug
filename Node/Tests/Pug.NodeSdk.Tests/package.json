@@ -6,8 +6,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "lint": "eslint \"src/**/*.ts\" vitest.config.ts",
-    "pretest": "tsc --project tsconfig.json",
+    "lint": "node ../../node_modules/eslint/bin/eslint.js \"src/**/*.ts\" vitest.config.ts",
+    "pretest": "node ../../node_modules/typescript/bin/tsc --project tsconfig.json",
     "test": "vitest run"
   },
   "overrides": {
