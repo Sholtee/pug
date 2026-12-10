@@ -1,0 +1,5 @@
+main
+  include Greeting.pug
+  ul
+    each (dynamic item) in JsonData.items
+      li= item.name

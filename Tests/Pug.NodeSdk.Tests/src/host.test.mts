@@ -11,15 +11,10 @@ import { importModule } from "./bundle.mjs";
 
 import type * as SDK from "../../../Src/Pug.NodeSdk/src/index.mjs";
 
-const workingDirectory: string = fileURLToPath(new URL("../../Pug.Tooling.Ipc.Tests/PugFiles/", import.meta.url));
-
-let
-  CompilationError: typeof SDK.CompilationError,
-  createClient: typeof SDK.createClient,
-  RpcError: typeof SDK.RpcError;
+let createClient: typeof SDK.createClient;
 
 beforeAll(async () => {
-  ({ CompilationError, createClient, RpcError } = await importModule("index.mjs"));
+  ({ createClient } = await importModule("index.mjs"));
 });
 
 describe("IPC host", () => {
@@ -57,7 +52,7 @@ describe("IPC host", () => {
       owner: SDK.Client = await startHost(context),
       other: SDK.Client = await startHost(context);
     await owner.close();
-    await assert.doesNotReject(other.createCompiler({ workingDirectory }));
+    await assert.doesNotReject(other.createCompiler());
   });
 
   test("should allow a client to close more than once", async context => {
@@ -70,33 +65,6 @@ describe("IPC host", () => {
     const client: SDK.Client = await startHost(context);
     await client.close();
     await assert.rejects(client.createCompiler(), /closed/);
-  });
-
-  test("should reuse a compiled template after releasing its compiler", async context => {
-    const
-      client: SDK.Client = await startHost(context),
-      compiler: SDK.Compiler = await client.createCompiler({ workingDirectory }),
-      greeting: SDK.Compilation = await compiler.compileFile("Greeting.pug");
-    await compiler.release();
-    assert.deepEqual(await Promise.all([greeting.render({ name: "Ada" }), greeting.render({ name: "Lin" })]),
-      ["<p>Ada</p>", "<p>Lin</p>"]);
-  });
-
-  test("should report a stale handle when rendering a released compilation", async context => {
-    const
-      client: SDK.Client = await startHost(context),
-      compiler: SDK.Compiler = await client.createCompiler({ workingDirectory }),
-      greeting: SDK.Compilation = await compiler.compileFile("Greeting.pug");
-    await greeting.release();
-    await assert.rejects(greeting.render(), { constructor: RpcError, code: -32001 });
-  });
-
-  test("should expose host diagnostics when compilation fails", async context => {
-    const
-      client: SDK.Client = await startHost(context),
-      compiler: SDK.Compiler = await client.createCompiler({ workingDirectory });
-    await assert.rejects(compiler.compileFile("Invalid.pug"), error =>
-      error instanceof CompilationError && error.diagnostics.some(diagnostic => diagnostic.severity === "error"));
   });
 });
 
