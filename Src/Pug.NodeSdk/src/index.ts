@@ -1,14 +1,14 @@
 /********************************************************************************
-* index.mts                                                                     *
+* index.ts                                                                      *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { connectHost, type Connection } from "./connection.mjs";
-import type { RpcMethods } from "./rpc.mjs";
+import { connectHost, type Connection } from "./connection.js";
+import type { RpcMethods } from "./rpc.js";
 
-export { RpcError } from "./connection.mjs";
+export { RpcError } from "./connection.js";
 
 type CompileResult = RpcMethods["compiler.compileFile"]["result"];
 export type Diagnostic = CompileResult["diagnostics"][number];

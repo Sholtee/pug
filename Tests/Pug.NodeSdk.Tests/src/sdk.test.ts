@@ -1,5 +1,5 @@
 /********************************************************************************
-* sdk.test.mts                                                                  *
+* sdk.test.ts                                                                   *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -7,10 +7,10 @@ import assert from "node:assert/strict";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi, type Mock } from "vitest";
-import { importModule } from "./bundle.mjs";
+import { importModule } from "./bundle.js";
 
-import type * as Transport from "../../../Src/Pug.NodeSdk/src/connection.mjs";
-import type * as SDK from "../../../Src/Pug.NodeSdk/src/index.mjs";
+import type * as Transport from "../../../Src/Pug.NodeSdk/src/connection.js";
+import type * as SDK from "../../../Src/Pug.NodeSdk/src/index.js";
 
 describe("Node SDK", () => {
   const
@@ -25,8 +25,8 @@ describe("Node SDK", () => {
     client: SDK.Client;
 
   beforeAll(async () => {
-    transport = await importModule("connection.mjs");
-    sdk = await importModule("index.mjs");
+    transport = await importModule("connection.js");
+    sdk = await importModule("index.js");
   });
 
   beforeEach(async () => {

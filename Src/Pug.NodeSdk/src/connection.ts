@@ -1,5 +1,5 @@
 /********************************************************************************
-* connection.mts                                                                *
+* connection.ts                                                                 *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -8,8 +8,8 @@ import { once } from "node:events";
 import { createConnection, type Socket } from "node:net";
 import { createInterface, type Interface } from "node:readline";
 import type { Readable } from "node:stream";
-import { encodeRequest, readReplies } from "./framing.mjs";
-import type { RpcErrorDetails, RpcMethods, RpcReply, RpcRequest } from "./rpc.mjs";
+import { encodeRequest, readReplies } from "./framing.js";
+import type { RpcErrorDetails, RpcMethods, RpcReply, RpcRequest } from "./rpc.js";
 
 export interface Connection {
   request<M extends keyof RpcMethods>(method: M, params: RpcMethods[M]["params"]): Promise<RpcMethods[M]["result"]>;

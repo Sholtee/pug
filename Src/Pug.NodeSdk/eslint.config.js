@@ -1,14 +1,14 @@
 /********************************************************************************
-* eslint.config.mjs                                                             *
+* eslint.config.js                                                              *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 import tsParser from "@typescript-eslint/parser";
 
 export default [
-  { ignores: ["**/*.d.mts"] },
+  { ignores: ["**/*.d.ts"] },
   {
-    files: ["src/**/*.mts"],
+    files: ["src/**/*.ts"],
     languageOptions: { parser: tsParser },
     rules: {
       "no-restricted-syntax": [

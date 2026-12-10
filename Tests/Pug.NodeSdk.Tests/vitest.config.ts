@@ -1,12 +1,12 @@
 /********************************************************************************
-* vitest.config.mts                                                             *
+* vitest.config.ts                                                              *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
-import { bundle } from "./src/bundle.mjs";
+import { bundle } from "./src/bundle.js";
 
 export default defineConfig({
   server: {
@@ -20,7 +20,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       allowExternal: true,
-      include: [resolve(bundle, "*.mjs").replaceAll("\\", "/")],
+      include: [resolve(bundle, "*.js").replaceAll("\\", "/")],
       // Vitest cleans this directory. Write the final XML alongside the other projects' reports.
       reportsDirectory: "../../Artifacts/Tests/Pug.NodeSdk.Tests",
       reporter: [["cobertura", {

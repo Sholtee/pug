@@ -1,5 +1,5 @@
 /********************************************************************************
-* host.test.mts                                                                 *
+* host.test.ts                                                                  *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -7,14 +7,14 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, test, type TestContext } from "vitest";
 import { fileURLToPath } from "node:url";
-import { importModule } from "./bundle.mjs";
+import { importModule } from "./bundle.js";
 
-import type * as SDK from "../../../Src/Pug.NodeSdk/src/index.mjs";
+import type * as SDK from "../../../Src/Pug.NodeSdk/src/index.js";
 
 let createClient: typeof SDK.createClient;
 
 beforeAll(async () => {
-  ({ createClient } = await importModule("index.mjs"));
+  ({ createClient } = await importModule("index.js"));
 });
 
 describe("IPC host", () => {

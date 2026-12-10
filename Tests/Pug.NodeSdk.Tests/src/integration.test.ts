@@ -1,14 +1,14 @@
 /********************************************************************************
-* integration.test.mts                                                          *
+* integration.test.ts                                                           *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { beforeAll, beforeEach, describe, test } from "vitest";
-import { importModule } from "./bundle.mjs";
+import { importModule } from "./bundle.js";
 
-import type * as SDK from "../../../Src/Pug.NodeSdk/src/index.mjs";
+import type * as SDK from "../../../Src/Pug.NodeSdk/src/index.js";
 
 describe("Pug file compilation", () => {
   const workingDirectory: string = fileURLToPath(new URL("../PugFiles/", import.meta.url));
@@ -19,7 +19,7 @@ describe("Pug file compilation", () => {
     compiler: SDK.Compiler;
 
   beforeAll(async () => {
-    sdk = await importModule("index.mjs");
+    sdk = await importModule("index.js");
     client = await sdk.createClient();
     // Vitest awaits the cleanup returned by beforeAll when the suite ends, so no separate afterAll hook is needed.
     return () => client.close();

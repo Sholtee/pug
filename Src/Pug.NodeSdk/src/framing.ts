@@ -1,9 +1,9 @@
 /********************************************************************************
-* framing.mts                                                                   *
+* framing.ts                                                                    *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-import type { RpcReply, RpcRequest } from "./rpc.mjs";
+import type { RpcReply, RpcRequest } from "./rpc.js";
 
 const
   maxHeaderBytes: number = 128,

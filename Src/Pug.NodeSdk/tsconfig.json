@@ -9,5 +9,5 @@
     "types": ["node"],
     "rootDir": "src"
   },
-  "include": ["src/**/*.mts"]
+  "include": ["src/**/*.ts"]
 }

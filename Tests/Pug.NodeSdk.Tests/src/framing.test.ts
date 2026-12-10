@@ -1,21 +1,21 @@
 /********************************************************************************
-* framing.test.mts                                                              *
+* framing.test.ts                                                               *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
 import { beforeAll, describe, test } from "vitest";
-import { importModule } from "./bundle.mjs";
+import { importModule } from "./bundle.js";
 
-import type * as Framing from "../../../Src/Pug.NodeSdk/src/framing.mjs";
+import type * as Framing from "../../../Src/Pug.NodeSdk/src/framing.js";
 
 let
   encodeRequest: typeof Framing.encodeRequest,
   readReplies: typeof Framing.readReplies;
 
 beforeAll(async () => {
-  ({ encodeRequest, readReplies } = await importModule("framing.mjs"));
+  ({ encodeRequest, readReplies } = await importModule("framing.js"));
 });
 
 describe("IPC framing", () => {
