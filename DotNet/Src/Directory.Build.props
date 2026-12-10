@@ -43,8 +43,6 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>Icon.png</PackageIcon>
     <PackageProjectUrl>https://sholtee.github.io/pug/docs/Pug/</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/Sholtee/pug</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
     <PackageReleaseNotes>See $(RepositoryUrl)/blob/master/HISTORY.md</PackageReleaseNotes>
   </PropertyGroup>
 

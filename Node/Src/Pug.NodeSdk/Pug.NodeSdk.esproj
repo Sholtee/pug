@@ -28,9 +28,21 @@
              Properties="Configuration=$(Configuration);NoBuild=true;UseAppHost=false;PublishDir=$(BundleDir)host/" />
     <Copy SourceFiles="@(SdkModule)" DestinationFolder="$(BundleDir)%(SdkModule.RecursiveDir)" />
     <Copy SourceFiles="src/rpc.d.ts" DestinationFolder="$(BundleDir)" />
-    <!-- The bundle lives outside the source package. Its own package.json tells Node.js to load
-         the SDK's .js files as ES modules even when copied into a CommonJS application. -->
-    <WriteLinesToFile File="$(BundleDir)package.json" Lines='{ "type": "module" }' Overwrite="true" />
+    <PropertyGroup>
+      <BundlePackageJson>
+{
+  "version": "$(Version)",
+  "author": "$(Authors)",
+  "repository": {
+    "type": "$(RepositoryType)",
+    "url": "git+$(RepositoryUrl).git",
+    "directory": "Node/Src/$(MSBuildProjectName)"
+  },
+  "type": "module"
+}
+      </BundlePackageJson>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(BundleDir)package.json" Lines="$(BundlePackageJson)" Overwrite="true" />
     <Message Text="Node.js SDK -&gt; $(BundleDir)" Importance="high" />
   </Target>
 
