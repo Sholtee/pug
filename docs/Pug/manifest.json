@@ -201,6 +201,34 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "../OBJ/Documentation/Metadata/Pug/api/Pug.DiagnosticCode.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Pug.DiagnosticCode.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.DiagnosticCode",
+      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.DiagnosticCode.yml\" sourcestartlinenumber=\"1\">Identifiers for diagnostics owned by Pug.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../OBJ/Documentation/Metadata/Pug/api/Pug.DiagnosticCodeExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Pug.DiagnosticCodeExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.DiagnosticCodeExtensions",
+      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.DiagnosticCodeExtensions.yml\" sourcestartlinenumber=\"1\">Formats Pug diagnostic codes for diagnostic consumers.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "../OBJ/Documentation/Metadata/Pug/api/Pug.DiagnosticSeverity.yml",
       "output": {
         ".html": {
@@ -229,20 +257,6 @@
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../OBJ/Documentation/Metadata/Pug/api/Pug.FilterProvider.yml",
-      "output": {
-        ".html": {
-          "relative_path": "api/Pug.FilterProvider.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Pug.FilterProvider",
-      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.FilterProvider.yml\" sourcestartlinenumber=\"1\">Creates explicitly selected filter providers for hosts that manage their registration.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
       "source_relative_path": "../OBJ/Documentation/Metadata/Pug/api/Pug.FilterRequest.yml",
       "output": {
         ".html": {
@@ -254,20 +268,6 @@
       "IsMRef": true,
       "Title": "Pug.FilterRequest",
       "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.FilterRequest.yml\" sourcestartlinenumber=\"1\">Contains the content and evaluated arguments for a template filter invocation.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
-      "source_relative_path": "../OBJ/Documentation/Metadata/Pug/api/Pug.IFilterProvider.yml",
-      "output": {
-        ".html": {
-          "relative_path": "api/Pug.IFilterProvider.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Pug.IFilterProvider",
-      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.IFilterProvider.yml\" sourcestartlinenumber=\"1\">Supplies named filters for template rendering.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -432,16 +432,6 @@
         },
         ".json": {
           "relative_path": "api/toc.json"
-        }
-      },
-      "version": ""
-    },
-    {
-      "type": "Resource",
-      "source_relative_path": "../pug.svg",
-      "output": {
-        "resource": {
-          "relative_path": "pug.svg"
         }
       },
       "version": ""
@@ -642,6 +632,16 @@
       "output": {
         ".html": {
           "relative_path": "plain-text.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "pug.svg",
+      "output": {
+        "resource": {
+          "relative_path": "pug.svg"
         }
       },
       "version": ""

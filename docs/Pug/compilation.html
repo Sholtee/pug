@@ -223,7 +223,7 @@ compatible:</p>
 TemplateCompiler compiler = new(options);
 </code></pre>
 <p>The repository test project contains a complete, tested
-<a href="https://github.com/Sholtee/pug/blob/master/Tests/Pug.Tests/TestUtilities/AssemblyLoadContextLoader.cs">AssemblyLoadContext implementation</a>
+<a href="https://github.com/Sholtee/pug/blob/master/DotNet/Tests/Pug.Tests/TestUtilities/AssemblyLoadContextLoader.cs">AssemblyLoadContext implementation</a>
 that can be copied into a .NET Core or modern .NET application.</p>
 <p>Implement <code>Load</code> to load a compiled template assembly and <code>Resolve</code> to find a
 dependency by assembly identity. <code>Load</code> receives the model assembly; <code>Resolve</code>
@@ -237,6 +237,10 @@ model objects, and filters are safe for concurrent use.</p>
 <p>Every successful compilation loads a new assembly, even for the same template name. Pug.NET
 does not cache compiled renderers, reload templates automatically, or unload
 compiled assemblies.</p>
+<p><code>TemplateCompiler</code> is thread-safe. Multiple threads can compile templates and
+query diagnostics concurrently on the same instance. Give each concurrent call
+its own input reader or stream. If you supply a custom <code>SourceFactory</code> or
+<code>AssemblyLoader</code>, it must support concurrent calls.</p>
 <p>Runtime compilation requires dynamic code generation and access to model and
 assembly metadata. It is not compatible with Native AOT or trimming. Use
 <a href="source-generation.html">source-generated templates</a> instead.</p>

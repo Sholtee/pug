@@ -101,18 +101,18 @@ first spelling and the last implementation in enumeration order.
 Subsequent <code>WithFilter</code> and <code>WithFilters</code> calls use the
 same comparer and apply supplied entries in order.</p>
 <h2 id="filter-providers">Filter providers</h2>
-<p>Implement <code>IFilterProvider</code> to group filters in a reusable registry. Register a
-provider instance with <code>WithFilterProvider(provider)</code>, or pass a provider type to
-construct it once for that registration:</p>
+<p>To share filters with the CLI or IPC host, add the <code>Pug.Tooling.Common</code> NuGet
+package and import <code>Pug.Tooling.Common</code>. Implement <code>IFilterProvider</code> to group
+filters in a reusable registry. Call <code>WithFilterProvider(provider)</code> to register
+an existing instance, or pass its type to construct one for each registration.</p>
 <pre><code class="lang-csharp">RenderOptions options = RenderOptions.Default
     .WithFilterProvider(typeof(TextFilters));
 </code></pre>
 <p>The type must be a public, concrete, non-generic class with a public parameterless
-constructor. The <code>Type</code> overload and <code>FilterProvider.Create(Type)</code> support trimming
-and Native AOT when the provider itself is compatible.</p>
+constructor. The CLI and IPC host load providers in a managed .NET process.</p>
 <p>Register an instance when the application supplies constructor arguments or
-manages the provider's lifetime. The overload accepting an assembly-qualified
-type name still carries trimming and Native AOT warnings.</p>
+manages the provider's lifetime. Activation by type or assembly-qualified name
+uses reflection.</p>
 <h2 id="filter-execution">Filter execution</h2>
 <p>Pug.NET filters run during rendering. Pug interpolations containing C# expressions
 and named arguments are evaluated before invocation; a valueless argument

@@ -288,16 +288,6 @@ for (i = 0, l = charts.length; i < l; i++) {
 
 var assemblies = [
   {
-    "name": "Pug.Cli.dll",
-    "classes": [
-      { "name": "Pug.Cli.FilterProviders", "rp": "Pug.Cli.dll_FilterProviders.html", "cl": 30, "ucl": 15, "cal": 45, "tl": 91, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.Cli.InputPathComparer", "rp": "Pug.Cli.dll_InputPathComparer.html", "cl": 35, "ucl": 1, "cal": 36, "tl": 84, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.Cli.InvalidOperationExceptionExtensions", "rp": "Pug.Cli.dll_InvalidOperationExceptionExtensions.html", "cl": 4, "ucl": 0, "cal": 4, "tl": 24, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.Cli.Program", "rp": "Pug.Cli.dll_Program.html", "cl": 92, "ucl": 0, "cal": 92, "tl": 145, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.Cli.RenderBatch", "rp": "Pug.Cli.dll_RenderBatch.html", "cl": 60, "ucl": 11, "cal": 71, "tl": 293, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.Cli.Spinner", "rp": "Pug.Cli.dll_Spinner.html", "cl": 15, "ucl": 0, "cal": 15, "tl": 68, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-    ]},
-  {
     "name": "Pug.dll",
     "classes": [
       { "name": "Pug.ASTLowerer.CaseLowerer", "rp": "Pug.dll_CaseLowerer.html", "cl": 41, "ucl": 0, "cal": 41, "tl": 102, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
@@ -307,7 +297,7 @@ var assemblies = [
       { "name": "Pug.ASTLowerer.EachLowerer", "rp": "Pug.dll_EachLowerer.html", "cl": 118, "ucl": 0, "cal": 118, "tl": 164, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.ASTLowerer.ElementLowerer", "rp": "Pug.dll_ElementLowerer.html", "cl": 69, "ucl": 0, "cal": 69, "tl": 141, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.ASTLowerer.FilterLowerer", "rp": "Pug.dll_FilterLowerer.html", "cl": 71, "ucl": 0, "cal": 71, "tl": 103, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.ASTLowerer.GeneratedAttributes", "rp": "Pug.dll_GeneratedAttributes.html", "cl": 18, "ucl": 0, "cal": 18, "tl": 57, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.ASTLowerer.GeneratedAttributes", "rp": "Pug.dll_GeneratedAttributes.html", "cl": 27, "ucl": 0, "cal": 27, "tl": 67, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.ASTLowerer.GeneratedNameAllocator", "rp": "Pug.dll_GeneratedNameAllocator.html", "cl": 14, "ucl": 0, "cal": 14, "tl": 37, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.ASTLowerer.LowererBase", "rp": "Pug.dll_LowererBase.html", "cl": 20, "ucl": 0, "cal": 20, "tl": 98, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.ASTLowerer.LoweringContext", "rp": "Pug.dll_LoweringContext.html", "cl": 76, "ucl": 0, "cal": 76, "tl": 228, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
@@ -326,14 +316,14 @@ var assemblies = [
       { "name": "Pug.CodeGenerationOptions", "rp": "Pug.dll_CodeGenerationOptions.html", "cl": 10, "ucl": 0, "cal": 10, "tl": 66, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Compilation.AccessCheckAttributes", "rp": "Pug.dll_AccessCheckAttributes.html", "cl": 75, "ucl": 0, "cal": 75, "tl": 116, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Compilation.AssemblyReferenceEntry", "rp": "Pug.dll_AssemblyReferenceEntry.html", "cl": 3, "ucl": 0, "cal": 3, "tl": 27, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.Compilation.AssemblyReferenceProvider", "rp": "Pug.dll_AssemblyReferenceProvider.html", "cl": 119, "ucl": 0, "cal": 119, "tl": 251, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Compilation.AssemblyReferenceProvider", "rp": "Pug.dll_AssemblyReferenceProvider.html", "cl": 121, "ucl": 0, "cal": 121, "tl": 249, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Compilation.CompilationOptions", "rp": "Pug.dll_CompilationOptions.html", "cl": 31, "ucl": 0, "cal": 31, "tl": 212, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Compilation.CompilationOptionsExtensions", "rp": "Pug.dll_CompilationOptionsExtensions.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 212, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Compilation.CompilationResult", "rp": "Pug.dll_CompilationResult.html", "cl": 3, "ucl": 0, "cal": 3, "tl": 40, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Compilation.Compiler", "rp": "Pug.dll_Compiler.html", "cl": 64, "ucl": 1, "cal": 65, "tl": 132, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.Compilation.DefaultAssemblyLoader", "rp": "Pug.dll_DefaultAssemblyLoader.html", "cl": 18, "ucl": 0, "cal": 18, "tl": 50, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Compilation.DefaultAssemblyLoader", "rp": "Pug.dll_DefaultAssemblyLoader.html", "cl": 20, "ucl": 0, "cal": 20, "tl": 54, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Compilation.DependencyCollector", "rp": "Pug.dll_DependencyCollector.html", "cl": 34, "ucl": 0, "cal": 34, "tl": 112, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.Compilation.TemplateCompiler", "rp": "Pug.dll_TemplateCompiler.html", "cl": 117, "ucl": 0, "cal": 117, "tl": 247, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Compilation.TemplateCompiler", "rp": "Pug.dll_TemplateCompiler.html", "cl": 117, "ucl": 0, "cal": 117, "tl": 253, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Compilation.TemplateCompilerExtensions", "rp": "Pug.dll_TemplateCompilerExtensions.html", "cl": 34, "ucl": 0, "cal": 34, "tl": 157, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Compilation.TemplateDiagnostics", "rp": "Pug.dll_TemplateDiagnostics.html", "cl": 15, "ucl": 0, "cal": 15, "tl": 68, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Composition.BlockSlot", "rp": "Pug.dll_BlockSlot.html", "cl": 65, "ucl": 0, "cal": 65, "tl": 136, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
@@ -357,9 +347,8 @@ var assemblies = [
       { "name": "Pug.Diagnostic", "rp": "Pug.dll_Diagnostic.html", "cl": 8, "ucl": 0, "cal": 8, "tl": 34, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.DiagnosticBag", "rp": "Pug.dll_DiagnosticBag.html", "cl": 18, "ucl": 0, "cal": 18, "tl": 126, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.DiagnosticBagExtensions", "rp": "Pug.dll_DiagnosticBagExtensions.2.html", "cl": 18, "ucl": 0, "cal": 18, "tl": 126, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.DiagnosticCodeExtensions", "rp": "Pug.dll_DiagnosticCodeExtensions.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 203, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.DiagnosticCodeExtensions", "rp": "Pug.dll_DiagnosticCodeExtensions.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 201, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.EmptyModel", "rp": "Pug.dll_EmptyModel.html", "cl": 4, "ucl": 0, "cal": 4, "tl": 23, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.FilterProvider", "rp": "Pug.dll_FilterProvider.html", "cl": 17, "ucl": 1, "cal": 18, "tl": 61, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.FilterRequest", "rp": "Pug.dll_FilterRequest.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 63, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Fingerprint", "rp": "Pug.dll_Fingerprint.html", "cl": 60, "ucl": 0, "cal": 60, "tl": 129, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.HashSetExtensions", "rp": "Pug.dll_HashSetExtensions.html", "cl": 8, "ucl": 0, "cal": 8, "tl": 35, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
@@ -460,8 +449,8 @@ var assemblies = [
       { "name": "Pug.Parser.TokenCursor", "rp": "Pug.dll_TokenCursor.html", "cl": 36, "ucl": 0, "cal": 36, "tl": 108, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Parser.WhileNode", "rp": "Pug.dll_WhileNode.html", "cl": 7, "ucl": 0, "cal": 7, "tl": 73, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.PugTemplateAttribute", "rp": "Pug.dll_PugTemplateAttribute.html", "cl": 14, "ucl": 0, "cal": 14, "tl": 78, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.RenderOptions", "rp": "Pug.dll_RenderOptions.html", "cl": 7, "ucl": 0, "cal": 7, "tl": 282, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.RenderOptionsExtensions", "rp": "Pug.dll_RenderOptionsExtensions.html", "cl": 62, "ucl": 0, "cal": 62, "tl": 282, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.RenderOptions", "rp": "Pug.dll_RenderOptions.html", "cl": 7, "ucl": 0, "cal": 7, "tl": 202, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.RenderOptionsExtensions", "rp": "Pug.dll_RenderOptionsExtensions.html", "cl": 41, "ucl": 0, "cal": 41, "tl": 202, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.RenderRequest", "rp": "Pug.dll_RenderRequest.html", "cl": 7, "ucl": 0, "cal": 7, "tl": 61, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Runtime.Attribute", "rp": "Pug.dll_Attribute.html", "cl": 58, "ucl": 0, "cal": 58, "tl": 141, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Runtime.FilterHelpers", "rp": "Pug.dll_FilterHelpers.html", "cl": 19, "ucl": 0, "cal": 19, "tl": 89, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
@@ -485,6 +474,46 @@ var assemblies = [
       { "name": "System.Range", "rp": "Pug.dll_Range.html", "cl": 12, "ucl": 0, "cal": 12, "tl": 33, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute", "rp": "Pug.dll_CompilerFeatureRequiredAttribute.html", "cl": 2, "ucl": 0, "cal": 2, "tl": 18, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
+  {
+    "name": "Pug.NodeSdk",
+    "classes": [
+      { "name": "connection.ts", "rp": "Pug.NodeSdk_ts.html", "cl": 70, "ucl": 8, "cal": 78, "tl": 160, "cb": 38, "tb": 51, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "framing.ts", "rp": "Pug.NodeSdk_ts.2.html", "cl": 38, "ucl": 0, "cal": 38, "tl": 65, "cb": 36, "tb": 36, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "index.ts", "rp": "Pug.NodeSdk_ts.3.html", "cl": 25, "ucl": 0, "cal": 25, "tl": 91, "cb": 6, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+    ]},
+  {
+    "name": "Pug.Tooling.Cli.dll",
+    "classes": [
+      { "name": "Pug.Tooling.Cli.InvalidOperationExceptionExtensions", "rp": "Pug.Tooling.Cli.dll_InvalidOperationExceptionExtensions.html", "cl": 4, "ucl": 0, "cal": 4, "tl": 24, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Cli.Program", "rp": "Pug.Tooling.Cli.dll_Program.html", "cl": 94, "ucl": 0, "cal": 94, "tl": 150, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Cli.RenderBatch", "rp": "Pug.Tooling.Cli.dll_RenderBatch.html", "cl": 60, "ucl": 3, "cal": 63, "tl": 265, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Cli.Spinner", "rp": "Pug.Tooling.Cli.dll_Spinner.html", "cl": 15, "ucl": 0, "cal": 15, "tl": 68, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+    ]},
+  {
+    "name": "Pug.Tooling.Common.dll",
+    "classes": [
+      { "name": "Pug.Tooling.Common.FilterProviderExtensions", "rp": "Pug.Tooling.Common.dll_FilterProviderExtensions.html", "cl": 38, "ucl": 1, "cal": 39, "tl": 120, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Common.FilterProviders", "rp": "Pug.Tooling.Common.dll_FilterProviders.html", "cl": 65, "ucl": 4, "cal": 69, "tl": 139, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Common.InputPathComparer", "rp": "Pug.Tooling.Common.dll_InputPathComparer.html", "cl": 35, "ucl": 1, "cal": 36, "tl": 84, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+    ]},
+  {
+    "name": "Pug.Tooling.Ipc.dll",
+    "classes": [
+      { "name": "Pug.Tooling.Ipc.CompileFileParams", "rp": "Pug.Tooling.Ipc.dll_CompileFileParams.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 71, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.CompileFileResult", "rp": "Pug.Tooling.Ipc.dll_CompileFileResult.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 71, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.CompilerSessions", "rp": "Pug.Tooling.Ipc.dll_CompilerSessions.html", "cl": 50, "ucl": 34, "cal": 84, "tl": 177, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.CreateCompilerParams", "rp": "Pug.Tooling.Ipc.dll_CreateCompilerParams.html", "cl": 3, "ucl": 0, "cal": 3, "tl": 71, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.CreateCompilerResult", "rp": "Pug.Tooling.Ipc.dll_CreateCompilerResult.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 71, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.HandleParams", "rp": "Pug.Tooling.Ipc.dll_HandleParams.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 71, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.InvalidRpcParameterException", "rp": "Pug.Tooling.Ipc.dll_InvalidRpcParameterException.html", "cl": 0, "ucl": 2, "cal": 2, "tl": 220, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.Program", "rp": "Pug.Tooling.Ipc.dll_Program.html", "cl": 87, "ucl": 0, "cal": 87, "tl": 227, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.RenderParams", "rp": "Pug.Tooling.Ipc.dll_RenderParams.html", "cl": 2, "ucl": 0, "cal": 2, "tl": 71, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.RenderResult", "rp": "Pug.Tooling.Ipc.dll_RenderResult.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 71, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.RpcDispatcher", "rp": "Pug.Tooling.Ipc.dll_RpcDispatcher.html", "cl": 41, "ucl": 0, "cal": 41, "tl": 220, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.RpcFraming", "rp": "Pug.Tooling.Ipc.dll_RpcFraming.html", "cl": 18, "ucl": 0, "cal": 18, "tl": 117, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.RpcRequest", "rp": "Pug.Tooling.Ipc.dll_RpcRequest.html", "cl": 18, "ucl": 0, "cal": 18, "tl": 56, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Ipc.RpcSchemaExporter", "rp": "Pug.Tooling.Ipc.dll_RpcSchemaExporter.html", "cl": 81, "ucl": 0, "cal": 81, "tl": 154, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+    ]},
 ];
 
 var metrics = [{ "name": "Blocks covered", "abbreviation": "cb", "explanationUrl": "https://en.wikipedia.org/wiki/Code_coverage" }, { "name": "Blocks not covered", "abbreviation": "ub", "explanationUrl": "https://en.wikipedia.org/wiki/Code_coverage" }];
@@ -497,7 +526,7 @@ var riskHotspotMetrics = [
 var riskHotspots = [
 ];
 
-var branchCoverageAvailable = false;
+var branchCoverageAvailable = true;
 var methodCoverageAvailable = false;
 var applyQueryStringToAllLinks = false;
 var applyMaximumGroupingLevel = false;

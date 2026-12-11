@@ -711,6 +711,192 @@ references:
   commentId: Overload:Pug.Diagnostic.Severity
   fullName: Pug.Diagnostic.Severity
   nameWithType: Diagnostic.Severity
+- uid: Pug.DiagnosticCode
+  name: DiagnosticCode
+  href: api/Pug.DiagnosticCode.html
+  commentId: T:Pug.DiagnosticCode
+  fullName: Pug.DiagnosticCode
+  nameWithType: DiagnosticCode
+- uid: Pug.DiagnosticCode.CircularTemplateReference
+  name: CircularTemplateReference
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_CircularTemplateReference
+  commentId: F:Pug.DiagnosticCode.CircularTemplateReference
+  fullName: Pug.DiagnosticCode.CircularTemplateReference
+  nameWithType: DiagnosticCode.CircularTemplateReference
+- uid: Pug.DiagnosticCode.DuplicateExport
+  name: DuplicateExport
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_DuplicateExport
+  commentId: F:Pug.DiagnosticCode.DuplicateExport
+  fullName: Pug.DiagnosticCode.DuplicateExport
+  nameWithType: DiagnosticCode.DuplicateExport
+- uid: Pug.DiagnosticCode.ExpectedToken
+  name: ExpectedToken
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_ExpectedToken
+  commentId: F:Pug.DiagnosticCode.ExpectedToken
+  fullName: Pug.DiagnosticCode.ExpectedToken
+  nameWithType: DiagnosticCode.ExpectedToken
+- uid: Pug.DiagnosticCode.ExtendsMustBeTopLevel
+  name: ExtendsMustBeTopLevel
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_ExtendsMustBeTopLevel
+  commentId: F:Pug.DiagnosticCode.ExtendsMustBeTopLevel
+  fullName: Pug.DiagnosticCode.ExtendsMustBeTopLevel
+  nameWithType: DiagnosticCode.ExtendsMustBeTopLevel
+- uid: Pug.DiagnosticCode.ExtendsSourceResolutionFailed
+  name: ExtendsSourceResolutionFailed
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_ExtendsSourceResolutionFailed
+  commentId: F:Pug.DiagnosticCode.ExtendsSourceResolutionFailed
+  fullName: Pug.DiagnosticCode.ExtendsSourceResolutionFailed
+  nameWithType: DiagnosticCode.ExtendsSourceResolutionFailed
+- uid: Pug.DiagnosticCode.IncludeSourceResolutionFailed
+  name: IncludeSourceResolutionFailed
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_IncludeSourceResolutionFailed
+  commentId: F:Pug.DiagnosticCode.IncludeSourceResolutionFailed
+  fullName: Pug.DiagnosticCode.IncludeSourceResolutionFailed
+  nameWithType: DiagnosticCode.IncludeSourceResolutionFailed
+- uid: Pug.DiagnosticCode.InconsistentIndentation
+  name: InconsistentIndentation
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InconsistentIndentation
+  commentId: F:Pug.DiagnosticCode.InconsistentIndentation
+  fullName: Pug.DiagnosticCode.InconsistentIndentation
+  nameWithType: DiagnosticCode.InconsistentIndentation
+- uid: Pug.DiagnosticCode.InvalidConfiguration
+  name: InvalidConfiguration
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidConfiguration
+  commentId: F:Pug.DiagnosticCode.InvalidConfiguration
+  fullName: Pug.DiagnosticCode.InvalidConfiguration
+  nameWithType: DiagnosticCode.InvalidConfiguration
+- uid: Pug.DiagnosticCode.InvalidDeclaration
+  name: InvalidDeclaration
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidDeclaration
+  commentId: F:Pug.DiagnosticCode.InvalidDeclaration
+  fullName: Pug.DiagnosticCode.InvalidDeclaration
+  nameWithType: DiagnosticCode.InvalidDeclaration
+- uid: Pug.DiagnosticCode.InvalidEachVariableDeclarations
+  name: InvalidEachVariableDeclarations
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidEachVariableDeclarations
+  commentId: F:Pug.DiagnosticCode.InvalidEachVariableDeclarations
+  fullName: Pug.DiagnosticCode.InvalidEachVariableDeclarations
+  nameWithType: DiagnosticCode.InvalidEachVariableDeclarations
+- uid: Pug.DiagnosticCode.InvalidExpression
+  name: InvalidExpression
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidExpression
+  commentId: F:Pug.DiagnosticCode.InvalidExpression
+  fullName: Pug.DiagnosticCode.InvalidExpression
+  nameWithType: DiagnosticCode.InvalidExpression
+- uid: Pug.DiagnosticCode.InvalidExtends
+  name: InvalidExtends
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidExtends
+  commentId: F:Pug.DiagnosticCode.InvalidExtends
+  fullName: Pug.DiagnosticCode.InvalidExtends
+  nameWithType: DiagnosticCode.InvalidExtends
+- uid: Pug.DiagnosticCode.InvalidMixinParameters
+  name: InvalidMixinParameters
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidMixinParameters
+  commentId: F:Pug.DiagnosticCode.InvalidMixinParameters
+  fullName: Pug.DiagnosticCode.InvalidMixinParameters
+  nameWithType: DiagnosticCode.InvalidMixinParameters
+- uid: Pug.DiagnosticCode.InvalidUnbufferedCode
+  name: InvalidUnbufferedCode
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidUnbufferedCode
+  commentId: F:Pug.DiagnosticCode.InvalidUnbufferedCode
+  fullName: Pug.DiagnosticCode.InvalidUnbufferedCode
+  nameWithType: DiagnosticCode.InvalidUnbufferedCode
+- uid: Pug.DiagnosticCode.MissingEachInKeyword
+  name: MissingEachInKeyword
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_MissingEachInKeyword
+  commentId: F:Pug.DiagnosticCode.MissingEachInKeyword
+  fullName: Pug.DiagnosticCode.MissingEachInKeyword
+  nameWithType: DiagnosticCode.MissingEachInKeyword
+- uid: Pug.DiagnosticCode.MissingInput
+  name: MissingInput
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_MissingInput
+  commentId: F:Pug.DiagnosticCode.MissingInput
+  fullName: Pug.DiagnosticCode.MissingInput
+  nameWithType: DiagnosticCode.MissingInput
+- uid: Pug.DiagnosticCode.MissingKeywordValue
+  name: MissingKeywordValue
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_MissingKeywordValue
+  commentId: F:Pug.DiagnosticCode.MissingKeywordValue
+  fullName: Pug.DiagnosticCode.MissingKeywordValue
+  nameWithType: DiagnosticCode.MissingKeywordValue
+- uid: Pug.DiagnosticCode.MixedIndentation
+  name: MixedIndentation
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_MixedIndentation
+  commentId: F:Pug.DiagnosticCode.MixedIndentation
+  fullName: Pug.DiagnosticCode.MixedIndentation
+  nameWithType: DiagnosticCode.MixedIndentation
+- uid: Pug.DiagnosticCode.MultipleTagNamespaceSeparators
+  name: MultipleTagNamespaceSeparators
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_MultipleTagNamespaceSeparators
+  commentId: F:Pug.DiagnosticCode.MultipleTagNamespaceSeparators
+  fullName: Pug.DiagnosticCode.MultipleTagNamespaceSeparators
+  nameWithType: DiagnosticCode.MultipleTagNamespaceSeparators
+- uid: Pug.DiagnosticCode.SourceResolutionFailed
+  name: SourceResolutionFailed
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_SourceResolutionFailed
+  commentId: F:Pug.DiagnosticCode.SourceResolutionFailed
+  fullName: Pug.DiagnosticCode.SourceResolutionFailed
+  nameWithType: DiagnosticCode.SourceResolutionFailed
+- uid: Pug.DiagnosticCode.UnexpectedBlock
+  name: UnexpectedBlock
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_UnexpectedBlock
+  commentId: F:Pug.DiagnosticCode.UnexpectedBlock
+  fullName: Pug.DiagnosticCode.UnexpectedBlock
+  nameWithType: DiagnosticCode.UnexpectedBlock
+- uid: Pug.DiagnosticCode.UnexpectedIncludedDoctype
+  name: UnexpectedIncludedDoctype
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_UnexpectedIncludedDoctype
+  commentId: F:Pug.DiagnosticCode.UnexpectedIncludedDoctype
+  fullName: Pug.DiagnosticCode.UnexpectedIncludedDoctype
+  nameWithType: DiagnosticCode.UnexpectedIncludedDoctype
+- uid: Pug.DiagnosticCode.UnexpectedToken
+  name: UnexpectedToken
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_UnexpectedToken
+  commentId: F:Pug.DiagnosticCode.UnexpectedToken
+  fullName: Pug.DiagnosticCode.UnexpectedToken
+  nameWithType: DiagnosticCode.UnexpectedToken
+- uid: Pug.DiagnosticCode.UnknownBlock
+  name: UnknownBlock
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_UnknownBlock
+  commentId: F:Pug.DiagnosticCode.UnknownBlock
+  fullName: Pug.DiagnosticCode.UnknownBlock
+  nameWithType: DiagnosticCode.UnknownBlock
+- uid: Pug.DiagnosticCode.UnsupportedAndAttributes
+  name: UnsupportedAndAttributes
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_UnsupportedAndAttributes
+  commentId: F:Pug.DiagnosticCode.UnsupportedAndAttributes
+  fullName: Pug.DiagnosticCode.UnsupportedAndAttributes
+  nameWithType: DiagnosticCode.UnsupportedAndAttributes
+- uid: Pug.DiagnosticCode.UnsupportedLineEnding
+  name: UnsupportedLineEnding
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_UnsupportedLineEnding
+  commentId: F:Pug.DiagnosticCode.UnsupportedLineEnding
+  fullName: Pug.DiagnosticCode.UnsupportedLineEnding
+  nameWithType: DiagnosticCode.UnsupportedLineEnding
+- uid: Pug.DiagnosticCode.VoidElementContent
+  name: VoidElementContent
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_VoidElementContent
+  commentId: F:Pug.DiagnosticCode.VoidElementContent
+  fullName: Pug.DiagnosticCode.VoidElementContent
+  nameWithType: DiagnosticCode.VoidElementContent
+- uid: Pug.DiagnosticCodeExtensions
+  name: DiagnosticCodeExtensions
+  href: api/Pug.DiagnosticCodeExtensions.html
+  commentId: T:Pug.DiagnosticCodeExtensions
+  fullName: Pug.DiagnosticCodeExtensions
+  nameWithType: DiagnosticCodeExtensions
+- uid: Pug.DiagnosticCodeExtensions.ToCode(Pug.DiagnosticCode)
+  name: ToCode(DiagnosticCode)
+  href: api/Pug.DiagnosticCodeExtensions.html#Pug_DiagnosticCodeExtensions_ToCode_Pug_DiagnosticCode_
+  commentId: M:Pug.DiagnosticCodeExtensions.ToCode(Pug.DiagnosticCode)
+  fullName: Pug.DiagnosticCodeExtensions.ToCode(Pug.DiagnosticCode)
+  nameWithType: DiagnosticCodeExtensions.ToCode(DiagnosticCode)
+- uid: Pug.DiagnosticCodeExtensions.ToCode*
+  name: ToCode
+  href: api/Pug.DiagnosticCodeExtensions.html#Pug_DiagnosticCodeExtensions_ToCode_
+  commentId: Overload:Pug.DiagnosticCodeExtensions.ToCode
+  fullName: Pug.DiagnosticCodeExtensions.ToCode
+  nameWithType: DiagnosticCodeExtensions.ToCode
 - uid: Pug.DiagnosticSeverity
   name: DiagnosticSeverity
   href: api/Pug.DiagnosticSeverity.html
@@ -759,24 +945,6 @@ references:
   commentId: Overload:Pug.EmptyModel.Instance
   fullName: Pug.EmptyModel.Instance
   nameWithType: EmptyModel.Instance
-- uid: Pug.FilterProvider
-  name: FilterProvider
-  href: api/Pug.FilterProvider.html
-  commentId: T:Pug.FilterProvider
-  fullName: Pug.FilterProvider
-  nameWithType: FilterProvider
-- uid: Pug.FilterProvider.Create(System.Type)
-  name: Create(Type)
-  href: api/Pug.FilterProvider.html#Pug_FilterProvider_Create_System_Type_
-  commentId: M:Pug.FilterProvider.Create(System.Type)
-  fullName: Pug.FilterProvider.Create(System.Type)
-  nameWithType: FilterProvider.Create(Type)
-- uid: Pug.FilterProvider.Create*
-  name: Create
-  href: api/Pug.FilterProvider.html#Pug_FilterProvider_Create_
-  commentId: Overload:Pug.FilterProvider.Create
-  fullName: Pug.FilterProvider.Create
-  nameWithType: FilterProvider.Create
 - uid: Pug.FilterRequest
   name: FilterRequest
   href: api/Pug.FilterRequest.html
@@ -831,24 +999,6 @@ references:
   commentId: Overload:Pug.FilterRequest.Empty
   fullName: Pug.FilterRequest.Empty
   nameWithType: FilterRequest.Empty
-- uid: Pug.IFilterProvider
-  name: IFilterProvider
-  href: api/Pug.IFilterProvider.html
-  commentId: T:Pug.IFilterProvider
-  fullName: Pug.IFilterProvider
-  nameWithType: IFilterProvider
-- uid: Pug.IFilterProvider.Filters
-  name: Filters
-  href: api/Pug.IFilterProvider.html#Pug_IFilterProvider_Filters
-  commentId: P:Pug.IFilterProvider.Filters
-  fullName: Pug.IFilterProvider.Filters
-  nameWithType: IFilterProvider.Filters
-- uid: Pug.IFilterProvider.Filters*
-  name: Filters
-  href: api/Pug.IFilterProvider.html#Pug_IFilterProvider_Filters_
-  commentId: Overload:Pug.IFilterProvider.Filters
-  fullName: Pug.IFilterProvider.Filters
-  nameWithType: IFilterProvider.Filters
 - uid: Pug.JsonModel
   name: JsonModel
   href: api/Pug.JsonModel.html
@@ -1116,33 +1266,6 @@ references:
   commentId: Overload:Pug.RenderOptionsExtensions.WithFilterNameComparer
   fullName: Pug.RenderOptionsExtensions.WithFilterNameComparer
   nameWithType: RenderOptionsExtensions.WithFilterNameComparer
-- uid: Pug.RenderOptionsExtensions.WithFilterProvider(Pug.RenderOptions,Pug.IFilterProvider)
-  name: WithFilterProvider(RenderOptions, IFilterProvider)
-  href: api/Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilterProvider_Pug_RenderOptions_Pug_IFilterProvider_
-  commentId: M:Pug.RenderOptionsExtensions.WithFilterProvider(Pug.RenderOptions,Pug.IFilterProvider)
-  fullName: Pug.RenderOptionsExtensions.WithFilterProvider(Pug.RenderOptions, Pug.IFilterProvider)
-  nameWithType: RenderOptionsExtensions.WithFilterProvider(RenderOptions, IFilterProvider)
-- uid: Pug.RenderOptionsExtensions.WithFilterProvider(Pug.RenderOptions,System.String)
-  name: WithFilterProvider(RenderOptions, string)
-  href: api/Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilterProvider_Pug_RenderOptions_System_String_
-  commentId: M:Pug.RenderOptionsExtensions.WithFilterProvider(Pug.RenderOptions,System.String)
-  name.vb: WithFilterProvider(RenderOptions, String)
-  fullName: Pug.RenderOptionsExtensions.WithFilterProvider(Pug.RenderOptions, string)
-  fullName.vb: Pug.RenderOptionsExtensions.WithFilterProvider(Pug.RenderOptions, String)
-  nameWithType: RenderOptionsExtensions.WithFilterProvider(RenderOptions, string)
-  nameWithType.vb: RenderOptionsExtensions.WithFilterProvider(RenderOptions, String)
-- uid: Pug.RenderOptionsExtensions.WithFilterProvider(Pug.RenderOptions,System.Type)
-  name: WithFilterProvider(RenderOptions, Type)
-  href: api/Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilterProvider_Pug_RenderOptions_System_Type_
-  commentId: M:Pug.RenderOptionsExtensions.WithFilterProvider(Pug.RenderOptions,System.Type)
-  fullName: Pug.RenderOptionsExtensions.WithFilterProvider(Pug.RenderOptions, System.Type)
-  nameWithType: RenderOptionsExtensions.WithFilterProvider(RenderOptions, Type)
-- uid: Pug.RenderOptionsExtensions.WithFilterProvider*
-  name: WithFilterProvider
-  href: api/Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilterProvider_
-  commentId: Overload:Pug.RenderOptionsExtensions.WithFilterProvider
-  fullName: Pug.RenderOptionsExtensions.WithFilterProvider
-  nameWithType: RenderOptionsExtensions.WithFilterProvider
 - uid: Pug.RenderOptionsExtensions.WithFilters(Pug.RenderOptions,System.Collections.Generic.IReadOnlyCollection{System.Collections.Generic.KeyValuePair{System.String,Pug.AsyncFilterDelegate}})
   name: WithFilters(RenderOptions, params IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>>)
   href: api/Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilters_Pug_RenderOptions_System_Collections_Generic_IReadOnlyCollection_System_Collections_Generic_KeyValuePair_System_String_Pug_AsyncFilterDelegate___

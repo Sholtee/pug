@@ -85,7 +85,7 @@
 
 
   <h1 id="Pug_Compilation_TemplateCompiler" data-uid="Pug.Compilation.TemplateCompiler" class="text-break">
-Class TemplateCompiler  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
+Class TemplateCompiler  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -195,6 +195,12 @@ These diagnostic lists are not guaranteed to be identical.
 Stream, text, and file overloads are provided by <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html">TemplateCompilerExtensions</a>.
 Use <a class="xref" href="Pug.EmptyModel.html">EmptyModel</a> for templates that do not require model data.
 Runtime compilation is incompatible with Native AOT and trimming; use source-generated templates instead.</p>
+<p>
+A <a class="xref" href="Pug.Compilation.TemplateCompiler.html">TemplateCompiler</a> instance is thread-safe. Multiple threads can call
+<a class="xref" href="Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile__1_System_IO_TextReader_Pug_SourceDocument_System_Threading_CancellationToken_">Compile&lt;TModel&gt;(TextReader, SourceDocument?, CancellationToken)</a> and <a class="xref" href="Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_GetDiagnostics__1_System_IO_TextReader_Pug_SourceDocument_System_Threading_CancellationToken_">GetDiagnostics&lt;TModel&gt;(TextReader, SourceDocument?, CancellationToken)</a> concurrently on the same instance.
+Use a separate input reader or stream for each concurrent call. Custom <a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_SourceFactory">SourceFactory</a>
+and <a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_AssemblyLoader">AssemblyLoader</a> implementations must support concurrent calls.
+</p>
 </div>
 
 
@@ -206,7 +212,7 @@ Runtime compilation is incompatible with Native AOT and trimming; use source-gen
 
   <h3 id="Pug_Compilation_TemplateCompiler__ctor_Pug_Compilation_CompilationOptions_" data-uid="Pug.Compilation.TemplateCompiler.#ctor(Pug.Compilation.CompilationOptions)">
   TemplateCompiler(CompilationOptions)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Compiles Pug templates into reusable render delegates.</p>
@@ -258,6 +264,12 @@ These diagnostic lists are not guaranteed to be identical.
 Stream, text, and file overloads are provided by <a class="xref" href="Pug.Compilation.TemplateCompilerExtensions.html">TemplateCompilerExtensions</a>.
 Use <a class="xref" href="Pug.EmptyModel.html">EmptyModel</a> for templates that do not require model data.
 Runtime compilation is incompatible with Native AOT and trimming; use source-generated templates instead.</p>
+<p>
+A <a class="xref" href="Pug.Compilation.TemplateCompiler.html">TemplateCompiler</a> instance is thread-safe. Multiple threads can call
+<a class="xref" href="Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile__1_System_IO_TextReader_Pug_SourceDocument_System_Threading_CancellationToken_">Compile&lt;TModel&gt;(TextReader, SourceDocument?, CancellationToken)</a> and <a class="xref" href="Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_GetDiagnostics__1_System_IO_TextReader_Pug_SourceDocument_System_Threading_CancellationToken_">GetDiagnostics&lt;TModel&gt;(TextReader, SourceDocument?, CancellationToken)</a> concurrently on the same instance.
+Use a separate input reader or stream for each concurrent call. Custom <a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_SourceFactory">SourceFactory</a>
+and <a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_AssemblyLoader">AssemblyLoader</a> implementations must support concurrent calls.
+</p>
 </div>
 
   <h4 class="section">Exceptions</h4>
@@ -277,7 +289,7 @@ Runtime compilation is incompatible with Native AOT and trimming; use source-gen
 
   <h3 id="Pug_Compilation_TemplateCompiler_Options" data-uid="Pug.Compilation.TemplateCompiler.Options">
   Options
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the compilation settings supplied to this compiler.</p>
@@ -319,7 +331,7 @@ Runtime compilation is incompatible with Native AOT and trimming; use source-gen
 
   <h3 id="Pug_Compilation_TemplateCompiler_Compile__1_System_IO_TextReader_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompiler.Compile``1(System.IO.TextReader,Pug.SourceDocument,System.Threading.CancellationToken)">
   Compile&lt;TModel&gt;(TextReader, SourceDocument?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Compiles a template reader into a strongly typed renderer.</p>
@@ -385,7 +397,7 @@ Runtime compilation is incompatible with Native AOT and trimming; use source-gen
 
   <h3 id="Pug_Compilation_TemplateCompiler_GetDiagnostics__1_System_IO_TextReader_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompiler.GetDiagnostics``1(System.IO.TextReader,Pug.SourceDocument,System.Threading.CancellationToken)">
   GetDiagnostics&lt;TModel&gt;(TextReader, SourceDocument?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Checks a template reader, including C# binding, without emitting or loading a template assembly.</p>

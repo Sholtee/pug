@@ -2,11 +2,11 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Interface IFilterProvider | Pug.NET </title>
+      <title>Class DiagnosticCodeExtensions | Pug.NET </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Interface IFilterProvider | Pug.NET ">
+      <meta name="title" content="Class DiagnosticCodeExtensions | Pug.NET ">
       
-      <meta name="description" content="Supplies named filters for template rendering.">
+      <meta name="description" content="Formats Pug diagnostic codes for diagnostic consumers.">
       <link rel="icon" href="../pug.svg">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -80,12 +80,12 @@
           <nav id="breadcrumb"></nav>
         </div>
 
-        <article data-uid="Pug.IFilterProvider">
+        <article data-uid="Pug.DiagnosticCodeExtensions">
 
 
 
-  <h1 id="Pug_IFilterProvider" data-uid="Pug.IFilterProvider" class="text-break">
-Interface IFilterProvider  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/IFilterProvider.cs"><i class="bi bi-code-slash"></i></a>
+  <h1 id="Pug_DiagnosticCodeExtensions" data-uid="Pug.DiagnosticCodeExtensions" class="text-break">
+Class DiagnosticCodeExtensions  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/DiagnosticCode.cs"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -93,72 +93,91 @@ Interface IFilterProvider  <a class="header-action link-secondary" title="View s
   <dl><dt>Assembly</dt><dd>Pug.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Supplies named filters for template rendering.</p>
+  <div class="markdown summary"><p>Formats Pug diagnostic codes for diagnostic consumers.</p>
 </div>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public interface IFilterProvider</code></pre>
+    <pre><code class="lang-csharp hljs">public static class DiagnosticCodeExtensions</code></pre>
   </div>
 
 
 
 
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">DiagnosticCodeExtensions</span></div>
+    </dd>
+  </dl>
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+  </dd></dl>
 
 
 
 
 
 
-  <h2 id="Pug_IFilterProvider_examples">Examples</h2>
-  <pre><code class="lang-csharp">public sealed class TextFilters : IFilterProvider
-{
-    public IReadOnlyDictionary&lt;string, AsyncFilterDelegate&gt; Filters { get; } =
-        new Dictionary&lt;string, AsyncFilterDelegate&gt;
-        {
-            ["upper"] = request =&gt; new ValueTask&lt;string&gt;(request.Content.ToUpperInvariant())
-        };
-}</code></pre>
-
-
-  <h2 id="Pug_IFilterProvider_remarks">Remarks</h2>
-  <div class="markdown level0 remarks"><p>Providers must be non-generic. Applications can register an existing instance with
-<a class="xref" href="Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilterProvider_Pug_RenderOptions_Pug_IFilterProvider_">WithFilterProvider(RenderOptions, IFilterProvider)</a>.
-Reflection-based registration and pugc require a public, concrete class with a public parameterless constructor.
-The pugc command selects a type explicitly and creates it once per batch.
-Its filter names are case-sensitive and must be unique across selected providers.
-Library registration follows the comparer and replacement rules of <a class="xref" href="Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilters_Pug_RenderOptions_System_Collections_Generic_IReadOnlyCollection_System_Collections_Generic_KeyValuePair_System_String_Pug_AsyncFilterDelegate___">WithFilters(RenderOptions, params IReadOnlyCollection&lt;KeyValuePair&lt;string, AsyncFilterDelegate&gt;&gt;)</a>.</p>
-</div>
-
-
-  <h2 class="section" id="properties">Properties
+  <h2 class="section" id="methods">Methods
 </h2>
 
 
-  <a id="Pug_IFilterProvider_Filters_" data-uid="Pug.IFilterProvider.Filters*"></a>
+  <a id="Pug_DiagnosticCodeExtensions_ToCode_" data-uid="Pug.DiagnosticCodeExtensions.ToCode*"></a>
 
-  <h3 id="Pug_IFilterProvider_Filters" data-uid="Pug.IFilterProvider.Filters">
-  Filters
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/IFilterProvider.cs"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Pug_DiagnosticCodeExtensions_ToCode_Pug_DiagnosticCode_" data-uid="Pug.DiagnosticCodeExtensions.ToCode(Pug.DiagnosticCode)">
+  ToCode(DiagnosticCode)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/DiagnosticCode.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Gets the filters to register for filter blocks and filtered includes.</p>
+  <div class="markdown level1 summary"><p>Returns the culture-independent identifier, such as <code>PUG005</code> or <code>PUG901</code>.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">IReadOnlyDictionary&lt;string, AsyncFilterDelegate&gt; Filters { get; }</code></pre>
+    <pre><code class="lang-csharp hljs">public static string ToCode(this DiagnosticCode self)</code></pre>
   </div>
 
-
-
-
-
-  <h4 class="section">Property Value</h4>
+  <h4 class="section">Parameters</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2">IReadOnlyDictionary</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="Pug.AsyncFilterDelegate.html">AsyncFilterDelegate</a>&gt;</dt>
+    <dt><code>self</code> <a class="xref" href="Pug.DiagnosticCode.html">DiagnosticCode</a></dt>
     <dd></dd>
   </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
 
 
 

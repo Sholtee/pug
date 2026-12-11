@@ -125,7 +125,7 @@ source-generator-specific diagnostics. Template diagnostic identifiers are
 preserved across runtime compilation, diagnostic queries, and source generation.
 Embedded C# syntax and compilation diagnostics keep their original Roslyn codes
 matching <code>CSxxxx</code>.</p>
-<pre><code class="lang-csharp">if (diagnostic.Code == &quot;PUG018&quot;)
+<pre><code class="lang-csharp">if (diagnostic.Code == DiagnosticCode.IncludeSourceResolutionFailed.ToCode())
     Console.WriteLine(&quot;Check the included file's path.&quot;);
 </code></pre>
 <h3 id="source-generator-codes">Source-generator codes</h3>
