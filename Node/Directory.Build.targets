@@ -4,6 +4,8 @@
     <!-- MSBuild reports Unix for both Linux and macOS. -->
     <NodePlatform>$(OS)</NodePlatform>
     <NodePlatform Condition="$([MSBuild]::IsOSPlatform('OSX'))">macOS</NodePlatform>
+    <NodeInstallCommand>npm install</NodeInstallCommand>
+    <NodeInstallCommand Condition="'$(CI)' == 'true'">npm ci</NodeInstallCommand>
     <NodeInstallStamp>node_modules/.pug-npm-$(NodePlatform).install-check</NodeInstallStamp>
     <!-- The JavaScript SDK sets its default install check after importing Directory.Build.props. -->
     <NpmInstallCheck>$(PackageJsonDirectory)$(NodeInstallStamp)</NpmInstallCheck>
@@ -23,7 +25,7 @@
           Condition="'$(ShouldRunNpmInstall)' == 'true'"
           Inputs="@(NodeInstallInput->'$(PackageJsonDirectory)%(Identity)')"
           Outputs="$(NpmInstallCheck)">
-    <Exec WorkingDirectory="$(PackageJsonDirectory)" Command="npm install" />
+    <Exec WorkingDirectory="$(PackageJsonDirectory)" Command="$(NodeInstallCommand)" />
     <WriteLinesToFile File="$(NpmInstallCheck)" Lines="$(NodePlatform)" Overwrite="true" />
   </Target>
 
@@ -32,7 +34,7 @@
           Condition="'$(DesignTimeBuild)' != 'true' and '$(ShouldRunNpmInstall)' == 'true'"
           Inputs="@(NodeInstallInput->'$(MSBuildThisFileDirectory)%(Identity)')"
           Outputs="$(MSBuildThisFileDirectory)$(NodeInstallStamp)">
-    <Exec WorkingDirectory="$(MSBuildThisFileDirectory)" Command="npm install" />
+    <Exec WorkingDirectory="$(MSBuildThisFileDirectory)" Command="$(NodeInstallCommand)" />
     <WriteLinesToFile File="$(MSBuildThisFileDirectory)$(NodeInstallStamp)" Lines="$(NodePlatform)" Overwrite="true" />
   </Target>
 

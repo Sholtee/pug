@@ -52,6 +52,13 @@ jobs:
       - name: Setup NuGet
         uses: ./.github/actions/setup-nuget
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: 'Node/**/package-lock.json'
+
       - name: Run unit tests
         shell: pwsh
         run: ./Scripts/Run-Tests.ps1
