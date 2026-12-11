@@ -133,49 +133,28 @@ namespace Pug.Tooling.Ipc.Tests
             NamedPipeClientStream client,
             RpcFraming framing,
             string method,
-            Func<string, object> parameters,
-            Func<RpcReply, TResult>? readResult = null
+            Func<string, object> parameters
         )
         {
-            readResult ??= reply => reply.Result.Deserialize<TResult>(s_jsonOptions)!;
-            CancellationToken deadline = Deadline;
-            using Barrier start = new(s_workerIds.Length);
-            using SemaphoreSlim writer = new(1, 1);
-            List<Task> writes = [];
-            foreach (string id in s_workerIds)
-                writes.Add
-                (
-                    Task.Factory.StartNew
-                    (
-                        () => WriteAsync(id),
-                        deadline,
-                        TaskCreationOptions.LongRunning,
-                        TaskScheduler.Default
-                    )
-                    .Unwrap()
-                );
-
-            await Task.WhenAll(writes).ConfigureAwait(false);
             Dictionary<string, TResult> replies = new(StringComparer.Ordinal);
-            for (int i = 0; i < writes.Count; i++)
-            {
-                RpcReply reply = await ReadReplyAsync(framing).ConfigureAwait(false);
-                replies.Add
+
+            // Drain replies while sending requests. Otherwise a full reply pipe can block
+            // every host worker before the host reads the remaining requests.
+            await Task
+                .WhenAll
                 (
-                    reply.Id,
-                    readResult(reply)
-                );
-            }
+                    ReadRepliesAsync(),
+                    WriteRequestsAsync()
+                )
+                .ConfigureAwait(false);
+
             Assert.That(replies.Keys, Is.EquivalentTo(s_workerIds));
             return replies;
 
-            async Task WriteAsync(string id)
+            async Task WriteRequestsAsync()
             {
-                start.SignalAndWait(deadline);
-                // Keep each frame's header and body together. Requests can overlap once written.
-                await writer.WaitAsync(deadline).ConfigureAwait(false);
-                try
-                {
+                // One writer keeps each frame intact without waiting for its reply.
+                foreach (string id in s_workerIds)
                     await WriteRequestAsync
                     (
                         client,
@@ -184,10 +163,18 @@ namespace Pug.Tooling.Ipc.Tests
                         parameters(id)
                     )
                     .ConfigureAwait(false);
-                }
-                finally
+            }
+
+            async Task ReadRepliesAsync()
+            {
+                for (int i = 0; i < s_workerIds.Length; i++)
                 {
-                    writer.Release();
+                    RpcReply reply = await ReadReplyAsync(framing).ConfigureAwait(false);
+                    replies.Add
+                    (
+                        reply.Id,
+                        reply.Result.Deserialize<TResult>(s_jsonOptions)!
+                    );
                 }
             }
         }
