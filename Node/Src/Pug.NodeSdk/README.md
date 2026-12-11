@@ -52,6 +52,10 @@ All options are optional. See the [IPC host guide](../../../DotNet/Src/Pug.Tooli
 
 ## Tests
 
+From the repository root, run `./Scripts/Run-Tests.ps1 -Platform Node` to build the SDK, run its tests, and collect coverage. Add `-Filter 'framing'` to select test files whose paths contain `framing`. Results and the HTML coverage report are written under `Artifacts/Tests`.
+
+To build and run Vitest directly, use the following commands.
+
 ```console
 dotnet build Node/Tests/Pug.NodeSdk.Tests/Pug.NodeSdk.Tests.esproj --configuration Debug
 npm --prefix Node/Tests/Pug.NodeSdk.Tests test

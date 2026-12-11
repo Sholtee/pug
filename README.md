@@ -89,11 +89,14 @@ pug/
 |                   |-- Consuming/             C# consumers, templates, and expected rendered HTML
 |                   `-- Invalid/               Malformed template cases and expected diagnostics
 |-- Node/                                      Shared TypeScript, ESLint, and npm build settings
+|   |-- node_modules/                          Shared npm build tools
 |   |-- Src/                                   Node.js projects
 |   |   `-- Pug.NodeSdk/                       Node.js SDK for compiling and rendering through the IPC host
+|   |       |-- node_modules/                  SDK build dependencies
 |   |       `-- src/                           TypeScript SDK sources
 |   `-- Tests/                                 Node.js tests
 |       `-- Pug.NodeSdk.Tests/                 Node.js SDK, transport, and host lifecycle tests
+|           |-- node_modules/                  SDK test dependencies
 |           |-- PugFiles/                      Templates for Node.js SDK integration tests
 |           `-- src/                           Vitest suites, helpers, and TypeScript consumer fixture
 |-- OBJ/                                       Build and documentation intermediates and cached build tools
@@ -142,19 +145,17 @@ Run `./Scripts/Create-NuGetPackages.ps1 <project>` to write the package and symb
 
 ## Tests
 
-Run `./Scripts/Run-Tests.ps1` to run the .NET unit tests and the Node.js SDK Vitest suite. The runner builds the Debug SDK bundle and combines .NET and TypeScript coverage in `Artifacts/Tests/CoverageReport/index.html`. Run `./Scripts/Run-IntegrationTests.ps1` separately for package integration tests without coverage.
+Run `./Scripts/Run-Tests.ps1` for .NET unit tests and [Node.js SDK tests](Node/Src/Pug.NodeSdk/README.md#tests). JUnit results go under `Artifacts/Tests`. Open `Artifacts/Tests/CoverageReport/index.html` for the current run's combined coverage.
 
-To run the Node.js tests separately, follow the [SDK test instructions](Node/Src/Pug.NodeSdk/README.md#tests).
+- `-Platform DotNet` or `-Platform Node` runs one suite. The default is `All`.
+- `-Filter 'Framing'` matches .NET test names and Vitest file paths. Use `-Platform DotNet` for .NET filter expressions and quote filters containing `|` or `&`.
+- `-Framework net10.0` runs only .NET tests targeting that framework. It cannot be combined with `-Platform Node`.
+- `-Verbosity` controls console output only. Choose `quiet`, `minimal`, `normal` (default), or `detailed`.
 
-For a focused unit run, use `./Scripts/Run-Tests.ps1 -Filter 'FullyQualifiedName~Pug.Parser.Tests.ParserTests' -Framework net10.0`. `-Filter` accepts a `dotnet test` filter expression; quote compound expressions containing `|` or `&`. Supplying either option selects only .NET tests. When a framework is selected, the runner collects coverage only from test projects that target it.
+Run the package tests separately.
 
-Console test output defaults to `-Verbosity normal`, which reports individual test results. Use `quiet`, `minimal`, `normal`, or `detailed` to select console verbosity. JUnit results and coverage reports are produced at every verbosity level.
-
-Unit JUnit results are retained per project and framework under `Artifacts/Tests`, alongside coverage and `CoverageReport`. The report uses only the current invocation's unit coverage.
-
-The integration project is outside `Pug.slnx`; Visual Studio and `dotnet test Pug.slnx` do not run it. The console runner packs, restores, builds, and tests in sequence. It refreshes its local feed and cached Pug package before each invocation while retaining other dependencies. See [the integration-test README](DotNet/Tests/Pug.IntegrationTests/README.md) for output locations.
-
-Run `./Scripts/Run-NativeAotTests.ps1` for the detached .NET 11 Native AOT suite. The runner packs the current library, publishes the consumer in Release for the host, and executes the published binary. Its `.pug` files are source-generator inputs at build time. The native suite covers rendering with statically typed models. The managed integration suite exercises dynamic and JSON models. Publishing requires the host platform's [Native AOT toolchain](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites).
+- `./Scripts/Run-IntegrationTests.ps1` runs [integration tests](DotNet/Tests/Pug.IntegrationTests/README.md) outside `Pug.slnx` without coverage.
+- `./Scripts/Run-NativeAotTests.ps1` tests statically typed models on .NET 11 and requires the [Native AOT toolchain](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites).
 
 ## Performance tests
 

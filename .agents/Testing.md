@@ -76,8 +76,8 @@ Use the [fixture conventions](#behavior-and-size) and [change workflow](ChangeWo
 ## Unit Test Coverage
 
 - In .NET, mark members that unit tests cannot exercise through supported production paths with `[ExcludeFromCodeCoverage]`, applied per member.
-- Use `./Scripts/Run-Tests.ps1` to collect coverage for the affected fixtures and suites. It runs both .NET and Node.js tests by default. Either `-Filter` or `-Framework` limits the run to .NET.
-- For Node.js-only coverage, follow the test instructions for each affected package. When running Vitest through `npm test`, append `-- --coverage` and any filename filters.
+- Use `./Scripts/Run-Tests.ps1` to collect coverage for the affected fixtures and suites. It runs both .NET and Node.js tests by default. Use `-Platform DotNet` or `-Platform Node` to select one platform.
+- Use `-Filter` to pass a .NET test filter expression and a Vitest filename filter to the selected platforms. For example, `-Filter 'Framing'` selects matching tests on both platforms.
 - For both focused and full-suite runs, inspect the final diff alongside the report and test assertions to verify that tests exercise the new executable lines and paths and assert their behavior.
 - Use the configured collector's line and branch metrics where available. If it measures basic blocks instead of branches, label them accordingly and report branch coverage as unavailable.
 - Do not add collectors or rerun validation solely for missing metrics.

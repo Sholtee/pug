@@ -10,11 +10,17 @@ param(
   [string] $Filter,
   [string] $Framework,
   [ValidateSet('quiet', 'minimal', 'normal', 'detailed')]
-  [string] $Verbosity = 'normal'
+  [string] $Verbosity = 'normal',
+  [ValidateSet('All', 'DotNet', 'Node')]
+  [string] $Platform = 'All'
 )
 
 $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
+
+if ($Platform -eq 'Node' -and $Framework) {
+  throw "-Framework cannot be combined with -Platform Node."
+}
 
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
 
@@ -54,15 +60,14 @@ function Run-NodeTests(
   $shortName = $project.BaseName
   Write-Host "`n$shortName (Vitest with coverage)"
   dotnet build $project.FullName --configuration Debug --disable-build-servers
-  npm `
-    --prefix `
-    $project.DirectoryName `
-    test `
-    -- `
-    --coverage `
-    "--reporter=$($Verbosity -in 'quiet', 'minimal' ? 'dot' : 'verbose')" `
-    --reporter=junit `
+  $testArguments = @(
+    "--prefix", $project.DirectoryName, "test", "--", "--coverage"
+    "--reporter=$($Verbosity -in 'quiet', 'minimal' ? 'dot' : 'verbose')"
+    "--reporter=junit"
     "--outputFile.junit=$resultsDirectory/$shortName.Results.xml"
+  )
+  if ($Filter) { $testArguments += $Filter }
+  npm @testArguments
 
   # ReportGenerator uses Istanbul's root Cobertura package name as its assembly label.
   $coverage = [xml](Get-Content -Raw -LiteralPath $coverageFile)
@@ -83,8 +88,9 @@ try {
       ForEach-Object { Get-Item -LiteralPath $_ } |
       Sort-Object -Property FullName
   )
-  if ($Filter -or $Framework) {
-    # These options apply to dotnet test.
+  if ($Platform -eq 'Node') {
+    $testProjects = @($testProjects | Where-Object Extension -eq '.esproj')
+  } elseif ($Platform -eq 'DotNet' -or $Framework) {
     $testProjects = @($testProjects | Where-Object Extension -ne '.esproj')
   }
   if ($testProjects.Count -eq 0) { throw "No test projects found" }
