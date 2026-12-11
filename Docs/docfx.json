@@ -19,8 +19,7 @@
     ],
     "resource": [
       {
-        "files": ["pug.svg"],
-        "src": ".."
+        "files": ["pug.svg"]
       }
     ],
     "dest": "Pug",

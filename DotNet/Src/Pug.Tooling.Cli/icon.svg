@@ -1,0 +1,289 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="512" height="512" viewBox="-6 -6 140 140" fill="none" role="img" aria-labelledby="pug-title pug-desc">
+  <title id="pug-title">Pug CLI - Fluent</title>
+  <defs>
+    <radialGradient id="fur" gradientUnits="userSpaceOnUse" cx="46" cy="31" r="91">
+      <stop offset="0" stop-color="#FFF1D6"/>
+      <stop offset=".36" stop-color="#F5D5AE"/>
+      <stop offset=".71" stop-color="#E5BA8E"/>
+      <stop offset="1" stop-color="#C59068"/>
+    </radialGradient>
+    <linearGradient id="fur-rim" gradientUnits="userSpaceOnUse" x1="26" y1="28" x2="90" y2="100">
+      <stop offset="0" stop-color="#FFF9ED" stop-opacity="0.86"/>
+      <stop offset=".42" stop-color="#FFF0D5" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#EBC89F" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cheek-depth" gradientUnits="userSpaceOnUse" x1="45" y1="58" x2="86" y2="108">
+      <stop offset="0" stop-color="#D5B18B"/>
+      <stop offset=".50" stop-color="#CBA37D"/>
+      <stop offset="1" stop-color="#A77757"/>
+    </linearGradient>
+    <linearGradient id="cheek-left-depth" gradientUnits="userSpaceOnUse" x1="38" y1="61" x2="68" y2="109">
+      <stop offset="0" stop-color="#D6B28C"/>
+      <stop offset=".54" stop-color="#D4AC83"/>
+      <stop offset="1" stop-color="#AC7D59"/>
+    </linearGradient>
+    <radialGradient id="eye-mask-right" gradientUnits="userSpaceOnUse" cx="84" cy="46" r="29">
+      <stop offset="0" stop-color="#D8B38D"/>
+      <stop offset=".63" stop-color="#BF9775"/>
+      <stop offset="1" stop-color="#AB805F"/>
+    </radialGradient>
+    <radialGradient id="eye-mask-left" gradientUnits="userSpaceOnUse" cx="30" cy="46" r="29">
+      <stop offset="0" stop-color="#E0BE97"/>
+      <stop offset=".62" stop-color="#CAA37D"/>
+      <stop offset="1" stop-color="#B28A68"/>
+    </radialGradient>
+    <linearGradient id="cheek-ridge" gradientUnits="userSpaceOnUse" x1="57" y1="52" x2="87" y2="79">
+      <stop offset="0" stop-color="#F8DEB9"/>
+      <stop offset=".55" stop-color="#EBC59B"/>
+      <stop offset="1" stop-color="#DAAE81"/>
+    </linearGradient>
+    <linearGradient id="cheek-ridge-left" gradientUnits="userSpaceOnUse" x1="37" y1="54" x2="53" y2="78">
+      <stop offset="0" stop-color="#FCE5C2"/>
+      <stop offset=".58" stop-color="#F0CDA2"/>
+      <stop offset="1" stop-color="#DFB58A"/>
+    </linearGradient>
+    <radialGradient id="muzzle-material" gradientUnits="userSpaceOnUse" cx="52" cy="65" r="48">
+      <stop offset="0" stop-color="#947264"/>
+      <stop offset=".36" stop-color="#78564A"/>
+      <stop offset=".70" stop-color="#5E3F35"/>
+      <stop offset="1" stop-color="#3D2824"/>
+    </radialGradient>
+    <linearGradient id="muzzle-rim" gradientUnits="userSpaceOnUse" x1="46" y1="62" x2="85" y2="94">
+      <stop offset="0" stop-color="#C9A084" stop-opacity="0.66"/>
+      <stop offset=".36" stop-color="#A57D65" stop-opacity="0.19"/>
+      <stop offset="1" stop-color="#8B6755" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="chin-shade" gradientUnits="userSpaceOnUse" x1="64" y1="81" x2="65" y2="106">
+      <stop offset="0" stop-color="#3C2721" stop-opacity="0"/>
+      <stop offset=".42" stop-color="#3C2721" stop-opacity="0.19"/>
+      <stop offset="1" stop-color="#2A1C19" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="philtrum-side" gradientUnits="userSpaceOnUse" x1="63" y1="64" x2="63" y2="78">
+      <stop offset="0" stop-color="#3D2922" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#3D2922" stop-opacity="0.84"/>
+    </linearGradient>
+    <radialGradient id="nose-material" gradientUnits="userSpaceOnUse" cx="61" cy="56" r="15">
+      <stop offset="0" stop-color="#A17D6A"/>
+      <stop offset=".4" stop-color="#745043"/>
+      <stop offset=".74" stop-color="#4D342C"/>
+      <stop offset="1" stop-color="#35221E"/>
+    </radialGradient>
+    <linearGradient id="nose-ridge" gradientUnits="userSpaceOnUse" x1="64" y1="58" x2="64" y2="60">
+      <stop offset="0" stop-color="#DAB497" stop-opacity="0.83"/>
+      <stop offset="1" stop-color="#B98D70" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="nostril" gradientUnits="userSpaceOnUse" x1="64" y1="60" x2="64" y2="64">
+      <stop offset="0" stop-color="#241813"/>
+      <stop offset="1" stop-color="#38231C"/>
+    </linearGradient>
+    <linearGradient id="mouth-line" gradientUnits="userSpaceOnUse" x1="64" y1="65" x2="66" y2="91">
+      <stop offset="0" stop-color="#261C18"/>
+      <stop offset=".45" stop-color="#271B17"/>
+      <stop offset="1" stop-color="#3E2921"/>
+    </linearGradient>
+    <linearGradient id="lip-edge" gradientUnits="userSpaceOnUse" x1="64" y1="77" x2="64" y2="83">
+      <stop offset="0" stop-color="#BC9074" stop-opacity="0.83"/>
+      <stop offset="1" stop-color="#976B55" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="lip-sides" gradientUnits="userSpaceOnUse" x1="64" y1="85" x2="64" y2="97">
+      <stop offset="0" stop-color="#35221D" stop-opacity="0"/>
+      <stop offset="1" stop-color="#35221D" stop-opacity="0.42"/>
+    </linearGradient>
+    <linearGradient id="wrinkle" gradientUnits="userSpaceOnUse" x1="62" y1="38" x2="70" y2="57">
+      <stop offset="0" stop-color="#BD916B"/>
+      <stop offset=".45" stop-color="#C39870"/>
+      <stop offset="1" stop-color="#B58A65"/>
+    </linearGradient>
+    <linearGradient id="cheek-wrinkle" gradientUnits="userSpaceOnUse" x1="63" y1="68" x2="65" y2="75">
+      <stop offset="0" stop-color="#B98E67"/>
+      <stop offset="1" stop-color="#C59B73"/>
+    </linearGradient>
+    <linearGradient id="edge-shade" gradientUnits="userSpaceOnUse" x1="26" y1="32" x2="31" y2="79">
+      <stop offset="0" stop-color="#BC936D" stop-opacity="0.63"/>
+      <stop offset=".67" stop-color="#AC8059" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#D0A77C" stop-opacity="0.45"/>
+    </linearGradient>
+    <radialGradient id="ear-left" gradientUnits="userSpaceOnUse" cx="23" cy="30" r="48">
+      <stop offset="0" stop-color="#A28370"/>
+      <stop offset=".42" stop-color="#805D4C"/>
+      <stop offset=".77" stop-color="#5A3D32"/>
+      <stop offset="1" stop-color="#3D2923"/>
+    </radialGradient>
+    <radialGradient id="ear-right" gradientUnits="userSpaceOnUse" cx="97" cy="31" r="49">
+      <stop offset="0" stop-color="#96715F"/>
+      <stop offset=".4" stop-color="#755141"/>
+      <stop offset=".77" stop-color="#54392F"/>
+      <stop offset="1" stop-color="#37251F"/>
+    </radialGradient>
+    <linearGradient id="ear-fold-left" gradientUnits="userSpaceOnUse" x1="28" y1="35" x2="14" y2="75">
+      <stop offset="0" stop-color="#4B3026" stop-opacity="0.23"/>
+      <stop offset=".53" stop-color="#3B271F" stop-opacity="0.63"/>
+      <stop offset="1" stop-color="#302019" stop-opacity="0.64"/>
+    </linearGradient>
+    <linearGradient id="ear-fold-right" gradientUnits="userSpaceOnUse" x1="100" y1="35" x2="114" y2="75">
+      <stop offset="0" stop-color="#432B23" stop-opacity="0.22"/>
+      <stop offset=".53" stop-color="#35221C" stop-opacity="0.57"/>
+      <stop offset="1" stop-color="#281B17" stop-opacity="0.63"/>
+    </linearGradient>
+    <linearGradient id="ear-rim" gradientUnits="userSpaceOnUse" x1="49" y1="27" x2="57" y2="78">
+      <stop offset="0" stop-color="#E8C9AB" stop-opacity="0.66"/>
+      <stop offset=".36" stop-color="#D4B18E" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#AA8970" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="whisker-dots" gradientUnits="userSpaceOnUse" x1="64" y1="69" x2="64" y2="77">
+      <stop offset="0" stop-color="#422B23" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#513429" stop-opacity="0.65"/>
+    </linearGradient>
+    <radialGradient id="eye-left" gradientUnits="userSpaceOnUse" cx="34.900000000000006" cy="54.2" r="13">
+      <stop offset="0" stop-color="#4E4540"/>
+      <stop offset=".37" stop-color="#24201E"/>
+      <stop offset=".7" stop-color="#100F0E"/>
+      <stop offset="1" stop-color="#050606"/>
+    </radialGradient>
+    <linearGradient id="eye-edge-left" gradientUnits="userSpaceOnUse" x1="32.2" y1="50" x2="41.2" y2="68">
+      <stop offset="0" stop-color="#BDA487" stop-opacity="0.72"/>
+      <stop offset=".35" stop-color="#927E67" stop-opacity="0.27"/>
+      <stop offset="1" stop-color="#DCBC97" stop-opacity="0.28"/>
+    </linearGradient>
+    <radialGradient id="eye-right" gradientUnits="userSpaceOnUse" cx="90.0" cy="54.2" r="13">
+      <stop offset="0" stop-color="#4E4540"/>
+      <stop offset=".37" stop-color="#24201E"/>
+      <stop offset=".7" stop-color="#100F0E"/>
+      <stop offset="1" stop-color="#050606"/>
+    </radialGradient>
+    <linearGradient id="eye-edge-right" gradientUnits="userSpaceOnUse" x1="87.3" y1="50" x2="96.3" y2="68">
+      <stop offset="0" stop-color="#BDA487" stop-opacity="0.72"/>
+      <stop offset=".35" stop-color="#927E67" stop-opacity="0.27"/>
+      <stop offset="1" stop-color="#DCBC97" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="catchlight" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F9F3E6"/>
+    </linearGradient>
+    <filter id="silhouette-shadow" x="-12%" y="-20%" width="124%" height="150%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.25" result="blur"/>
+      <feOffset in="blur" dx="0" dy="1.8" result="offset"/>
+      <feFlood flood-color="#37241E" flood-opacity=".15" result="shadow-color"/>
+      <feComposite in="shadow-color" in2="offset" operator="in" result="shadow"/>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="muzzle-lift" x="-12%" y="-18%" width="124%" height="145%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation=".65" result="blur"/>
+      <feOffset in="blur" dx="0" dy=".7" result="offset"/>
+      <feFlood flood-color="#5A3523" flood-opacity=".17" result="shadow-color"/>
+      <feComposite in="shadow-color" in2="offset" operator="in" result="shadow"/>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="fold-light" x="-10%" y="-45%" width="120%" height="190%" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dx="0" dy=".45" result="edge"/>
+      <feGaussianBlur in="edge" stdDeviation=".08" result="edge-soft"/>
+      <feFlood flood-color="#FFF4DC" flood-opacity=".65" result="light-color"/>
+      <feComposite in="light-color" in2="edge-soft" operator="in" result="light"/>
+      <feMerge>
+        <feMergeNode in="light"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="muzzle-clip" clipPathUnits="userSpaceOnUse">
+      <use xlink:href="#muzzle"/>
+    </clipPath>
+    <clipPath id="right-ear-clip" clipPathUnits="userSpaceOnUse">
+      <use xlink:href="#right-ear"/>
+    </clipPath>
+    <clipPath id="left-ear-clip" clipPathUnits="userSpaceOnUse">
+      <use xlink:href="#left-ear"/>
+    </clipPath>
+    <linearGradient id="prompt-green" gradientUnits="userSpaceOnUse" x1="89" y1="78" x2="99" y2="120">
+      <stop stop-color="#98F89D"/>
+      <stop offset=".36" stop-color="#4ADD7C"/>
+      <stop offset=".7" stop-color="#1BC16A"/>
+      <stop offset="1" stop-color="#03915A"/>
+    </linearGradient>
+    <linearGradient id="prompt-rim" gradientUnits="userSpaceOnUse" x1="89" y1="78" x2="99" y2="115">
+      <stop stop-color="#CFFFD1"/>
+      <stop offset=".55" stop-color="#57DE8A"/>
+      <stop offset="1" stop-color="#11955D"/>
+    </linearGradient>
+    <path id="prompt" d="M85 83 L99 96 L85 109 M106 109 H123"/>
+  </defs>
+  <g id="pug-artwork" filter="url(#silhouette-shadow)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M107.4,50.9c-0.2-4.4,0.4-8.3-1.6-11.6c-4.8-8.2-16.8-13-40.8-13V27c0,0-0.5,0-0.5,0c0,0,0.5,0,0.5,0v-0.7   c-24,0-36.6,4.8-41.4,13.1c-1.9,3.4-1.7,7.2-2,11.6c-0.2,3.5-1.8,7.2-1.1,11.2c0.8,5.2,1.1,10.4,1.9,15.2c0.6,3.9,6,7.2,6.5,10.9   c1.4,10.2,12,14.9,36,14.9v0.8h-0.6h0.1H65v-0.8c24,0,34.2-4.7,35.5-14.9c0.5-3.8,5.5-7,6.1-10.9c0.8-4.8,1.1-10,1.9-15.2   C109.2,58.2,107.6,54.4,107.4,50.9z" id="face" data-source-index="0" fill="url(#fur)"/>
+    <path d="M64.6,54.5c4.3,0.1,7.3,2.8,10.1,5.3c3.3,2.9,8.9,4.9,11.2,7.4c2.3,2.5,5.3,5,6.4,8.9   c1.1,3.9,1.4,8.9,1.4,10.2c0,1.3,0.7,1,2.7,0c4.7-2.3,9.9-8.5,9.9-8.5c-0.6,3.9-5.7,7.4-6.2,11.1C98.9,99.1,89,104,64.5,104h-0.1h0   H65" id="right-cheek-depth" data-source-index="1" fill="url(#cheek-depth)"/>
+    <path d="M80.4,46.7c0.9,3.1,4.1,13.6-2.1,10.1c0,0,2.6,1.5,4.2,7.2c1.7,5.7,5.8,6.4,5.8,6.4s6.7,1.3,11.7-3   c4.2-3.6,4.9-10,3.1-14.9c-1.8-4.8-5-6.3-9.7-7.3C88.7,44.1,79.3,43.2,80.4,46.7z" id="right-eye-mask" data-source-index="2" fill="url(#eye-mask-right)"/>
+    <g id="right-eye" data-source-index="3">
+      <circle cx="92.3" cy="58.1" r="8.8" id="right-eye-1" fill="url(#eye-right)" stroke="url(#eye-edge-right)" stroke-width=".28"/>
+      <circle cx="90" cy="54.2" r="2.3" id="right-eye-2" fill="url(#catchlight)"/>
+    </g>
+    <path d="M78.9,57.7c0,0,7.9,5.4,12.2,10.7c4.3,5.3,4.2,6.3,4.2,6.3l-3.1,1.4c0,0-4.4-8.3-9.8-11.4   c-5.5-3.1-6.1-5.7-6.1-5.7L78.9,57.7z" id="right-cheek-ridge" data-source-index="4" fill="url(#cheek-ridge)"/>
+    <path d="M64.9,54.5c-4.3,0.1-7.5,2.8-10.4,5.3c-3.3,2.9-9.1,4.9-11.4,7.4c-2.3,2.5-5.4,5-6.5,8.9   c-1.1,3.9-1.5,8.9-1.5,10.2c0,1.3,0.2,1.4-2.7,0c-4.7-2.2-9.9-8.5-9.9-8.5c0.6,3.9,5.7,7.4,6.2,11.1C30.1,99.1,40,104,64.5,104h0.1   h0H65" id="left-cheek-depth" data-source-index="5" fill="url(#cheek-depth)"/>
+    <path d="M88.1,71.4C83.3,65.5,75.6,60,64.9,60h-0.1h0c-10.7,0-18.4,5.5-23.2,11.4c-5,6.1-4.6,8.5-4.6,14.3   c0,21,7.4,15,12.3,17.6c5,2.5,10.2,1.7,15.5,1.7h0h0.1c5.4,0,10.5,0.7,15.5-1.8c4.9-2.5,12.3,3.7,12.3-17.3   C92.8,80.1,93.1,77.5,88.1,71.4z" id="muzzle" data-source-index="6" fill="url(#muzzle-material)" filter="url(#muzzle-lift)"/>
+    <path id="muzzle-edge-light" fill="none" stroke="url(#muzzle-rim)" stroke-width=".5" clip-path="url(#muzzle-clip)" pointer-events="none" d="M88.1,71.4C83.3,65.5,75.6,60,64.9,60h-0.1h0c-10.7,0-18.4,5.5-23.2,11.4c-5,6.1-4.6,8.5-4.6,14.3   c0,21,7.4,15,12.3,17.6c5,2.5,10.2,1.7,15.5,1.7h0h0.1c5.4,0,10.5,0.7,15.5-1.8c4.9-2.5,12.3,3.7,12.3-17.3   C92.8,80.1,93.1,77.5,88.1,71.4z"/>
+    <path d="M64.4,65.2c0,0-0.7,9.7-2.1,11.6l2.6-0.6L64.4,65.2z" id="left-philtrum-shade" data-source-index="7" fill="url(#philtrum-side)"/>
+    <path d="M65.1,65.2c0,0,0.7,9.7,2.1,11.6l-2.6-0.6L65.1,65.2z" id="right-philtrum-shade" data-source-index="8" fill="url(#philtrum-side)"/>
+    <path d="M56.7,62.9c-1-2.3,2.6-6,8.3-6.1c5.7,0,9.3,3.7,8.3,6.1c-1,2.4-4.6,3.1-8.3,3.2C61.4,66,57.7,65.3,56.7,62.9z" id="nose" data-source-index="9" fill="url(#nose-material)"/>
+    <path d="M65,65.2c0-0.4,3.4-0.5,5.2-1.7c0,0-3.7,1.2-4.5,0.7c-0.8-0.4-1-1.6-1-1.6s-0.3,1.2-0.9,1.6c-0.7,0.4-4.9-0.7-4.9-0.7   s5.6,1.4,5.6,1.7c0,0.3-0.1,1.3-0.1,2c0,2.5,0,8.7,0.4,9.2c0.6,0.9,0.4-6.7,0.4-9.2C65.1,66.4,65.1,65.6,65,65.2z" id="philtrum" data-source-index="10" fill="url(#mouth-line)"/>
+    <path d="M65.2,78.6c1.7,0,4.7,1.2,7.4,3.1c-2.6-2.9-5.7-4.9-7.4-4.9c-1.8,0-5.6,2.2-8.3,5.4   C59.7,80,63.3,78.6,65.2,78.6z" id="upper-lip-shading" data-source-index="11" fill="url(#lip-edge)"/>
+    <path d="M64.5,96.3c-3.8,0-7.5-1.2-10.9-2.1c-0.7-0.2-1.4,0.3-2.1,0.1c-6.3-2-11.4-5.4-14.5-9.7c0,0.3,0,0.7,0,1   c0,21,7.4,15.1,12.3,17.6c5,2.5,10.2,1.7,15.5,1.7h0h0.1c5.4,0,10.5,0.7,15.5-1.8c4.9-2.5,12.3,3.6,12.3-17.4c0-0.8,0-1.6,0.1-2.3   c-2.9,4.7-8.2,8.4-14.8,10.6c-0.6,0.2-2-0.3-2.6-0.2C71.8,95,68.6,96.3,64.5,96.3z" id="chin-shading" data-source-index="12" fill="url(#chin-shade)"/>
+    <path d="M55,85c0,0-2.5,7.5-0.8,10.8l-2.3-1C51.9,94.8,53.6,87.2,55,85z" id="left-mouth-corner-shading" data-source-index="13" fill="url(#lip-sides)"/>
+    <path d="M74.8,85c0,0,2.5,7.5,0.8,10.8l2.3-1C77.9,94.8,76.1,87.2,74.8,85z" id="right-mouth-corner-shading" data-source-index="14" fill="url(#lip-sides)"/>
+    <path d="M48.6,46.7c-0.9,3.1-4.1,13.6,2.1,10.1c0,0-2.6,1.5-4.2,7.2s-5.8,6.4-5.8,6.4s-6.7,1.3-11.7-3   c-4.2-3.6-4.9-10-3.1-14.9s5-6.3,9.7-7.3C40.3,44.1,49.6,43.2,48.6,46.7z" id="left-eye-mask" data-source-index="15" fill="url(#eye-mask-left)"/>
+    <path d="M64.9,76.8c2.7,0,11.1,5.8,11.2,12.9c0-0.1,0-0.2,0-0.4c0-7.4-6.8-13.3-11.2-13.3c-4.4,0-11.2,6-11.2,13.3   c0,0.1,0,0.2,0,0.4C53.8,82.6,62.2,76.8,64.9,76.8z" id="closed-downturned-mouth" data-source-index="16" fill="url(#mouth-line)"/>
+    <g id="nostrils" data-source-index="17" fill="url(#nostril)">
+      <ellipse transform="matrix(0.9683 -0.2497 0.2497 0.9683 -13.2339 18.6065)" cx="66.7" cy="61.5" rx="0.8" ry="1.5" id="nostrils-1"/>
+      <ellipse transform="matrix(0.9551 0.2963 -0.2963 0.9551 21.0115 -15.7209)" cx="62.4" cy="61.5" rx="0.8" ry="1.5" id="nostrils-2"/>
+    </g>
+    <g id="left-eye" data-source-index="18">
+      <circle cx="37.2" cy="58.1" r="8.8" id="left-eye-1" fill="url(#eye-left)" stroke="url(#eye-edge-left)" stroke-width=".28"/>
+      <circle cx="39.5" cy="54.2" r="2.3" id="left-eye-2" fill="url(#catchlight)"/>
+    </g>
+    <g id="nose-highlight" data-source-index="19" fill="url(#nose-ridge)">
+      <path d="M67.5,58.2c0-0.1-2.3,1-2.9,1.1c-0.6-0.1-2.9-1.2-2.9-1.1c0,0,1.9,0,2.9,0C65.6,58.2,67.5,58.2,67.5,58.2z" id="nose-highlight-1"/>
+    </g>
+    <path d="M50,57.7c0,0-7.9,5.4-12.2,10.7c-4.3,5.3-4.2,6.3-4.2,6.3l3.1,1.4c0,0,4.4-8.3,9.8-11.4s6.1-5.7,6.1-5.7   L50,57.7z" id="left-cheek-ridge" data-source-index="20" fill="url(#cheek-ridge-left)"/>
+    <path d="M32.7,41.7c0,0-2.7,7.4-8.7,10.5C24,52.2,33.4,51.1,32.7,41.7z" id="left-temple-fold" data-source-index="21" fill="url(#wrinkle)"/>
+    <path d="M95.8,41.7c0,0,2.7,7.4,8.7,10.5C104.5,52.2,95.1,51.1,95.8,41.7z" id="right-temple-fold" data-source-index="22" fill="url(#wrinkle)"/>
+    <path d="M78.7,55.5c0,0-5.9-6.2-13.8-6.4l0,0c-0.1,0,0.2,0,0.1,0c-0.1,0,0.1,0,0.1,0v0c-8,0.2-13.8,6.4-13.8,6.4   c6.9-4.8,12.8-4.7,13.8-4.7v0c0,0,0,0,0,0c0,0,0,0,0,0v0C65,50.8,71.8,50.7,78.7,55.5z" id="lower-forehead-fold" data-source-index="23" fill="url(#wrinkle)" filter="url(#fold-light)"/>
+    <path d="M71.8,42.5c0,0-3-4.2-7-4.3l0,0c0,0,0.1,0,0.1,0c0,0,0.1,0,0.1,0v0c-3,0.1-6.9,4.3-6.9,4.3   c3.4-3.3,6.9-3.2,6.9-3.2v0c0,0,0,0,0,0c0,0,0,0,0,0v0C65,39.3,68.3,39.2,71.8,42.5z" id="upper-forehead-fold" data-source-index="24" fill="url(#wrinkle)" filter="url(#fold-light)"/>
+    <path d="M37.2,73.2c0,0-4.7,2.3-8.1,0.9l0,0c0,0-0.1,0-0.1,0c0,0,0,0,0,0v0c-3-1.7-4.5-6.8-4.5-6.8   S27.5,76.3,37.2,73.2z" id="left-cheek-fold" data-source-index="25" fill="url(#cheek-wrinkle)" filter="url(#fold-light)"/>
+    <path d="M92,73.2c0,0,4.7,2.3,8.1,0.9l0,0c0,0,0,0,0,0c0,0,0,0,0,0v0c4-1.7,4.6-6.8,4.6-6.8S101.7,76.3,92,73.2z" id="right-cheek-fold" data-source-index="26" fill="url(#cheek-wrinkle)" filter="url(#fold-light)"/>
+    <g id="brow-fold" data-source-index="27" fill="url(#wrinkle)" filter="url(#fold-light)">
+      <path d="M42.6,41.2c2.6-0.5,6.9-0.6,10.3,0.5c4.3,1.5,0.8,7,1.7,7.3c0.9,0.3,2.1-3.8,10.1-3.4c8.1,0.4,9,4,10.1,3.4    s-1.1-10,11-7.8c0,0-12.7-3.4-12.1,5.8c0,0-7.3-5.6-17.5-0.6C56.3,46.4,58.9,37.8,42.6,41.2z" id="brow-fold-1"/>
+    </g>
+    <path d="M86.9,41.2c0.2,0,0.3,0.1,0.4,0.1C87.4,41.3,87.2,41.2,86.9,41.2z" id="right-brow-detail" data-source-index="28" fill="url(#wrinkle)"/>
+    <path d="M86.9,41.2C86.9,41.2,86.9,41.2,86.9,41.2C86.9,41.2,86.9,41.2,86.9,41.2z" id="right-brow-detail-2" data-source-index="29" fill="url(#wrinkle)"/>
+    <path d="M39.1,28.9c0,0-10.8,13.6-12.4,18.8c-1.6,5.3-2.8,27-4.2,30.1l-5-21.4l9.2-22.3L39.1,28.9z" id="left-ear-contact-shade" data-source-index="30" fill="url(#edge-shade)"/>
+    <path d="M89.9,28.9c0,0,10.8,13.6,12.4,18.8c1.6,5.3,2.8,27,4.2,30.1l5-21.4l-9.2-22.3L89.9,28.9z" id="right-ear-contact-shade" data-source-index="31" fill="url(#edge-shade)"/>
+    <path d="M89.4,28.9c0,0,11.6,9.7,15,20.9c3.4,11.2,2,24.8,4.6,26.5c3.7,2.4,7.9-11.9,9.3-13.4c2.2-2.4,9.5-8.5,10-9.6   c0.5-1.1-14.8-17.8-21.5-21.1C98.7,28.4,88.7,28.1,89.4,28.9z" id="right-ear" data-source-index="32" fill="url(#ear-right)"/>
+    <path id="right-ear-edge-light" fill="none" stroke="url(#ear-rim)" stroke-width=".6" clip-path="url(#right-ear-clip)" pointer-events="none" d="M89.4,28.9c0,0,11.6,9.7,15,20.9c3.4,11.2,2,24.8,4.6,26.5c3.7,2.4,7.9-11.9,9.3-13.4c2.2-2.4,9.5-8.5,10-9.6   c0.5-1.1-14.8-17.8-21.5-21.1C98.7,28.4,88.7,28.1,89.4,28.9z"/>
+    <path d="M99.3,34.9c0,0,13.7,17.5,13.5,39.3l5.5-11.2C118.2,63,113.4,48.7,99.3,34.9z" id="right-ear-fold" data-source-index="33" fill="url(#ear-fold-right)"/>
+    <path d="M39.1,28.9c0,0-11.6,9.7-15,20.9s-2,24.8-4.6,26.5c-3.7,2.4-7.9-11.9-9.3-13.4c-2.2-2.4-9.5-8.5-10-9.6   c-0.5-1.1,14.8-17.8,21.5-21.1C29.8,28.4,39.8,28.1,39.1,28.9z" id="left-ear" data-source-index="34" fill="url(#ear-left)"/>
+    <path id="left-ear-edge-light" fill="none" stroke="url(#ear-rim)" stroke-width=".6" clip-path="url(#left-ear-clip)" pointer-events="none" d="M39.1,28.9c0,0-11.6,9.7-15,20.9s-2,24.8-4.6,26.5c-3.7,2.4-7.9-11.9-9.3-13.4c-2.2-2.4-9.5-8.5-10-9.6   c-0.5-1.1,14.8-17.8,21.5-21.1C29.8,28.4,39.8,28.1,39.1,28.9z"/>
+    <path d="M29.2,34.9c0,0-13.7,17.5-13.5,39.3L10.3,63C10.3,63,15.1,48.7,29.2,34.9z" id="left-ear-fold" data-source-index="35" fill="url(#ear-fold-left)"/>
+    <path d="M21.8,74.6c0,0,1,5.4,2.6,7.1s0.5-1.3,0.5-1.3s-1.7-0.9-1.4-7.8S21.8,74.6,21.8,74.6z" id="left-jaw-fold" data-source-index="36" fill="url(#edge-shade)"/>
+    <path d="M107.1,74.6c0,0-1,5.4-2.6,7.1s-0.5-1.3-0.5-1.3s1.7-0.9,1.4-7.8S107.1,74.6,107.1,74.6z" id="right-jaw-fold" data-source-index="37" fill="url(#edge-shade)"/>
+    <g id="left-whisker-dots" data-source-index="38" fill="url(#whisker-dots)">
+      <circle cx="54.5" cy="70.5" r="0.8" id="left-whisker-dots-1"/>
+      <circle cx="49.9" cy="75.3" r="0.8" id="left-whisker-dots-2"/>
+      <circle cx="48.4" cy="70.5" r="0.8" id="left-whisker-dots-3"/>
+    </g>
+    <g id="right-whisker-dots" data-source-index="39" fill="url(#whisker-dots)">
+      <circle cx="74" cy="70.5" r="0.8" id="right-whisker-dots-1"/>
+      <circle cx="78.6" cy="75.3" r="0.8" id="right-whisker-dots-2"/>
+      <circle cx="80.1" cy="70.5" r="0.8" id="right-whisker-dots-3"/>
+    </g>
+  </g>
+  <g id="cli-badge" filter="url(#silhouette-shadow)" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#prompt" y="1.8" stroke="#096647" stroke-width="10.5"/>
+    <use xlink:href="#prompt" stroke="#086F47" stroke-width="10.5"/>
+    <use xlink:href="#prompt" stroke="url(#prompt-rim)" stroke-width="9.5"/>
+    <use xlink:href="#prompt" stroke="url(#prompt-green)" stroke-width="8.2"/>
+    <path d="M84 80.5 Q85 80 86.5 81.4 L99.8 93.7 M105.6 106.4 H122.5" stroke="#CCFFCB" stroke-width="1.1" opacity=".48"/>
+  </g>
+</svg>
