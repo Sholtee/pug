@@ -32,16 +32,27 @@
     <_PackageIconPath>$(BaseIntermediateOutputPath)package-icon/$(PackageIcon)</_PackageIconPath>
   </PropertyGroup>
 
+  <ItemGroup Condition="'$(_PackageIconPath)' != ''">
+    <!--
+      Restore the converter with the project, including in Visual Studio, without shipping it.
+      Dependabot still recognizes this PackageReference.
+    -->
+    <PackageReference Include="Svg.Skia.Converter" Version="5.2.5" GeneratePathProperty="true" PrivateAssets="all" ExcludeAssets="all" />
+  </ItemGroup>
+
   <Target Name="GeneratePackageIcon" BeforeTargets="_GetPackageFiles"
           Condition="'$(_PackageIconPath)' != ''"
-          Inputs="$(_PackageIconSource);$(MSBuildThisFileFullPath);$(PugRepositoryRoot).config/dotnet-tools.json"
+          Inputs="$(_PackageIconSource);$(MSBuildThisFileFullPath)"
           Outputs="$(_PackageIconPath)">
+    <ItemGroup Condition="'$(PkgSvg_Skia_Converter)' != ''">
+      <_SvgConverter Include="$(PkgSvg_Skia_Converter)/tools/*/any/Svg.Skia.Converter.dll" />
+    </ItemGroup>
     <MakeDir Directories="$(BaseIntermediateOutputPath)package-icon" />
     <!-- The converter can report a rendering failure with exit code zero. Never pack a stale icon. -->
     <Delete Files="$(_PackageIconPath)" />
     <!-- Scale the 512 x 512 source to NuGet's recommended 128 x 128 pixels. -->
     <Exec WorkingDirectory="$(PugRepositoryRoot)"
-          Command="dotnet tool run Svg.Skia.Converter -- --inputFiles &quot;$(_PackageIconSource)&quot; --outputFiles &quot;$(_PackageIconPath)&quot; --scale 0.25" />
+          Command="dotnet &quot;@(_SvgConverter)&quot; --inputFiles &quot;$(_PackageIconSource)&quot; --outputFiles &quot;$(_PackageIconPath)&quot; --scale 0.25" />
     <Error Condition="!Exists('$(_PackageIconPath)')" Text="Svg.Skia.Converter did not create $(_PackageIconPath)" />
   </Target>
 

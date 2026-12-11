@@ -4,13 +4,15 @@ Compile a Pug.NET file once and render it with different JSON objects from Node.
 
 ## Build and run
 
-From the repository root, build the SDK with the .NET 11 SDK, PowerShell, and npm. Use Node.js 20.19 or later.
+The SDK requires Node.js 22.13.0 or later. For builds, use Node.js 24 as in CI. The build runs ESLint, which excludes Node.js 23.
+
+From the repository root, build the SDK with the .NET 11 SDK, PowerShell, and npm.
 
 ```console
 dotnet build Node/Src/Pug.NodeSdk/Pug.NodeSdk.esproj --configuration Debug --verbosity normal
 ```
 
-The portable bundle is written to `BIN/<Configuration>/Pug.NodeSdk/`. Use the same directory on Windows, Linux, and macOS. Running it requires Node.js 20 or later and the .NET 11 runtime, with `dotnet` on the application’s `PATH`.
+The portable bundle is written to `BIN/<Configuration>/Pug.NodeSdk/`. Use the same directory on Windows, Linux, and macOS. Running it also requires the .NET 11 runtime, with `dotnet` on the application’s `PATH`.
 
 Copy the entire output directory into your application as `pug-sdk/`. Keep its `package.json` so Node.js treats the SDK’s `.js` files as ES modules even in a CommonJS application. Save this template as `views/greeting.pug`.
 
@@ -51,6 +53,8 @@ TypeScript applications use the same `./pug-sdk/index.js` import. The adjacent `
 All options are optional. See the [IPC host guide](../../../DotNet/Src/Pug.Tooling.Ipc/README.md) for filter settings, diagnostic fields, frame limits, and error codes.
 
 ## Tests
+
+The test project excludes Node.js 23 and 25 because Vitest 5 does not support them. This also applies when building the full solution.
 
 From the repository root, run `./Scripts/Run-Tests.ps1 -Platform Node` to build the SDK, run its tests, and collect coverage. Add `-Filter 'framing'` to select test files whose paths contain `framing`. Results and the HTML coverage report are written under `Artifacts/Tests`.
 

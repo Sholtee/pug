@@ -38,7 +38,10 @@
     "url": "git+$(RepositoryUrl).git",
     "directory": "Node/Src/$(MSBuildProjectName)"
   },
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": "$(PackageJsonEnginesNode)"
+  }
 }
       </BundlePackageJson>
     </PropertyGroup>
