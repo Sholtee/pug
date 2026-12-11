@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -85,7 +91,8 @@
 
 
   <h1 id="Pug_Compilation_TemplateDiagnostics" data-uid="Pug.Compilation.TemplateDiagnostics" class="text-break">
-Class TemplateDiagnostics  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateDiagnostics.cs"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Class TemplateDiagnostics</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateDiagnostics.cs"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -160,11 +167,11 @@ if (!result.IsSuccess)
 </h2>
 
 
-  <a id="Pug_Compilation_TemplateDiagnostics__ctor_" data-uid="Pug.Compilation.TemplateDiagnostics.#ctor*"></a>
+  <a id="Pug_Compilation_TemplateDiagnostics__ctor_" data-uid="Pug.Compilation.TemplateDiagnostics.#ctor*" data-overload></a>
 
   <h3 id="Pug_Compilation_TemplateDiagnostics__ctor_System_Collections_Generic_IEnumerable_Pug_Diagnostic__Pug_SourceDocument_System_Type_" data-uid="Pug.Compilation.TemplateDiagnostics.#ctor(System.Collections.Generic.IEnumerable{Pug.Diagnostic},Pug.SourceDocument,System.Type)">
-  TemplateDiagnostics(IEnumerable&lt;Diagnostic&gt;, SourceDocument?, Type?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateDiagnostics.cs"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">TemplateDiagnostics(IEnumerable&lt;Diagnostic&gt;, SourceDocument?, Type?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateDiagnostics.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates a diagnostic snapshot for the specified entry document and model type.</p>
@@ -209,11 +216,11 @@ if (!result.IsSuccess)
 </h2>
 
 
-  <a id="Pug_Compilation_TemplateDiagnostics_Diagnostics_" data-uid="Pug.Compilation.TemplateDiagnostics.Diagnostics*"></a>
+  <a id="Pug_Compilation_TemplateDiagnostics_Diagnostics_" data-uid="Pug.Compilation.TemplateDiagnostics.Diagnostics*" data-overload></a>
 
   <h3 id="Pug_Compilation_TemplateDiagnostics_Diagnostics" data-uid="Pug.Compilation.TemplateDiagnostics.Diagnostics">
-  Diagnostics
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateDiagnostics.cs"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Diagnostics</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateDiagnostics.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets an immutable snapshot of the diagnostics in reporting order, including warnings on success.</p>
@@ -241,11 +248,11 @@ if (!result.IsSuccess)
 
 
 
-  <a id="Pug_Compilation_TemplateDiagnostics_EntryDocument_" data-uid="Pug.Compilation.TemplateDiagnostics.EntryDocument*"></a>
+  <a id="Pug_Compilation_TemplateDiagnostics_EntryDocument_" data-uid="Pug.Compilation.TemplateDiagnostics.EntryDocument*" data-overload></a>
 
   <h3 id="Pug_Compilation_TemplateDiagnostics_EntryDocument" data-uid="Pug.Compilation.TemplateDiagnostics.EntryDocument">
-  EntryDocument
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateDiagnostics.cs"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">EntryDocument</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateDiagnostics.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the entry document for this operation, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> if none was supplied.
@@ -274,11 +281,11 @@ A diagnostic in an include or layout identifies that source in <a class="xref" h
 
 
 
-  <a id="Pug_Compilation_TemplateDiagnostics_IsSuccess_" data-uid="Pug.Compilation.TemplateDiagnostics.IsSuccess*"></a>
+  <a id="Pug_Compilation_TemplateDiagnostics_IsSuccess_" data-uid="Pug.Compilation.TemplateDiagnostics.IsSuccess*" data-overload></a>
 
   <h3 id="Pug_Compilation_TemplateDiagnostics_IsSuccess" data-uid="Pug.Compilation.TemplateDiagnostics.IsSuccess">
-  IsSuccess
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateDiagnostics.cs"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">IsSuccess</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateDiagnostics.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets whether checking completed without error diagnostics. Warnings do not prevent success.</p>
@@ -306,11 +313,11 @@ A diagnostic in an include or layout identifies that source in <a class="xref" h
 
 
 
-  <a id="Pug_Compilation_TemplateDiagnostics_ModelType_" data-uid="Pug.Compilation.TemplateDiagnostics.ModelType*"></a>
+  <a id="Pug_Compilation_TemplateDiagnostics_ModelType_" data-uid="Pug.Compilation.TemplateDiagnostics.ModelType*" data-overload></a>
 
   <h3 id="Pug_Compilation_TemplateDiagnostics_ModelType" data-uid="Pug.Compilation.TemplateDiagnostics.ModelType">
-  ModelType
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateDiagnostics.cs"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">ModelType</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Sholtee/pug/blob/master/DotNet/Src/Pug/Public/Compilation/TemplateDiagnostics.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the declared model type used to check the entry, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> if none was supplied.</p>
