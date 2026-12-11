@@ -43,9 +43,10 @@ same comparer and apply supplied entries in order.
 
 ## Filter providers
 
-Implement `IFilterProvider` to group filters in a reusable registry. Register a
-provider instance with `WithFilterProvider(provider)`, or pass a provider type to
-construct it once for that registration:
+To share filters with the CLI or IPC host, add the `Pug.Tooling.Common` NuGet
+package and import `Pug.Tooling.Common`. Implement `IFilterProvider` to group
+filters in a reusable registry. Call `WithFilterProvider(provider)` to register
+an existing instance, or pass its type to construct one for each registration.
 
 ```csharp
 RenderOptions options = RenderOptions.Default
@@ -53,12 +54,11 @@ RenderOptions options = RenderOptions.Default
 ```
 
 The type must be a public, concrete, non-generic class with a public parameterless
-constructor. The `Type` overload and `FilterProvider.Create(Type)` support trimming
-and Native AOT when the provider itself is compatible.
+constructor. The CLI and IPC host load providers in a managed .NET process.
 
 Register an instance when the application supplies constructor arguments or
-manages the provider's lifetime. The overload accepting an assembly-qualified
-type name still carries trimming and Native AOT warnings.
+manages the provider's lifetime. Activation by type or assembly-qualified name
+uses reflection.
 
 ## Filter execution
 

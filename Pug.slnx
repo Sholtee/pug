@@ -1,13 +1,31 @@
 <Solution>
   <Folder Name="/Tests/">
-    <Project Path="Tests/Pug.Cli.Tests/Pug.Cli.Tests.csproj">
+    <Project Path="Node/Tests/Pug.NodeSdk.Tests/Pug.NodeSdk.Tests.esproj">
+      <BuildDependency Project="Node/Src/Pug.NodeSdk/Pug.NodeSdk.esproj" />
+      <Build Solution="Debug|*" Project="true" />
       <Build Solution="Release|*" Project="false" />
     </Project>
-    <Project Path="Tests/Pug.Perf/Pug.Perf.csproj" />
-    <Project Path="Tests/Pug.Tests/Pug.Tests.csproj">
+    <Project Path="DotNet/Tests/Pug.Perf/Pug.Perf.csproj" />
+    <Project Path="DotNet/Tests/Pug.Tests/Pug.Tests.csproj">
+      <Build Solution="Release|*" Project="false" />
+    </Project>
+    <Project Path="DotNet/Tests/Pug.Tooling.Cli.Tests/Pug.Tooling.Cli.Tests.csproj">
+      <Build Solution="Release|*" Project="false" />
+    </Project>
+    <Project Path="DotNet/Tests/Pug.Tooling.Common.Tests/Pug.Tooling.Common.Tests.csproj">
+      <Build Solution="Release|*" Project="false" />
+    </Project>
+    <Project Path="DotNet/Tests/Pug.Tooling.Ipc.Tests/Pug.Tooling.Ipc.Tests.csproj">
       <Build Solution="Release|*" Project="false" />
     </Project>
   </Folder>
-  <Project Path="Src/Pug/Pug.csproj" />
-  <Project Path="Src/Pug.Cli/Pug.Cli.csproj" />
+  <Project Path="Node/Src/Pug.NodeSdk/Pug.NodeSdk.esproj">
+    <BuildDependency Project="DotNet/Src/Pug.Tooling.Ipc/Pug.Tooling.Ipc.csproj" />
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="DotNet/Src/Pug.Tooling.Cli/Pug.Tooling.Cli.csproj" />
+  <Project Path="DotNet/Src/Pug.Tooling.Common/Pug.Tooling.Common.csproj" />
+  <Project Path="DotNet/Src/Pug.Tooling.Ipc/Pug.Tooling.Ipc.csproj" />
+  <Project Path="DotNet/Src/Pug/Pug.csproj" />
 </Solution>

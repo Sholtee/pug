@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "pugc": {
+      "commandName": "Project",
+      "workingDirectory": "$(MSBuildProjectDirectory)",
+      "commandLineArgs": "--root ../../Tests/Pug.IntegrationTests/PugFiles --template ../../Tests/Pug.IntegrationTests/PugFiles/JsonScalars.pug --model-file ../../Tests/Pug.IntegrationTests/JsonFiles/Scalars.json --output-directory ../../../Artifacts/pugc"
+    }
+  }
+}

@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="IndentToken_InconsistentIndentation" xml:space="preserve">
+    <value>Inconsistent indentation. Expecting either {0} or {1} spaces/tabs.</value>
+  </data>
+  <data name="AndAttributesToken_Unsupported" xml:space="preserve">
+    <value>Replace "&amp;attributes(expression)" with "{...expression}", or use "!{...expression}" when its values must remain unescaped.</value>
+  </data>
+  <data name="EachToken_InvalidVariableDeclarations" xml:space="preserve">
+    <value>Each loop requires one or two parenthesized, explicitly typed variable declarations.</value>
+  </data>
+  <data name="EachToken_MissingInKeyword" xml:space="preserve">
+    <value>Each loop requires the "in" keyword.</value>
+  </data>
+  <data name="TemplateTokenReader_ExtendsMustBeTopLevel" xml:space="preserve">
+    <value>The "extends" directive must appear at the template's top level.</value>
+  </data>
+  <data name="TemplateTokenReader_InvalidExtends" xml:space="preserve">
+    <value>The "extends" directive must immediately follow the template header.</value>
+  </data>
+  <data name="TemplateTokenReader_ExtendsSourceResolutionFailed" xml:space="preserve">
+    <value>Failed to resolve extended template "{0}".</value>
+  </data>
+  <data name="TemplateComposer_SourceResolutionFailed" xml:space="preserve">
+    <value>Failed to resolve template "{0}".</value>
+  </data>
+  <data name="TemplateTokenReader_UnknownBlock" xml:space="preserve">
+    <value>Unknown block "{0}".</value>
+  </data>
+  <data name="TemplateTokenReader_UnexpectedBlock" xml:space="preserve">
+    <value>The "block" directive requires template inheritance.</value>
+  </data>
+  <data name="TemplateTokenReader_UnexpectedIncludedDoctype" xml:space="preserve">
+    <value>Included templates cannot declare a doctype.</value>
+  </data>
+  <data name="TemplateTokenReader_MissingReferringPath" xml:space="preserve">
+    <value>Relative include requires a referring file path.</value>
+  </data>
+  <data name="FilterHelpers_FilterNotFound" xml:space="preserve">
+    <value>Filter "{0}" is not registered.</value>
+  </data>
+  <data name="RenderOptionsExtensions_NullFilterEntry" xml:space="preserve">
+    <value>Filter names and implementations must not be null.</value>
+  </data>
+  <data name="HtmlWriter_InvalidAttributeName" xml:space="preserve">
+    <value>Invalid HTML attribute name.</value>
+  </data>
+  <data name="IEnumerableExtensions_UnsupportedKeyType" xml:space="preserve">
+    <value>Non-integer keys require a dictionary or matching key/value pairs.</value>
+  </data>
+  <data name="IndentToken_MixedIndentation" xml:space="preserve">
+    <value>Invalid indentation, you can use tabs or spaces but not both.</value>
+  </data>
+  <data name="KeywordValueToken_MissingValue" xml:space="preserve">
+    <value>The "{0}" keyword requires a value.</value>
+  </data>
+  <data name="MixinToken_InvalidParameters" xml:space="preserve">
+    <value>Mixin parameters cannot have attributes, modifiers, or the reserved name "block".</value>
+  </data>
+  <data name="TagToken_MultipleNamespaceSeparators" xml:space="preserve">
+    <value>Tag name can contain at most one namespace separator (":").</value>
+  </data>
+  <data name="TemplateTokenReader_CircularReference" xml:space="preserve">
+    <value>Circular template reference: {0}</value>
+  </data>
+  <data name="TemplateTokenReader_IncludeSourceResolutionFailed" xml:space="preserve">
+    <value>Failed to resolve included template "{0}".</value>
+  </data>
+  <data name="TextToken_UnsupportedLineEnding" xml:space="preserve">
+    <value>Unsupported line ending. Use LF or CRLF.</value>
+  </data>
+  <data name="UnbufferedCodeToken_InvalidCode" xml:space="preserve">
+    <value>Unbuffered code must contain valid C# statements only.</value>
+  </data>
+  <data name="UsingToken_InvalidNamespace" xml:space="preserve">
+    <value>Using directive must contain a valid C# namespace name.</value>
+  </data>
+  <data name="ValueToken_InvalidExpression" xml:space="preserve">
+    <value>Invalid expression.</value>
+  </data>
+  <data name="Token_Expected" xml:space="preserve">
+    <value>Expected token: {0}</value>
+  </data>
+  <data name="Parser_TokensUnavailable" xml:space="preserve">
+    <value>Template tokens are unavailable.</value>
+  </data>
+  <data name="Parser_UnexpectedToken" xml:space="preserve">
+    <value>Unexpected token: {0}</value>
+  </data>
+  <data name="TokenCursor_CannotConsumeCurrentToken" xml:space="preserve">
+    <value>Current token cannot be consumed.</value>
+  </data>
+  <data name="AssemblyReferenceList_DynamicAssembly" xml:space="preserve">
+    <value>Dynamic assemblies cannot be used as compilation references.</value>
+  </data>
+  <data name="Parser_VoidElementContent" xml:space="preserve">
+    <value>{0} is a self closing element: &lt;{0}/&gt; but contains nested content.</value>
+  </data>
+  <data name="CodeGenerationOptions_InvalidInternalVariableNamePrefix" xml:space="preserve">
+    <value>Internal variable name prefix must be a non-empty C# identifier prefix.</value>
+  </data>
+  <data name="LoweringRequest_MissingTemplatePath" xml:space="preserve">
+    <value>A template path is required.</value>
+  </data>
+  <data name="LoweringRuleSet_DuplicateRegistration" xml:space="preserve">
+    <value>A lowering rule is already registered for node type '{0}'.</value>
+  </data>
+  <data name="LoweringRuleSet_MissingRegistration" xml:space="preserve">
+    <value>No lowering rule is registered for node type '{0}' at source span {1}.</value>
+  </data>
+  <data name="PugTemplateAttribute_InvalidMemberName" xml:space="preserve">
+    <value>Member name must be a non-empty C# identifier.</value>
+  </data>
+  <data name="SourceGenerator_DiagnosticTitle" xml:space="preserve">
+    <value>PUG source generation</value>
+  </data>
+  <data name="SourceGenerator_DiagnosticMessage" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="SourceGenerator_InvalidDeclaration" xml:space="preserve">
+    <value>A template declaration requires a path, data type, and export name.</value>
+  </data>
+  <data name="SourceGenerator_InvalidPath" xml:space="preserve">
+    <value>Template path must be relative to its declaring C# file and remain within the project directory.</value>
+  </data>
+  <data name="SourceGenerator_InvalidDataType" xml:space="preserve">
+    <value>Template data type must be public and usable as a closed generic type argument.</value>
+  </data>
+  <data name="SourceGenerator_InvalidMemberName" xml:space="preserve">
+    <value>Export name must be a non-keyword C# identifier other than 'Templates'.</value>
+  </data>
+  <data name="SourceGenerator_MissingInput" xml:space="preserve">
+    <value>Template '{0}' must be a readable AdditionalFiles input.</value>
+  </data>
+  <data name="SourceGenerator_InvalidProjectDirectory" xml:space="preserve">
+    <value>MSBuildProjectDirectory must be exposed as an absolute CompilerVisibleProperty.</value>
+  </data>
+  <data name="SourceGenerator_DuplicateExport" xml:space="preserve">
+    <value>Template export '{0}' is already declared.</value>
+  </data>
+  <data name="CompilationOptions_InvalidLanguageVersion" xml:space="preserve">
+    <value>Unrecognized or unsupported C# language version. C# {0} or newer is required.</value>
+  </data>
+  <data name="Compiler_AccessibilityBypassUnavailable" xml:space="preserve">
+    <value>The loaded Roslyn compiler does not support the accessibility bypass required by IgnoreAccessibility.</value>
+  </data>
+  <data name="JsonModel_InvalidRoot" xml:space="preserve">
+    <value>JSON root must be an object.</value>
+  </data>
+  <data name="JsonModel_NameCollision" xml:space="preserve">
+    <value>JSON member names collide under the model's name normalization and case rules.</value>
+  </data>
+  <data name="JsonModel_NumberOutOfRange" xml:space="preserve">
+    <value>JSON number is outside the supported numeric range.</value>
+  </data>
+  <data name="JsonModel_Uninitialized" xml:space="preserve">
+    <value>JSON model has not been initialized.</value>
+  </data>
+</root>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="../UnitTests.props" />
+
+  <ItemGroup>
+    <PackageReference Include="Moq" Version="4.21.0" />
+    <ProjectReference Include="../../Src/Pug.Tooling.Common/Pug.Tooling.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Common/FilterProviderTypes.cs" Link="Common/FilterProviderTypes.cs" />
+  </ItemGroup>
+
+</Project>

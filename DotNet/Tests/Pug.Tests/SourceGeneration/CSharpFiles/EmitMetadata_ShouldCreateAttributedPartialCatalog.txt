@@ -1,0 +1,9 @@
+#pragma warning disable
+namespace Pug
+{
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug.NET", "{{PUG_VERSION}}")]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
+    public static partial class Templates
+    {
+    }
+}

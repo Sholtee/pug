@@ -16,9 +16,9 @@ runs:
       uses: actions/cache/restore@v6.1.0
       with:
         path: |
-          PACKAGES
+          DotNet/PACKAGES
           ~/.nuget/packages
-        key: nuget-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', '**/NuGet.Config', 'Scripts/*.NuGet.Config', 'dotnet-tools.json', 'global.json', 'Pug.slnx', '.github/actions/setup-nuget/action.yml') }}
+        key: nuget-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.csproj', '**/*.esproj', '**/*.props', '**/*.targets', '**/NuGet.Config', 'Scripts/*.NuGet.Config', '.config/dotnet-tools.json', 'global.json', 'Pug.slnx', '.github/actions/setup-nuget/action.yml') }}
         restore-keys: |
           nuget-v1-${{ runner.os }}-${{ runner.arch }}-
 
@@ -31,7 +31,8 @@ runs:
         DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
         POWERSHELL_TELEMETRY_OPTOUT: 'true'
       run: |
-        dotnet restore Pug.slnx --verbosity normal --disable-build-servers
+        # Only the Node build needs npm packages.
+        dotnet restore Pug.slnx --verbosity normal --disable-build-servers -p:ShouldRunNpmInstall=false
         if ($LASTEXITCODE -ne 0) { throw 'Failed to restore project dependencies' }
         ./Scripts/Install-Tools.ps1
 
@@ -41,6 +42,6 @@ runs:
       uses: actions/cache/save@v6.1.0
       with:
         path: |
-          PACKAGES
+          DotNet/PACKAGES
           ~/.nuget/packages
         key: ${{ steps.cache.outputs.cache-primary-key }}

@@ -4,14 +4,15 @@
 # Author: Denes Solti
 #
 
+#Requires -Version 7.4
+
 param([string] $Framework)
 
 $ErrorActionPreference = "Stop"
-
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
+$PSNativeCommandUseErrorActionPreference = $true
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$project = [System.IO.Path]::Combine($root, 'Tests', 'Pug.IntegrationTests', 'Pug.IntegrationTests.csproj')
+$project = [System.IO.Path]::Combine($root, 'DotNet', 'Tests', 'Pug.IntegrationTests', 'Pug.IntegrationTests.csproj')
 
 Push-Location $root
 try {
@@ -21,7 +22,6 @@ try {
 
   Write-Host "`n--- Build integration tests ---"
   dotnet build $project --configuration Debug --no-restore --disable-build-servers @consumerProperties
-  if ($LASTEXITCODE -ne 0) { throw "Integration test build failed" }
 
   Write-Host "`n--- Run integration tests ---"
   $resultsDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'IntegrationTests')
@@ -35,7 +35,6 @@ try {
     --results-directory $resultsDirectory `
     --logger "junit;LogFilePath=$resultsDirectory/{framework}.Results.xml" `
     @consumerProperties
-  if ($LASTEXITCODE -ne 0) { throw "Integration tests failed" }
 } finally {
   Pop-Location
 }

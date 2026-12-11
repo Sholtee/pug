@@ -1,0 +1,35 @@
+#pragma warning disable
+using System;
+using System.Linq;
+
+namespace Pug.Generated
+{
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug.NET", "{{PUG_VERSION}}")]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
+    [global::Pug.TemplateSourceAttribute("Views/Page.pug")]
+    internal static class Template_B3A593E25D954382E1083137E50F0330410B4C9FC23A028FB2DE11D0FC35314B
+    {
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::Pug.RenderRequest<global::Pug.Tests.PageData> __pug_request, global::Pug.RenderOptions __pug_options)
+        {
+            if (__pug_request.Output == null)
+                throw new global::System.ArgumentNullException("__pug_request.Output");
+            if ((object)__pug_request.Model == null)
+                throw new global::System.ArgumentNullException("__pug_request.Model");
+            global::System.Threading.CancellationToken cancellation = __pug_request.CancellationToken;
+            string Title = __pug_request.Model.Title;
+            using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_request.Output, cancellation)
+            {
+                Formatting = __pug_options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
+            };
+            try
+            {
+                __pug_htmlWriter.WriteDocType("html", null, null, null);
+            }
+            catch
+            {
+                __pug_htmlWriter.Abort();
+                throw;
+            }
+        }
+    }
+}

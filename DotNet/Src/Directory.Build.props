@@ -1,0 +1,62 @@
+<Project>
+
+  <Import Project="..\Directory.Build.props" />
+
+  <PropertyGroup>
+    <AssemblyName>$(MSBuildProjectName)</AssemblyName>
+    <RootNamespace>$(MSBuildProjectName)</RootNamespace>
+    <Configurations>Debug;Release</Configurations>
+    <IsPackable>true</IsPackable>
+    <_PackageIconSource>$(MSBuildProjectDirectory)/icon.svg</_PackageIconSource>
+    <NeutralLanguage>en</NeutralLanguage>
+    <DocumentationFile>$(OutputPath)\$(TargetFramework)\$(MSBuildProjectName).xml</DocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'">
+    <Optimize>false</Optimize>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <PropertyGroup Condition="Exists('$(_PackageIconSource)')">
+    <PackageIcon>Icon.png</PackageIcon>
+    <_PackageIconPath>$(BaseIntermediateOutputPath)package-icon/$(PackageIcon)</_PackageIconPath>
+  </PropertyGroup>
+
+  <Target Name="GeneratePackageIcon" BeforeTargets="_GetPackageFiles"
+          Condition="'$(_PackageIconPath)' != ''"
+          Inputs="$(_PackageIconSource);$(MSBuildThisFileFullPath);$(PugRepositoryRoot).config/dotnet-tools.json"
+          Outputs="$(_PackageIconPath)">
+    <MakeDir Directories="$(BaseIntermediateOutputPath)package-icon" />
+    <!-- The converter can report a rendering failure with exit code zero. Never pack a stale icon. -->
+    <Delete Files="$(_PackageIconPath)" />
+    <!-- Scale the 512 x 512 source to NuGet's recommended 128 x 128 pixels. -->
+    <Exec WorkingDirectory="$(PugRepositoryRoot)"
+          Command="dotnet tool run Svg.Skia.Converter -- --inputFiles &quot;$(_PackageIconSource)&quot; --outputFiles &quot;$(_PackageIconPath)&quot; --scale 0.25" />
+    <Error Condition="!Exists('$(_PackageIconPath)')" Text="Svg.Skia.Converter did not create $(_PackageIconPath)" />
+  </Target>
+
+  <ItemGroup>
+    <!-- The icon is a generated packaging intermediate; hide its linked entry from Solution Explorer. -->
+    <None Include="$(_PackageIconPath)" Condition="'$(_PackageIconPath)' != ''" Pack="true" PackagePath="" Visible="false" />
+    <None Include=".\README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <CreateNupkg>true</CreateNupkg>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://sholtee.github.io/pug/docs/Pug/</PackageProjectUrl>
+    <PackageReleaseNotes>See $(RepositoryUrl)/blob/master/HISTORY.md</PackageReleaseNotes>
+  </PropertyGroup>
+
+</Project>

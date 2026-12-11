@@ -4,27 +4,29 @@
 # Author: Denes Solti
 #
 
+#Requires -Version 7.4
+
 param(
   [Parameter(Position = 0, Mandatory = $true)]
-  [ValidateSet("Pug", "Pug.Cli")]
+  [ValidateSet("Pug", "Pug.Tooling.Common", "Pug.Tooling.Cli")]
   [string] $project
 )
 
 $ErrorActionPreference = "Stop"
-
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
+$PSNativeCommandUseErrorActionPreference = $true
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $packagesDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'NuGet')
 New-Item -ItemType Directory -Path $packagesDirectory -Force | Out-Null
 
-$csproj = @(Get-ChildItem -Path (Join-Path $root "Src") -Recurse -File -Filter *.csproj | Where-Object { $_.BaseName -eq $project })
+$csproj = @(Get-ChildItem -LiteralPath (Join-Path $root "DotNet/Src") -Recurse -File -Filter *.csproj | Where-Object { $_.BaseName -eq $project })
 if ($csproj.Length -ne 1) { throw "Expected exactly one project named '$project' but found $($csproj.Length)" }
 
 Push-Location $root
 try {
   Write-Host "`n---------Create NuGet package for $($csproj[0].Name)---------"
 
+  & (Join-Path $PSScriptRoot "Install-Tools.ps1")
   dotnet pack $csproj[0].FullName `
     --configuration Release `
     --output $packagesDirectory `
@@ -32,7 +34,6 @@ try {
     -p:SymbolPackageFormat=snupkg `
     --disable-build-servers `
     -p:UseSharedCompilation=false
-  if ($LASTEXITCODE -ne 0) { throw "Package creation failed" }
 
   Write-Host "-------------------------------Done-------------------------------`n"
 } finally {

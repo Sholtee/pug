@@ -4,12 +4,14 @@
 # Author: Denes Solti
 #
 
+#Requires -Version 7.4
+
 $ErrorActionPreference = 'Stop'
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
+$PSNativeCommandUseErrorActionPreference = $true
 
 $projectName = 'Pug.NativeAotTests'
 $project = [System.IO.Path]::Combine(
-  (Resolve-Path (Join-Path $PSScriptRoot '..')).Path, 'Tests', $projectName, "$projectName.csproj"
+  (Resolve-Path (Join-Path $PSScriptRoot '..')).Path, 'DotNet', 'Tests', $projectName, "$projectName.csproj"
 )
 $consumerProperties = & (Join-Path $PSScriptRoot 'Restore-PackageTestProject.ps1') $project '--use-current-runtime'
 
@@ -21,8 +23,6 @@ $publishDirectory = dotnet publish $project `
   -warnaserror `
   -getProperty:PublishDir `
   @consumerProperties
-if ($LASTEXITCODE -ne 0) { throw 'Native AOT publish failed' }
 
 Write-Host "`n--- Run published Native AOT tests ---"
 & (Join-Path $publishDirectory $(if ($IsWindows) { "$projectName.exe" } else { $projectName }))
-if ($LASTEXITCODE -ne 0) { throw 'Native AOT tests failed' }

@@ -4,19 +4,25 @@
 # Author: Denes Solti
 #
 
+#Requires -Version 7.4
+
 param(
   [Parameter(Mandatory)] [string] $Project,
   [string[]] $ConsumerArguments = @()
 )
 
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+
+& (Join-Path $PSScriptRoot 'Install-Tools.ps1') | Out-Host
+
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $projectName = [System.IO.Path]::GetFileNameWithoutExtension($Project)
 $runDirectory = [System.IO.Path]::Combine($root, 'OBJ', $projectName, 'Package')
 $feed = Join-Path $runDirectory 'feed'
 
 # Reusing a version must still test the package packed by this invocation.
-foreach ($generatedPath in @($feed, ([System.IO.Path]::Combine($root, 'PACKAGES', 'pug.net')))) {
+foreach ($generatedPath in @($feed, ([System.IO.Path]::Combine($root, 'DotNet', 'PACKAGES', 'pug.net')))) {
   if (Test-Path -LiteralPath $generatedPath) { Remove-Item -LiteralPath $generatedPath -Recurse -Force }
 }
 New-Item -ItemType Directory -Path $feed -Force | Out-Null
@@ -27,14 +33,12 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'PackageTests.NuGet.Config') -De
 $properties = @("-p:RestoreConfigFile=$config", '-p:UseSharedCompilation=false')
 
 Write-Host "`n--- Pack Pug (Release) ---"
-dotnet pack ([System.IO.Path]::Combine($root, 'Src', 'Pug', 'Pug.csproj')) `
+dotnet pack ([System.IO.Path]::Combine($root, 'DotNet', 'Src', 'Pug', 'Pug.csproj')) `
   --configuration Release --output $feed --disable-build-servers @properties | Out-Host
-if ($LASTEXITCODE -ne 0) { throw 'Test package creation failed' }
 
 Write-Host "`n--- Restore $projectName ---"
 $consumerProperties = $properties + "-p:PugPackageTestRunner=true" + $ConsumerArguments
 dotnet restore $Project --force --disable-build-servers @consumerProperties | Out-Host
-if ($LASTEXITCODE -ne 0) { throw "Restore of $projectName failed" }
 
 # The caller builds or publishes with the same framework, RID, and package settings.
 return $consumerProperties

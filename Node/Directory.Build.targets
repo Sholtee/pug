@@ -1,0 +1,41 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- MSBuild reports Unix for both Linux and macOS. -->
+    <NodePlatform>$(OS)</NodePlatform>
+    <NodePlatform Condition="$([MSBuild]::IsOSPlatform('OSX'))">macOS</NodePlatform>
+    <NodeInstallCommand>npm install</NodeInstallCommand>
+    <NodeInstallCommand Condition="'$(CI)' == 'true'">npm ci</NodeInstallCommand>
+    <NodeInstallStamp>node_modules/.pug-npm-$(NodePlatform).install-check</NodeInstallStamp>
+    <!-- The JavaScript SDK sets its default install check after importing Directory.Build.props. -->
+    <NpmInstallCheck>$(PackageJsonDirectory)$(NodeInstallStamp)</NpmInstallCheck>
+  </PropertyGroup>
+
+  <!-- Either lock file can change when npm replaces platform-specific binaries. -->
+  <ItemGroup>
+    <NodeInstallInput Include="package.json;package-lock.json;node_modules/.package-lock.json" />
+  </ItemGroup>
+
+  <!-- Test Explorer can start discovery immediately after solution restore. -->
+  <Target Name="RestoreNodeTestPackages" AfterTargets="NPMRestore" DependsOnTargets="RunNpmInstall"
+          Condition="'$(JavaScriptTestFramework)' != ''" />
+
+  <!-- Run first because the SDK checks only package.json and can round the stamp time down to the second. -->
+  <Target Name="RestoreNodePackages" BeforeTargets="RunNpmInstall"
+          Condition="'$(ShouldRunNpmInstall)' == 'true'"
+          Inputs="@(NodeInstallInput->'$(PackageJsonDirectory)%(Identity)')"
+          Outputs="$(NpmInstallCheck)">
+    <Exec WorkingDirectory="$(PackageJsonDirectory)" Command="$(NodeInstallCommand)" />
+    <WriteLinesToFile File="$(NpmInstallCheck)" Lines="$(NodePlatform)" Overwrite="true" />
+  </Target>
+
+  <!-- Run after project references so the SDK and its tests never install shared tools concurrently. -->
+  <Target Name="RestoreNodeBuildTools" BeforeTargets="CoreCompile"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(ShouldRunNpmInstall)' == 'true'"
+          Inputs="@(NodeInstallInput->'$(MSBuildThisFileDirectory)%(Identity)')"
+          Outputs="$(MSBuildThisFileDirectory)$(NodeInstallStamp)">
+    <Exec WorkingDirectory="$(MSBuildThisFileDirectory)" Command="$(NodeInstallCommand)" />
+    <WriteLinesToFile File="$(MSBuildThisFileDirectory)$(NodeInstallStamp)" Lines="$(NodePlatform)" Overwrite="true" />
+  </Target>
+
+</Project>

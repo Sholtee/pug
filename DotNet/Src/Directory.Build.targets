@@ -1,0 +1,61 @@
+<Project>
+
+  <!--
+    MSBuild expands $(PackageId) when it evaluates Product. It imports
+    Directory.Build.props before the .csproj defines PackageId and
+    Directory.Build.targets afterward. Set Product here so it sees the project's
+    package ID, and keep the SDK default when PackageId is empty.
+  -->
+  <PropertyGroup>
+    <Product Condition="'$(PackageId)' != ''">$(PackageId)</Product>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(OutputType)' == 'Exe' and '$(_PackageIconPath)' != '' and '$(ApplicationIcon)' == ''">
+    <_GeneratedApplicationIcon>$(IntermediateOutputPath)Icon.ico</_GeneratedApplicationIcon>
+    <ApplicationIcon>$(_GeneratedApplicationIcon)</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_GeneratedApplicationIcon)' != ''">
+    <!-- Removing an icon must invalidate CoreCompile even when no remaining input is newer. -->
+    <CoreCompileCache Include="$(_GeneratedApplicationIcon)" />
+    <UpToDateCheckInput Include="$(_PackageIconSource)" />
+  </ItemGroup>
+
+  <UsingTask TaskName="WriteApplicationIcon" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <PngFile Required="true" />
+      <IconFile Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code><![CDATA[
+        // ICO can store the package PNG verbatim after a 6-byte header and one 16-byte directory entry.
+        byte[] png = File.ReadAllBytes(PngFile);
+        using BinaryWriter writer = new(File.Create(IconFile));
+
+        writer.Write(new byte[] { 0, 0, 1, 0, 1, 0 }); // One icon.
+        writer.Write(new byte[] { 128, 128, 0, 0, 1, 0, 32, 0 }); // 128 x 128, one plane, 32 bits per pixel.
+        writer.Write(png.Length);
+        writer.Write(6 + 16);
+        writer.Write(png);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="GenerateApplicationIcon" BeforeTargets="CoreCompile" DependsOnTargets="GeneratePackageIcon"
+          Condition="'$(_GeneratedApplicationIcon)' != '' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="$(_PackageIconPath);$(MSBuildThisFileFullPath)" Outputs="$(_GeneratedApplicationIcon)">
+    <WriteApplicationIcon PngFile="$(_PackageIconPath)" IconFile="$(_GeneratedApplicationIcon)" />
+    <ItemGroup>
+      <FileWrites Include="$(_GeneratedApplicationIcon)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="AddCommitHash" BeforeTargets="GetAssemblyAttributes">
+    <ItemGroup>
+      <AssemblyMetadata Include="CommitHash"
+                        Value="$([MSBuild]::ValueOrDefault('$(SourceRevisionId)', 'unknown'))" />
+    </ItemGroup>
+  </Target>
+
+</Project>

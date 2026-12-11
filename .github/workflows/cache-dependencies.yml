@@ -27,11 +27,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
 
-      # Populate cold caches once before consumers start, avoiding simultaneous
-      # resvg release downloads that intermittently fail with HTTP 504.
-      - name: Setup resvg
-        uses: ./.github/actions/setup-resvg
-
       - name: Setup .NET
         uses: actions/setup-dotnet@v6.1.0
         with:

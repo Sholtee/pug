@@ -18,7 +18,17 @@ updates:
     # This consumer must restore the freshly packed Pug package through its runner.
     # Its external test dependencies are also imported by Pug.Tests.
     exclude-paths:
-      - Tests/Pug.IntegrationTests/**
+      - DotNet/Tests/Pug.IntegrationTests/**
+
+  - package-ecosystem: npm
+    directories:
+      - /Node
+      - /Node/Src/Pug.NodeSdk
+      - /Node/Tests/Pug.NodeSdk.Tests
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
 
   - package-ecosystem: github-actions
     directories:

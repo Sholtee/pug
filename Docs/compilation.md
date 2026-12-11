@@ -206,7 +206,7 @@ TemplateCompiler compiler = new(options);
 ```
 
 The repository test project contains a complete, tested
-[AssemblyLoadContext implementation](https://github.com/Sholtee/pug/blob/master/Tests/Pug.Tests/TestUtilities/AssemblyLoadContextLoader.cs)
+[AssemblyLoadContext implementation](https://github.com/Sholtee/pug/blob/master/DotNet/Tests/Pug.Tests/TestUtilities/AssemblyLoadContextLoader.cs)
 that can be copied into a .NET Core or modern .NET application.
 
 Implement `Load` to load a compiled template assembly and `Resolve` to find a
@@ -224,6 +224,11 @@ model objects, and filters are safe for concurrent use.
 Every successful compilation loads a new assembly, even for the same template name. Pug.NET
 does not cache compiled renderers, reload templates automatically, or unload
 compiled assemblies.
+
+`TemplateCompiler` is thread-safe. Multiple threads can compile templates and
+query diagnostics concurrently on the same instance. Give each concurrent call
+its own input reader or stream. If you supply a custom `SourceFactory` or
+`AssemblyLoader`, it must support concurrent calls.
 
 Runtime compilation requires dynamic code generation and access to model and
 assembly metadata. It is not compatible with Native AOT or trimming. Use

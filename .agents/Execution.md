@@ -11,10 +11,10 @@ The repository's PowerShell runners live in [Scripts/](../Scripts/). Run the com
 | Task | Example command |
 | --- | --- |
 | [Run unit tests and collect coverage](../README.md#tests) | `./Scripts/Run-Tests.ps1` |
-| [Test the NuGet packages as a consumer](../Tests/Pug.IntegrationTests/README.md) | `./Scripts/Run-IntegrationTests.ps1` |
+| [Test the NuGet packages as a consumer](../DotNet/Tests/Pug.IntegrationTests/README.md) | `./Scripts/Run-IntegrationTests.ps1` |
 | [Publish and run the Native AOT test consumer](../README.md#tests) | `./Scripts/Run-NativeAotTests.ps1` |
 | [Run performance benchmarks](../README.md#performance-tests) | `./Scripts/Run-PerfTests.ps1 '*Parser*'` |
-| [Build a NuGet package](../README.md#nuget-packages) | `./Scripts/Create-NuGetPackages.ps1 Pug` or `./Scripts/Create-NuGetPackages.ps1 Pug.Cli` |
+| [Build a NuGet package](../README.md#nuget-packages) | `./Scripts/Create-NuGetPackages.ps1 Pug`, `./Scripts/Create-NuGetPackages.ps1 Pug.Tooling.Common`, or `./Scripts/Create-NuGetPackages.ps1 Pug.Tooling.Cli` |
 | [Build the documentation sites](../README.md#documentation) | `./Scripts/Build-Docs.ps1` |
 
 - Before starting a selected check, confirm only its required SDK, runtime, tool, and native prerequisites using the documented configuration.
@@ -37,9 +37,9 @@ The repository's PowerShell runners live in [Scripts/](../Scripts/). Run the com
 
 Keep project output and artifact paths stable across runs. Change or override those paths only when the task calls for a different layout.
 
-- Run the [repository runners](#validation-tools) and other commands that write to shared paths, including builds and formatting, sequentially in the current checkout. Project outputs go in `BIN`, intermediates in `OBJ`, and repository-local packages in `PACKAGES`.
+- Run the [repository runners](#validation-tools) and other commands that write to shared paths, including builds and formatting, sequentially in the current checkout. Project outputs go in `BIN`, intermediates in `OBJ`, and repository-local NuGet packages in `DotNet/PACKAGES`.
 - Results go under `Artifacts` in `Build`, `Tests`, `IntegrationTests`, `BenchmarkDotNet`, `NuGet`, and `docs`. Copy any results you need to keep before a later run overwrites them.
-- For a fresh build, limit cleanup to the repository-root `BIN`, `OBJ`, and `PACKAGES` directories. Before deleting a directory, verify its resolved path and confirm no active process or other task uses it.
+- For a fresh build, limit cleanup to the `BIN`, `OBJ`, and `DotNet/PACKAGES` directories. Before deleting a directory, verify its resolved path and confirm no active process or other task uses it.
 
 ## Formatting
 

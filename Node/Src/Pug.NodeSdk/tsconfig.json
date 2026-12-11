@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "declaration": true,
+    "noEmitOnError": true,
+    "outDir": "../../../OBJ/Pug.NodeSdk/Debug/typescript/out",
+    "rootDir": "src"
+  },
+  "include": ["src/**/*.ts"]
+}
