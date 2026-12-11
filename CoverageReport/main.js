@@ -477,9 +477,9 @@ var assemblies = [
   {
     "name": "Pug.NodeSdk",
     "classes": [
-      { "name": "connection.ts", "rp": "Pug.NodeSdk_ts.html", "cl": 70, "ucl": 8, "cal": 78, "tl": 160, "cb": 38, "tb": 51, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "framing.ts", "rp": "Pug.NodeSdk_ts.2.html", "cl": 38, "ucl": 0, "cal": 38, "tl": 65, "cb": 36, "tb": 36, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "index.ts", "rp": "Pug.NodeSdk_ts.3.html", "cl": 25, "ucl": 0, "cal": 25, "tl": 91, "cb": 6, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "connection.ts", "rp": "Pug.NodeSdk_ts.html", "cl": 70, "ucl": 8, "cal": 78, "tl": 160, "cb": 25, "tb": 33, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "framing.ts", "rp": "Pug.NodeSdk_ts.2.html", "cl": 38, "ucl": 0, "cal": 38, "tl": 65, "cb": 22, "tb": 22, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "index.ts", "rp": "Pug.NodeSdk_ts.3.html", "cl": 25, "ucl": 0, "cal": 25, "tl": 91, "cb": 4, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
   {
     "name": "Pug.Tooling.Cli.dll",
