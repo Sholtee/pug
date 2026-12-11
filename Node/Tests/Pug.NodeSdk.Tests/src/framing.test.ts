@@ -18,29 +18,29 @@ beforeAll(async () => {
   ({ encodeRequest, readReplies } = await importModule("framing.js"));
 });
 
-describe("IPC framing", () => {
-  test("should decode a UTF-8 character split across chunks", async () => {
+describe("Framing", () => {
+  test("ShouldDecodeUtf8AcrossChunkBoundaries", async () => {
     const wire: Buffer = Buffer.from('Content-Length: 6\r\n\r\n"🌍"');
     assert.deepEqual(await collect(Array.from(wire, byte => Buffer.from([byte]))), ["🌍"]);
   });
 
-  test("should yield each frame from a single chunk in order", async () => {
+  test("ShouldYieldFramesFromOneChunkInOrder", async () => {
     const wire: Buffer = Buffer.from("Content-Length: 1\r\n\r\n1Content-Length: 4\r\n\r\nnull");
     assert.deepEqual(await collect([wire]), [1, null]);
   });
 
   const cases: [string, string, RegExp][] = [
-    ["an oversized header", "x".repeat(129), /128 bytes/],
-    ["an oversized body", "Content-Length: 16777217\r\n\r\n", /Content-Length/],
-    ["an invalid length", "Content-Length: -1\r\n\r\n", /Content-Length/],
-    ["an unfinished header", "Content-Length: ", /disconnected/],
-    ["an unfinished body", "Content-Length: 2\r\n\r\n1", /disconnected/],
+    ["OversizedHeader", "x".repeat(129), /128 bytes/],
+    ["OversizedBody", "Content-Length: 16777217\r\n\r\n", /Content-Length/],
+    ["InvalidLength", "Content-Length: -1\r\n\r\n", /Content-Length/],
+    ["UnfinishedHeader", "Content-Length: ", /disconnected/],
+    ["UnfinishedBody", "Content-Length: 2\r\n\r\n1", /disconnected/],
   ];
-  test.each(cases)("should reject a reply with %s", async (_scenario, wire, expected) => {
+  test.each(cases)("ShouldRejectInvalidReply(%s)", async (_scenario, wire, expected) => {
     await assert.rejects(collect([Buffer.from(wire)]), expected);
   });
 
-  test("should reject oversized requests before writing a frame", () => {
+  test("ShouldRejectOversizedRequestsBeforeWritingAFrame", () => {
     assert.throws(() => encodeRequest({
       jsonrpc: "2.0", id: "1", method: "compiler.compileFile",
       params: { handle: 1, path: "x".repeat(16 * 1024 * 1024) },

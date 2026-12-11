@@ -12,7 +12,7 @@ import { importModule } from "./bundle.js";
 import type * as Transport from "../../../Src/Pug.NodeSdk/src/connection.js";
 import type * as SDK from "../../../Src/Pug.NodeSdk/src/index.js";
 
-describe("Node SDK", () => {
+describe("NodeSdk", () => {
   const
     directory: string = dirname(fileURLToPath(import.meta.url)),
     warning: SDK.Diagnostic = { severity: "warning", code: "CS0168", message: "Unused variable", location: { line: 2, column: 5 }, document: null };
@@ -38,7 +38,7 @@ describe("Node SDK", () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  test("should use the current working directory at compiler creation time", async ({ onTestFinished }) => {
+  test("ShouldUseTheCurrentWorkingDirectoryWhenCreatingACompiler", async ({ onTestFinished }) => {
     const original: string = process.cwd();
     onTestFinished(() => process.chdir(original));
     process.chdir(directory);
@@ -46,20 +46,20 @@ describe("Node SDK", () => {
     expect(request).toHaveBeenCalledWith("compiler.create", { workingDirectory: directory });
   });
 
-  test("should forward explicit compiler options to the host", async () => {
+  test("ShouldForwardExplicitCompilerOptionsToTheHost", async () => {
     const settings: SDK.CompilerOptions = { workingDirectory: directory, languageVersion: "12.0", filterProviders: ["filters.dll, Filters"] };
     request.mockResolvedValueOnce({ compilerHandle: 1 });
     await client.createCompiler(settings);
     expect(request).toHaveBeenCalledWith("compiler.create", settings);
   });
 
-  test("should propagate the connection error when compiler creation fails", async () => {
+  test("ShouldPropagateConnectionErrorsWhenCompilerCreationFails", async () => {
     const error: Error = new Error("Request failed");
     request.mockRejectedValueOnce(error);
     await expect(client.createCompiler()).rejects.toBe(error);
   });
 
-  test("should expose warnings on a successful compilation", async () => {
+  test("ShouldExposeWarningsOnSuccessfulCompilation", async () => {
     const compiler: SDK.Compiler = await createCompiler();
     request.mockResolvedValueOnce({ compilationHandle: 2, diagnostics: [warning] });
     const greeting: SDK.Compilation = await compiler.compileFile("greeting.pug");
@@ -67,7 +67,7 @@ describe("Node SDK", () => {
     assert.deepEqual(greeting.diagnostics, [warning]);
   });
 
-  test("should include all host diagnostics in a compilation error", async () => {
+  test("ShouldIncludeAllHostDiagnosticsInCompilationErrors", async () => {
     const
       error: SDK.Diagnostic = { severity: "error", code: "CS0103", message: "Unknown name", location: null, document: { name: "greeting.pug", filePath: null } },
       compiler: SDK.Compiler = await createCompiler();
@@ -77,20 +77,20 @@ describe("Node SDK", () => {
     });
   });
 
-  test("should return the host's HTML for the supplied render data", async () => {
+  test("ShouldReturnHostHtmlForTheSuppliedRenderData", async () => {
     const greeting: SDK.Compilation = await compileGreeting();
     request.mockResolvedValueOnce({ html: "" });
     assert.equal(await greeting.render({ name: "Zoë" }), "");
     expect(request).toHaveBeenLastCalledWith("compilation.render", { handle: 2, data: { name: "Zoë" } });
   });
 
-  test("should propagate RPC error details when rendering fails", async () => {
+  test("ShouldPropagateRpcErrorDetailsWhenRenderingFails", async () => {
     const greeting: SDK.Compilation = await compileGreeting();
     request.mockRejectedValueOnce(new sdk.RpcError({ code: -32001, message: "Unknown handle", data: { handle: 2 } }));
     await assert.rejects(greeting.render(), { constructor: sdk.RpcError, code: -32001, message: "Unknown handle", data: { handle: 2 } });
   });
 
-  test("should return the resolved destination when rendering to a file", async () => {
+  test("ShouldReturnTheResolvedDestinationWhenRenderingToAFile", async () => {
     const
       options: SDK.RenderOptions = { prettyPrint: true, outputPath: "out.html" },
       greeting: SDK.Compilation = await compileGreeting();
@@ -99,21 +99,21 @@ describe("Node SDK", () => {
     expect(request).toHaveBeenLastCalledWith("compilation.render", { handle: 2, ...options });
   });
 
-  test("should release the compiler handle", async () => {
+  test("ShouldReleaseTheCompilerHandle", async () => {
     const compiler: SDK.Compiler = await createCompiler();
     request.mockResolvedValueOnce(null);
     assert.equal(await compiler.release(), null);
     expect(request).toHaveBeenLastCalledWith("handle.release", { handle: 1 });
   });
 
-  test("should release the compilation handle", async () => {
+  test("ShouldReleaseTheCompilationHandle", async () => {
     const greeting: SDK.Compilation = await compileGreeting();
     request.mockResolvedValueOnce(null);
     assert.equal(await greeting.release(), null);
     expect(request).toHaveBeenLastCalledWith("handle.release", { handle: 2 });
   });
 
-  test("should close the connection when the client closes", async () => {
+  test("ShouldCloseTheConnectionWhenTheClientCloses", async () => {
     await client.close();
     expect(close).toHaveBeenCalledOnce();
   });

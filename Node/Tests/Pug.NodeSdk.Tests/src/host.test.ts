@@ -17,29 +17,29 @@ beforeAll(async () => {
   ({ createClient } = await importModule("index.js"));
 });
 
-describe("IPC host", () => {
-  test("should report the exit status and stderr of a host that fails to start", async () => {
+describe("IpcHost", () => {
+  test("ShouldReportExitCodeAndStderrOnStartupFailure", async () => {
     const hostCommand: string[] = [process.execPath, "-e", "console.error('startup failed'); process.exitCode = 17"];
     await assert.rejects(createClient({ hostCommand }), /code 17.*startup failed/s);
   });
 
-  test.each(["READY ", "NOT READY /socket"])("should reject the invalid readiness line %j", async line => {
+  test.each(["READY ", "NOT READY /socket"])("ShouldRejectInvalidReadinessLine(%j)", async line => {
     await assert.rejects(createClient({ hostCommand: [process.execPath, "-e", "console.log(process.argv[1])", line] }),
       { message: `Unexpected IPC host readiness line: ${line}` });
   });
 
-  test("should report a missing host executable at startup", async () => {
+  test("ShouldReportMissingExecutableAtStartup", async () => {
     const missing: string = fileURLToPath(new URL("./missing-host-executable", import.meta.url));
     await assert.rejects(createClient({ hostCommand: [missing] }), { code: "ENOENT" });
   });
 
-  test("should reject a second host on an occupied endpoint", async context => {
+  test("ShouldRejectASecondHostOnAnOccupiedEndpoint", async context => {
     const pipeNameSuffix: string = randomUUID();
     await startHost(context, { pipeNameSuffix });
     await assert.rejects(startHost(context, { pipeNameSuffix }), /IPC host exited \(code 1\)/);
   });
 
-  test("should free an endpoint when its owner closes", async context => {
+  test("ShouldFreeAnEndpointWhenItsOwnerCloses", async context => {
     const
       pipeNameSuffix: string = randomUUID(),
       owner: SDK.Client = await startHost(context, { pipeNameSuffix });
@@ -47,7 +47,7 @@ describe("IPC host", () => {
     await assert.doesNotReject(startHost(context, { pipeNameSuffix }));
   });
 
-  test("should keep other hosts reachable when one closes", async context => {
+  test("ShouldKeepOtherHostsReachableWhenOneCloses", async context => {
     const
       owner: SDK.Client = await startHost(context),
       other: SDK.Client = await startHost(context);
@@ -55,13 +55,13 @@ describe("IPC host", () => {
     await assert.doesNotReject(other.createCompiler());
   });
 
-  test("should allow a client to close more than once", async context => {
+  test("ShouldAllowRepeatedClientClose", async context => {
     const client: SDK.Client = await startHost(context);
     await client.close();
     await assert.doesNotReject(client.close());
   });
 
-  test("should reject new calls after the client has closed", async context => {
+  test("ShouldRejectCallsAfterClientClose", async context => {
     const client: SDK.Client = await startHost(context);
     await client.close();
     await assert.rejects(client.createCompiler(), /closed/);

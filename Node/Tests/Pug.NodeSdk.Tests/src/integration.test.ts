@@ -10,7 +10,7 @@ import { importModule } from "./bundle.js";
 
 import type * as SDK from "../../../Src/Pug.NodeSdk/src/index.js";
 
-describe("Pug file compilation", () => {
+describe("PugFileCompilation", () => {
   const workingDirectory: string = fileURLToPath(new URL("../PugFiles/", import.meta.url));
 
   let
@@ -29,20 +29,20 @@ describe("Pug file compilation", () => {
     compiler = await client.createCompiler({ workingDirectory });
   });
 
-  test("should render a page with a relative include and JSON list data", async () => {
+  test("ShouldRenderRelativeIncludesWithJsonListData", async () => {
     const page: SDK.Compilation = await compiler.compileFile("Page.pug");
     assert.equal(await page.render({ name: "Zoë & Lin", items: [{ name: "Tea" }, { name: "Coffee" }] }),
       "<main><p>Hello, Zoë &amp; Lin!</p><ul><li>Tea</li><li>Coffee</li></ul></main>");
   });
 
-  test("should reuse a compiled template after releasing its compiler", async () => {
+  test("ShouldReuseCompiledTemplateAfterCompilerRelease", async () => {
     const greeting: SDK.Compilation = await compiler.compileFile("Greeting.pug");
     await compiler.release();
     assert.deepEqual(await Promise.all([greeting.render({ name: "Ada" }), greeting.render({ name: "Lin" })]),
       ["<p>Hello, Ada!</p>", "<p>Hello, Lin!</p>"]);
   });
 
-  test("should identify the source file of an undefined name", async () => {
+  test("ShouldIdentifyTheSourceFileOfAnUndefinedName", async () => {
     await assert.rejects(compiler.compileFile("Invalid.pug"), error =>
       error instanceof sdk.CompilationError && error.diagnostics.some(diagnostic =>
         diagnostic.severity === "error" && diagnostic.code === "CS0103" && diagnostic.document?.name === "Invalid.pug"));
