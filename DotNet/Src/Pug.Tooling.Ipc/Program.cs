@@ -58,16 +58,24 @@ namespace Pug.Tooling.Ipc
         private async Task ServeAsync(NamedPipeServerStream pipe, CancellationToken cancellationToken)
         {
             while (!pipe.IsConnected)
-            {
                 try
                 {
                     await pipe.WaitForConnectionAsync(cancellationToken);
+                }
+                // 0x80000000   Failure bit
+                // 0x00070000   FACILITY_WIN32
+                // 0x000000E8   ERROR_NO_DATA (232)
+                // ──────────
+                // 0x800700E8   HRESULT
+                catch (IOException error) when (OperatingSystem.IsWindows() && error.HResult == unchecked((int) 0x800700E8))
+                {
+                    // The client connected and disconnected before the wait started.
+                    return;
                 }
                 catch (UnauthorizedAccessException) when (!OperatingSystem.IsWindows())
                 {
                     // The Unix peer-credential check can reject a connection after accept.
                 }
-            }
 
             RpcDispatcher connectionDispatcher = dispatcher ?? CreateDispatcher();
 

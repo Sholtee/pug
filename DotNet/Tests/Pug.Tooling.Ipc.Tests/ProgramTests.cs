@@ -238,7 +238,7 @@ namespace Pug.Tooling.Ipc.Tests
             }
         }
 
-        private async Task<(Task<int> Exit, string Endpoint)> StartReadyAsync(TextWriter? error = null, RpcDispatcher? dispatcher = null, string? suffix = null)
+        private async Task<(Task<int> Exit, string Endpoint)> StartReadyAsync(TextWriter? error = null, RpcDispatcher? dispatcher = null, string? suffix = null, Task? readyWrite = null)
         {
             suffix ??= $"test-_.{Guid.NewGuid():N}";
             TaskCompletionSource<string> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -249,7 +249,7 @@ namespace Pug.Tooling.Ipc.Tests
                     writer => writer.WriteLineAsync(It.IsAny<ReadOnlyMemory<char>>(), It.IsAny<CancellationToken>())
                 )
                 .Callback<ReadOnlyMemory<char>, CancellationToken>((line, _) => ready.SetResult(line.ToString()))
-                .Returns(Task.CompletedTask);
+                .Returns(readyWrite ?? Task.CompletedTask);
 
             Program program = new(output.Object, error ?? TextWriter.Null, dispatcher);
             Task<int> exit = program.RunAsync
@@ -421,6 +421,25 @@ namespace Pug.Tooling.Ipc.Tests
             {
                 await client.ConnectAsync(Deadline).ConfigureAwait(false);
                 Assert.That(exit.IsCompleted, Is.False);
+            }
+
+            Assert.That(await exit.ConfigureAwait(false), Is.Zero);
+        }
+
+        [Test]
+        public async Task RunAsync_ShouldExitCleanlyWhenTheClientDisconnectsDuringTheReadyWrite()
+        {
+            // The client can see READY and close the pipe before the host's write completes.
+            TaskCompletionSource readyWrite = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            (Task<int> exit, string endpoint) = await StartReadyAsync(readyWrite: readyWrite.Task).ConfigureAwait(false);
+            try
+            {
+                using NamedPipeClientStream client = Client(endpoint);
+                await client.ConnectAsync(Deadline).ConfigureAwait(false);
+            }
+            finally
+            {
+                readyWrite.SetResult();
             }
 
             Assert.That(await exit.ConfigureAwait(false), Is.Zero);
