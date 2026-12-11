@@ -22,13 +22,6 @@
         "reportgenerator"
       ],
       "rollForward": false
-    },
-    "svg.skia.converter": {
-      "version": "5.2.5",
-      "commands": [
-        "Svg.Skia.Converter"
-      ],
-      "rollForward": false
     }
   }
 }

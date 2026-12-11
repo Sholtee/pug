@@ -26,7 +26,6 @@ Push-Location $root
 try {
   Write-Host "`n---------Create NuGet package for $($csproj[0].Name)---------"
 
-  & (Join-Path $PSScriptRoot "Install-Tools.ps1")
   dotnet pack $csproj[0].FullName `
     --configuration Release `
     --output $packagesDirectory `

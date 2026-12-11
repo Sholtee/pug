@@ -1,6 +1,9 @@
 {
   "name": "pug-dotnet-build",
   "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "devDependencies": {
     "@types/node": "26.6.11",
     "@typescript-eslint/parser": "8.75.0",

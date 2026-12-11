@@ -25,6 +25,11 @@ updates:
       - /Node
       - /Node/Src/Pug.NodeSdk
       - /Node/Tests/Pug.NodeSdk.Tests
+    groups:
+      vitest:
+        patterns:
+          - vitest
+          - "@vitest/coverage-v8"
     schedule:
       interval: weekly
       day: monday
