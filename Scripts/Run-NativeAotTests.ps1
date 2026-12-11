@@ -8,7 +8,6 @@
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
 
 $projectName = 'Pug.NativeAotTests'
 $project = [System.IO.Path]::Combine(

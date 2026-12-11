@@ -11,8 +11,6 @@ param([string] $Framework)
 $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
 
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
-
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $project = [System.IO.Path]::Combine($root, 'DotNet', 'Tests', 'Pug.IntegrationTests', 'Pug.IntegrationTests.csproj')
 

@@ -15,8 +15,6 @@ param(
 $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
 
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
-
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $packagesDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'NuGet')
 New-Item -ItemType Directory -Path $packagesDirectory -Force | Out-Null

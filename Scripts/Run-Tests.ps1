@@ -18,8 +18,6 @@ param(
 $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
 
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
-
 if ($Platform -eq 'Node' -and $Framework) {
   throw "-Framework cannot be combined with -Platform Node."
 }

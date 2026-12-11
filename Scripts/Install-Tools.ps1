@@ -9,8 +9,6 @@
 $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
 
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
-
 Push-Location (Join-Path $PSScriptRoot "..")
 try {
   dotnet tool restore

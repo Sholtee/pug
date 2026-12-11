@@ -13,8 +13,6 @@ param(
 $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
 
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
-
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 & ([System.IO.Path]::Combine($root, "Scripts", "Install-Tools.ps1"))
 
