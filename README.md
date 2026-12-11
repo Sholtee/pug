@@ -5,10 +5,10 @@
 ```text
 pug/
 |-- .agents/                                   Repository instructions and task-specific guides
+|-- .config/                                   Local .NET tool manifest
 |-- .github/
 |   |-- actions/                               Shared GitHub Actions setup
-|   |   |-- setup-nuget/                       Cached project and tool package restore
-|   |   `-- setup-resvg/                       Cached package-icon renderer setup
+|   |   `-- setup-nuget/                       Cached project and tool package restore
 |   `-- workflows/                             GitHub Actions workflows
 |-- Artifacts/                                 Generated output
 |   |-- Build/                                 Build logs
@@ -99,7 +99,7 @@ pug/
 |           |-- node_modules/                  SDK test dependencies
 |           |-- PugFiles/                      Templates for Node.js SDK integration tests
 |           `-- src/                           Vitest suites, helpers, and TypeScript consumer fixture
-|-- OBJ/                                       Build and documentation intermediates and cached build tools
+|-- OBJ/                                       Build and documentation intermediates
 `-- Scripts/                                   Build, packaging, docs, test, perf, and helper scripts
 ```
 

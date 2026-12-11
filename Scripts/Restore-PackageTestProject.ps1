@@ -13,6 +13,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
+
+& (Join-Path $PSScriptRoot 'Install-Tools.ps1') | Out-Host
+
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $projectName = [System.IO.Path]::GetFileNameWithoutExtension($Project)
 $runDirectory = [System.IO.Path]::Combine($root, 'OBJ', $projectName, 'Package')
