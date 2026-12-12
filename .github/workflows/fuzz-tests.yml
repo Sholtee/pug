@@ -1,0 +1,128 @@
+#############################################################################
+#                                                                           #
+# fuzz-tests.yml                                                            #
+#                                                                           #
+# Author: Denes Solti                                                       #
+#                                                                           #
+#############################################################################
+name: Run fuzz tests
+
+on:
+  schedule:
+    - cron: '0 0 * * 1-5'
+  # The Run workflow button lets users with write access start a run manually.
+  workflow_dispatch:
+
+concurrency:
+  # Only one scheduled or manual fuzz run can be active at a time. Its four targets can run in parallel.
+  # The default queue keeps only the newest waiting run.
+  group: pug-fuzz
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  POWERSHELL_TELEMETRY_OPTOUT: true
+
+jobs:
+  prepare:
+    name: Set report timestamp
+    runs-on: ubuntu-latest
+    outputs:
+      timestamp: ${{ steps.timestamp.outputs.timestamp }}
+    steps:
+      - name: Record UTC timestamp
+        id: timestamp
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          
+          $timestamp = Get-Date -AsUTC -Format 'yyyy-MM-dd_HH-mm-ssZ'
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "timestamp=$timestamp"
+
+  fuzz:
+    name: Fuzz ${{ matrix.target }}
+    needs: prepare
+    permissions:
+      contents: read
+      id-token: write # Request a GitHub OIDC token to assume the AWS upload role.
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: Lexer,       minutes: 15 }
+          - { target: Parser,      minutes: 15 }
+          - { target: Composition, minutes: 15 }
+          - { target: Diagnostics, minutes: 20 }
+    env:
+      FUZZ_TARGET: ${{ matrix.target }}
+    steps:
+      - name: Check out Pug
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Run fuzz target
+        id: fuzz
+        shell: pwsh
+        timeout-minutes: 25
+        env:
+          FUZZ_MINUTES: ${{ matrix.minutes }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          $results = New-Item -ItemType Directory -Path "Artifacts/Fuzz/$env:FUZZ_TARGET" -Force
+          $seconds = 60 * [int]$env:FUZZ_MINUTES
+
+          # The driver can print the failing input. Capture the child process's output as data.
+          pwsh -NoProfile -File ./Scripts/Run-FuzzTests.ps1 -Target $env:FUZZ_TARGET -Duration $seconds *> (Join-Path $results 'fuzz.log')
+
+      - name: Configure AWS credentials
+        id: aws
+        if: ${{ !cancelled() && steps.fuzz.outcome == 'failure' }}
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+
+      - name: Upload fuzz report to S3
+        if: ${{ !cancelled() && steps.aws.outcome == 'success' }}
+        shell: pwsh
+        env:
+          FUZZ_S3_BUCKET: ${{ vars.FUZZ_S3_BUCKET }}
+          REPORT_TIMESTAMP: ${{ needs.prepare.outputs.timestamp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          
+          $results = Join-Path 'Artifacts/Fuzz' $env:FUZZ_TARGET
+          
+          # libFuzzer appends the input's SHA-1 to each failure prefix. See https://llvm.org/docs/LibFuzzer.html#running
+          #   crash-    The input triggered a fatal target error, such as a fatal signal. https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/compiler-rt/lib/fuzzer/FuzzerLoop.cpp#L226-L236
+          #   leak-     LeakSanitizer detected a memory leak. https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/compiler-rt/lib/fuzzer/FuzzerLoop.cpp#L707-L712
+          #   oom-      The target exceeded a memory limit. https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/compiler-rt/lib/fuzzer/FuzzerLoop.cpp#L311-L319
+          #   timeout-  Processing one input exceeded the per-input time limit. https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/compiler-rt/lib/fuzzer/FuzzerLoop.cpp#L294-L302
+          $files = @(Get-ChildItem -LiteralPath $results -File | Where-Object {
+            $_.Name -ceq 'fuzz.log' -or $_.Name -cmatch '^(crash|leak|oom|timeout)-[0-9a-f]+$'
+          })
+          if ($files.Count -eq 0) { throw "No fuzz report files found in '$results'." }
+
+          $runUri = "s3://$env:FUZZ_S3_BUCKET/$env:REPORT_TIMESTAMP"
+
+          # Parallel targets share one HASH for the run.
+          $hashFile = 'Artifacts/Fuzz/HASH'
+          Set-Content -LiteralPath $hashFile -Value $env:GITHUB_SHA -Encoding utf8NoBOM -NoNewline
+          aws s3 cp $hashFile "$runUri/HASH" --no-overwrite --content-type text/plain --only-show-errors
+
+          $destination = "$runUri/$env:FUZZ_TARGET/"
+          foreach ($file in $files) {
+            aws s3 cp $file.FullName $destination --only-show-errors
+          }
+          Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "Uploaded fuzz report to ``$destination``."
