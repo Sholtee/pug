@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       debug:
-        description: Debug mode (fuzz for one minute and upload logs and failure inputs to S3)
+        description: Debug mode (fuzz each target for one minute and upload all top-level result files to S3)
         type: boolean
         default: false
 
