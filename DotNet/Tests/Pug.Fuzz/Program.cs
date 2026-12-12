@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.CommandLine;
 using System.Linq;
 using System.Text;
 
@@ -13,31 +14,73 @@ namespace Pug.Fuzz
 {
     internal static class Program
     {
-        private static void Main(string[] args)
+        public static int Main(string[] args)
         {
-            if (args is ["--instrument", string assembly])
-            {
-                Fuzzer.Instrument(assembly, static _ => true, Options.Value);
-                return;
-            }
-
-            // The native driver passes just the target. For replay, SharpFuzz reads the file in args[0].
-            Action<string> run = args.LastOrDefault() switch
-            {
-                "Lexer" => LexerTarget.Run,
-                "Parser" => ParserTarget.Run,
-                "Composition" => CompositionTarget.Run,
-                "Diagnostics" => DiagnosticsTarget.Run,
-                _ => throw new ArgumentOutOfRangeException(nameof(args))
-            };
-
-            Fuzzer.LibFuzzer.Run
+            Argument<string> assembly = new("assembly");
+            Command instrument = new("--instrument", "Instrument an assembly for fuzzing.") { assembly };
+            instrument.SetAction
             (
-                input => run
+                result => Fuzzer.Instrument
                 (
-                    Encoding.UTF8.GetString(input)
+                    result.GetRequiredValue(assembly),
+                    static _ => true,
+                    Options.Value
                 )
             );
+
+            RootCommand command = new("Run a Pug fuzz target. To replay a file, use <file> <target>.")
+            {
+                CreateTarget("Lexer", LexerTarget.Run),
+                CreateTarget("Parser", ParserTarget.Run),
+                CreateTarget("Composition", CompositionTarget.Run),
+                CreateTarget("Diagnostics", DiagnosticsTarget.Run),
+                instrument
+            };
+
+            // The native driver passes <target>. Replay passes <file> <target>, and SharpFuzz opens
+            // <file> from the original process arguments. Give System.CommandLine just the target
+            // for replay so a filename such as --help is treated literally. Keep --instrument <assembly>
+            // intact because the assembly can have the same name as a target.
+            if
+            (
+                args is [string first, string target] &&
+                first != instrument.Name &&
+                command.Subcommands.Any(candidate => candidate != instrument && candidate.Name == target)
+            )
+                args = [target];
+
+            return command
+                .Parse
+                (
+                    args,
+                    new ParserConfiguration
+                    {
+                        ResponseFileTokenReplacer = null
+                    }
+                )
+                .Invoke
+                (
+                    new InvocationConfiguration
+                    {
+                        EnableDefaultExceptionHandler = false
+                    }
+                );
+
+            static Command CreateTarget(string name, Action<string> run)
+            {
+                Command target = new(name);
+                target.SetAction
+                (
+                    _ => Fuzzer.LibFuzzer.Run
+                    (
+                        input => run
+                        (
+                            Encoding.UTF8.GetString(input)
+                        )
+                    )
+                );
+                return target;
+            }
         }
     }
 }
