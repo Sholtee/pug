@@ -25,4 +25,45 @@
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <Target Name="SelectLibFuzzerDriver" BeforeTargets="AssignTargetPaths"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(DownloadLibFuzzer)' != 'false'">
+    <PropertyGroup>
+      <_DriverRid>$(RuntimeIdentifier)</_DriverRid>
+      <_DriverRid Condition="'$(_DriverRid)' == ''">$(DefaultAppHostRuntimeIdentifier)</_DriverRid>
+      <_DriverRid Condition="'$(_DriverRid)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</_DriverRid>
+      <!-- A portable linux-x64 RID has no distribution. Use the Debian build as the glibc baseline. -->
+      <_LinuxDriver Condition="'$(_DriverRid)' == 'linux-x64'">debian</_LinuxDriver>
+      <_LinuxDriver Condition="'$(_DriverRid)' == 'linux-x64' and $([System.Runtime.InteropServices.RuntimeInformation]::OSDescription.StartsWith('Ubuntu'))">ubuntu</_LinuxDriver>
+    </PropertyGroup>
+    <ItemGroup>
+      <_LibFuzzerDriver Include="libfuzzer-dotnet-windows.exe" Condition="'$(_DriverRid)' == 'win-x64'"
+                        OutputName="libfuzzer-dotnet.exe" Sha256="17AF5B3F6FF4D2C57B44B9A35C13051B570EB66F0557D00015DF3832709050BF" />
+      <_LibFuzzerDriver Include="libfuzzer-dotnet-debian" Condition="'$(_LinuxDriver)' == 'debian'"
+                        OutputName="libfuzzer-dotnet" Sha256="EFD77B0E4AF48CDC75B8ACC0C2CE8B8C6BEE51521CD5566B4839A7C32832EB4F" />
+      <_LibFuzzerDriver Include="libfuzzer-dotnet-ubuntu" Condition="'$(_LinuxDriver)' == 'ubuntu'"
+                        OutputName="libfuzzer-dotnet" Sha256="C2C2A90D94C409A4AF339A0D4F244E0442C5A5D249BE0F1252BA07871F285958" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="PrepareLibFuzzerDriver" AfterTargets="SelectLibFuzzerDriver" Condition="'@(_LibFuzzerDriver)' != ''">
+    <PropertyGroup>
+      <_DriverVersion>v2025.05.02.0904</_DriverVersion>
+      <_DriverDirectory>$(IntermediateOutputPath)libfuzzer/$(_DriverVersion)</_DriverDirectory>
+      <_DriverFile>$(_DriverDirectory)/@(_LibFuzzerDriver)</_DriverFile>
+    </PropertyGroup>
+    <GetFileHash Files="$(_DriverFile)" Condition="Exists('$(_DriverFile)')">
+      <Output TaskParameter="Hash" PropertyName="_CachedDriverHash" />
+    </GetFileHash>
+    <DownloadFile SourceUrl="https://github.com/Metalnem/libfuzzer-dotnet/releases/download/$(_DriverVersion)/@(_LibFuzzerDriver)"
+                  DestinationFolder="$(_DriverDirectory)" SkipUnchangedFiles="false"
+                  Condition="'$(_CachedDriverHash)' != '%(_LibFuzzerDriver.Sha256)'" />
+    <VerifyFileHash File="$(_DriverFile)" Hash="%(_LibFuzzerDriver.Sha256)" Algorithm="SHA256"
+                    Condition="'$(_CachedDriverHash)' != '%(_LibFuzzerDriver.Sha256)'" />
+    <Exec Command="chmod +x &quot;$(_DriverFile)&quot;" Condition="'$(_DriverRid)' == 'linux-x64' and '$(OS)' != 'Windows_NT'" />
+    <ItemGroup>
+      <None Include="$(_DriverFile)" Link="%(_LibFuzzerDriver.OutputName)" CopyToOutputDirectory="IfDifferent"
+            CopyToPublishDirectory="IfDifferent" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+
 </Project>
