@@ -13,6 +13,12 @@
 
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
+    <!--
+      CA1861 recommends caching constant array arguments. Inline arrays keep test data beside the assertion.
+      CA1863 recommends caching parsed format strings. Each assertion formats its expected message only once.
+      CA1812 flags internal classes with no visible instantiation. NUnit constructs fixtures through reflection.
+    -->
+    <NoWarn>$(NoWarn);CA1861;CA1863;CA1812</NoWarn>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1'">
