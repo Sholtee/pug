@@ -159,19 +159,18 @@ namespace Pug.Tooling.Ipc
                         from member in error.MemberNames.DefaultIfEmpty(string.Empty)
                         select new FieldError
                         (
-                            member.Length == 0 ? "$" : "$." + JsonNamingPolicy.CamelCase.ConvertName(member),
+                            member.Length is 0 ? "$" : "$." + JsonNamingPolicy.CamelCase.ConvertName(member),
                             error.ErrorMessage ?? Resources.InvalidValue
                         )
                     );
 
-                TResult result = await handler(model, cancellationToken);
                 return JsonSerializer.SerializeToUtf8Bytes
                 (
                     new RpcSuccessReply<TResult>
                     {
                         Version = RpcRequest.ProtocolVersion,
                         Id = id,
-                        Result = result
+                        Result = await handler(model, cancellationToken)
                     },
                     Program.JsonOptions
                 );
