@@ -4,13 +4,8 @@
   
   <PropertyGroup>
     <IsPackable>false</IsPackable>
-    <!--
-      CA1861 recommends caching constant array arguments. Inline arrays keep test data beside the assertion.
-      CA1863 recommends caching parsed format strings. Each assertion formats its expected message only once.
-      CS1591 requires XML comments on public types and members. Test fixtures and benchmarks have no published API.
-      CA1812 flags internal classes with no visible instantiation. NUnit constructs fixtures through reflection.
-    -->
-    <NoWarn>$(NoWarn);CA1861;CA1863;CS1591;CA1812</NoWarn>
+    <!-- CS1591 requires XML comments on public types and members. Test projects have no published API. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
 </Project>

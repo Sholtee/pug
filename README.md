@@ -9,10 +9,12 @@ pug/
 |-- .github/
 |   |-- actions/                               Shared GitHub Actions setup
 |   |   `-- setup-nuget/                       Cached project and tool package restore
+|   |-- cloudformation/                        AWS resources for GitHub Actions
 |   `-- workflows/                             GitHub Actions workflows
 |-- Artifacts/                                 Generated output
 |   |-- Build/                                 Build logs
 |   |-- Tests/                                 Unit results and coverage reports
+|   |-- Fuzz/                                  Fuzz test results and saved inputs
 |   |-- IntegrationTests/                      Package integration results
 |   |-- BenchmarkDotNet/                       Performance logs and reports
 |   |-- NuGet/                                 NuGet and symbol packages
@@ -34,7 +36,6 @@ pug/
 |   |   `-- Pug/                               Library project
 |   |       |-- Private/                       Internal implementation details
 |   |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
-|   |       |   |   `-- Rules/                 Concrete parser-node lowering modules
 |   |       |   |-- CodeAnalysis/              Shared Roslyn syntax, symbol, and diagnostic helpers
 |   |       |   |-- Compilation/               Runtime compilation and assembly reference collection
 |   |       |   |-- Composition/               Template resolution and eager token composition
@@ -46,7 +47,7 @@ pug/
 |   |       |-- Properties/                    Shared project resources
 |   |       `-- Public/                        Public API surface
 |   |           `-- Compilation/               Runtime compilation API and diagnostic results
-|   `-- Tests/                                 Unit, integration, and performance test projects
+|   `-- Tests/                                 Unit, integration, fuzz and performance test projects
 |       |-- Common/                            Source files shared by test projects
 |       |-- Pug.Tooling.Cli.Tests/             pugc command-line rendering and provider tests
 |       |-- Pug.Tooling.Common.Tests/          Shared file rendering, filter provider, and path comparison tests
@@ -57,6 +58,10 @@ pug/
 |       |   `-- PugFiles/                      Templates compiled by the source generator during the build
 |       |-- Pug.NativeAotTests/                Native AOT consumer of the freshly built package
 |       |   `-- PugFiles/                      Statically typed templates compiled into the executable
+|       |-- Pug.Fuzz/                          Template fuzz tests
+|       |   `-- Corpus/                        Sample templates for fuzz tests
+|       |       |-- Composition/PugFiles/      Composition test inputs
+|       |       `-- Parser/PugFiles/           Parser test inputs
 |       |-- Pug.Perf/                          BenchmarkDotNet performance harness
 |       |   `-- PugFiles/                      Representative benchmark inputs
 |       `-- Pug.Tests/                         Unit tests
@@ -117,6 +122,7 @@ pug/
 - `DotNet/Tests/Pug.Tooling.Ipc.Tests/Pug.Tooling.Ipc.Tests.csproj` exercises the wire protocol and host on .NET 11.
 - `DotNet/Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using a freshly built NuGet package; run separately from the solution.
 - `DotNet/Tests/Pug.NativeAotTests/Pug.NativeAotTests.csproj` publishes and runs source-generated templates as a standalone native executable.
+- `DotNet/Tests/Pug.Fuzz/Pug.Fuzz.csproj` runs [fuzz tests](#fuzz-tests) and replays saved inputs.
 - `DotNet/Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
 
 ## Codex in Docker
@@ -156,6 +162,14 @@ Run the package tests separately.
 
 - `./Scripts/Run-IntegrationTests.ps1` runs [integration tests](DotNet/Tests/Pug.IntegrationTests/README.md) outside `Pug.slnx` without coverage.
 - `./Scripts/Run-NativeAotTests.ps1` tests statically typed models on .NET 11 and requires the [Native AOT toolchain](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites).
+
+## Fuzz tests
+
+Run `./Scripts/Run-FuzzTests.ps1` to fuzz the parser for 10 minutes. Failing inputs are saved under `Artifacts/Fuzz/<Target>/`.
+
+- `-Target` selects `Lexer`, `Parser`, `Composition`, or `Diagnostics`.
+- `-Duration 60` sets a one-minute time limit.
+- `-Replay <file>` runs a saved input once. Use the target that produced it.
 
 ## Performance tests
 

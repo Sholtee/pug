@@ -27,12 +27,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
 
-      - name: Setup .NET
+      - name: Set up .NET
         uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: |
-             10.0.x
-             11.0.x
+          global-json-file: global.json
 
       - name: Setup NuGet
         uses: ./.github/actions/setup-nuget

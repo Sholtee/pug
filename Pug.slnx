@@ -5,6 +5,7 @@
       <Build Solution="Debug|*" Project="true" />
       <Build Solution="Release|*" Project="false" />
     </Project>
+    <Project Path="DotNet/Tests/Pug.Fuzz/Pug.Fuzz.csproj" />
     <Project Path="DotNet/Tests/Pug.Perf/Pug.Perf.csproj" />
     <Project Path="DotNet/Tests/Pug.Tests/Pug.Tests.csproj">
       <Build Solution="Release|*" Project="false" />
