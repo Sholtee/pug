@@ -26,8 +26,7 @@
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <Target Name="SelectLibFuzzerDriver" BeforeTargets="AssignTargetPaths"
-          Condition="'$(DesignTimeBuild)' != 'true' and '$(DownloadLibFuzzer)' != 'false'">
+  <Target Name="SelectLibFuzzerDriver" BeforeTargets="AssignTargetPaths" Condition="'$(DesignTimeBuild)' != 'true'">
     <PropertyGroup>
       <_DriverRid>$(RuntimeIdentifier)</_DriverRid>
       <_DriverRid Condition="'$(_DriverRid)' == ''">$(DefaultAppHostRuntimeIdentifier)</_DriverRid>
