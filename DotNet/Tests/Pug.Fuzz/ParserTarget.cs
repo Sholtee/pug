@@ -35,10 +35,20 @@ namespace Pug.Fuzz
             bool success = Parser.TryParse(composition, diagnostics, out Document? document);
 
             if (success != (document is not null))
-                throw new InvalidOperationException();
+                throw new InvalidOperationException
+                (
+                    success
+                        ? "TryParse reported success without returning a document."
+                        : "TryParse reported failure and returned a document."
+                );
 
             if (success == diagnostics.Any(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error))
-                throw new InvalidOperationException();
+                throw new InvalidOperationException
+                (
+                    success
+                        ? "TryParse reported success with an error diagnostic."
+                        : "TryParse reported failure without an error diagnostic."
+                );
         }
     }
 }

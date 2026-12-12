@@ -29,7 +29,12 @@ namespace Pug.Fuzz
             TemplateDiagnostics result = s_compiler.GetDiagnosticsText<EmptyModel>(input);
 
             if (result.IsSuccess == result.Diagnostics.Any(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error))
-                throw new InvalidOperationException();
+                throw new InvalidOperationException
+                (
+                    result.IsSuccess
+                        ? "GetDiagnosticsText reported success with an error diagnostic."
+                        : "GetDiagnosticsText reported failure without an error diagnostic."
+                );
         }
     }
 }

@@ -32,15 +32,18 @@ namespace Pug.Fuzz
                 first = s_fixtures.Compose(input, context, []),
                 cached = s_fixtures.Compose(input, context, []);
 
-            if (Body(first) != Body(cached) || first.DeclaredDoctype != cached.DeclaredDoctype)
-                throw new InvalidOperationException();
+            if (Body(first) != Body(cached))
+                throw new InvalidOperationException("Cached composition produced a different template body.");
+
+            if (first.DeclaredDoctype != cached.DeclaredDoctype)
+                throw new InvalidOperationException("Cached composition produced a different declared doctype.");
 
             if (!first.Diagnostics.SequenceEqual(cached.Diagnostics))
-                throw new InvalidOperationException();
+                throw new InvalidOperationException("Cached composition produced a different sequence of diagnostics.");
 
             HashSet<TemplateReference> dependencies = new(first.Dependencies);
             if (!dependencies.SetEquals(cached.Dependencies))
-                throw new InvalidOperationException();
+                throw new InvalidOperationException("Cached composition produced a different dependency set.");
 
             HashSet<string> imports = new
             (
@@ -48,7 +51,7 @@ namespace Pug.Fuzz
                 StringComparer.Ordinal
             );
             if (!imports.SetEquals(Imports(cached)))
-                throw new InvalidOperationException();
+                throw new InvalidOperationException("Cached composition produced a different set of imports.");
         }
     }
 }

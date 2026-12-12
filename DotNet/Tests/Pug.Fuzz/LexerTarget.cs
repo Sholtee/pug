@@ -32,7 +32,7 @@ namespace Pug.Fuzz
             foreach (Token token in lexer.Tokenize(source, diagnostics))
             {
                 if (ended)
-                    throw new InvalidOperationException();
+                    throw new InvalidOperationException("Lexer emitted a token after the end-of-source token.");
 
                 switch (token)
                 {
@@ -41,7 +41,7 @@ namespace Pug.Fuzz
                         break;
                     case OutdentToken:
                         if (depth == 0)
-                            throw new InvalidOperationException();
+                            throw new InvalidOperationException("Lexer emitted an outdent at indentation depth 0.");
 
                         depth--;
                         break;
@@ -51,8 +51,11 @@ namespace Pug.Fuzz
                 }
             }
 
-            if (!ended || depth != 0)
-                throw new InvalidOperationException();
+            if (!ended)
+                throw new InvalidOperationException("Lexer emitted no end-of-source token.");
+
+            if (depth != 0)
+                throw new InvalidOperationException($"Lexer ended at indentation depth {depth} (expected 0).");
         }
     }
 }
