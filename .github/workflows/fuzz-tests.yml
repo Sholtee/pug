@@ -10,8 +10,12 @@ name: Run fuzz tests
 on:
   schedule:
     - cron: '0 0 * * 1-5'
-  # The Run workflow button lets users with write access start a run manually.
   workflow_dispatch:
+    inputs:
+      debug:
+        description: Debug mode (fuzz for one minute and upload logs and failure inputs to S3)
+        type: boolean
+        default: false
 
 concurrency:
   # Only one scheduled or manual fuzz run can be active at a time. Its four targets can run in parallel.
@@ -73,7 +77,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 25
         env:
-          FUZZ_MINUTES: ${{ matrix.minutes }}
+          FUZZ_MINUTES: ${{ inputs.debug && 1 || matrix.minutes }}
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
@@ -86,7 +90,9 @@ jobs:
 
       - name: Configure AWS credentials
         id: aws
-        if: ${{ !cancelled() && steps.fuzz.outcome == 'failure' }}
+        # If checkout or .NET setup fails, !cancelled() stays true. Check the fuzz outcome
+        # even in debug mode because a skipped fuzz step never creates the report directory.
+        if: ${{ !cancelled() && (steps.fuzz.outcome == 'failure' || (inputs.debug && steps.fuzz.outcome == 'success')) }}
         uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
           aws-region: ${{ vars.AWS_REGION }}
@@ -96,6 +102,7 @@ jobs:
         if: ${{ !cancelled() && steps.aws.outcome == 'success' }}
         shell: pwsh
         env:
+          FUZZ_DEBUG: ${{ toJSON(inputs.debug || false) }}
           FUZZ_S3_BUCKET: ${{ vars.FUZZ_S3_BUCKET }}
           REPORT_TIMESTAMP: ${{ needs.prepare.outputs.timestamp }}
         run: |
@@ -103,6 +110,7 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           
           $results = Join-Path 'Artifacts/Fuzz' $env:FUZZ_TARGET
+          $debugRun = ConvertFrom-Json -InputObject $env:FUZZ_DEBUG
           
           # libFuzzer appends the input's SHA-1 to each failure prefix. See https://llvm.org/docs/LibFuzzer.html#running
           #   crash-    The input triggered a fatal target error, such as a fatal signal. https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/compiler-rt/lib/fuzzer/FuzzerLoop.cpp#L226-L236
@@ -110,7 +118,7 @@ jobs:
           #   oom-      The target exceeded a memory limit. https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/compiler-rt/lib/fuzzer/FuzzerLoop.cpp#L311-L319
           #   timeout-  Processing one input exceeded the per-input time limit. https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/compiler-rt/lib/fuzzer/FuzzerLoop.cpp#L294-L302
           $files = @(Get-ChildItem -LiteralPath $results -File | Where-Object {
-            $_.Name -ceq 'fuzz.log' -or $_.Name -cmatch '^(crash|leak|oom|timeout)-[0-9a-f]+$'
+            $debugRun -or $_.Name -ceq 'fuzz.log' -or $_.Name -cmatch '^(crash|leak|oom|timeout)-[0-9a-f]+$'
           })
           if ($files.Count -eq 0) { throw "No fuzz report files found in '$results'." }
 
