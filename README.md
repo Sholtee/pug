@@ -9,6 +9,7 @@ pug/
 |-- .github/
 |   |-- actions/                               Shared GitHub Actions setup
 |   |   `-- setup-nuget/                       Cached project and tool package restore
+|   |-- cloudformation/                        AWS resources for GitHub Actions
 |   `-- workflows/                             GitHub Actions workflows
 |-- Artifacts/                                 Generated output
 |   |-- Build/                                 Build logs

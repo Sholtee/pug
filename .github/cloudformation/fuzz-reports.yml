@@ -1,0 +1,100 @@
+#############################################################################
+#                                                                           #
+# fuzz-reports.yml                                                          #
+#                                                                           #
+# Author: Denes Solti                                                       #
+#                                                                           #
+#############################################################################
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private S3 reports and an OIDC upload role for the Run fuzz tests GitHub Actions workflow.
+
+Parameters:
+  CreateGitHubOidcProvider:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: Choose false to reuse this account's token.actions.githubusercontent.com provider with the sts.amazonaws.com audience.
+
+  GitHubSubjectPrefix:
+    Type: String
+    Default: repo:Sholtee/pug
+    AllowedPattern: 'repo:[A-Za-z0-9-]+(?:/[A-Za-z0-9._-]+|@[0-9]+/[A-Za-z0-9._-]+@[0-9]+)'
+    Description: GitHub OIDC subject prefix in the form repo:OWNER/REPO or repo:OWNER@OWNER_ID/REPO@REPO_ID.
+
+  GitHubBranch:
+    Type: String
+    Default: master
+    AllowedPattern: '[A-Za-z0-9._/-]+'
+    Description: Branch allowed to upload reports, without refs/heads/.
+
+  ReportRetentionDays:
+    Type: Number
+    Default: 14
+    MinValue: 1
+    Description: Number of days before S3 expires all files in a fuzz report.
+
+Conditions:
+  CreateProvider: !Equals [!Ref CreateGitHubOidcProvider, 'true']
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateProvider
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
+
+  FuzzReportsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: pug-fuzz-reports
+      LifecycleConfiguration:
+        Rules:
+          - Id: FuzzReportCleanup
+            Status: Enabled
+            ExpirationInDays: !Ref ReportRetentionDays
+
+  FuzzUploadRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - CreateProvider
+                - !Ref GitHubOidcProvider
+                - !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub '${GitHubSubjectPrefix}:ref:refs/heads/${GitHubBranch}'
+                token.actions.githubusercontent.com:workflow: Run fuzz tests
+      Policies:
+        - PolicyName: UploadFuzzReports
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:AbortMultipartUpload
+                Resource: !Sub '${FuzzReportsBucket.Arn}/*'
+
+Outputs:
+  AwsRegion:
+    Description: AWS_REGION
+    Value: !Ref 'AWS::Region'
+  AwsRoleArn:
+    Description: AWS_ROLE_ARN
+    Value: !GetAtt FuzzUploadRole.Arn
+  FuzzS3Bucket:
+    Description: FUZZ_S3_BUCKET
+    Value: !Ref FuzzReportsBucket
