@@ -57,6 +57,9 @@ namespace Pug.Lexer.Tests
         [TestCase("")]
         [TestCase("items[0")]
         [TestCase("name extra")]
+        [TestCase("return`\n  ")]
+        [TestCase("return`\n  /* comment */")]
+        [TestCase("return`\n`\n`\n")]
         public static void ReadLineExpression_ShouldStopAtMalformedLineEnd(string expressionText)
         {
             string input = "value=" + expressionText;
@@ -70,6 +73,8 @@ namespace Pug.Lexer.Tests
         // Unexpected trailing tokens survive as skipped trivia on the parsed expression.
         [TestCase("name extra")]
         [TestCase("name \t extra")]
+        [TestCase("return`\r\n")]
+        [TestCase("return`\n  value")]
         public static void ReadLineExpression_ShouldRetainTrailingTokens(string expressionText)
         {
             using SourceReader source = new(new StringReader("value=" + expressionText));
@@ -81,7 +86,7 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(expression.Syntax.ContainsSkippedText, Is.True);
-                    Assert.That(expression.ToFullString(), Is.EqualTo(expressionText));
+                    Assert.That(expression.ToFullString(), Is.EqualTo(expressionText.Replace('`', ' ')));
                 }
             );
         }
@@ -327,6 +332,7 @@ namespace Pug.Lexer.Tests
         [TestCase("items +", 1, 10, "CS1525")]
         [TestCase("  return", 1, 5, "CS1525")]
         [TestCase("/* gap */ return", 1, 13, "CS1525")]
+        [TestCase("x + /** gap */ return", 1, 18, "CS1525")]
         [TestCase("`\r\n  return", 2, 3, "CS1525")]
         public static void TryReadExpression_ShouldLocateErrorBeforeTerminator(string expressionText, int expectedLine, int expectedColumn, string expectedCode)
         {
