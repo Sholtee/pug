@@ -1,0 +1,42 @@
+[
+  {
+    "Severity": "Error",
+    "Message": "Invalid expression term ''",
+    "Location": {
+      "Line": 1,
+      "Column": 2
+    }
+  },
+  {
+    "Severity": "Error",
+    "Message": "Unexpected token '\u0000'",
+    "Location": {
+      "Line": 1,
+      "Column": 2
+    }
+  },
+  {
+    "Severity": "Error",
+    "Message": "Unexpected character '\\0'",
+    "Location": {
+      "Line": 1,
+      "Column": 2
+    }
+  },
+  {
+    "Severity": "Error",
+    "Message": "Unexpected character '\\0'",
+    "Location": {
+      "Line": 1,
+      "Column": 3
+    }
+  },
+  {
+    "Severity": "Error",
+    "Message": "Unexpected character '\\0'",
+    "Location": {
+      "Line": 1,
+      "Column": 4
+    }
+  }
+]

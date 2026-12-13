@@ -28,6 +28,7 @@ namespace Pug.CodeAnalysis
             public int GetSourceOffset(SyntaxNode node)
             {
                 // CS1073 covers the parsed node, but describes the first skipped token.
+                // For example, in "title extra", use offset 6 ("extra") instead of 0 ("title").
                 // Other diagnostics must retain their own locations.
                 if
                 (

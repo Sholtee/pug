@@ -8,6 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -137,9 +138,27 @@ namespace Pug.Lexer
                 consumeFullText: consumeFullText
             );
 
-            int fragmentEnd = consumeFullText ? input.Length : node.GetLastToken(includeZeroWidth: true).FullSpan.End;
+            // In Roslyn 5.12, CS1073 gets a negative start offset when a missing expression ends
+            // in EndOfLineTrivia, so enumerating diagnostics throws.
+            // Checking input.EndsWith('\n') misses cases like "return\n  " because Roslyn can
+            // leave trailing spaces or comments outside the node.
+            // In "return\n\n\n", Roslyn attaches only the first newline to the node, so slicing
+            // at last.SpanStart excludes all three from the diagnostic parse.
+            // Keep the original syntax for recovery.
+            ExpressionSyntax diagnosticNode =
+                consumeFullText &&
+                node.IsMissing &&
+                node.GetTrailingTrivia() is [.., SyntaxTrivia last] &&
+                last.IsKind(SyntaxKind.EndOfLineTrivia)
+                    ? SyntaxFactory.ParseExpression(input[..last.SpanStart], options: state.ParseOptions)
+                    : node;
+
+            int fragmentEnd = consumeFullText
+                ? input.Length
+                : diagnosticNode.GetLastToken(includeZeroWidth: true).FullSpan.End;
+
             bool valid = true;
-            foreach (RoslynDiagnostic diagnostic in node.GetDiagnostics())
+            foreach (RoslynDiagnostic diagnostic in diagnosticNode.GetDiagnostics())
             {
                 int offset = diagnostic.Location.SourceSpan.Start;
 
@@ -147,14 +166,12 @@ namespace Pug.Lexer
                     continue;
 
                 if (consumeFullText)
-                    offset = diagnostic.GetSourceOffset(node);
-                else if (diagnostic.Id is "CS1525" && offset == fragmentEnd && offset < input.Length)
-                    // A partial parse can clip the location of CS1525 (invalid expression term) to the
-                    // fragment boundary. If input remains, lex the next token to find its start after
-                    // any leading trivia.
-                    // For example, in "#{/* gap */ return}", the error points to "return" after the comment.
-                    offset = SyntaxFactory
-                        .ParseTokens(input, offset, initialTokenPosition: offset, options: state.ParseOptions)
+                    offset = diagnostic.GetSourceOffset(diagnosticNode);
+                else if (offset == fragmentEnd && diagnostic.Id is "CS1525")
+                    // A partial parse can pin CS1525 before the next token's leading trivia.
+                    // In "#{/* gap */ return}", the error belongs on "return".
+                    offset += SyntaxFactory
+                        .ParseTokens(input, offset, options: state.ParseOptions)
                         .First()
                         .SpanStart;
 

@@ -28,7 +28,9 @@ namespace Pug.Fuzz
                 diagnostics
             );
 
-            // Available tokens can contain recoverable errors from earlier stages.
+            // Lexer errors still leave tokens for parser recovery. In "p: \np#a#b", the lexer
+            // reports the missing child and the parser diagnoses the second ID.
+            // Skip only unavailable streams, for example when a parent layout is missing.
             if (composition.Tokens is null)
                 return;
 

@@ -51,6 +51,11 @@ namespace Pug.Lexer.Tests
         // Roslyn's reported order, including repeated codes and locations that are not sorted by
         // column. Map positions back to the Pug input and retain lexer severity, origin, and document.
         [TestCase("= x +", new[] { c_expressionExpected }, new[] { 6 })]
+        [TestCase("= /* gap */ return", new[] { c_invalidExpressionTerm, c_unexpectedToken }, new[] { 13, 13 })]
+        [TestCase("= /* gap */ return`\r\n  ", new[] { c_invalidExpressionTerm, c_unexpectedToken }, new[] { 13, 13 })]
+        [TestCase("= return`\n  /* comment */", new[] { c_invalidExpressionTerm, c_unexpectedToken }, new[] { 3, 3 })]
+        [TestCase("= return`\n`\n`\n", new[] { c_invalidExpressionTerm, c_unexpectedToken }, new[] { 3, 3 })]
+        [TestCase("= return`\n  value", new[] { c_invalidExpressionTerm, c_unexpectedToken }, new[] { 3, 3 })]
         [TestCase("= 'bad' extra", new[] { c_unexpectedToken, c_tooManyCharactersInCharacterLiteral }, new[] { 9, 3 })]
         [TestCase("+m(x +, y +)", new[] { c_invalidExpressionTerm, c_invalidExpressionTerm }, new[] { 7, 12 })]
         [TestCase("mixin m(int , string )", new[] { c_identifierExpected, c_identifierExpected }, new[] { 13, 22 })]
@@ -85,6 +90,21 @@ namespace Pug.Lexer.Tests
                     Assert.That(diagnostics.Select(static error => error.Document), Is.All.SameAs(document));
                 }
             );
+        }
+
+        // = return`
+        //   'bad'
+        //
+        // "return" cannot start an expression, so Roslyn treats 'bad' as a skipped token.
+        // Cutting the input at the first newline would lose CS1012 for the multi-character
+        // literal. The diagnostic must point to its opening quote on the continued line.
+        [Test]
+        public static void Tokenize_ShouldLocateErrorInSkippedTokenAfterContinuation()
+        {
+            DiagnosticBag diagnostics = CollectDiagnostics("= return`\n  'bad'");
+
+            Diagnostic error = diagnostics.Single(static diagnostic => diagnostic.Code is c_tooManyCharactersInCharacterLiteral);
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 3)));
         }
 
         // -

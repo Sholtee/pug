@@ -17,6 +17,7 @@ namespace Pug.Fuzz
     /// </summary>
     internal static class CompositionTarget
     {
+        #region Private
         private static readonly TemplateFixtures s_fixtures = new("Composition");
 
         private static string? Body(ComposedTemplate template) =>
@@ -25,7 +26,7 @@ namespace Pug.Fuzz
         private static IEnumerable<string> Imports(ComposedTemplate template) =>
             template.Usings.Select(static name => name.ToString());
 
-        public static void Run(string input)
+        private static void CheckCacheConsistency(string input)
         {
             TemplateCompositionContext context = s_fixtures.CreateContext();
             ComposedTemplate
@@ -52,6 +53,24 @@ namespace Pug.Fuzz
             );
             if (!imports.SetEquals(Imports(cached)))
                 throw new InvalidOperationException("Cached composition produced a different set of imports.");
+        }
+        #endregion
+
+        public static void Run(string input)
+        {
+            CheckCacheConsistency(input);
+
+            // Mutations often break directive names or paths. Also vary the body merged into
+            // a known layout while keeping a reusable include in the same block.
+            CheckCacheConsistency
+            (
+                $"""
+                extends ExtendsFixture.pug
+                block append content
+                  include IncludeFixture.pug
+                  {input.ReplaceLineEndings("\n  ")}
+                """
+            );
         }
     }
 }
