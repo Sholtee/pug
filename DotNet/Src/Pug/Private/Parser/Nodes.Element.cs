@@ -89,7 +89,7 @@ namespace Pug.Parser
     /// <summary>
     /// Represents an element.
     /// </summary>
-    internal sealed record ElementNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Name, IReadOnlyList<ElementAttributeItem> Attributes, bool IsSelfClosing, Block Body) : Node(Source)
+    internal sealed record ElementNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Name, IReadOnlyList<ElementAttributeItem> Attributes, bool IsSelfClosing, Block Body) : TextBodyNode(Source)
     {
         #region Private
         /// <summary>

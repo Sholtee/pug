@@ -305,11 +305,11 @@ namespace Pug.Parser
         }
 
         /// <summary>
-        /// Parses an ordered output sequence in the requested lexer text mode.
+        /// Parses a sequence of text values and interpolated elements in source order.
         /// </summary>
-        public Block ParseTextBody(TextMode mode)
+        public IReadOnlyList<TextBodyNode> ParseTextNodes(TextMode mode)
         {
-            List<Node> content = [];
+            List<TextBodyNode> content = [];
 
             textBody: while (HasCurrent)
             {
@@ -369,8 +369,15 @@ namespace Pug.Parser
                 }
             }
 
-            return content.Count is 0 ? Block.Empty : new Block(content);
+            return content;
         }
+
+        /// <summary>
+        /// Groups the parsed text nodes into a block for an element or output statement.
+        /// </summary>
+        public Block ParseTextBody(TextMode mode) => ParseTextNodes(mode) is { Count: > 0 } content
+            ? new Block(content)
+            : Block.Empty;
 
         /// <summary>
         /// Tries to parse an inline block expansion or an indented body.

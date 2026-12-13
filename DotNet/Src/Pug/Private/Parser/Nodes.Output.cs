@@ -12,7 +12,7 @@ namespace Pug.Parser
     /// <summary>
     /// Represents text rendered into the output from an expression.
     /// </summary>
-    internal sealed record TextNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Expression, bool MustEscape) : Node(Source)
+    internal sealed record TextNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Expression, bool MustEscape) : TextBodyNode(Source)
     {
         /// <summary>
         /// Creates a trusted string-literal output node from template-authored text.

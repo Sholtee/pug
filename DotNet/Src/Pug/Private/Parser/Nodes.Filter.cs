@@ -12,7 +12,7 @@ namespace Pug.Parser
     /// <summary>
     /// Represents a named filter invocation.
     /// </summary>
-    internal sealed record FilterNode(SourceSpan Source, string Name, IReadOnlyList<ElementAttribute> Arguments, Block Content) : Node(Source)
+    internal sealed record FilterNode(SourceSpan Source, string Name, IReadOnlyList<ElementAttribute> Arguments, IReadOnlyList<TextBodyNode> Content) : Node(Source)
     {
         /// <summary>
         /// Parses a filter invocation after its introducing token has been consumed.
@@ -37,7 +37,7 @@ namespace Pug.Parser
                 token.SourceSpan,
                 token.Value,
                 arguments,
-                parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextBody(TextMode.Pipeless) : Block.Empty
+                parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextNodes(TextMode.Pipeless) : []
             );
         }
     }
