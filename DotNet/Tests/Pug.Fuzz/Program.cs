@@ -17,15 +17,33 @@ namespace Pug.Fuzz
         public static int Main(string[] args)
         {
             Argument<string> assembly = new("assembly");
-            Command instrument = new("--instrument", "Instrument an assembly for fuzzing.") { assembly };
+            Option<string> instrumentTarget = new("--target");
+            Command instrument = new("--instrument", "Instrument an assembly for fuzzing.") { assembly, instrumentTarget };
             instrument.SetAction
             (
-                result => Fuzzer.Instrument
-                (
-                    result.GetRequiredValue(assembly),
-                    static _ => true,
-                    Options.Value
-                )
+                result =>
+                {
+                    // SharpFuzz rewrites Pug.dll in a separate process before fuzzing starts,
+                    // so the runner passes --target here too. Earlier stages still run, but
+                    // the filter determines which coverage guides mutations.
+                    //
+                    // | Target      | Instrumentation   | Rationale                                       |
+                    // | ----------- | ----------------- | ----------------------------------------------- |
+                    // | Lexer       | Entire assembly   | No earlier stage competes for coverage.         |
+                    // | Composition | Pug.Composition.* | Exclude lexer coverage from mutation guidance.  |
+                    // | Parser      | Pug.Parser.*      | Exclude lexer and composition coverage.         |
+                    // | Diagnostics | Entire assembly   | Check error reporting across the full pipeline. |
+                    string prefix = result.GetValue(instrumentTarget) is ("Parser" or "Composition") and string stage
+                        ? $"Pug.{stage}."
+                        : string.Empty;
+
+                    Fuzzer.Instrument
+                    (
+                        result.GetRequiredValue(assembly),
+                        name => name.StartsWith(prefix, StringComparison.Ordinal),
+                        Options.Value
+                    );
+                }
             );
 
             RootCommand command = new("Run a Pug fuzz target. To replay a file, use <file> <target>.")

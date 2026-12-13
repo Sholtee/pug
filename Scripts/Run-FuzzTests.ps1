@@ -78,7 +78,7 @@ try {
 
   # Restore an uninstrumented copy on every run. SharpFuzz rewrites the assembly in place.
   Get-ChildItem -LiteralPath $publishDirectory -Exclude Corpus, $driverName | Copy-Item -Destination $harness -Recurse -Force
-  dotnet $assembly --instrument (Join-Path $harness 'Pug.dll')
+  dotnet $assembly --instrument (Join-Path $harness 'Pug.dll') --target $Target
 
   Set-Location -LiteralPath $results
   Write-Host "Fuzzing $Target for $Duration seconds. Failures will be saved under '$results'."
