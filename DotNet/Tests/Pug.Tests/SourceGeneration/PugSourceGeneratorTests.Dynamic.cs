@@ -97,16 +97,16 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static async Task GeneratedTemplate_ShouldPreserveDynamicPropertiesOnOtherModels()
         {
-            AsyncRenderDelegate<IDynamicTemplateData> render = CreateDynamicRenderer<IDynamicTemplateData>("p= Data.name\np= Data.NAME");
+            AsyncRenderDelegate<IDynamicTemplateData> render = CreateDynamicRenderer<IDynamicTemplateData>("p= Data.name\np= Data.NAME\np= Items[0].name");
             Mock<IDynamicTemplateData> model = new(MockBehavior.Strict);
-            JsonModel data = new("""{"name":"Ada","NAME":"Grace"}""");
+            JsonModel data = new("""{"name":"Ada","NAME":"Grace","items":[{"name":"Lin"}]}""");
             model.SetupGet(static value => value.Data).Returns((object) data.JsonData);
             model.SetupGet(static value => value.StaticData).Returns("unused");
-            model.SetupGet(static value => value.Items).Returns([]);
+            model.SetupGet(static value => value.Items).Returns([(object) data.JsonData.items[0]]);
 
             string html = await render.RenderStringAsync(model.Object, RenderOptions.Default).ConfigureAwait(false);
 
-            Assert.That(html, Is.EqualTo("<p>Ada</p><p>Grace</p>"));
+            Assert.That(html, Is.EqualTo("<p>Ada</p><p>Grace</p><p>Lin</p>"));
             model.VerifyGet(static value => value.Data, Times.Once);
             model.VerifyGet(static value => value.StaticData, Times.Once);
             model.VerifyGet(static value => value.Items, Times.Once);

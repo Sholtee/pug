@@ -16,14 +16,14 @@ namespace Pug.Generated
             if ((object)__pug_request.Model == null)
                 throw new global::System.ArgumentNullException("__pug_request.Model");
             global::System.Threading.CancellationToken cancellation = __pug_request.CancellationToken;
-            global::System.String Title = __pug_request.Model.Title;
-            global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __pug_request.Model.Products;
-            global::System.Collections.IDictionary Attributes = __pug_request.Model.Attributes;
-            global::System.Boolean IsAuthenticated = __pug_request.Model.IsAuthenticated;
-            global::System.Boolean IsAdmin = __pug_request.Model.IsAdmin;
-            global::System.String ElementName = __pug_request.Model.ElementName;
-            global::System.String TrustedHtml = __pug_request.Model.TrustedHtml;
-            global::System.Threading.Tasks.Task<global::System.String> Body = __pug_request.Model.Body;
+            var Title = __pug_request.Model.Title;
+            var Products = __pug_request.Model.Products;
+            var Attributes = __pug_request.Model.Attributes;
+            var IsAuthenticated = __pug_request.Model.IsAuthenticated;
+            var IsAdmin = __pug_request.Model.IsAdmin;
+            var ElementName = __pug_request.Model.ElementName;
+            var TrustedHtml = __pug_request.Model.TrustedHtml;
+            var Body = __pug_request.Model.Body;
             using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_request.Output, cancellation)
             {
                 Formatting = __pug_options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None

@@ -29,7 +29,7 @@ namespace Pug.ASTLowerer
     /// </summary>
     /// <param name="DataType">The template data type used by the generated render method.</param>
     /// <param name="GeneratedTypeName">The collision-resistant generated holder type name.</param>
-    /// <param name="DataProperties">The public readable instance properties, with optional receiver cast types and property types.</param>
+    /// <param name="DataProperties">Maps each public readable instance property name to its optional receiver cast type.</param>
     /// <param name="CodeGeneration">The code-generation options snapshot.</param>
     /// <param name="RequiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
     /// <param name="LanguageVersion">The effective C# language version of the target compilation.</param>
@@ -38,7 +38,7 @@ namespace Pug.ASTLowerer
     (
         TypeSyntax DataType,
         string GeneratedTypeName,
-        IReadOnlyDictionary<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)> DataProperties,
+        IReadOnlyDictionary<string, TypeSyntax?> DataProperties,
         CodeGenerationOptions CodeGeneration,
         bool RequiresSerializableOutput,
         LanguageVersion LanguageVersion,
@@ -107,7 +107,7 @@ namespace Pug.ASTLowerer
         {
             templatePath = NormalizeTemplatePath(templatePath);
 
-            Dictionary<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)> dataProperties = new(StringComparer.Ordinal);
+            Dictionary<string, TypeSyntax?> dataProperties = new(StringComparer.Ordinal);
 
             bool hasDynamicProperties = false;
 
@@ -121,29 +121,27 @@ namespace Pug.ASTLowerer
                 )
                     continue;
 
-                bool isDynamic = property.PropertyType == typeof(object) && property.GetCustomAttribute<DynamicAttribute>() is { TransformFlags: [true] };
-                hasDynamicProperties |= isDynamic;
+                hasDynamicProperties = hasDynamicProperties || property.IsDefined
+                (
+                    typeof(DynamicAttribute),
+                    inherit: false
+                );
 
-                TypeSyntax
-                    propertyType = isDynamic
-                        // Roslyn has no predefined type syntax for dynamic, so use an identifier name.
-                        ? SyntaxFactory.IdentifierName("dynamic")
-                        : CreateType(dependencyCollector, property.PropertyType),
-
-                    receiverType = ignoreAccessibility && property.DeclaringType is { } declaringType && declaringType != dataType
-                        // With accessibility checks bypassed, Model.Caption can bind to a private member even though
-                        // reflection selected the inherited public property. For example:
+                dataProperties.Add
+                (
+                    property.Name,
+                    ignoreAccessibility && property.DeclaringType is { } declaringType && declaringType != dataType
+                        // With IgnoreAccessibility enabled, Roslyn can bind to a private member that hides
+                        // the public property selected by reflection. Cast the receiver to read the public one.
                         //
                         // class BaseModel { public string Caption => "Public"; }
                         // class Model : BaseModel { private new int Caption => 42; }
                         //
-                        // Cast the receiver so the template local still reads the public property:
-                        //
-                        // string Caption = ((BaseModel)request.Model).Caption;
+                        // var Caption = request.Model.Caption;              // 42
+                        // var Caption = ((BaseModel)request.Model).Caption; // "Public"
                         ? CreateType(dependencyCollector, declaringType)
-                        : null!;
-
-                dataProperties.Add(property.Name, (receiverType, propertyType));
+                        : null
+                );
             }
 
             if (hasDynamicProperties)
@@ -183,7 +181,10 @@ namespace Pug.ASTLowerer
         {
             templatePath = NormalizeTemplatePath(templatePath) ?? throw new ArgumentException(Resources.LoweringRequest_MissingTemplatePath, nameof(templatePath));
 
-            TypeSyntax dataTypeSyntax = ParseType(dataType);
+            TypeSyntax dataTypeSyntax = SyntaxFactory.ParseTypeName
+            (
+                dataType.ToFullyQualifiedName()
+            );
 
             return new LoweringRequest
             (
@@ -192,7 +193,7 @@ namespace Pug.ASTLowerer
                 dataType.GetProperties().ToDictionary
                 (
                     static property => property.Name,
-                    static property => ((TypeSyntax?) null, ParseType(property.Type)),
+                    static _ => (TypeSyntax?) null,
                     StringComparer.Ordinal
                 ),
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
@@ -200,8 +201,6 @@ namespace Pug.ASTLowerer
                 languageVersion ?? CompilationOptions.Default.ParsedLanguageVersion,
                 templatePath
             );
-
-            static TypeSyntax ParseType(ITypeSymbol type) => SyntaxFactory.ParseTypeName(type.ToFullyQualifiedName());
         }
     }
 }

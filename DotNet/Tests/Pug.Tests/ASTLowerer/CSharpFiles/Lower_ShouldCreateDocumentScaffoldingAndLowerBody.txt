@@ -16,7 +16,7 @@ namespace Pug.Generated
             if ((object)__pug_request.Model == null)
                 throw new global::System.ArgumentNullException("__pug_request.Model");
             global::System.Threading.CancellationToken cancellation = __pug_request.CancellationToken;
-            global::System.String Title = __pug_request.Model.Title;
+            var Title = __pug_request.Model.Title;
             using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_request.Output, cancellation)
             {
                 Formatting = __pug_options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None

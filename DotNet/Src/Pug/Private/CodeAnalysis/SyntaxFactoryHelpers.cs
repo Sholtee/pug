@@ -84,28 +84,34 @@ namespace Pug.CodeAnalysis
                 );
 
             if (type.IsArray)
-                return ArrayType
+            {
+                TypeSyntax element = CreateTypeCore
                 (
-                    CreateTypeCore
-                    (
-                        dependencyCollector,
-                        type.GetElementType(),
-                        null
-                    )
-                )
-                .WithRankSpecifiers
+                    dependencyCollector,
+                    type.GetElementType(),
+                    null
+                );
+
+                ArrayRankSpecifierSyntax rank = ArrayRankSpecifier
                 (
-                    SingletonList
+                    SeparatedList<ExpressionSyntax>
                     (
-                        ArrayRankSpecifier
-                        (
-                            SeparatedList<ExpressionSyntax>
-                            (
-                                Enumerable.Repeat(OmittedArraySizeExpression(), type.GetArrayRank())
-                            )
-                        )
+                        Enumerable.Repeat(OmittedArraySizeExpression(), type.GetArrayRank())
                     )
                 );
+
+                // C# places the outermost rank first, e.g. object[][,] is a vector of matrices.
+                return element is ArrayTypeSyntax array
+                    ? array.WithRankSpecifiers
+                    (
+                        array.RankSpecifiers.Insert(0, rank)
+                    )
+                    : ArrayType
+                    (
+                        element,
+                        SingletonList(rank)
+                    );
+            }
 
             List<NameSyntax> names = [];
 
@@ -279,7 +285,7 @@ namespace Pug.CodeAnalysis
         {
             TypeSyntax type = CreateType(dependencyCollector, elementType);
 
-            return SeparatedList(elements) is { Count: > 0 } expressions 
+            return SeparatedList(elements) is { Count: > 0 } expressions
                 ? ArrayCreationExpression
                 (
                     ArrayType

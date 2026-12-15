@@ -62,6 +62,7 @@ namespace Pug.CodeAnalysis.Tests
                 yield return [typeof(IList), "global::System.Collections.IList"];
                 yield return [typeof(object[]), "global::System.Object[]"];
                 yield return [typeof(object[,]), "global::System.Object[, ]"];
+                yield return [typeof(object[][,]), "global::System.Object[][, ]"];
                 yield return [typeof(List<>), "global::System.Collections.Generic.List<T>"];
                 yield return [typeof(List<int>), "global::System.Collections.Generic.List<global::System.Int32>"];
                 yield return [typeof(Dictionary<string, int>), "global::System.Collections.Generic.Dictionary<global::System.String, global::System.Int32>"];

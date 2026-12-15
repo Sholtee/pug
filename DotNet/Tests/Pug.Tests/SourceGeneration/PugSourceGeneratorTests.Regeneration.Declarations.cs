@@ -26,6 +26,18 @@ namespace Pug.SourceGeneration.Tests
                 ? $"public class BaseData {{ {properties} }}\npublic sealed class PageData : BaseData {{ }}"
                 : $"public sealed class PageData {{ {properties} }}")
         );
+
+        private static GeneratorDriver RunModelTemplates(CSharpCompilation compilation, string entryTemplate) => Run
+        (
+            CreateTrackedDriver
+            (
+                [
+                    new MemoryAdditionalText(VirtualPath("Entry.pug"), entryTemplate),
+                    new MemoryAdditionalText(VirtualPath("Other.pug"), "p Independent")
+                ]
+            ),
+            compilation
+        );
         #endregion
 
         [Test]
@@ -224,26 +236,18 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [TestCase("public string Renamed { get; set; } = \"\";", "global::System.String Renamed =", "global::System.String Name =", false)]
-        [TestCase("public int Name { get; set; }", "global::System.Int32 Name =", "global::System.String Name =", false)]
-        [TestCase("public string Name { get; set; } = \"\"; public int Count { get; set; }", "global::System.Int32 Count =", null, false)]
-        [TestCase("", null, "global::System.String Name =", false)]
-        [TestCase("public string Renamed { get; set; } = \"\";", "global::System.String Renamed =", "global::System.String Name =", true)]
-        [TestCase("public int Name { get; set; }", "global::System.Int32 Name =", "global::System.String Name =", true)]
-        [TestCase("public string Name { get; set; } = \"\"; public int Count { get; set; }", "global::System.Int32 Count =", null, true)]
-        [TestCase("", null, "global::System.String Name =", true)]
+        [TestCase("public string Renamed { get; set; } = \"\";", "var Renamed =", "var Name =", false)]
+        [TestCase("public string Name { get; set; } = \"\"; public int Count { get; set; }", "var Count =", null, false)]
+        [TestCase("", null, "var Name =", false)]
+        [TestCase("public string Renamed { get; set; } = \"\";", "var Renamed =", "var Name =", true)]
+        [TestCase("public string Name { get; set; } = \"\"; public int Count { get; set; }", "var Count =", null, true)]
+        [TestCase("", null, "var Name =", true)]
         public static void PugSourceGenerator_ChangedModelShapeShouldRegenerateOnlyItsTemplate(string properties, string? addedLocal, string? removedLocal, bool inherited)
         {
-            GeneratorDriver driver = Run
+            GeneratorDriver driver = RunModelTemplates
             (
-                CreateTrackedDriver
-                (
-                    [
-                        new MemoryAdditionalText(VirtualPath("Entry.pug"), "p content"),
-                        new MemoryAdditionalText(VirtualPath("Other.pug"), "p Independent")
-                    ]
-                ),
-                CreateModelCompilation("public string Name { get; set; } = \"\";", inherited)
+                CreateModelCompilation("public string Name { get; set; } = \"\";", inherited),
+                "p content"
             );
             TemplateGeneration
                 original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New),
@@ -273,20 +277,43 @@ namespace Pug.SourceGeneration.Tests
 
         [TestCase(false)]
         [TestCase(true)]
+        public static void PugSourceGenerator_ChangedPropertyTypeShouldRetainInferredLocal(bool inherited)
+        {
+            GeneratorDriver driver = RunModelTemplates
+            (
+                CreateModelCompilation("public string Name { get; set; } = \"\";", inherited),
+                "p= Name"
+            );
+            TemplateGeneration
+                original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New),
+                other = AssertLowering(driver, "Other.pug", IncrementalStepRunReason.New);
+            string implementation = GeneratedSources(driver)[ImplementationName(original)];
+
+            driver = Run
+            (
+                driver,
+                CreateModelCompilation("public int Name { get; set; }", inherited)
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    TemplateGeneration changed = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Modified);
+                    Assert.That(changed.GenerationKey, Is.Not.EqualTo(original.GenerationKey));
+                    Assert.That(ImplementationName(changed), Is.EqualTo(ImplementationName(original)));
+                    Assert.That(GeneratedSources(driver)[ImplementationName(changed)], Is.EqualTo(implementation).And.Contain("var Name ="));
+                    Assert.That(AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Cached), Is.SameAs(other));
+                }
+            );
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
         public static void PugSourceGenerator_UnchangedModelShapeShouldReuseLoweringAcrossCompilationChanges(bool editGetter)
         {
             CSharpCompilation compilation = CreateModelCompilation("public string Name => \"Before\";");
-            GeneratorDriver driver = Run
-            (
-                CreateTrackedDriver
-                (
-                    [
-                        new MemoryAdditionalText(VirtualPath("Entry.pug"), "p= Name"),
-                        new MemoryAdditionalText(VirtualPath("Other.pug"), "p Independent")
-                    ]
-                ),
-                compilation
-            );
+            GeneratorDriver driver = RunModelTemplates(compilation, "p= Name");
             TemplateGeneration original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
             var sources = GeneratedSources(driver);
             CSharpCompilation updated = editGetter

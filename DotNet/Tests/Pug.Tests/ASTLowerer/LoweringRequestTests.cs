@@ -95,8 +95,7 @@ namespace Pug.ASTLowerer.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo(nameof(TestData.Readable)));
-                Assert.That(request.DataProperties[nameof(TestData.Readable)].PropertyType.NormalizeWhitespace().ToFullString(), Is.EqualTo("global::System.String"));
-                Assert.That(request.DataProperties[nameof(TestData.Readable)].ReceiverType, Is.Null);
+                Assert.That(request.DataProperties[nameof(TestData.Readable)], Is.Null);
             });
         }
 
@@ -119,8 +118,7 @@ namespace Pug.ASTLowerer.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo(nameof(CaptionData.Caption)));
-                Assert.That(request.DataProperties[nameof(CaptionData.Caption)].PropertyType.NormalizeWhitespace().ToFullString(), Is.EqualTo("global::System.String"));
-                Assert.That(request.DataProperties[nameof(CaptionData.Caption)].ReceiverType?.NormalizeWhitespace().ToFullString(), Is.EqualTo(expectedReceiverType));
+                Assert.That(request.DataProperties[nameof(CaptionData.Caption)]?.NormalizeWhitespace().ToFullString(), Is.EqualTo(expectedReceiverType));
             });
         }
 
@@ -249,8 +247,7 @@ namespace Pug.ASTLowerer.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo("Title"));
-                Assert.That(request.DataProperties["Title"].PropertyType.NormalizeWhitespace().ToFullString(), Is.EqualTo("global::System.String"));
-                Assert.That(request.DataProperties["Title"].ReceiverType, Is.Null);
+                Assert.That(request.DataProperties["Title"], Is.Null);
             });
         }
 

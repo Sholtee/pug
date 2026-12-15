@@ -54,18 +54,20 @@ namespace Pug.ASTLowerer
                 .RenderRequest
                 .AccessMember(nameof(RenderRequest<>.Model));
 
-            foreach (KeyValuePair<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)> property in context.Request.DataProperties)
+            foreach (KeyValuePair<string, TypeSyntax?> property in context.Request.DataProperties)
             {
                 ExpressionSyntax receiver = model;
-                if (property.Value.ReceiverType is { } receiverType)
+                if (property.Value is { } receiverType)
                     receiver = ParenthesizedExpression
                     (
                         CastExpression(receiverType, model)
                     );
 
+                // Use var so Roslyn preserves dynamic in the property type, including array elements
+                // and generic arguments. Spelling out the reflected type would replace dynamic with object.
                 yield return CreateLocal
                 (
-                    property.Value.PropertyType,
+                    IdentifierName("var"),
                     Identifier(property.Key),
                     receiver.AccessMember(property.Key)
                 );

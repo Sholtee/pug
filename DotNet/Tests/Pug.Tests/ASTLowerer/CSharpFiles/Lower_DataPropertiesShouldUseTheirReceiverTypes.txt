@@ -1,2 +1,2 @@
-string Title = ((global::Example.BaseData<string>)__pug_request.Model).Title;
-int Count = __pug_request.Model.Count;
+var Title = ((global::Example.BaseData<string>)__pug_request.Model).Title;
+var Count = __pug_request.Model.Count;
