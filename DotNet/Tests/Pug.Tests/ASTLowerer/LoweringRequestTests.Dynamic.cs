@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 
@@ -19,6 +20,11 @@ namespace Pug.ASTLowerer.Tests
 
     internal sealed partial class LoweringRequestTests
     {
+        private interface IDynamicCollectionModel
+        {
+            ICollection<dynamic> Items { get; }
+        }
+
         [Test]
         public static void CreateForRuntime_ShouldIncludeDynamicModelProperties()
         {
@@ -29,7 +35,7 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [TestCase(typeof(JsonModel))]
-        [TestCase(typeof(IDynamicCollections<object>))]
+        [TestCase(typeof(IDynamicCollectionModel))]
         public static void CreateForRuntime_ShouldIncludeDynamicBinderReferences(Type modelType)
         {
             DependencyCollector dependencies = new(new AssemblyReferenceProvider());
@@ -47,6 +53,8 @@ namespace Pug.ASTLowerer.Tests
 
         [TestCase(typeof(EmptyModel))]
         [TestCase(typeof(TestData))]
+        // A bare Type loses the dynamic annotation and represents ICollection<object>.
+        [TestCase(typeof(ICollection<dynamic>))]
         public static void CreateForRuntime_ShouldOmitDynamicBinderRegistrationsForStaticModels(Type modelType)
         {
             DependencyCollector dependencies = new(new AssemblyReferenceProvider());
