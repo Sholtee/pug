@@ -13,8 +13,19 @@ namespace Pug.CodeAnalysis
 {
     internal static class ITypeSymbolExtensions
     {
+        private static readonly SymbolDisplayFormat s_fullyQualifiedFormat = SymbolDisplayFormat
+            .FullyQualifiedFormat
+            .RemoveMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.UseSpecialTypes)
+            .AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.ExpandNullable);
+
         extension(ITypeSymbol type)
         {
+            /// <summary>
+            /// Formats model and property types for generated code and template fingerprints.
+            /// </summary>
+            /// <returns>A fully qualified name with the same spelling for predefined and nullable value types as runtime compilation.</returns>
+            public string ToFullyQualifiedName() => type.ToDisplayString(s_fullyQualifiedFormat);
+
             /// <summary>
             /// Enumerates the named type and its ancestors.
             /// </summary>

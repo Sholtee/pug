@@ -38,13 +38,13 @@ namespace Pug.SourceGeneration
             IEnumerable<FingerprintComponent> GetComponents()
             {
                 yield return templatePath;
-                yield return dataType?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                yield return dataType?.ToFullyQualifiedName();
 
                 if (dataType is not null)
                     foreach (IPropertySymbol property in dataType.GetProperties())
                     {
                         yield return property.Name;
-                        yield return property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                        yield return property.Type.ToFullyQualifiedName();
                     }
             }
         }

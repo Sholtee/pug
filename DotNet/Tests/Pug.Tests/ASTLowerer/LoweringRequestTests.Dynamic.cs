@@ -81,7 +81,7 @@ namespace Pug.ASTLowerer.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(request.DataProperties[nameof(IDynamicTemplateData.Data)].PropertyType.ToString(), Is.EqualTo("dynamic"));
-                Assert.That(request.DataProperties[nameof(IDynamicTemplateData.StaticData)].PropertyType.ToString(), Is.EqualTo("object"));
+                Assert.That(request.DataProperties[nameof(IDynamicTemplateData.StaticData)].PropertyType.ToString(), Is.EqualTo("global::System.Object"));
                 Assert.That(request.DataProperties[nameof(IDynamicTemplateData.Items)].PropertyType.ToString(), Is.EqualTo("global::System.Collections.Generic.IReadOnlyList<dynamic>"));
             });
         }

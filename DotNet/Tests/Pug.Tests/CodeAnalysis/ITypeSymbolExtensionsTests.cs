@@ -39,6 +39,13 @@ namespace Pug.CodeAnalysis.Tests
         }
         #endregion
 
+        [Test]
+        public static void ToFullyQualifiedName_ShouldExpandNullableTypeArguments() => Assert.That
+        (
+            GetType("System.Collections.Generic.List<int?>").ToFullyQualifiedName(),
+            Is.EqualTo("global::System.Collections.Generic.List<global::System.Nullable<global::System.Int32>>")
+        );
+
         // Generators must reject unsupported symbols even while the consumer compilation contains errors.
         [TestCase("int", true, "")]
         [TestCase("int?", true, "")]

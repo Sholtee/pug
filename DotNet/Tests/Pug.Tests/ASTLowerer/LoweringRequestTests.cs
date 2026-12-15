@@ -249,7 +249,7 @@ namespace Pug.ASTLowerer.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo("Title"));
-                Assert.That(request.DataProperties["Title"].PropertyType.NormalizeWhitespace().ToFullString(), Is.EqualTo("string"));
+                Assert.That(request.DataProperties["Title"].PropertyType.NormalizeWhitespace().ToFullString(), Is.EqualTo("global::System.String"));
                 Assert.That(request.DataProperties["Title"].ReceiverType, Is.Null);
             });
         }

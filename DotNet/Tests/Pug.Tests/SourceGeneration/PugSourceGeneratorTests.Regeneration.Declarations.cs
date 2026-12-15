@@ -224,14 +224,14 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [TestCase("public string Renamed { get; set; } = \"\";", "string Renamed =", "string Name =", false)]
-        [TestCase("public int Name { get; set; }", "int Name =", "string Name =", false)]
-        [TestCase("public string Name { get; set; } = \"\"; public int Count { get; set; }", "int Count =", null, false)]
-        [TestCase("", null, "string Name =", false)]
-        [TestCase("public string Renamed { get; set; } = \"\";", "string Renamed =", "string Name =", true)]
-        [TestCase("public int Name { get; set; }", "int Name =", "string Name =", true)]
-        [TestCase("public string Name { get; set; } = \"\"; public int Count { get; set; }", "int Count =", null, true)]
-        [TestCase("", null, "string Name =", true)]
+        [TestCase("public string Renamed { get; set; } = \"\";", "global::System.String Renamed =", "global::System.String Name =", false)]
+        [TestCase("public int Name { get; set; }", "global::System.Int32 Name =", "global::System.String Name =", false)]
+        [TestCase("public string Name { get; set; } = \"\"; public int Count { get; set; }", "global::System.Int32 Count =", null, false)]
+        [TestCase("", null, "global::System.String Name =", false)]
+        [TestCase("public string Renamed { get; set; } = \"\";", "global::System.String Renamed =", "global::System.String Name =", true)]
+        [TestCase("public int Name { get; set; }", "global::System.Int32 Name =", "global::System.String Name =", true)]
+        [TestCase("public string Name { get; set; } = \"\"; public int Count { get; set; }", "global::System.Int32 Count =", null, true)]
+        [TestCase("", null, "global::System.String Name =", true)]
         public static void PugSourceGenerator_ChangedModelShapeShouldRegenerateOnlyItsTemplate(string properties, string? addedLocal, string? removedLocal, bool inherited)
         {
             GeneratorDriver driver = Run

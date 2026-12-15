@@ -186,7 +186,7 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 propertyLocal.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("string Title = __pug_request.Model.Title;")
+                Is.EqualTo("global::System.String Title = __pug_request.Model.Title;")
             );
         }
 
@@ -267,7 +267,7 @@ namespace Pug.ASTLowerer.Tests
                 Assert.That(renderMethod.ToFullString(), Does.Contain("\"_custom_request.Model\""));
                 Assert.That(renderMethod.ParameterList.Parameters[1].Identifier.ValueText, Is.EqualTo("_custom_options"));
                 Assert.That(htmlWriter.Declaration.Variables.Single().Identifier.ValueText, Is.EqualTo("_custom_htmlWriter"));
-                Assert.That(propertyLocal.NormalizeWhitespace().ToFullString(), Is.EqualTo("string Title = _custom_request.Model.Title;"));
+                Assert.That(propertyLocal.NormalizeWhitespace().ToFullString(), Is.EqualTo("global::System.String Title = _custom_request.Model.Title;"));
             });
         }
 
