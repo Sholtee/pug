@@ -148,7 +148,7 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public static void CreateArray_ShouldCreateEquivalentSyntax()
         {
-            ArrayCreationExpressionSyntax actual = SyntaxFactoryHelpers.CreateArray
+            ExpressionSyntax actual = SyntaxFactoryHelpers.CreateArray
             (
                 null,
                 typeof(object),
@@ -177,16 +177,34 @@ namespace Pug.CodeAnalysis.Tests
         }
 
         [Test]
-        public static void CreateArray_ShouldRegisterElementType()
+        public static void CreateArray_WithoutElementsShouldCallArrayEmpty()
+        {
+            ExpressionSyntax actual = SyntaxFactoryHelpers.CreateArray(null, typeof(int), []);
+
+            Assert.That(Normalize(actual), Is.EqualTo("global::System.Array.Empty<global::System.Int32>()"));
+        }
+
+        [TestCase(0, typeof(int), typeof(Array))]
+        [TestCase(1, typeof(int))]
+        public static void CreateArray_ShouldRegisterReferencedTypes(int elementCount, params Type[] expectedTypes)
         {
             DependencyCollector dependencyCollector = new
             (
                 new AssemblyReferenceProvider()
             );
 
-            _ = SyntaxFactoryHelpers.CreateArray(dependencyCollector, typeof(Nested), []);
+            _ = SyntaxFactoryHelpers.CreateArray
+            (
+                dependencyCollector,
+                typeof(int),
+                Enumerable.Repeat
+                (
+                    IdentifierName("value"),
+                    elementCount
+                )
+            );
 
-            Assert.That(dependencyCollector.Types, Does.Contain(typeof(Nested)));
+            Assert.That(dependencyCollector.Types, Is.EquivalentTo(expectedTypes));
         }
 
         [Test]

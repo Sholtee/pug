@@ -273,30 +273,46 @@ namespace Pug.CodeAnalysis
         public static ExpressionSyntax CreateLiteral(DependencyCollector? dependencyCollector, LiteralValue value) => CreateLiteralCore(dependencyCollector, value);
 
         /// <summary>
-        /// Creates an array with the supplied element type and initializer expressions, optionally registering its element type for runtime compilation.
+        /// Creates a typed array initializer or an <c>Array.Empty&lt;T&gt;()</c> call for empty input.
         /// </summary>
-        public static ArrayCreationExpressionSyntax CreateArray(DependencyCollector? dependencyCollector, Type elementType, IEnumerable<ExpressionSyntax> elements) => ArrayCreationExpression
-        (
-            ArrayType
-            (
-                CreateType(dependencyCollector, elementType),
-                SingletonList
+        public static ExpressionSyntax CreateArray(DependencyCollector? dependencyCollector, Type elementType, IEnumerable<ExpressionSyntax> elements)
+        {
+            TypeSyntax type = CreateType(dependencyCollector, elementType);
+
+            return SeparatedList(elements) is { Count: > 0 } expressions 
+                ? ArrayCreationExpression
                 (
-                    ArrayRankSpecifier
+                    ArrayType
                     (
-                        SingletonSeparatedList<ExpressionSyntax>
+                        type,
+                        SingletonList
                         (
-                            OmittedArraySizeExpression()
+                            ArrayRankSpecifier
+                            (
+                                SingletonSeparatedList<ExpressionSyntax>
+                                (
+                                    OmittedArraySizeExpression()
+                                )
+                            )
+                        )
+                    ),
+                    InitializerExpression(SyntaxKind.ArrayInitializerExpression, expressions)
+                )
+                : InvocationExpression
+                (
+                    CreateType(dependencyCollector, typeof(Array)).AccessMember
+                    (
+                        GenericName
+                        (
+                            Identifier(nameof(Array.Empty)),
+                            TypeArgumentList
+                            (
+                                SingletonSeparatedList(type)
+                            )
                         )
                     )
-                )
-            ),
-            InitializerExpression
-            (
-                SyntaxKind.ArrayInitializerExpression,
-                SeparatedList(elements)
-            )
-        );
+                );
+        }
 
         /// <summary>
         /// Creates an attribute with named initializers and constructor arguments converted to literals, optionally registering its types for runtime compilation.
