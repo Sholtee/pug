@@ -247,7 +247,9 @@ namespace Pug.Parser.Tests
 
         [TestCase("img Inline")]
         [TestCase("img= value")]
+        [TestCase("img= 0")]
         [TestCase("img: span Body")]
+        [TestCase("img.\n  #[span]")]
         [TestCase("img.\n  Body")]
         [TestCase("p #[img Inline]")]
         public static void Parse_ShouldRejectVoidContentAcrossBodyForms(string input)

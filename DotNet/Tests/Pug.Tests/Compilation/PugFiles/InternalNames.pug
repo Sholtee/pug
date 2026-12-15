@@ -1,5 +1,14 @@
+//- The renderer must leave output, options and htmlWriter available to template code.
 - string output = "output", options = "options", htmlWriter = "writer", entry_0 = "entry", hasValues_0 = "values"
+
+//- The generated loop entry and the flag that controls else must not collide with entry_0 or hasValues_0.
 each (string value, int index) in new[] { output, options, htmlWriter, entry_0, hasValues_0 }
   p(data-index=index)= value
 else
   p= hasValues_0
+
+//- The mixin parameter shadows the render token. The generated filter call still needs the request's token.
+mixin panel(int cancellation)
+  :plain
+    #[small(title=htmlWriter data-index=cancellation) #{await Body}]
++panel(7)
