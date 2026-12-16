@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -32,8 +33,8 @@ namespace Pug.SourceGeneration.Tests
             CreateTrackedDriver
             (
                 [
-                    new MemoryAdditionalText(VirtualPath("Entry.pug"), entryTemplate),
-                    new MemoryAdditionalText(VirtualPath("Other.pug"), "p Independent")
+                    Template("Entry.pug", entryTemplate),
+                    Template("Other.pug", "p Independent")
                 ]
             ),
             compilation
@@ -43,24 +44,24 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static void PugSourceGenerator_RenamedExportShouldReuseImplementationAndReplaceCatalogMember()
         {
-            GeneratorDriver driver = Run
+            GeneratorDriver driver = RunEntryTemplate
             (
-                CreateTrackedDriver([new MemoryAdditionalText(VirtualPath("Entry.pug"), "p content")]),
                 CreateCompilation(c_entryDeclaration)
             );
             TemplateGeneration original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
             string implementation = GeneratedSources(driver)[ImplementationName(original)];
 
             driver = Run(driver, CreateCompilation("[assembly: Pug.PugTemplate(\"Entry.pug\", \"Renamed\")]"));
+            Dictionary<string, string> sources = GeneratedSources(driver);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Cached), Is.SameAs(original));
-                    Assert.That(GeneratedSources(driver)[ImplementationName(original)], Is.EqualTo(implementation));
-                    Assert.That(GeneratedSources(driver).Keys, Is.EquivalentTo(new[] { ImplementationName(original), "Pug.Templates.Export.Renamed.g.cs", c_metadataName }));
-                    Assert.That(GeneratedSources(driver)["Pug.Templates.Export.Renamed.g.cs"], Does.Contain("Renamed"));
+                    Assert.That(sources[ImplementationName(original)], Is.EqualTo(implementation));
+                    Assert.That(sources.Keys, Is.EquivalentTo(new[] { ImplementationName(original), "Pug.Templates.Export.Renamed.g.cs", c_metadataName }));
+                    Assert.That(sources["Pug.Templates.Export.Renamed.g.cs"], Does.Contain("Renamed"));
                 }
             );
         }
@@ -68,14 +69,14 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static void PugSourceGenerator_AddedAliasShouldReuseSingleImplementation()
         {
-            GeneratorDriver driver = Run
+            GeneratorDriver driver = RunEntryTemplate
             (
-                CreateTrackedDriver([new MemoryAdditionalText(VirtualPath("Entry.pug"), "p content")]),
                 CreateCompilation(c_entryDeclaration)
             );
             TemplateGeneration original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
 
             driver = Run(driver, CreateCompilation(c_entryDeclaration + "\n[assembly: Pug.PugTemplate(\"Entry.pug\", \"Alias\")]"));
+            Dictionary<string, string> sources = GeneratedSources(driver);
 
             Assert.Multiple
             (
@@ -84,10 +85,10 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Cached), Is.SameAs(original));
                     Assert.That
                     (
-                        GeneratedSources(driver).Keys,
+                        sources.Keys,
                         Is.EquivalentTo(new[] { ImplementationName(original), "Pug.Templates.Export.Page.g.cs", "Pug.Templates.Export.Alias.g.cs", c_metadataName })
                     );
-                    Assert.That(GeneratedSources(driver)["Pug.Templates.Export.Alias.g.cs"], Does.Contain(original.Request!.GeneratedTypeName));
+                    Assert.That(sources["Pug.Templates.Export.Alias.g.cs"], Does.Contain(original.Request!.GeneratedTypeName));
                 }
             );
         }
@@ -96,9 +97,8 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("Alias")]
         public static void PugSourceGenerator_RemovedOneExportShouldRetainSharedImplementation(string remainingExport)
         {
-            GeneratorDriver driver = Run
+            GeneratorDriver driver = RunEntryTemplate
             (
-                CreateTrackedDriver([new MemoryAdditionalText(VirtualPath("Entry.pug"), "p content")]),
                 CreateCompilation(c_entryDeclaration + "\n[assembly: Pug.PugTemplate(\"Entry.pug\", \"Alias\")]")
             );
             TemplateGeneration original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
@@ -127,8 +127,8 @@ namespace Pug.SourceGeneration.Tests
                 CreateTrackedDriver
                 (
                     [
-                        new MemoryAdditionalText(VirtualPath("Entry.pug"), "p content"),
-                        new MemoryAdditionalText(VirtualPath("Other.pug"), "p Independent")
+                        Template("Entry.pug", "p content"),
+                        Template("Other.pug", "p Independent")
                     ]
                 ),
                 CreateCompilation(c_otherDeclaration + "\n" + c_entryDeclaration)
@@ -185,18 +185,19 @@ namespace Pug.SourceGeneration.Tests
                 CreateTrackedDriver
                 (
                     [
-                        new MemoryAdditionalText(VirtualPath("Entry.pug"), "p Old"),
-                        new MemoryAdditionalText(VirtualPath("Replacement.pug"), "p Replacement"),
-                        new MemoryAdditionalText(VirtualPath("Other.pug"), "p Independent")
+                        Template("Entry.pug", "p Old"),
+                        Template("Replacement.pug", "p Replacement"),
+                        Template("Other.pug", "p Independent")
                     ]
                 ),
-                CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration)
+                CreateCompilation(c_entryAndOtherDeclarations)
             );
             TemplateGeneration
                 original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New),
                 other = AssertLowering(driver, "Other.pug", IncrementalStepRunReason.New);
 
             driver = Run(driver, CreateCompilation("[assembly: Pug.PugTemplate(\"Replacement.pug\", \"Page\")]\n" + c_otherDeclaration));
+            Dictionary<string, string> sources = GeneratedSources(driver);
 
             Assert.Multiple
             (
@@ -204,9 +205,9 @@ namespace Pug.SourceGeneration.Tests
                 {
                     TemplateGeneration replacement = AssertLowering(driver, "Replacement.pug", IncrementalStepRunReason.Modified);
                     Assert.That(AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Cached), Is.SameAs(other));
-                    Assert.That(GeneratedSources(driver).Keys, Does.Not.Contain(ImplementationName(original)));
-                    Assert.That(GeneratedSources(driver)[ImplementationName(replacement)], Does.Contain("Replacement").And.Not.Contain("Old"));
-                    Assert.That(GeneratedSources(driver)["Pug.Templates.Export.Page.g.cs"], Does.Contain(replacement.Request!.GeneratedTypeName));
+                    Assert.That(sources.Keys, Does.Not.Contain(ImplementationName(original)));
+                    Assert.That(sources[ImplementationName(replacement)], Does.Contain("Replacement").And.Not.Contain("Old"));
+                    Assert.That(sources["Pug.Templates.Export.Page.g.cs"], Does.Contain(replacement.Request!.GeneratedTypeName));
                 }
             );
         }
@@ -215,23 +216,23 @@ namespace Pug.SourceGeneration.Tests
         public static void PugSourceGenerator_ChangedDataTypeShouldReplaceImplementationAndCatalogSignature()
         {
             const string c_models = "\npublic sealed class FirstData { }\npublic sealed class SecondData { }";
-            GeneratorDriver driver = Run
+            GeneratorDriver driver = RunEntryTemplate
             (
-                CreateTrackedDriver([new MemoryAdditionalText(VirtualPath("Entry.pug"), "p content")]),
                 CreateCompilation("[assembly: Pug.PugTemplate(\"Entry.pug\", typeof(FirstData), \"Page\")]" + c_models)
             );
             TemplateGeneration original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
 
             driver = Run(driver, CreateCompilation("[assembly: Pug.PugTemplate(\"Entry.pug\", typeof(SecondData), \"Page\")]" + c_models));
+            Dictionary<string, string> sources = GeneratedSources(driver);
 
             Assert.Multiple
             (
                 () =>
                 {
                     TemplateGeneration changed = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Modified);
-                    Assert.That(GeneratedSources(driver).Keys, Does.Not.Contain(ImplementationName(original)));
-                    Assert.That(GeneratedSources(driver)[ImplementationName(changed)], Does.Contain("global::SecondData").And.Not.Contain("global::FirstData"));
-                    Assert.That(GeneratedSources(driver)["Pug.Templates.Export.Page.g.cs"], Does.Contain("global::SecondData").And.Not.Contain("global::FirstData"));
+                    Assert.That(sources.Keys, Does.Not.Contain(ImplementationName(original)));
+                    Assert.That(sources[ImplementationName(changed)], Does.Contain("global::SecondData").And.Not.Contain("global::FirstData"));
+                    Assert.That(sources["Pug.Templates.Export.Page.g.cs"], Does.Contain("global::SecondData").And.Not.Contain("global::FirstData"));
                 }
             );
         }
@@ -275,9 +276,8 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public static void PugSourceGenerator_ChangedPropertyTypeShouldRetainInferredLocal(bool inherited)
+        [Test]
+        public static void PugSourceGenerator_ChangedPropertyTypeShouldRetainInferredLocal([Values] bool inherited)
         {
             GeneratorDriver driver = RunModelTemplates
             (
@@ -308,28 +308,24 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public static void PugSourceGenerator_UnchangedModelShapeShouldReuseLoweringAcrossCompilationChanges(bool editGetter)
+        [Test]
+        public static void PugSourceGenerator_UnchangedModelShapeShouldReuseLoweringAcrossCompilationChanges([Values] bool editGetter)
         {
             CSharpCompilation compilation = CreateModelCompilation("public string Name => \"Before\";");
-            GeneratorDriver driver = RunModelTemplates(compilation, "p= Name");
-            TemplateGeneration original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
-            var sources = GeneratedSources(driver);
+            GeneratorDriver original = RunModelTemplates(compilation, "p= Name");
             CSharpCompilation updated = editGetter
                 ? CreateModelCompilation("public string Name => \"After\";")
                 : compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText("internal sealed class Unrelated { }", path: VirtualPath("Unrelated.cs")));
 
-            driver = Run(driver, updated);
+            GeneratorDriver driver = Run(original, updated);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(updated.GetTypeByMetadataName("PageData"), Is.Not.SameAs(compilation.GetTypeByMetadataName("PageData")));
-                    Assert.That(AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Cached), Is.SameAs(original));
+                    AssertGenerationUnchanged(original, driver, expectedLowered: true);
                     AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Cached);
-                    Assert.That(GeneratedSources(driver).OrderBy(static pair => pair.Key), Is.EqualTo(sources.OrderBy(static pair => pair.Key)));
                 }
             );
         }

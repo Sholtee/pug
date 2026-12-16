@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -13,11 +12,7 @@ using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.Emit;
 using NUnit.Framework;
-
-using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
-using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
 
 namespace Pug.SourceGeneration.Tests
 {
@@ -56,27 +51,10 @@ namespace Pug.SourceGeneration.Tests
             (
                 CreatePugDriver
                 (
-                    new MemoryAdditionalText
-                    (
-                        VirtualPath("Entry.pug"),
-                        "- string value = \"<value>\";\np(title=value) Before #{value} after !{value}"
-                    )
+                    Template("Entry.pug", "- string value = \"<value>\";\np(title=value) Before #{value} after !{value}")
                 )
                 .WithUpdatedParseOptions(parseOptions),
-                CSharpCompilation.Create
-                (
-                    "Pug.Generated.LanguageVersion.Tests",
-                    [
-                        CSharpSyntaxTree.ParseText
-                        (
-                            "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]",
-                            parseOptions,
-                            path: VirtualPath("Declaration.cs")
-                        )
-                    ],
-                    s_references,
-                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-                )
+                CreateCompilation(c_entryDeclaration, parseOptions: parseOptions)
             );
 
             Assert.That(driver.GetRunResult().GeneratedTrees, Is.Not.Empty);
@@ -89,48 +67,18 @@ namespace Pug.SourceGeneration.Tests
                 codeReader = File.OpenText(codeFile),
                 outputReader = File.OpenText(outputFile);
 
-            GeneratorDriver driver = CreatePugDriver
+            Assembly assembly = EmitAndLoad
             (
-                [
-                    ..Directory
-                        .EnumerateFiles(Path.GetDirectoryName(codeFile)!, "*.pug", SearchOption.AllDirectories)
-                        .OrderBy(static path => path, StringComparer.Ordinal)
-                        .Select(static path => new FileAdditionalText(path))
-                ]
-            )
-            .RunGeneratorsAndUpdateCompilation
-            (
-                CSharpCompilation.Create
+                CreateDirectoryDriver
                 (
-                    $"Pug.Generated.Consumer.{Guid.NewGuid():N}",
-                    [CSharpSyntaxTree.ParseText(await codeReader.ReadToEndAsync().ConfigureAwait(false), path: codeFile)],
-                    s_references,
-                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                    Path.GetDirectoryName(codeFile)!
                 ),
-                out Microsoft.CodeAnalysis.Compilation? augmented,
-                out ImmutableArray<RoslynDiagnostic> diagnostics
+                CreateCompilation
+                (
+                    await codeReader.ReadToEndAsync().ConfigureAwait(false),
+                    codeFile
+                )
             );
-
-            using MemoryStream assemblyStream = new();
-            EmitResult emit = augmented.Emit(assemblyStream);
-
-            string errors = string.Join
-            (
-                Environment.NewLine,
-                diagnostics.Concat(emit.Diagnostics).Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error)
-            );
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(driver.GetRunResult().GeneratedTrees, Is.Not.Empty, errors);
-                    Assert.That(diagnostics.Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error), Is.Empty, errors);
-                    Assert.That(emit.Success, Is.True, errors);
-                }
-            );
-
-            Assembly assembly = Assembly.Load(assemblyStream.ToArray());
             Func<Task<string>> render = (Func<Task<string>>) Delegate.CreateDelegate
             (
                 typeof(Func<Task<string>>),

@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
@@ -12,23 +13,38 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using NUnit.Framework;
 
-using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
-
 namespace Pug.SourceGeneration.Tests
 {
+    internal enum DependencyKind
+    {
+        Entry,
+        Include,
+        NestedInclude,
+        Layout,
+        RawInclude
+    }
+
     internal sealed partial class PugSourceGeneratorTests
     {
         #region Private
-        private const string
-            c_entryDeclaration = "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]",
-            c_otherDeclaration = "[assembly: Pug.PugTemplate(\"Other.pug\", \"Other\")]";
-
         private static CSharpGeneratorDriver CreateTrackedDriver(ImmutableArray<AdditionalText> files, string? prefix = null) => CreateDriver
         (
             new PugSourceGenerator(),
             files,
             CreateAnalyzerConfigOptions(s_projectDirectory, prefix),
             trackIncrementalGeneratorSteps: true
+        );
+
+        private static GeneratorDriver RunEntryTemplate(CSharpCompilation compilation, string? prefix = null) => Run
+        (
+            CreateTrackedDriver
+            (
+                [
+                    Template("Entry.pug", "p content")
+                ],
+                prefix
+            ),
+            compilation
         );
 
         private static TemplateGeneration AssertLowering(GeneratorDriver driver, string fileName, IncrementalStepRunReason expectedReason)
@@ -44,35 +60,54 @@ namespace Pug.SourceGeneration.Tests
             return (TemplateGeneration) value;
         }
 
+        /// <summary>Checks that a second run reuses the lowered template and preserves all output and diagnostics.</summary>
+        private static void AssertGenerationUnchanged(GeneratorDriver original, GeneratorDriver updated, bool expectedLowered)
+        {
+            TemplateGeneration generation = AssertLowering(original, "Entry.pug", IncrementalStepRunReason.New);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(generation.IsLowered, Is.EqualTo(expectedLowered));
+                    Assert.That(AssertLowering(updated, "Entry.pug", IncrementalStepRunReason.Cached), Is.SameAs(generation));
+                    Assert.That(GeneratedSources(updated), Is.EqualTo(GeneratedSources(original)));
+                    Assert.That(updated.GetRunResult().Diagnostics, Is.EqualTo(original.GetRunResult().Diagnostics));
+                }
+            );
+        }
+
         private static string ImplementationName(TemplateGeneration generation) => $"{generation.Request!.GeneratedTypeName}.g.cs";
 
-        private static ImmutableArray<AdditionalText> CreateDependencyInputs(string dependencyKind, out MemoryAdditionalText dependency)
+        private static ImmutableArray<AdditionalText> CreateDependencyInputs(DependencyKind dependencyKind, out MemoryAdditionalText dependency)
         {
-            MemoryAdditionalText other = new(VirtualPath("Other.pug"), "p Independent");
+            MemoryAdditionalText other = Template("Other.pug", "p Independent");
 
             switch (dependencyKind)
             {
-                case "entry":
-                    dependency = new(VirtualPath("Entry.pug"), "p Before");
+                case DependencyKind.Entry:
+                    dependency = Template("Entry.pug", "p Before");
                     return [dependency, other];
-                case "include":
-                    dependency = new(VirtualPath("Fragment.pug"), "p Before");
-                    return [new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Fragment.pug"), dependency, other];
-                case "raw include":
-                    dependency = new(VirtualPath("Fragment.txt"), "p Before");
-                    return [new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Fragment.txt"), dependency, other];
-                case "nested include":
-                    dependency = new(VirtualPath("Leaf.pug"), "p Before");
+                case DependencyKind.Include:
+                    dependency = Template("Fragment.pug", "p Before");
+                    return [Template("Entry.pug", "include Fragment.pug"), dependency, other];
+                case DependencyKind.NestedInclude:
+                    dependency = Template("Leaf.pug", "p Before");
                     return
                     [
-                        new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Fragment.pug"),
-                        new MemoryAdditionalText(VirtualPath("Fragment.pug"), "include Leaf.pug"),
+                        Template("Entry.pug", "include Fragment.pug"),
+                        Template("Fragment.pug", "include Leaf.pug"),
                         dependency,
                         other
                     ];
+                case DependencyKind.Layout:
+                    dependency = Template("Layout.pug", "main.Before\n  block content");
+                    return [Template("Entry.pug", "extends Layout.pug\nblock content\n  p content"), dependency, other];
+                case DependencyKind.RawInclude:
+                    dependency = Template("Fragment.txt", "p Before");
+                    return [Template("Entry.pug", "include Fragment.txt"), dependency, other];
                 default:
-                    dependency = new(VirtualPath("Layout.pug"), "main.Before\n  block content");
-                    return [new MemoryAdditionalText(VirtualPath("Entry.pug"), "extends Layout.pug\nblock content\n  p content"), dependency, other];
+                    throw new ArgumentOutOfRangeException(nameof(dependencyKind));
             }
         }
         #endregion
@@ -80,115 +115,92 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static void PugSourceGenerator_OutputShouldBeDeterministicAcrossAdditionalFileOrder()
         {
-            const string c_declaration = "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]";
-
             MemoryAdditionalText
-                entry = new(VirtualPath("Entry.pug"), "include Fragment.pug"),
-                fragment = new(VirtualPath("Fragment.pug"), "p Stable");
+                entry = Template("Entry.pug", "include Fragment.pug"),
+                fragment = Template("Fragment.pug", "p Stable");
 
-            CSharpCompilation compilation = CreateCompilation(c_declaration);
+            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
 
             GeneratorDriver
                 first = Run(CreatePugDriver(entry, fragment), compilation),
                 second = Run(CreatePugDriver(fragment, entry), compilation);
 
-            Assert.That
-            (
-                GeneratedSources(first).OrderBy(static pair => pair.Key),
-                Is.EqualTo(GeneratedSources(second).OrderBy(static pair => pair.Key))
-            );
+            Assert.That(GeneratedSources(first), Is.EqualTo(GeneratedSources(second)));
         }
 
-        [TestCase("p content", false)]
-        [TestCase("p content", true)]
-        [TestCase("include Missing.pug", false)]
-        [TestCase("include Missing.pug", true)]
-        [TestCase("else\n  p orphan", false)]
-        [TestCase("else\n  p orphan", true)]
-        [TestCase("br content", false)]
-        [TestCase("br content", true)]
-        public static void PugSourceGenerator_UnchangedInputsShouldReuseSuccessfulOrFailedLowering(string content, bool replaceFile)
+        [Test]
+        public static void PugSourceGenerator_UnchangedInputsShouldReuseSuccessfulOrFailedLowering([Values("p content", "include Missing.pug", "else\n  p orphan", "br content")] string content, [Values] bool replaceFile)
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
-            MemoryAdditionalText entry = new(VirtualPath("Entry.pug"), content);
-            GeneratorDriver driver = CreateTrackedDriver([entry]).RunGenerators(compilation);
-            TemplateGeneration original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
-            GeneratorDriverRunResult first = driver.GetRunResult();
-            Dictionary<string, string> sources = GeneratedSources(driver);
+            MemoryAdditionalText entry = Template("Entry.pug", content);
+            GeneratorDriver
+                original = CreateTrackedDriver([entry])
+                    .RunGenerators(compilation),
+                updated = replaceFile
+                    ? original.ReplaceAdditionalText
+                    (
+                        entry,
+                        new MemoryAdditionalText(entry.Path, content)
+                    )
+                    : original;
 
-            if (replaceFile)
-                driver = driver.ReplaceAdditionalText(entry, new MemoryAdditionalText(entry.Path, content));
-
-            driver = driver.RunGenerators(compilation);
-
-            Assert.Multiple
+            AssertGenerationUnchanged
             (
-                () =>
-                {
-                    Assert.That(original.IsLowered, Is.EqualTo(content is "p content"));
-                    Assert.That(AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Cached), Is.SameAs(original));
-                    Assert.That(GeneratedSources(driver).OrderBy(static pair => pair.Key), Is.EqualTo(sources.OrderBy(static pair => pair.Key)));
-                    Assert.That(driver.GetRunResult().Diagnostics, Is.EqualTo(first.Diagnostics));
-                }
+                original,
+                updated.RunGenerators(compilation),
+                expectedLowered: content is "p content"
             );
         }
 
-        [TestCase("add", false)]
-        [TestCase("edit", false)]
-        [TestCase("remove", false)]
-        [TestCase("reorder", false)]
-        [TestCase("add", true)]
-        [TestCase("edit", true)]
-        [TestCase("remove", true)]
-        [TestCase("reorder", true)]
-        public static void PugSourceGenerator_UnrelatedFileChangesShouldReuseLowering(string change, bool invalidTemplate)
+        [Test]
+        public static void PugSourceGenerator_UnrelatedFileChangesShouldReuseLowering([Values("add", "edit", "remove", "reorder")] string change, [Values] bool invalidTemplate)
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
             MemoryAdditionalText
-                entry = new(VirtualPath("Entry.pug"), invalidTemplate ? "else\n  p orphan" : "p content"),
-                unused = new(VirtualPath("Unused.pug"), "p Unused");
-            GeneratorDriver driver = CreateTrackedDriver([entry, unused]).RunGenerators(compilation);
-            TemplateGeneration original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
-            Dictionary<string, string> sources = GeneratedSources(driver);
-            ImmutableArray<RoslynDiagnostic> diagnostics = driver.GetRunResult().Diagnostics;
+                entry = Template("Entry.pug", invalidTemplate ? "else\n  p orphan" : "p content"),
+                unused = Template("Unused.pug", "p Unused");
+            GeneratorDriver original = CreateTrackedDriver([entry, unused])
+                .RunGenerators(compilation);
 
-            driver = change switch
+            GeneratorDriver updated = change switch
             {
-                "add" => driver.AddAdditionalTexts([new MemoryAdditionalText(VirtualPath("Added.pug"), "p Added")]),
-                "edit" => driver.ReplaceAdditionalText(unused, new MemoryAdditionalText(unused.Path, "p Changed")),
-                "remove" => driver.RemoveAdditionalTexts([unused]),
-                _ => driver.ReplaceAdditionalTexts([unused, entry])
+                "add" => original.AddAdditionalTexts
+                (
+                    [
+                        Template("Added.pug", "p Added")
+                    ]
+                ),
+                "edit" => original.ReplaceAdditionalText
+                (
+                    unused,
+                    new MemoryAdditionalText(unused.Path, "p Changed")
+                ),
+                "remove" => original.RemoveAdditionalTexts([unused]),
+                "reorder" => original.ReplaceAdditionalTexts([unused, entry]),
+                _ => throw new ArgumentOutOfRangeException(nameof(change))
             };
-            driver = driver.RunGenerators(compilation);
 
-            Assert.Multiple
+            AssertGenerationUnchanged
             (
-                () =>
-                {
-                    Assert.That(original.IsLowered, Is.EqualTo(!invalidTemplate));
-                    Assert.That(AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Cached), Is.SameAs(original));
-                    Assert.That(GeneratedSources(driver).OrderBy(static pair => pair.Key), Is.EqualTo(sources.OrderBy(static pair => pair.Key)));
-                    Assert.That(driver.GetRunResult().Diagnostics, Is.EqualTo(diagnostics));
-                }
+                original,
+                updated.RunGenerators(compilation),
+                expectedLowered: !invalidTemplate
             );
         }
 
-        [TestCase("entry")]
-        [TestCase("include")]
-        [TestCase("nested include")]
-        [TestCase("layout")]
-        [TestCase("raw include")]
-        public static void PugSourceGenerator_ReferencedFileEditShouldRegenerateOnlyDependentTemplate(string dependencyKind)
+        [Test]
+        public static void PugSourceGenerator_ReferencedFileEditShouldRegenerateOnlyDependentTemplate([Values] DependencyKind dependencyKind)
         {
-            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
+            CSharpCompilation compilation = CreateCompilation(c_entryAndOtherDeclarations);
             GeneratorDriver driver = Run(CreateTrackedDriver(CreateDependencyInputs(dependencyKind, out MemoryAdditionalText dependency)), compilation);
             TemplateGeneration
                 original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New),
                 other = AssertLowering(driver, "Other.pug", IncrementalStepRunReason.New);
             string catalog = GeneratedSources(driver)["Pug.Templates.Export.Page.g.cs"];
-            MemoryAdditionalText changed = new(dependency.Path, dependencyKind is "layout" ? "main.After\n  block content" : "p After");
+            MemoryAdditionalText changed = new(dependency.Path, dependencyKind is DependencyKind.Layout ? "main.After\n  block content" : "p After");
 
             driver = Run(driver.ReplaceAdditionalText(dependency, changed), compilation);
+            Dictionary<string, string> sources = GeneratedSources(driver);
 
             Assert.Multiple
             (
@@ -196,8 +208,8 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Modified), Is.Not.SameAs(original));
                     Assert.That(AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Cached), Is.SameAs(other));
-                    Assert.That(GeneratedSources(driver)[ImplementationName(original)], Does.Contain("After").And.Not.Contain("Before"));
-                    Assert.That(GeneratedSources(driver)["Pug.Templates.Export.Page.g.cs"], Is.EqualTo(catalog));
+                    Assert.That(sources[ImplementationName(original)], Does.Contain("After").And.Not.Contain("Before"));
+                    Assert.That(sources["Pug.Templates.Export.Page.g.cs"], Is.EqualTo(catalog));
                 }
             );
         }
@@ -207,17 +219,17 @@ namespace Pug.SourceGeneration.Tests
         {
             CSharpCompilation compilation = CreateCompilation
             (
-                c_entryDeclaration + "\n" + c_otherDeclaration + "\n[assembly: Pug.PugTemplate(\"Second.pug\", \"Second\")]"
+                c_entryAndOtherDeclarations + "\n[assembly: Pug.PugTemplate(\"Second.pug\", \"Second\")]"
             );
-            MemoryAdditionalText shared = new(VirtualPath("Shared.pug"), "p Before");
+            MemoryAdditionalText shared = Template("Shared.pug", "p Before");
             GeneratorDriver driver = Run
             (
                 CreateTrackedDriver
                 (
                     [
-                        new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Shared.pug"),
-                        new MemoryAdditionalText(VirtualPath("Second.pug"), "include Shared.pug"),
-                        new MemoryAdditionalText(VirtualPath("Other.pug"), "p Independent"),
+                        Template("Entry.pug", "include Shared.pug"),
+                        Template("Second.pug", "include Shared.pug"),
+                        Template("Other.pug", "p Independent"),
                         shared
                     ]
                 ),
@@ -226,6 +238,7 @@ namespace Pug.SourceGeneration.Tests
             TemplateGeneration other = AssertLowering(driver, "Other.pug", IncrementalStepRunReason.New);
 
             driver = Run(driver.ReplaceAdditionalText(shared, new MemoryAdditionalText(shared.Path, "p After")), compilation);
+            Dictionary<string, string> sources = GeneratedSources(driver);
 
             Assert.Multiple
             (
@@ -235,8 +248,8 @@ namespace Pug.SourceGeneration.Tests
                         first = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Modified),
                         second = AssertLowering(driver, "Second.pug", IncrementalStepRunReason.Modified);
 
-                    Assert.That(GeneratedSources(driver)[ImplementationName(first)], Does.Contain("After").And.Not.Contain("Before"));
-                    Assert.That(GeneratedSources(driver)[ImplementationName(second)], Does.Contain("After").And.Not.Contain("Before"));
+                    Assert.That(sources[ImplementationName(first)], Does.Contain("After").And.Not.Contain("Before"));
+                    Assert.That(sources[ImplementationName(second)], Does.Contain("After").And.Not.Contain("Before"));
                     Assert.That(AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Cached), Is.SameAs(other));
                 }
             );
@@ -248,9 +261,9 @@ namespace Pug.SourceGeneration.Tests
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
             MemoryAdditionalText
-                entry = new(VirtualPath("Entry.pug"), "include A.pug"),
-                first = new(VirtualPath("A.pug"), "p First"),
-                second = new(VirtualPath("B.pug"), "p Second");
+                entry = Template("Entry.pug", "include A.pug"),
+                first = Template("A.pug", "p First"),
+                second = Template("B.pug", "p Second");
             GeneratorDriver driver = Run(CreateTrackedDriver([entry, first, second]), compilation);
 
             driver = Run(driver.ReplaceAdditionalText(entry, new MemoryAdditionalText(entry.Path, "include B.pug")), compilation);
@@ -272,17 +285,17 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [TestCase("entry", false, "PUG902")]
-        [TestCase("include", false, "PUG018")]
-        [TestCase("nested include", false, "PUG018")]
-        [TestCase("layout", false, "PUG017")]
-        [TestCase("entry", true, "PUG902")]
-        [TestCase("include", true, "PUG018")]
-        [TestCase("nested include", true, "PUG018")]
-        [TestCase("layout", true, "PUG017")]
-        public static void PugSourceGenerator_UnavailableInputShouldRemoveOnlyAffectedSources(string dependencyKind, bool unreadable, string expectedCode)
+        [TestCase(DependencyKind.Entry, false, "PUG902")]
+        [TestCase(DependencyKind.Include, false, "PUG018")]
+        [TestCase(DependencyKind.NestedInclude, false, "PUG018")]
+        [TestCase(DependencyKind.Layout, false, "PUG017")]
+        [TestCase(DependencyKind.Entry, true, "PUG902")]
+        [TestCase(DependencyKind.Include, true, "PUG018")]
+        [TestCase(DependencyKind.NestedInclude, true, "PUG018")]
+        [TestCase(DependencyKind.Layout, true, "PUG017")]
+        public static void PugSourceGenerator_UnavailableInputShouldRemoveOnlyAffectedSources(DependencyKind dependencyKind, bool unreadable, string expectedCode)
         {
-            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
+            CSharpCompilation compilation = CreateCompilation(c_entryAndOtherDeclarations);
             GeneratorDriver driver = Run(CreateTrackedDriver(CreateDependencyInputs(dependencyKind, out MemoryAdditionalText dependency)), compilation);
             TemplateGeneration other = AssertLowering(driver, "Other.pug", IncrementalStepRunReason.New);
 
@@ -303,17 +316,10 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [TestCase("entry", false)]
-        [TestCase("include", false)]
-        [TestCase("nested include", false)]
-        [TestCase("layout", false)]
-        [TestCase("entry", true)]
-        [TestCase("include", true)]
-        [TestCase("nested include", true)]
-        [TestCase("layout", true)]
-        public static void PugSourceGenerator_RestoredInputShouldReplaceCachedFailureAndClearDiagnostic(string dependencyKind, bool unreadable)
+        [Test]
+        public static void PugSourceGenerator_RestoredInputShouldReplaceCachedFailureAndClearDiagnostic([Values(DependencyKind.Entry, DependencyKind.Include, DependencyKind.NestedInclude, DependencyKind.Layout)] DependencyKind dependencyKind, [Values] bool unreadable)
         {
-            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
+            CSharpCompilation compilation = CreateCompilation(c_entryAndOtherDeclarations);
             ImmutableArray<AdditionalText> files = CreateDependencyInputs(dependencyKind, out MemoryAdditionalText dependency);
             MemoryAdditionalText unavailable = new(dependency.Path, null);
             GeneratorDriver driver = CreateTrackedDriver(unreadable ? files.Replace(dependency, unavailable) : files.Remove(dependency)).RunGenerators(compilation);
@@ -349,11 +355,21 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("br content", "PUG015", TestName = "PugSourceGenerator_LoweringFailureShouldRemoveSourcesAndRecover")]
         public static void PugSourceGenerator_InvalidContentShouldRemoveSourcesAndRecover(string invalidContent, string expectedCode)
         {
-            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
+            CSharpCompilation compilation = CreateCompilation(c_entryAndOtherDeclarations);
             MemoryAdditionalText
-                entry = new(VirtualPath("Entry.pug"), "p Original"),
+                entry = Template("Entry.pug", "p Original"),
                 invalid = new(entry.Path, invalidContent);
-            GeneratorDriver driver = Run(CreateTrackedDriver([entry, new MemoryAdditionalText(VirtualPath("Other.pug"), "p Independent")]), compilation);
+            GeneratorDriver driver = Run
+            (
+                CreateTrackedDriver
+                (
+                    [
+                        entry,
+                        Template("Other.pug", "p Independent")
+                    ]
+                ),
+                compilation
+            );
             TemplateGeneration other = AssertLowering(driver, "Other.pug", IncrementalStepRunReason.New);
 
             driver = driver.ReplaceAdditionalText(entry, invalid).RunGenerators(compilation);
@@ -370,14 +386,15 @@ namespace Pug.SourceGeneration.Tests
             );
 
             driver = Run(driver.ReplaceAdditionalText(invalid, new MemoryAdditionalText(entry.Path, "p Repaired")), compilation);
+            Dictionary<string, string> sources = GeneratedSources(driver);
 
             Assert.Multiple
             (
                 () =>
                 {
                     TemplateGeneration repaired = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Modified);
-                    Assert.That(GeneratedSources(driver)[ImplementationName(repaired)], Does.Contain("Repaired").And.Not.Contain("Original"));
-                    Assert.That(GeneratedSources(driver).Keys, Does.Contain("Pug.Templates.Export.Page.g.cs"));
+                    Assert.That(sources[ImplementationName(repaired)], Does.Contain("Repaired").And.Not.Contain("Original"));
+                    Assert.That(sources.Keys, Does.Contain("Pug.Templates.Export.Page.g.cs"));
                     Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
                     Assert.That(AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Cached), Is.SameAs(other));
                 }

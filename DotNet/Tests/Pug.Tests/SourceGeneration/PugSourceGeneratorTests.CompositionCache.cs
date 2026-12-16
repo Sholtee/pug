@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Text;
@@ -60,16 +61,26 @@ namespace Pug.SourceGeneration.Tests
 
         private static ImmutableArray<AdditionalText> CreateInheritedFragmentInputs(out CountingSourceText fragmentText, out CountingSourceText layoutText) =>
         [
-            new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Shared.pug"),
-            new MemoryAdditionalText(VirtualPath("Other.pug"), "include Shared.pug"),
+            Template("Entry.pug", "include Shared.pug"),
+            Template("Other.pug", "include Shared.pug"),
             CreateCountingFile("Shared.pug", "extends Layout.pug\nblock content\n  span FragmentBefore", out fragmentText),
             CreateCountingFile("Layout.pug", "main.LayoutBefore\n  block content", out layoutText)
         ];
+
+        private static void AssertDependentImplementationsChanged(GeneratorDriver driver, string before, string after)
+        {
+            Dictionary<string, string> sources = GeneratedSources(driver);
+            foreach (string entry in s_fragmentCacheEntries)
+            {
+                TemplateGeneration generation = AssertLowering(driver, entry, IncrementalStepRunReason.Modified);
+                Assert.That(sources[ImplementationName(generation)], Does.Contain(after).And.Not.Contain(before), entry);
+            }
+        }
         #endregion
 
         [TestCase("include Shared.pug\ninclude Shared.pug", TestName = "PugSourceGenerator_RepeatedIncludeShouldReadPartialOnlyOnce")]
         [TestCase("include First.pug\ninclude Second.pug", TestName = "PugSourceGenerator_TransitiveIncludesShouldReadPartialOnlyOnce")]
-        public static void PugSourceGenerator_PartialCachingTest(string entrySource)
+        public static void PugSourceGenerator_IncludesShouldReadPartialOnlyOnce(string entrySource)
         {
             AdditionalText partial = CreateCountingFile("Shared.pug", "span Shared", out CountingSourceText text);
 
@@ -78,9 +89,9 @@ namespace Pug.SourceGeneration.Tests
                 CreateTrackedDriver
                 (
                     [
-                        new MemoryAdditionalText(VirtualPath("Entry.pug"), entrySource),
-                        new MemoryAdditionalText(VirtualPath("First.pug"), "include Shared.pug"),
-                        new MemoryAdditionalText(VirtualPath("Second.pug"), "include Shared.pug"),
+                        Template("Entry.pug", entrySource),
+                        Template("First.pug", "include Shared.pug"),
+                        Template("Second.pug", "include Shared.pug"),
                         partial
                     ]
                 ),
@@ -102,7 +113,7 @@ namespace Pug.SourceGeneration.Tests
         public static void PugSourceGenerator_SharedInheritedFragmentShouldReadEachDependencyOnlyOnce()
         {
             ImmutableArray<AdditionalText> files = CreateInheritedFragmentInputs(out CountingSourceText fragmentText, out CountingSourceText layoutText);
-            GeneratorDriver driver = Run(CreateTrackedDriver(files), CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration));
+            GeneratorDriver driver = Run(CreateTrackedDriver(files), CreateCompilation(c_entryAndOtherDeclarations));
 
             Assert.Multiple
             (
@@ -120,41 +131,38 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [Test]
-        public static void PugSourceGenerator_SharedFragmentEditShouldUseFreshCompositionCache()
+        [TestCase("Shared.pug", "extends Layout.pug\nblock content\n  strong FragmentAfter", "FragmentBefore", "FragmentAfter", TestName = "PugSourceGenerator_SharedFragmentEditShouldUseFreshCompositionCache")]
+        [TestCase("Layout.pug", "article.LayoutAfter\n  block content", "LayoutBefore", "LayoutAfter", TestName = "PugSourceGenerator_InheritedLayoutEditShouldUseFreshCompositionCache")]
+        public static void PugSourceGenerator_DependencyEditShouldUseFreshCompositionCache(string fileName, string content, string before, string after)
         {
             ImmutableArray<AdditionalText> files = CreateInheritedFragmentInputs(out CountingSourceText fragmentText, out CountingSourceText layoutText);
-            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
-            GeneratorDriver driver = Run(CreateTrackedDriver(files), compilation);
+            (CountingSourceText originalText, CountingSourceText unchangedText) = fileName is "Shared.pug"
+                ? (fragmentText, layoutText)
+                : (layoutText, fragmentText);
+            CSharpCompilation compilation = CreateCompilation(c_entryAndOtherDeclarations);
+            GeneratorDriver driver = Run
+            (
+                CreateTrackedDriver(files),
+                compilation
+            );
             AdditionalText
-                original = files.Single(file => file.Path == VirtualPath("Shared.pug")),
-                replacement = CreateCountingFile
-                (
-                    "Shared.pug",
-                    "extends Layout.pug\nblock content\n  strong FragmentAfter",
-                    out CountingSourceText replacementText
-                );
+                original = files.Single(file => file.Path == VirtualPath(fileName)),
+                replacement = CreateCountingFile(fileName, content, out CountingSourceText replacementText);
 
-            driver = Run(driver.ReplaceAdditionalText(original, replacement), compilation);
+            driver = Run
+            (
+                driver.ReplaceAdditionalText(original, replacement),
+                compilation
+            );
 
             Assert.Multiple
             (
                 () =>
                 {
-                    foreach (string entry in s_fragmentCacheEntries)
-                    {
-                        TemplateGeneration generation = AssertLowering(driver, entry, IncrementalStepRunReason.Modified);
-                        Assert.That
-                        (
-                            GeneratedSources(driver)[ImplementationName(generation)],
-                            Does.Contain("FragmentAfter").And.Not.Contain("FragmentBefore"),
-                            entry
-                        );
-                    }
-
-                    Assert.That(replacementText.CharactersRead, Is.EqualTo(replacementText.Length), "Changed fragment");
-                    Assert.That(fragmentText.CharactersRead, Is.EqualTo(fragmentText.Length), "Original fragment");
-                    Assert.That(layoutText.CharactersRead, Is.EqualTo(2 * layoutText.Length), "Inherited layout read once per iteration");
+                    AssertDependentImplementationsChanged(driver, before, after);
+                    Assert.That(replacementText.CharactersRead, Is.EqualTo(replacementText.Length), "Changed dependency");
+                    Assert.That(originalText.CharactersRead, Is.EqualTo(originalText.Length), "Original dependency");
+                    Assert.That(unchangedText.CharactersRead, Is.EqualTo(2 * unchangedText.Length), "Unchanged dependency read once per iteration");
                 }
             );
         }
@@ -166,12 +174,12 @@ namespace Pug.SourceGeneration.Tests
             AdditionalText original = CreateCountingFile("Message.txt", "LiteralBefore", out CountingSourceText originalText);
             ImmutableArray<AdditionalText> files =
             [
-                new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Shared.pug"),
-                new MemoryAdditionalText(VirtualPath("Other.pug"), "include Shared.pug"),
-                new MemoryAdditionalText(VirtualPath("Shared.pug"), $"{directive} Message.txt"),
+                Template("Entry.pug", "include Shared.pug"),
+                Template("Other.pug", "include Shared.pug"),
+                Template("Shared.pug", $"{directive} Message.txt"),
                 original
             ];
-            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
+            CSharpCompilation compilation = CreateCompilation(c_entryAndOtherDeclarations);
             GeneratorDriver driver = Run(CreateTrackedDriver(files), compilation);
             AdditionalText replacement = CreateCountingFile("Message.txt", "LiteralAfter", out CountingSourceText replacementText);
 
@@ -181,58 +189,9 @@ namespace Pug.SourceGeneration.Tests
             (
                 () =>
                 {
-                    foreach (string entry in s_fragmentCacheEntries)
-                    {
-                        TemplateGeneration generation = AssertLowering(driver, entry, IncrementalStepRunReason.Modified);
-                        Assert.That
-                        (
-                            GeneratedSources(driver)[ImplementationName(generation)],
-                            Does.Contain("LiteralAfter").And.Not.Contain("LiteralBefore"),
-                            entry
-                        );
-                    }
-
+                    AssertDependentImplementationsChanged(driver, "LiteralBefore", "LiteralAfter");
                     Assert.That(originalText.CharactersRead, Is.EqualTo(originalText.Length), "Original literal read once across entries");
                     Assert.That(replacementText.CharactersRead, Is.EqualTo(replacementText.Length), "Changed literal read once across entries");
-                }
-            );
-        }
-
-        [Test]
-        public static void PugSourceGenerator_InheritedLayoutEditShouldUseFreshCompositionCache()
-        {
-            ImmutableArray<AdditionalText> files = CreateInheritedFragmentInputs(out CountingSourceText fragmentText, out CountingSourceText layoutText);
-            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
-            GeneratorDriver driver = Run(CreateTrackedDriver(files), compilation);
-            AdditionalText
-                original = files.Single(file => file.Path == VirtualPath("Layout.pug")),
-                replacement = CreateCountingFile
-                (
-                    "Layout.pug",
-                    "article.LayoutAfter\n  block content",
-                    out CountingSourceText replacementText
-                );
-
-            driver = Run(driver.ReplaceAdditionalText(original, replacement), compilation);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    foreach (string entry in s_fragmentCacheEntries)
-                    {
-                        TemplateGeneration generation = AssertLowering(driver, entry, IncrementalStepRunReason.Modified);
-                        Assert.That
-                        (
-                            GeneratedSources(driver)[ImplementationName(generation)],
-                            Does.Contain("LayoutAfter").And.Not.Contain("LayoutBefore"),
-                            entry
-                        );
-                    }
-
-                    Assert.That(replacementText.CharactersRead, Is.EqualTo(replacementText.Length), "Changed layout");
-                    Assert.That(fragmentText.CharactersRead, Is.EqualTo(2 * fragmentText.Length), "Shared fragment read once per iteration");
-                    Assert.That(layoutText.CharactersRead, Is.EqualTo(layoutText.Length), "Original layout");
                 }
             );
         }

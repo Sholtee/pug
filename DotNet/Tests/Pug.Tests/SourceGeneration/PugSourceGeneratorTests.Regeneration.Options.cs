@@ -25,14 +25,14 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static void PugSourceGenerator_ChangedPrefixShouldRegenerateAllImplementations()
         {
-            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
+            CSharpCompilation compilation = CreateCompilation(c_entryAndOtherDeclarations);
             GeneratorDriver driver = Run
             (
                 CreateTrackedDriver
                 (
                     [
-                        new MemoryAdditionalText(VirtualPath("Entry.pug"), "p content"),
-                        new MemoryAdditionalText(VirtualPath("Other.pug"), "p Other")
+                        Template("Entry.pug", "p content"),
+                        Template("Other.pug", "p Other")
                     ]
                 ),
                 compilation
@@ -48,7 +48,7 @@ namespace Pug.SourceGeneration.Tests
                     TemplateGeneration
                         entry = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Modified),
                         other = AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Modified);
-                    var sources = GeneratedSources(driver);
+                    Dictionary<string, string> sources = GeneratedSources(driver);
                     Assert.That(sources.Keys, Is.EquivalentTo(original.Keys));
                     Assert.That(sources[ImplementationName(entry)], Does.Contain("_changed_").And.Not.Contain(CodeGenerationOptions.DefaultInternalVariableNamePrefix));
                     Assert.That(sources[ImplementationName(other)], Does.Contain("_changed_").And.Not.Contain(CodeGenerationOptions.DefaultInternalVariableNamePrefix));
@@ -62,7 +62,7 @@ namespace Pug.SourceGeneration.Tests
         public static void PugSourceGenerator_EquivalentOptionsShouldReuseLowering()
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
-            GeneratorDriver driver = Run(CreateTrackedDriver([new MemoryAdditionalText(VirtualPath("Entry.pug"), "p content")], "_custom_"), compilation);
+            GeneratorDriver driver = RunEntryTemplate(compilation, "_custom_");
             TemplateGeneration original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
 
             driver = Run(UpdateGeneratorOptions(driver, s_projectDirectory, "_custom_"), compilation);
@@ -74,7 +74,7 @@ namespace Pug.SourceGeneration.Tests
         public static void PugSourceGenerator_InvalidConfigurationShouldRemoveSourcesAndRecoverWhenCorrected()
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
-            GeneratorDriver driver = Run(CreateTrackedDriver([new MemoryAdditionalText(VirtualPath("Entry.pug"), "p content")]), compilation);
+            GeneratorDriver driver = RunEntryTemplate(compilation);
 
             driver = UpdateGeneratorOptions(driver, s_projectDirectory, "invalid-prefix").RunGenerators(compilation);
 
@@ -89,14 +89,15 @@ namespace Pug.SourceGeneration.Tests
             );
 
             driver = Run(UpdateGeneratorOptions(driver, s_projectDirectory, "_fixed_"), compilation);
+            Dictionary<string, string> sources = GeneratedSources(driver);
 
             Assert.Multiple
             (
                 () =>
                 {
                     TemplateGeneration restored = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
-                    Assert.That(GeneratedSources(driver).Keys, Is.EquivalentTo(new[] { ImplementationName(restored), "Pug.Templates.Export.Page.g.cs", c_metadataName }));
-                    Assert.That(GeneratedSources(driver)[ImplementationName(restored)], Does.Contain("_fixed_"));
+                    Assert.That(sources.Keys, Is.EquivalentTo(new[] { ImplementationName(restored), "Pug.Templates.Export.Page.g.cs", c_metadataName }));
+                    Assert.That(sources[ImplementationName(restored)], Does.Contain("_fixed_"));
                     Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
                 }
             );
@@ -106,10 +107,11 @@ namespace Pug.SourceGeneration.Tests
         public static void PugSourceGenerator_ChangedProjectDirectoryShouldRefreshLogicalTemplatePath()
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
-            GeneratorDriver driver = Run(CreateTrackedDriver([new MemoryAdditionalText(VirtualPath("Entry.pug"), "p content")]), compilation);
+            GeneratorDriver driver = RunEntryTemplate(compilation);
             TemplateGeneration original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
 
             driver = Run(UpdateGeneratorOptions(driver, Path.GetDirectoryName(VirtualPath("Entry.pug"))!), compilation);
+            Dictionary<string, string> sources = GeneratedSources(driver);
 
             Assert.Multiple
             (
@@ -118,8 +120,8 @@ namespace Pug.SourceGeneration.Tests
                     TemplateGeneration changed = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Modified);
                     Assert.That(changed.Request!.TemplatePath, Is.EqualTo("Entry.pug"));
                     Assert.That(changed.Request.TemplatePath, Is.Not.EqualTo(original.Request!.TemplatePath));
-                    Assert.That(GeneratedSources(driver).Keys, Does.Not.Contain(ImplementationName(original)));
-                    Assert.That(GeneratedSources(driver).Keys, Is.EquivalentTo(new[] { ImplementationName(changed), "Pug.Templates.Export.Page.g.cs", c_metadataName }));
+                    Assert.That(sources.Keys, Does.Not.Contain(ImplementationName(original)));
+                    Assert.That(sources.Keys, Is.EquivalentTo(new[] { ImplementationName(changed), "Pug.Templates.Export.Page.g.cs", c_metadataName }));
                 }
             );
         }

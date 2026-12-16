@@ -30,7 +30,7 @@ namespace Pug.SourceGeneration.Tests
         public static void PugSourceGenerator_UpdatedOptionsShouldReuseMetadata(string prefix)
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
-            GeneratorDriver driver = Run(CreateTrackedDriver([new MemoryAdditionalText(VirtualPath("Entry.pug"), "p content")], "_custom_"), compilation);
+            GeneratorDriver driver = RunEntryTemplate(compilation, "_custom_");
             string metadata = GeneratedSources(driver)[c_metadataName];
 
             driver = Run(UpdateGeneratorOptions(driver, s_projectDirectory, prefix), compilation);
@@ -52,7 +52,16 @@ namespace Pug.SourceGeneration.Tests
             GeneratorDriver driver = CreateTrackedDriver([]).RunGenerators(compilation);
             Assert.That(GeneratedSources(driver), Is.Empty);
 
-            driver = Run(driver.AddAdditionalTexts([new MemoryAdditionalText(VirtualPath("Entry.pug"), "p content")]), compilation);
+            driver = Run
+            (
+                driver.AddAdditionalTexts
+                (
+                    [
+                        Template("Entry.pug", "p content")
+                    ]
+                ),
+                compilation
+            );
 
             Assert.Multiple
             (
@@ -70,9 +79,19 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("remove")]
         public static void PugSourceGenerator_RemainingSuccessfulTemplatesShouldReuseMetadata(string change)
         {
-            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
-            MemoryAdditionalText entry = new(VirtualPath("Entry.pug"), "p content");
-            GeneratorDriver driver = Run(CreateTrackedDriver([entry, new MemoryAdditionalText(VirtualPath("Other.pug"), "p Other")]), compilation);
+            CSharpCompilation compilation = CreateCompilation(c_entryAndOtherDeclarations);
+            MemoryAdditionalText entry = Template("Entry.pug", "p content");
+            GeneratorDriver driver = Run
+            (
+                CreateTrackedDriver
+                (
+                    [
+                        entry,
+                        Template("Other.pug", "p Other")
+                    ]
+                ),
+                compilation
+            );
             string metadata = GeneratedSources(driver)[c_metadataName];
 
             switch (change)
@@ -81,8 +100,13 @@ namespace Pug.SourceGeneration.Tests
                     driver = driver.ReplaceAdditionalText(entry, new MemoryAdditionalText(entry.Path, "p Changed"));
                     break;
                 case "add":
-                    driver = driver.AddAdditionalTexts([new MemoryAdditionalText(VirtualPath("Added.pug"), "p Added")]);
-                    compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration + "\n[assembly: Pug.PugTemplate(\"Added.pug\", \"Added\")]");
+                    driver = driver.AddAdditionalTexts
+                    (
+                        [
+                            Template("Added.pug", "p Added")
+                        ]
+                    );
+                    compilation = CreateCompilation(c_entryAndOtherDeclarations + "\n[assembly: Pug.PugTemplate(\"Added.pug\", \"Added\")]");
                     break;
                 default:
                     compilation = CreateCompilation(c_entryDeclaration);
@@ -100,12 +124,11 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public static void PugSourceGenerator_LastSuccessfulTemplateRemovedOrFailedShouldRemoveMetadata(bool failTemplate)
+        [Test]
+        public static void PugSourceGenerator_LastSuccessfulTemplateRemovedOrFailedShouldRemoveMetadata([Values] bool failTemplate)
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
-            MemoryAdditionalText entry = new(VirtualPath("Entry.pug"), "p content");
+            MemoryAdditionalText entry = Template("Entry.pug", "p content");
             GeneratorDriver driver = Run(CreateTrackedDriver([entry]), compilation);
             Assert.That(GeneratedSources(driver).Keys, Does.Contain(c_metadataName));
 
