@@ -18,36 +18,50 @@ namespace Pug.Compilation.Tests
 
     internal static partial class TemplateCompilerTests
     {
-        #region Private
-        private static CompilationOptions CreateOptions(Dictionary<string, string> sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory)
+        private static CompilationResult<EmptyModel> CompileWithSource(TemplateCompiler compiler, Dictionary<string, string> sources, string file, string content)
         {
-            sourceFactory = new(MockBehavior.Strict);
-            sourceFactory
-                .Setup
-                (
-                    factory => factory(It.IsAny<SourceDocument>())
-                )
-                .Returns
-                (
-                    (SourceDocument document) => new StringReader
-                    (
-                        sources[Path.GetFileName(document.FilePath!)]
-                    )
-                );
-
-            return TestCompilationOptions.Default with
-            {
-                SourceFactory = sourceFactory.Object
-            };
+            sources[file] = content;
+            return compiler.CompileFile<EmptyModel>(c_entryFile);
         }
-        #endregion
+
+        // Both compilations finish before rendering so the first output catches any changes caused by the second compilation.
+        private static async Task<(string First, string Second)> RenderBothAsync(CompilationResult<EmptyModel> first, CompilationResult<EmptyModel> second, RenderOptions options)
+        {
+            return
+            (
+                await first.RenderDelegate!
+                    .RenderStringAsync(EmptyModel.Instance, options)
+                    .ConfigureAwait(false),
+                await second.RenderDelegate!
+                    .RenderStringAsync(EmptyModel.Instance, options)
+                    .ConfigureAwait(false)
+            );
+        }
+
+        [Test]
+        public static async Task Compile_RepeatedCompilationShouldUseCurrentSource([Values] bool named)
+        {
+            TemplateCompiler compiler = new(TestCompilationOptions.Default);
+            SourceDocument? document = named ? new("Template.pug") : null;
+
+            Assert.That(compiler.CompileText<EmptyModel>("p First", document).IsSuccess, Is.True);
+
+            Assert.That
+            (
+                await compiler
+                    .CompileText<EmptyModel>("p Second", document)
+                    .RenderDelegate!
+                    .RenderStringAsync(EmptyModel.Instance, RenderOptions.Default)
+                    .ConfigureAwait(false),
+                Is.EqualTo("<p>Second</p>")
+            );
+        }
 
         [Test]
         public static async Task CompileFile_ReusedCompilerShouldReadEntryAgainAndReuseIncludedSource()
         {
             Dictionary<string, string> sources = new()
             {
-                ["Entry.pug"] = "section\n  include Shared.pug\n",
                 ["Shared.pug"] = "p Original\n"
             };
             TemplateCompiler compiler = new
@@ -55,20 +69,15 @@ namespace Pug.Compilation.Tests
                 CreateOptions(sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory)
             );
 
-            AsyncRenderDelegate<EmptyModel> first = compiler.CompileFile<EmptyModel>("Entry.pug").RenderDelegate!;
-            sources["Entry.pug"] = "article\n  include Shared.pug\n";
-            AsyncRenderDelegate<EmptyModel> second = compiler.CompileFile<EmptyModel>("Entry.pug").RenderDelegate!;
-            string
-                firstHtml = await first.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false),
-                secondHtml = await second.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false);
-
-            Assert.Multiple
+            Assert.That
             (
-                () =>
-                {
-                    Assert.That(firstHtml, Is.EqualTo("<section><p>Original</p></section>"));
-                    Assert.That(secondHtml, Is.EqualTo("<article><p>Original</p></article>"));
-                }
+                await RenderBothAsync
+                (
+                    CompileWithSource(compiler, sources, c_entryFile, "section\n  include Shared.pug\n"),
+                    CompileWithSource(compiler, sources, c_entryFile, "article\n  include Shared.pug\n"),
+                    RenderOptions.Default
+                ).ConfigureAwait(false),
+                Is.EqualTo(("<section><p>Original</p></section>", "<article><p>Original</p></article>"))
             );
             sourceFactory.Verify
             (
@@ -85,28 +94,35 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task CompileFile_RepeatedBlockOverridesShouldLeaveCachedLayoutReusable()
         {
-            Dictionary<string, string> sources = new()
-            {
-                ["Entry.pug"] = "extends Layout.pug\nblock content\n  p Child\nappend content\n  p Added",
-                ["Other.pug"] = "extends Layout.pug",
-                ["Layout.pug"] = "header\n  block content\n    p Header\nmain\n  block content\n    p Main"
-            };
             TemplateCompiler compiler = new
             (
-                CreateOptions(sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory)
+                CreateOptions
+                (
+                    new Dictionary<string, string>
+                    {
+                        ["Entry.pug"] = "extends Layout.pug\nblock content\n  p Child\nappend content\n  p Added",
+                        ["Other.pug"] = "extends Layout.pug",
+                        ["Layout.pug"] = "header\n  block content\n    p Header\nmain\n  block content\n    p Main"
+                    },
+                    out Mock<Func<SourceDocument, TextReader>> sourceFactory
+                )
             );
-            AsyncRenderDelegate<EmptyModel> first = compiler.CompileFile<EmptyModel>("Entry.pug").RenderDelegate!, second = compiler.CompileFile<EmptyModel>("Other.pug").RenderDelegate!;
-            string
-                firstHtml = await first.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false),
-                secondHtml = await second.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false);
 
-            Assert.Multiple
+            Assert.That
             (
-                () =>
-                {
-                    Assert.That(firstHtml, Is.EqualTo("<header><p>Child</p><p>Added</p></header><main><p>Child</p><p>Added</p></main>"));
-                    Assert.That(secondHtml, Is.EqualTo("<header><p>Header</p></header><main><p>Main</p></main>"));
-                }
+                await RenderBothAsync
+                (
+                    compiler.CompileFile<EmptyModel>("Entry.pug"),
+                    compiler.CompileFile<EmptyModel>("Other.pug"),
+                    RenderOptions.Default
+                ).ConfigureAwait(false),
+                Is.EqualTo
+                (
+                    (
+                        "<header><p>Child</p><p>Added</p></header><main><p>Child</p><p>Added</p></main>",
+                        "<header><p>Header</p></header><main><p>Main</p></main>"
+                    )
+                )
             );
             sourceFactory.Verify
             (
@@ -120,25 +136,31 @@ namespace Pug.Compilation.Tests
         {
             Dictionary<string, string> sources = new()
             {
-                ["Entry.pug"] = "include Shared.pug\n",
-                ["Shared.pug"] = "p Original\n"
+                ["Entry.pug"] = "include Shared.pug\n"
             };
             CompilationOptions options = CreateOptions(sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory);
 
-            AsyncRenderDelegate<EmptyModel> first = new TemplateCompiler(options).CompileFile<EmptyModel>("Entry.pug").RenderDelegate!;
-            sources["Shared.pug"] = "p Changed\n";
-            AsyncRenderDelegate<EmptyModel> second = new TemplateCompiler(options).CompileFile<EmptyModel>("Entry.pug").RenderDelegate!;
-            string
-                firstHtml = await first.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false),
-                secondHtml = await second.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false);
-
-            Assert.Multiple
+            Assert.That
             (
-                () =>
-                {
-                    Assert.That(firstHtml, Is.EqualTo("<p>Original</p>"));
-                    Assert.That(secondHtml, Is.EqualTo("<p>Changed</p>"));
-                }
+                await RenderBothAsync
+                (
+                    CompileWithSource
+                    (
+                        new TemplateCompiler(options),
+                        sources,
+                        "Shared.pug",
+                        "p Original\n"
+                    ),
+                    CompileWithSource
+                    (
+                        new TemplateCompiler(options),
+                        sources,
+                        "Shared.pug",
+                        "p Changed\n"
+                    ),
+                    RenderOptions.Default
+                ).ConfigureAwait(false),
+                Is.EqualTo(("<p>Original</p>", "<p>Changed</p>"))
             );
             sourceFactory.Verify
             (
@@ -151,37 +173,34 @@ namespace Pug.Compilation.Tests
         [TestCase("include")]
         public static async Task CompileFile_CachedIncludeShouldReuseLiteral(string directive)
         {
-            Dictionary<string, string> sources = new()
-            {
-                ["Entry.pug"] = "include Shared.pug\n",
-                ["Other.pug"] = "include Shared.pug\n",
-                ["Shared.pug"] = $"{directive} Message.txt\n",
-                ["Message.txt"] = "Shared literal"
-            };
             TemplateCompiler compiler = new
             (
-                CreateOptions(sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory)
-            );
-            RenderOptions renderingOptions = new RenderOptions().WithFilter
-            (
-                "identity",
-                static request => new ValueTask<string>(request.Content)
+                CreateOptions
+                (
+                    new Dictionary<string, string>
+                    {
+                        ["Entry.pug"] = "include Shared.pug\n",
+                        ["Other.pug"] = "include Shared.pug\n",
+                        ["Shared.pug"] = $"{directive} Message.txt\n",
+                        ["Message.txt"] = "Shared literal"
+                    },
+                    out Mock<Func<SourceDocument, TextReader>> sourceFactory
+                )
             );
 
-            AsyncRenderDelegate<EmptyModel>
-                first = compiler.CompileFile<EmptyModel>("Entry.pug").RenderDelegate!,
-                second = compiler.CompileFile<EmptyModel>("Other.pug").RenderDelegate!;
-            string
-                firstHtml = await first.RenderStringAsync(EmptyModel.Instance, renderingOptions).ConfigureAwait(false),
-                secondHtml = await second.RenderStringAsync(EmptyModel.Instance, renderingOptions).ConfigureAwait(false);
-
-            Assert.Multiple
+            Assert.That
             (
-                () =>
-                {
-                    Assert.That(firstHtml, Is.EqualTo("Shared literal"));
-                    Assert.That(secondHtml, Is.EqualTo("Shared literal"));
-                }
+                await RenderBothAsync
+                (
+                    compiler.CompileFile<EmptyModel>("Entry.pug"),
+                    compiler.CompileFile<EmptyModel>("Other.pug"),
+                    RenderOptions.Default.WithFilter
+                    (
+                        "identity",
+                        static request => new ValueTask<string>(request.Content)
+                    )
+                ).ConfigureAwait(false),
+                Is.EqualTo(("Shared literal", "Shared literal"))
             );
             sourceFactory.Verify
             (
@@ -201,30 +220,35 @@ namespace Pug.Compilation.Tests
             Dictionary<string, string> sources = new()
             {
                 ["Entry.pug"] = "include Shared.pug\n",
-                ["Shared.pug"] = "include:identity Message.txt\n",
-                ["Message.txt"] = "Original literal"
+                ["Shared.pug"] = "include:identity Message.txt\n"
             };
             CompilationOptions options = CreateOptions(sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory);
-            RenderOptions renderingOptions = new RenderOptions().WithFilter
-            (
-                "identity",
-                static request => new ValueTask<string>(request.Content)
-            );
 
-            AsyncRenderDelegate<EmptyModel> first = new TemplateCompiler(options).CompileFile<EmptyModel>("Entry.pug").RenderDelegate!;
-            sources["Message.txt"] = "Changed literal";
-            AsyncRenderDelegate<EmptyModel> second = new TemplateCompiler(options).CompileFile<EmptyModel>("Entry.pug").RenderDelegate!;
-            string
-                firstHtml = await first.RenderStringAsync(EmptyModel.Instance, renderingOptions).ConfigureAwait(false),
-                secondHtml = await second.RenderStringAsync(EmptyModel.Instance, renderingOptions).ConfigureAwait(false);
-
-            Assert.Multiple
+            Assert.That
             (
-                () =>
-                {
-                    Assert.That(firstHtml, Is.EqualTo("Original literal"));
-                    Assert.That(secondHtml, Is.EqualTo("Changed literal"));
-                }
+                await RenderBothAsync
+                (
+                    CompileWithSource
+                    (
+                        new TemplateCompiler(options),
+                        sources,
+                        "Message.txt",
+                        "Original literal"
+                    ),
+                    CompileWithSource
+                    (
+                        new TemplateCompiler(options),
+                        sources,
+                        "Message.txt",
+                        "Changed literal"
+                    ),
+                    RenderOptions.Default.WithFilter
+                    (
+                        "identity",
+                        static request => new ValueTask<string>(request.Content)
+                    )
+                ).ConfigureAwait(false),
+                Is.EqualTo(("Original literal", "Changed literal"))
             );
             sourceFactory.Verify
             (

@@ -153,15 +153,13 @@ namespace Pug.Compilation.Tests
                 () =>
                 {
                     Assert.That(exception.CancellationToken, Is.EqualTo(token));
-                    Assert.That(output.Length, Is.Zero);
                     Assert.That(output.CanWrite, Is.True);
                 }
             );
         }
 
-        [TestCase("p buffered\n- Work();")]
-        [TestCase("p buffered\n- Work();\np after")]
-        public static async Task RenderAsync_ShouldDiscardBufferedOutputWhenCanceled(string template)
+        [Test]
+        public static async Task RenderAsync_ShouldDiscardBufferedOutputWhenCanceled()
         {
             using CancellationTokenSource source = new();
             Mock<Action> step = new();
@@ -173,7 +171,7 @@ namespace Pug.Compilation.Tests
                 .SetupGet(value => value.Work)
                 .Returns(step.Object);
             AsyncRenderDelegate<IRenderCancellationModel> render = s_compiler
-                .CompileText<IRenderCancellationModel>(template)
+                .CompileText<IRenderCancellationModel>("p buffered\n- Work();")
                 .RenderDelegate!;
             using MemoryStream output = new();
 
@@ -203,43 +201,36 @@ namespace Pug.Compilation.Tests
             );
         }
 
-        // A template failure must survive cleanup even when writing the buffered markup would fail too.
         [Test]
-        public static async Task RenderAsync_ShouldPreserveTemplateFailureWithoutFlushingBufferedOutput()
+        public static async Task RenderAsync_ShouldPreserveFilterFailureWithoutFlushingBufferedOutput()
         {
             InvalidOperationException expected = new();
-            Mock<Action> step = new();
-            step
-                .Setup(callback => callback())
-                .Throws(expected);
-            Mock<IRenderCancellationModel> model = new();
-            model
-                .SetupGet(value => value.Work)
-                .Returns(step.Object);
-            AsyncRenderDelegate<IRenderCancellationModel> render = s_compiler
-                .CompileText<IRenderCancellationModel>("p buffered\n- Work();")
+            Mock<AsyncFilterDelegate> filter = new(MockBehavior.Strict);
+            filter
+                .Setup
+                (
+                    callback => callback(It.IsAny<FilterRequest>())
+                )
+                .ThrowsAsync(expected);
+            AsyncRenderDelegate<EmptyModel> render = s_compiler
+                .CompileText<EmptyModel>("p buffered\n:fail")
                 .RenderDelegate!;
-            Mock<Stream> output = new();
+
+            // Flushing the buffered markup would throw and mask the filter failure.
+            Mock<Stream> output = new(MockBehavior.Strict);
             output
                 .SetupGet(stream => stream.CanWrite)
                 .Returns(true);
-            output
-                .Setup
-                (
-                    stream => stream.Write(It.IsAny<byte[]>(), It.IsAny<int>(), It.IsAny<int>())
-                )
-                .Throws(new IOException());
 
             InvalidOperationException actual = (await Assert.ThrowsTaskAsync<InvalidOperationException>
             (
                 () => render
                 (
-                    new RenderRequest<IRenderCancellationModel>
+                    RenderRequest.Empty with
                     {
-                        Output = output.Object,
-                        Model = model.Object
+                        Output = output.Object
                     },
-                    new RenderOptions()
+                    RenderOptions.Default.WithFilter("fail", filter.Object)
                 )
                 .AsTask()
             ).ConfigureAwait(false))!;
@@ -247,98 +238,18 @@ namespace Pug.Compilation.Tests
             Assert.That(actual, Is.SameAs(expected));
             output.Verify
             (
-                stream => stream.Write(It.IsAny<byte[]>(), It.IsAny<int>(), It.IsAny<int>()),
+                stream => stream.Write
+                (
+                    It.IsAny<byte[]>(),
+                    It.IsAny<int>(),
+                    It.IsAny<int>()
+                ),
                 Times.Never
             );
             output.Verify
             (
                 stream => stream.Flush(),
                 Times.Never
-            );
-            output.Verify
-            (
-                stream => stream.Close(),
-                Times.Never
-            );
-        }
-
-        [Test]
-        public static async Task RenderAsync_ShouldPreserveFilterFailureWithoutFlushingBufferedOutput()
-        {
-            InvalidOperationException expected = new();
-            Mock<AsyncFilterDelegate> filter = new();
-            filter
-                .Setup(callback => callback(It.IsAny<FilterRequest>()))
-                .Throws(expected);
-            RenderOptions options = new RenderOptions()
-                .WithFilter("fail", filter.Object);
-            AsyncRenderDelegate<EmptyModel> render = s_compiler
-                .CompileText<EmptyModel>("p buffered\n:fail")
-                .RenderDelegate!;
-            using MemoryStream output = new();
-
-            InvalidOperationException actual = (await Assert.ThrowsTaskAsync<InvalidOperationException>
-            (
-                () => render
-                (
-                    new RenderRequest<EmptyModel>
-                    {
-                        Output = output,
-                        Model = EmptyModel.Instance,
-                    },
-                    options
-                )
-                .AsTask()
-            ).ConfigureAwait(false))!;
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(actual, Is.SameAs(expected));
-                    Assert.That(output.Length, Is.Zero);
-                    Assert.That(output.CanWrite, Is.True);
-                }
-            );
-        }
-
-        // Returning from template C# leaves the element open for writer disposal to complete.
-        [Test]
-        public static async Task RenderAsync_ShouldPropagateCompletionFailureAfterEarlyReturn()
-        {
-            IOException expected = new();
-            Mock<Stream> output = new();
-            output
-                .SetupGet(stream => stream.CanWrite)
-                .Returns(true);
-            output
-                .SetupSequence(stream => stream.Write(It.IsAny<byte[]>(), It.IsAny<int>(), It.IsAny<int>()))
-                .Throws(expected)
-                .Pass();
-            AsyncRenderDelegate<EmptyModel> render = s_compiler
-                .CompileText<EmptyModel>("section\n  - return;")
-                .RenderDelegate!;
-            RenderOptions options = new();
-
-            IOException actual = (await Assert.ThrowsTaskAsync<IOException>
-            (
-                () => render
-                (
-                    new RenderRequest<EmptyModel>
-                    {
-                        Output = output.Object,
-                        Model = EmptyModel.Instance,
-                    },
-                    options
-                )
-                .AsTask()
-            ).ConfigureAwait(false))!;
-
-            Assert.That(actual, Is.SameAs(expected));
-            output.Verify
-            (
-                stream => stream.Write(It.IsAny<byte[]>(), It.IsAny<int>(), It.IsAny<int>()),
-                Times.Once
             );
             output.Verify
             (

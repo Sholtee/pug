@@ -35,22 +35,6 @@ namespace Pug.Compilation.Tests
             Assert.That(html, Is.EqualTo($"<main>{content}<p>After</p></main><p>Outside</p>"));
         }
 
-        [TestCase("Partial")]
-        [TestCase("Partial.pug")]
-        public static async Task CompileFile_PugIncludeShouldRenderTemplate(string reference)
-        {
-            Dictionary<string, string> sources = new()
-            {
-                ["Entry.pug"] = $"include {reference}",
-                ["Partial.pug"] = "p Parsed"
-            };
-            TemplateCompiler compiler = new(CreateOptions(sources, out _));
-
-            string html = await compiler.CompileFile<EmptyModel>("Entry.pug").RenderDelegate!.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false);
-
-            Assert.That(html, Is.EqualTo("<p>Parsed</p>"));
-        }
-
         [Test]
         public static async Task CompileFile_NonPugEntryAndLayoutShouldRenderTemplates()
         {

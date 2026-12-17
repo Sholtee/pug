@@ -16,14 +16,6 @@ namespace Pug.Compilation.Tests
     {
         private const string c_statementTemplate = "- string text = new('x', 3);\np= text";
 
-        internal enum EntryPoint
-        {
-            Text,
-            Stream,
-            File,
-            Reader
-        }
-
         [TestCase(c_statementTemplate, "8.0", "9.0", "<p>xxx</p>")]
         [TestCase("p= 1 is > 0 ? \"yes\" : \"no\"", "8.0", "9.0", "<p>yes</p>")]
         [TestCase("p= \"\"\"xxx\"\"\"", "10.0", "11.0", "<p>xxx</p>")]
@@ -48,6 +40,27 @@ namespace Pug.Compilation.Tests
                 .ConfigureAwait(false);
 
             Assert.That(html, Is.EqualTo(expected));
+        }
+
+        // The target-typed new expression requires C# 9.
+        [Test]
+        public static void GetDiagnostics_ShouldHonorLanguageVersion()
+        {
+            TemplateCompiler compiler = new
+            (
+                TestCompilationOptions.Default with
+                {
+                    LanguageVersion = "8.0"
+                }
+            );
+
+            TemplateDiagnostics result = compiler.GetDiagnosticsText<EmptyModel>(c_statementTemplate);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.IsSuccess, Is.False);
+                Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS8400"));
+            });
         }
 
         // Generated helper calls must compile before collection params were introduced in C# 13.

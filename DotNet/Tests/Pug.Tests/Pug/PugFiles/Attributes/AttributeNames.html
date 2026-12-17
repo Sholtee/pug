@@ -1,2 +1,2 @@
-<div :my-var="model"></div><span v-for="item in items" :key="item.id" :value="item.name"></span><span v-for="item in items" :key="item.id" :value="item.name"></span><a :link="goHere" value="static" :my-value="dynamic" @click="onClick()" :another="more">Click Me!</a>
+<div :my-var="model"></div><span v-for="item in items" :key="item.id" :value="item.name"></span><span v-for="item in items" :key="item.id" :value="item.name"></span><a :link="goHere" value="static" :my-value="dynamic" @click="onClick()" :another="more">Click Me!</a><div {...attributes}="literal"></div><div !{...attributes}="literal"></div><div {...attributes}="{...attributes}"></div><p><span !{...attributes}="!{...attributes}"></span></p><div {{...attributes}}="{{...attributes}}"></div>
 

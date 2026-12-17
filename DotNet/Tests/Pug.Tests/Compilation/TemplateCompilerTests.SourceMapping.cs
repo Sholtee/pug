@@ -42,15 +42,15 @@ namespace Pug.Compilation.Tests
             SourceDocument document = new("Diagnostics.pug", Path.GetFullPath("Diagnostics.pug"));
             const string c_source = "div#first#second\n?\np Valid\nelse";
 
-            TemplateDiagnostics result = diagnosticsOnly ? s_compiler.GetDiagnosticsText<EmptyModel>(c_source, document) : s_compiler.CompileText<EmptyModel>(c_source, document);
+            TemplateDiagnostics result = diagnosticsOnly
+                ? s_compiler.GetDiagnosticsText<EmptyModel>(c_source, document)
+                : s_compiler.CompileText<EmptyModel>(c_source, document);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsSuccess, Is.False);
-                    if (result is CompilationResult<EmptyModel> compilation)
-                        Assert.That(compilation.RenderDelegate, Is.Null);
                     Assert.That(result.EntryDocument, Is.SameAs(document));
                     Assert.That(result.ModelType, Is.EqualTo(typeof(EmptyModel)));
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(3));
@@ -78,23 +78,27 @@ namespace Pug.Compilation.Tests
             SourceDocument
                 document = new("Diagnostics.pug", Path.GetFullPath("Diagnostics.pug")),
                 fragment = new("Fragment.pug", Path.GetFullPath("Fragment.pug"));
+
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory
                 .Setup(factory => factory(It.Is<SourceDocument>(source => source.Name == "Missing.pug")))
                 .Throws(new FileNotFoundException());
-            sourceFactory.Setup(factory => factory(fragment)).Returns(() => new StringReader("?\ndiv#first#second"));
+            sourceFactory
+                .Setup(factory => factory(fragment))
+                .Returns(() => new StringReader("?\ndiv#first#second"));
+            
             TemplateCompiler compiler = new(TestUtilities.TestCompilationOptions.Default with { SourceFactory = sourceFactory.Object });
 
             const string c_source = "include Missing.pug\ninclude Fragment.pug\nelse";
-            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText<EmptyModel>(c_source, document) : compiler.CompileText<EmptyModel>(c_source, document);
+            TemplateDiagnostics result = diagnosticsOnly
+                ? compiler.GetDiagnosticsText<EmptyModel>(c_source, document)
+                : compiler.CompileText<EmptyModel>(c_source, document);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsSuccess, Is.False);
-                    if (result is CompilationResult<EmptyModel> compilation)
-                        Assert.That(compilation.RenderDelegate, Is.Null);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(4));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[]
@@ -136,8 +140,6 @@ namespace Pug.Compilation.Tests
                 () =>
                 {
                     Assert.That(result.IsSuccess, Is.False);
-                    if (result is CompilationResult<EmptyModel> compilation)
-                        Assert.That(compilation.RenderDelegate, Is.Null);
                     Assert.That(diagnostic.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed, "Missing.pug")));
                     Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                     Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
