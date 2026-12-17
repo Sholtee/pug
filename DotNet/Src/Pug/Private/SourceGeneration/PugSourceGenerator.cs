@@ -9,7 +9,6 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.SourceGeneration
 {
@@ -61,8 +60,8 @@ namespace Pug.SourceGeneration
             if (!options.IsValid)
                 return;
 
-            // Different export names may share a path and data type, so emit their implementation only once.
-            HashSet<string> implementations = new(StringComparer.Ordinal);
+            // Roslyn compares hint names case-insensitively even though C# export names are case-sensitive.
+            HashSet<string> hintNames = new(StringComparer.OrdinalIgnoreCase);
 
             foreach (TemplateDeclaration declaration in declarations)
             {
@@ -81,17 +80,27 @@ namespace Pug.SourceGeneration
                 if (!template.IsLowered)
                     continue;
 
-                if (implementations.Add(template.Request.GeneratedTypeName))
-                    context.AddSource($"{template.Request.GeneratedTypeName}.g.cs", template.Implementation);
+                // Aliases share a generated type, so only the first export should emit its implementation.
+                string implementationHint = $"{template.Request.GeneratedTypeName}.g.cs";
+                if (hintNames.Add(implementationHint))
+                    context.AddSource(implementationHint, template.Implementation);
 
-                CompilationUnitSyntax catalog = TemplateCatalogEmitter.Emit
+                // Both "Page" and "page" need catalog entries. Give the later export a distinct hint
+                // without changing either C# member name.
+                string exportHint = $"Pug.Templates.Export.{declaration.MemberName}.g.cs";
+                if (!hintNames.Add(exportHint))
+                    exportHint = $"Pug.Templates.Export.{declaration.MemberName}.{Fingerprint.Create(declaration.MemberName)}.g.cs";
+
+                context.AddSource
                 (
-                    declaration.MemberName,
-                    template.Request.DataType,
-                    template.Request.GeneratedTypeName
+                    exportHint,
+                    TemplateCatalogEmitter.Emit
+                    (
+                        declaration.MemberName,
+                        template.Request.DataType,
+                        template.Request.GeneratedTypeName
+                    )
                 );
-
-                context.AddSource($"Pug.Templates.Export.{declaration.MemberName}.g.cs", catalog);
             }
         }
         #endregion

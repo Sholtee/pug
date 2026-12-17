@@ -249,7 +249,7 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Member name must be a non-empty C# identifier..
+        ///   Looks up a localized string similar to Member name must be an unescaped C# identifier other than a reserved keyword..
         /// </summary>
         internal static string PugTemplateAttribute_InvalidMemberName {
             get {
@@ -285,7 +285,7 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Template export &apos;{0}&apos; is already declared..
+        ///   Looks up a localized string similar to Template export &apos;{0}&apos; conflicts with another export or its getter..
         /// </summary>
         internal static string SourceGenerator_DuplicateExport {
             get {
@@ -339,7 +339,7 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Template &apos;{0}&apos; must be a readable AdditionalFiles input..
+        ///   Looks up a localized string similar to Template &apos;{0}&apos; must match exactly one readable AdditionalFiles input..
         /// </summary>
         internal static string SourceGenerator_MissingInput {
             get {

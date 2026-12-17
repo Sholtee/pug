@@ -20,6 +20,14 @@ namespace Pug.SourceGeneration.Tests
 
     internal sealed partial class PugSourceGeneratorTests
     {
+        private static Func<Task<string>> CreateConsumerRenderer(Assembly assembly) => (Func<Task<string>>) Delegate.CreateDelegate
+        (
+            typeof(Func<Task<string>>),
+            assembly
+                .GetType("Consumer")!
+                .GetMethod("Render", BindingFlags.Public | BindingFlags.Static)!
+        );
+
         public static IEnumerable<TestCaseData> ConsumingCases
         {
             get
@@ -60,6 +68,39 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(driver.GetRunResult().GeneratedTrees, Is.Not.Empty);
         }
 
+        [TestCase("public new string Value = \"field\";", "Value", "<p>base</p>")]
+        [TestCase("public new string Value { private get; set; }", "Value", "<p>base</p>")]
+        [TestCase("public new string Value => \"derived\";", "Value", "<p>derived</p>")]
+        [TestCase("public string @class => \"keyword\";", "@class", "<p>keyword</p>")]
+        [TestCase("public string @await => \"contextual\";", "@await", "<p>contextual</p>")]
+        public static async Task GeneratedTemplate_ShouldReadSelectedModelProperty(string member, string expression, string expected)
+        {
+            string source = $$"""
+                using System.Threading.Tasks;
+                using Pug;
+                [assembly: PugTemplate("Entry.pug", typeof(Model), "Page")]
+                public class Base { public string Value => "base"; }
+                public sealed class Model : Base { {{member}} }
+                public static class Consumer
+                {
+                    public static async Task<string> Render() =>
+                        await Templates.Page.RenderStringAsync(new Model(), RenderOptions.Default);
+                }
+                """;
+
+            Assembly assembly = EmitAndLoad
+            (
+                CreatePugDriver
+                (
+                    Template("Entry.pug", $"p= {expression}")
+                ),
+                CreateCompilation(source)
+            );
+            Func<Task<string>> render = CreateConsumerRenderer(assembly);
+
+            Assert.That(await render().ConfigureAwait(false), Is.EqualTo(expected));
+        }
+
         [TestCaseSource(nameof(ConsumingCases))]
         public static async Task PugSourceGenerator_ConsumerShouldRenderExpectedHtml(string codeFile, string outputFile)
         {
@@ -79,11 +120,7 @@ namespace Pug.SourceGeneration.Tests
                     codeFile
                 )
             );
-            Func<Task<string>> render = (Func<Task<string>>) Delegate.CreateDelegate
-            (
-                typeof(Func<Task<string>>),
-                assembly.GetType("Consumer")!.GetMethod("Render", BindingFlags.Public | BindingFlags.Static)!
-            );
+            Func<Task<string>> render = CreateConsumerRenderer(assembly);
 
             string
                 actual = (await render().ConfigureAwait(false)).NormalizeLineEndings(),

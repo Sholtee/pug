@@ -8,9 +8,11 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.SourceGeneration.Tests
@@ -126,6 +128,24 @@ namespace Pug.SourceGeneration.Tests
                 second = Run(CreatePugDriver(fragment, entry), compilation);
 
             Assert.That(GeneratedSources(first), Is.EqualTo(GeneratedSources(second)));
+        }
+
+        [Test]
+        public static void PugSourceGenerator_WithoutDeclarationsShouldSkipReadingAdditionalFiles()
+        {
+            Mock<AdditionalText> file = new(MockBehavior.Strict);
+            file
+                .SetupGet(static input => input.Path)
+                .Returns("Unrelated.txt");
+
+            GeneratorDriver driver = Run
+            (
+                CreatePugDriver(file.Object),
+                CreateCompilation(string.Empty)
+            );
+
+            Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
+            file.Verify(static input => input.GetText(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Test]
@@ -314,6 +334,40 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(GeneratedSources(driver).Keys, Is.EquivalentTo(new[] { ImplementationName(other), "Pug.Templates.Export.Other.g.cs", c_metadataName }));
                 }
             );
+        }
+
+        [TestCase(DependencyKind.Entry, "PUG902")]
+        [TestCase(DependencyKind.Include, "PUG018")]
+        [TestCase(DependencyKind.Layout, "PUG017")]
+        public static void PugSourceGenerator_DuplicateInputShouldDisableOnlyDependentsUntilRemoved(DependencyKind kind, string id)
+        {
+            CSharpCompilation compilation = CreateCompilation(c_entryAndOtherDeclarations);
+            ImmutableArray<AdditionalText> inputs = CreateDependencyInputs(kind, out MemoryAdditionalText dependency);
+            MemoryAdditionalText duplicate = new(dependency.Path, "p Conflicting");
+            GeneratorDriver original = Run
+            (
+                CreateTrackedDriver(inputs),
+                compilation
+            );
+
+            GeneratorDriver ambiguous = original
+                .AddAdditionalTexts([duplicate])
+                .RunGenerators(compilation);
+
+            Assert.That(ambiguous.GetRunResult().Diagnostics.Single().Id, Is.EqualTo(id));
+            Assert.That
+            (
+                GeneratedSources(ambiguous).Keys,
+                Does.Contain("Pug.Templates.Export.Other.g.cs").And.Not.Contain("Pug.Templates.Export.Page.g.cs")
+            );
+
+            GeneratorDriver restored = Run
+            (
+                ambiguous.RemoveAdditionalTexts([duplicate]),
+                compilation
+            );
+
+            Assert.That(GeneratedSources(restored), Is.EqualTo(GeneratedSources(original)));
         }
 
         [Test]

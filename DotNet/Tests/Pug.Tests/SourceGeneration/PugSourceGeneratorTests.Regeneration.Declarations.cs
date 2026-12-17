@@ -67,6 +67,27 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
+        public static void PugSourceGenerator_CaseDistinctExportsShouldCompileTogether()
+        {
+            const string c_source = """
+                [assembly: Pug.PugTemplate("Entry.pug", "Page")]
+                [assembly: Pug.PugTemplate("Entry.pug", "page")]
+                public class Consumer
+                {
+                    public object First => Pug.Templates.Page;
+                    public object Second => Pug.Templates.page;
+                }
+                """;
+
+            GeneratorDriver driver = RunEntryTemplate
+            (
+                CreateCompilation(c_source)
+            );
+
+            Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
+        }
+
+        [Test]
         public static void PugSourceGenerator_AddedAliasShouldReuseSingleImplementation()
         {
             GeneratorDriver driver = RunEntryTemplate
@@ -148,8 +169,39 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [Test]
-        public static void PugSourceGenerator_MovedDeclarationShouldRefreshCachedFailureLocation()
+        [TestCase("bad-name", "PUG901")]
+        [TestCase("Other", "PUG904")]
+        public static void PugSourceGenerator_ReplacedTreeShouldRetainValidExportsAndRefreshErrorLocation(string member, string id)
+        {
+            string source = c_otherDeclaration + $"\n[assembly: Pug.PugTemplate(\"Entry.pug\", \"{member}\")]";
+            GeneratorDriver original = CreateTrackedDriver
+            (
+                [Template("Other.pug", "p Valid")]
+            )
+            .RunGenerators
+            (
+                CreateCompilation(source)
+            );
+
+            CSharpCompilation edited = CreateCompilation(source + "\n// Edit below both declarations");
+            GeneratorDriver updated = original.RunGenerators(edited);
+            RoslynDiagnostic diagnostic = updated.GetRunResult().Diagnostics.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostic.Id, Is.EqualTo(id));
+                    Assert.That(diagnostic.Location.SourceTree, Is.SameAs(edited.SyntaxTrees.Single()));
+                    Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(1));
+                    Assert.That(GeneratedSources(updated).Keys, Does.Contain("Pug.Templates.Export.Other.g.cs"));
+                }
+            );
+        }
+
+        [TestCase("\n\n" + c_entryDeclaration, 2)]
+        [TestCase(c_entryDeclaration + "\n// Edit below the attribute", 0)]
+        public static void PugSourceGenerator_ReplacedTreeShouldRefreshCachedFailureLocation(string source, int offset)
         {
             GeneratorDriver driver = CreateTrackedDriver([])
                 .RunGenerators
@@ -160,8 +212,8 @@ namespace Pug.SourceGeneration.Tests
             RoslynDiagnostic original = driver.GetRunResult().Diagnostics.Single();
             Assert.That(original.Id, Is.EqualTo("PUG902"));
 
-            CSharpCompilation moved = CreateCompilation("\n\n" + c_entryDeclaration);
-            driver = driver.RunGenerators(moved);
+            CSharpCompilation updated = CreateCompilation(source);
+            driver = driver.RunGenerators(updated);
 
             Assert.Multiple
             (
@@ -169,9 +221,9 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Cached), Is.SameAs(failed));
                     RoslynDiagnostic current = AssertDiagnostic(driver.GetRunResult().Diagnostics.Single(), "PUG902", original.GetMessage(Resources.Culture));
-                    Assert.That(current.Location.SourceTree, Is.SameAs(moved.SyntaxTrees.Single()));
-                    Assert.That(current.Location.SourceSpan.Start, Is.EqualTo(original.Location.SourceSpan.Start + 2));
-                    Assert.That(current.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(original.Location.GetLineSpan().StartLinePosition.Line + 2));
+                    Assert.That(current.Location.SourceTree, Is.SameAs(updated.SyntaxTrees.Single()));
+                    Assert.That(current.Location.SourceSpan.Start, Is.EqualTo(original.Location.SourceSpan.Start + offset));
+                    Assert.That(current.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(original.Location.GetLineSpan().StartLinePosition.Line + offset));
                     Assert.That(GeneratedSources(driver), Is.Empty);
                 }
             );
@@ -306,6 +358,26 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Cached), Is.SameAs(other));
                 }
             );
+        }
+
+        [Test]
+        public static void PugSourceGenerator_MovingPropertyToBaseTypeShouldRefreshReceiver()
+        {
+            const string c_property = "public string Name => \"Page\";";
+            GeneratorDriver original = RunModelTemplates
+            (
+                CreateModelCompilation(c_property),
+                "p= Name"
+            );
+
+            GeneratorDriver updated = Run
+            (
+                original,
+                CreateModelCompilation(c_property, inherited: true)
+            );
+            TemplateGeneration changed = AssertLowering(updated, "Entry.pug", IncrementalStepRunReason.Modified);
+
+            Assert.That(changed.Request.DataProperties["Name"]?.ToString(), Is.EqualTo("global::BaseData"));
         }
 
         [Test]

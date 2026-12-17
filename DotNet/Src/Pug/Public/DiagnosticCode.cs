@@ -175,7 +175,7 @@ namespace Pug
         InvalidConfiguration = 903,
 
         /// <summary>
-        /// Multiple generated templates use the same export name.
+        /// An export name conflicts with another export or its getter.
         /// </summary>
         /// <example>Two template declarations both export <c>Page</c>.</example>
         DuplicateExport = 904

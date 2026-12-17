@@ -129,6 +129,16 @@ namespace Pug.CodeAnalysis.Tests
             Assert.That(Normalize(actual), Is.EqualTo("System.Collections.Generic"));
         }
 
+        [TestCase("Templates", true)]
+        [TestCase("where", true)]
+        [TestCase("class", false)]
+        [TestCase("Page.Name", false)]
+        [TestCase("@Page", false)]
+        [TestCase(@"\u0050age", false)]
+        [TestCase("P\u200Dage", false)]
+        public static void IsUnescapedIdentifier_ShouldRequireASingleIdentifierWithUnchangedSpelling(string text, bool expected) =>
+            Assert.That(SyntaxFactoryHelpers.IsUnescapedIdentifier(text), Is.EqualTo(expected));
+
         [TestCaseSource(nameof(CreateLiteralTestCases))]
         public static void CreateLiteral_ShouldCreateEquivalentSyntax(LiteralValue literal, string expected) =>
             Assert.That(Normalize(SyntaxFactoryHelpers.CreateLiteral(null, literal)), Is.EqualTo(expected));

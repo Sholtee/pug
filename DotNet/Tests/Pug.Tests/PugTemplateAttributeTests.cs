@@ -13,17 +13,21 @@ namespace Pug.Tests
     [TestFixture]
     internal sealed class PugTemplateAttributeTests
     {
-        [Test]
-        public static void Constructor_ShouldExposeValues()
+        [TestCase("Page")]
+        [TestCase("where")]
+        public static void Constructor_ShouldExposeValues(string memberName)
         {
-            PugTemplateAttribute attribute = new("Views/Page.pug", typeof(string), "Page");
+            PugTemplateAttribute attribute = new("Views/Page.pug", typeof(string), memberName);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(attribute.Path, Is.EqualTo("Views/Page.pug"));
-                Assert.That(attribute.ModelType, Is.SameAs(typeof(string)));
-                Assert.That(attribute.MemberName, Is.EqualTo("Page"));
-            });
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(attribute.Path, Is.EqualTo("Views/Page.pug"));
+                    Assert.That(attribute.ModelType, Is.SameAs(typeof(string)));
+                    Assert.That(attribute.MemberName, Is.EqualTo(memberName));
+                }
+            );
         }
 
         [Test]
@@ -52,10 +56,14 @@ namespace Pug.Tests
             static () => _ = new PugTemplateAttribute("Views/Page.pug", typeof(string), null!)
         );
 
-        [Test]
-        public static void Constructor_ShouldThrowForInvalidMemberName() => Assert.Throws<ArgumentException>
+        [TestCase("1")]
+        [TestCase("")]
+        [TestCase("class")]
+        [TestCase("@Page")]
+        [TestCase("P\u200Dage")]
+        public static void Constructor_ShouldThrowForInvalidMemberName(string memberName) => Assert.Throws<ArgumentException>
         (
-            static () => _ = new PugTemplateAttribute("Views/Page.pug", typeof(string), "1")
+            () => _ = new PugTemplateAttribute("Views/Page.pug", typeof(string), memberName)
         );
 
         [Test]

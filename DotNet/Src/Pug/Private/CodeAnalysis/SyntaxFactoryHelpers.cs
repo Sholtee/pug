@@ -18,7 +18,7 @@ namespace Pug.CodeAnalysis
     using Compilation;
 
     /// <summary>
-    /// Provides shared Roslyn syntax construction operations.
+    /// Provides shared Roslyn operations for constructing C# syntax and checking identifiers.
     /// </summary>
     internal static class SyntaxFactoryHelpers
     {
@@ -271,6 +271,16 @@ namespace Pug.CodeAnalysis
                     (SimpleNameSyntax) last
                 );
             }
+        }
+
+        /// <summary>
+        /// Checks whether <paramref name="text"/> is a C# identifier whose value matches its spelling.
+        /// </summary>
+        public static bool IsUnescapedIdentifier(string text)
+        {
+            // Roslyn strips verbatim prefixes and formatting characters from an identifier's value.
+            SyntaxToken token = ParseToken(text);
+            return token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == text;
         }
 
         /// <summary>

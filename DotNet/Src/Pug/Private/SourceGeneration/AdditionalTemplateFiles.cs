@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Linq;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
@@ -18,29 +17,19 @@ namespace Pug.SourceGeneration
 {
     using Properties;
 
-    internal sealed record AdditionalTemplateFile(SourceText? Text, string FullPath)
+    /// <summary>
+    /// Captures the normalized path and available text for a registered input.
+    /// </summary>
+    internal sealed class AdditionalTemplateFile(SourceText? text, string fullPath)
     {
-        // Copy only the inputs so the lazy key is recomputed on first use of the new record.
-        // This constructor is used by the "with" operator.
-        private AdditionalTemplateFile(AdditionalTemplateFile original)
-        {
-            Text = original.Text;
-            FullPath = original.FullPath;
-        }
+        public SourceText? Text { get; } = text;
+
+        public string FullPath { get; } = fullPath;
 
         /// <summary>
-        /// Gets the lazily cached identity of this file's content checksum and full path.
+        /// Identifies the path and content of an entry, include, or layout for dependency tracking.
         /// </summary>
-        /// <remarks>
-        /// Used by file equality and dependency tracking to invalidate template generation when
-        /// an entry, include, or layout changes. Unlike <see cref="TemplateDeclaration.GenerationKey"/>,
-        /// this identity includes file contents, so it changes when a template is edited in place.
-        /// </remarks>
         public string Fingerprint => field ??= Pug.Fingerprint.Create(Text?.GetChecksum() ?? [], FullPath);
-
-        public override int GetHashCode() => Fingerprint.GetHashCode();
-
-        public bool Equals(AdditionalTemplateFile? other) => other?.Fingerprint.Equals(Fingerprint) is true;
     }
 
     /// <summary>
@@ -48,21 +37,30 @@ namespace Pug.SourceGeneration
     /// </summary>
     internal sealed class AdditionalTemplateFiles(ImmutableArray<AdditionalText> files, string projectDirectory, CancellationToken cancellation)
     {
-        private readonly IReadOnlyDictionary<string, AdditionalTemplateFile> _files = files
-            .Select
-            (
-                file => new AdditionalTemplateFile
+        private readonly IReadOnlyDictionary<string, AdditionalTemplateFile> _files = IndexFiles(files, projectDirectory, cancellation);
+
+        /// <summary>
+        /// Keeps ambiguous paths unreadable so only templates that depend on them report an error.
+        /// </summary>
+        private static IReadOnlyDictionary<string, AdditionalTemplateFile> IndexFiles(ImmutableArray<AdditionalText> files, string projectDirectory, CancellationToken cancellation)
+        {
+            Dictionary<string, AdditionalTemplateFile> index = new(files.Length, TemplatePath.Comparer);
+
+            foreach (AdditionalText file in files)
+            {
+                cancellation.ThrowIfCancellationRequested();
+
+                string path = TemplatePath.Normalize(projectDirectory, file.Path);
+                
+                index[path] = new AdditionalTemplateFile
                 (
-                    file.GetText(cancellation),
-                    TemplatePath.Normalize(projectDirectory, file.Path)
-                )
-            )
-            .ToDictionary
-            (
-                static file => file.FullPath,
-                static file => file,
-                TemplatePath.Comparer
-            );
+                    index.ContainsKey(path) ? null : file.GetText(cancellation),
+                    path
+                );
+            }
+
+            return index;
+        }
 
         /// <summary>
         /// Gets a dependency fingerprint, including a stable fingerprint for a missing file.

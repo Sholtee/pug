@@ -255,16 +255,25 @@ namespace Pug.SourceGeneration
             IncrementalValueProvider<GeneratorOptions> options
         )
         {
-            // Build one file index per file/options update, shared by all templates in this run.
-            // Collect means that changing any additional file invalidates this snapshot.
-            IncrementalValueProvider<AdditionalTemplateFiles?> sources = context
-                .AdditionalTextsProvider
-                .Collect()
+            // Only index additional files for active exports. Changes to export names or
+            // the variable prefix alone do not require a new file snapshot.
+            IncrementalValueProvider<string?> projectDirectory = declarations
                 .Combine(options)
                 .Select
                 (
-                    static (input, cancellationToken) => input.Right.IsValid
-                        ? new AdditionalTemplateFiles(input.Left, input.Right.ProjectDirectory, cancellationToken)
+                    static (input, _) => input.Right.IsValid && input.Left.Any(static declaration => declaration.IsValid)
+                        ? input.Right.ProjectDirectory
+                        : null
+                );
+
+            IncrementalValueProvider<AdditionalTemplateFiles?> sources = context
+                .AdditionalTextsProvider
+                .Collect()
+                .Combine(projectDirectory)
+                .Select
+                (
+                    static (input, cancellationToken) => input.Right is { } directory
+                        ? new AdditionalTemplateFiles(input.Left, directory, cancellationToken)
                         : null
                 );
 
@@ -311,7 +320,7 @@ namespace Pug.SourceGeneration
                 CancellationToken cancellationToken
             )
             {
-                if (!options.IsValid || sources is null)
+                if (sources is null)
                     yield break;
 
                 HashSet<string> inputs = new(StringComparer.Ordinal);

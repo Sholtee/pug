@@ -193,7 +193,7 @@ namespace Pug.ASTLowerer
                 dataType.GetProperties().ToDictionary
                 (
                     static property => property.Name,
-                    static _ => (TypeSyntax?) null,
+                    property => dataType.GetPropertyReceiverTypeName(property) is { } receiver ? SyntaxFactory.ParseTypeName(receiver) : null,
                     StringComparer.Ordinal
                 ),
                 codeGenerationOptions ?? CodeGenerationOptions.Default,

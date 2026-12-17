@@ -41,10 +41,14 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static void CreateProvider_ShouldSkipInvalidDeclarations()
         {
-            TemplateDeclaration invalid = CreateDeclaration("Views/Invalid.pug") with
-            {
-                Diagnostics = [RoslynDiagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, Location.None, "invalid")]
-            };
+            TemplateDeclaration invalid = new
+            (
+                null,
+                null,
+                null,
+                Location.None,
+                [RoslynDiagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, Location.None, "invalid")]
+            );
             CollectingGenerator<TemplateGeneration> collector = CreateCollector([invalid, CreateDeclaration("Views/Page.pug")]);
 
             GeneratorDriver driver = CreateGenerationDriver
@@ -68,8 +72,13 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static void CreateProvider_ShouldLowerAliasedInputOnce()
         {
-            TemplateDeclaration declaration = CreateDeclaration("Views/Page.pug");
-            CollectingGenerator<TemplateGeneration> collector = CreateCollector([declaration, declaration with { MemberName = "Alias" }]);
+            CollectingGenerator<TemplateGeneration> collector = CreateCollector
+            (
+                [
+                    CreateDeclaration("Views/Page.pug"),
+                    CreateDeclaration("Views/Page.pug", "Alias")
+                ]
+            );
 
             GeneratorDriver driver = CreateGenerationDriver
             (
