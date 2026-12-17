@@ -25,9 +25,9 @@ namespace Pug.Composition
 
         private readonly ImmutableArray<IncludeSlot>.Builder _includes = ImmutableArray.CreateBuilder<IncludeSlot>();
 
-        private readonly ImmutableArray<BlockSlot>.Builder _blocks = ImmutableArray.CreateBuilder<BlockSlot>(0);
+        private readonly ImmutableArray<BlockSlot>.Builder _blocks = ImmutableArray.CreateBuilder<BlockSlot>();
 
-        private readonly ImmutableArray<MixinSlot>.Builder _mixins = ImmutableArray.CreateBuilder<MixinSlot>(0);
+        private readonly ImmutableArray<MixinSlot>.Builder _mixins = ImmutableArray.CreateBuilder<MixinSlot>();
 
         private readonly ImmutableArray<int>.Builder _boundaries = ImmutableArray.CreateRange([0]).ToBuilder();
 
@@ -48,8 +48,7 @@ namespace Pug.Composition
         {
             // Only top-level mixins get slots, so the open declaration is always last.
             _mixins[^1] = _mixins[^1] with { EndIndex = endIndex };
-            _inMixin = false;
-            _hasInlineBranch = false;
+            _inMixin = _hasInlineBranch = false;
         }
         #endregion
 
@@ -62,8 +61,7 @@ namespace Pug.Composition
         public void ResetPreamble()
         {
             _atTopLevel = true;
-            _boundaries.Clear();
-            _boundaries.Add(0);
+            _boundaries.Count = 1;  // preserve the initial 0
         }
 
         /// <summary>
