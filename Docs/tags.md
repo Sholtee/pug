@@ -39,9 +39,22 @@ ul
   li: a(href="/") Home
 ```
 
-Block expansion is available to tags, conditionals, loops, case branches, and
-mixin calls. The expanded statement cannot use template directives such as
-`include` and `extends`, or have an indented body.
+You can use block expansion with tags, conditionals, loops, case branches,
+mixin declarations, and mixin calls. Template directives such as `include`
+and `extends` cannot follow `:`.
+
+The child statement can have its own indented body. When you expand a
+[conditional](conditionals.md), align `else if` and `else` with the parent tag.
+
+```pug
+.class: if ok
+  p Yes
+else
+  p No
+```
+
+The selected paragraph stays inside the `div`. When `ok` is `false`, the result
+is `<div class="class"><p>No</p></div>`.
 
 ## Dynamic tag names
 

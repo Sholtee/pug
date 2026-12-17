@@ -109,13 +109,11 @@ namespace Pug.Composition.Tests
             Assert.That(indexer.IsStable, Is.EqualTo(expected));
         }
 
-        // A newline after the declaration is not a reusable boundary until its optional body is known.
-        [TestCase(1)]
-        [TestCase(2)]
-        [TestCase(3)]
-        public static void IsStable_ShouldRemainFalseBeforeBlankSeparatedBlockBody(int prefixLength)
+        // Blank lines leave the declaration open until the indexer can identify its body.
+        [Test]
+        public static void IsStable_ShouldRemainFalseBeforeBlankSeparatedBody([Values("block content", "mixin panel()")] string declaration, [Values(1, 2, 3)] int prefixLength)
         {
-            TokenizedTemplate owner = CreateTemplate("block content\n\n\n  p Body\np After");
+            TokenizedTemplate owner = CreateTemplate($"{declaration}\n\n\n  p Body\np After");
             BodyIndexer indexer = new(owner);
 
             for (int index = 0; index < prefixLength; index++)

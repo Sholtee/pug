@@ -1,0 +1,10 @@
+extends ../Auxiliary/Inheritance/EmptyBlock.pug
+
+mixin status(bool ok): .class: if ok
+  p Yes
+else
+  p No
+
+block test
+  +status(true)
+  +status(false)

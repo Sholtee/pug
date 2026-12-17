@@ -159,8 +159,8 @@ One small `BodyIndexer` trace, for the entry's `prepend content`:
 
 | Token encountered | Indexer state change |
 | --- | --- |
-| `BlockToken(content, Prepend)` | Add a block slot; remember it in `_pendingBlock` |
-| Opening `IndentToken`, width `2` | Set that slot's `BodyIndentationWidth = 2`; push it onto `_openBlocks`; clear pending state |
+| `BlockToken(content, Prepend)` | Add a block slot and set `_hasPendingBlock` |
+| Opening `IndentToken`, width `2` | Set the last slot's `BodyIndentationWidth` to `2`, push its index onto `_openBlocks`, and clear `_hasPendingBlock` |
 | Tokens for `h1 Hello` | Keep scanning the body |
 | Closing `OutdentToken`, width `0`, at index `6` | Set the slot's exclusive `EndIndex`; pop the open block; append boundary `7` |
 | Closing the final append block at index `14` | Append boundary `15`; `_boundaries` is now `[0, 7, 15]` |
@@ -177,14 +177,20 @@ structure before it**. It is the position after token 6, not a token of its own.
 
 ```text
 IsStable = _atTopLevel
-           && _pendingBlock < 0
+           && !_hasPendingBlock
            && _openBlocks.Count == 0
-           && _openMixin < 0
+           && !_inMixin
 ```
 
 `BodyIndexer` starts `_boundaries` at `[0]`. After an `Add(token, index)` leaves it
-stable, it appends `index + 1`. A newline inside an indented body is not stable;
-neither is a blank line while a block is still waiting for its body.
+stable, it appends `index + 1`. A newline inside an indented body or a blank
+line before a block or mixin body leaves the indexer unstable.
+
+An outdent to zero normally closes a mixin. If a colon expansion introduced
+an `if`, `unless`, or `each` at that level, the indexer keeps the mixin open
+through any following `else if` or `else` branches. The parser matches them to
+their owners and reports unmatched branches. This can delay index reuse
+until the next top-level statement ends, even after a final `else`.
 
 | Source snapshot, when tokenized | `Tokens.Count` | `IndexBoundaries` |
 | --- | --- | --- |

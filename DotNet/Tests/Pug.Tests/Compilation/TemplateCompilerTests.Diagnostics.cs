@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -79,6 +80,34 @@ namespace Pug.Compilation.Tests
                 Assert.That(result.Diagnostics.Select(diagnostic => diagnostic.Origin), Is.EqualTo(new[] { DiagnosticOrigin.Lexer, DiagnosticOrigin.Parser }));
             });
             loader.VerifyNoOtherCalls();
+        }
+
+        [TestCase("p Body\nelse: p Outside")]
+        [TestCase("each (int item) in new int[0]: p= item\nelse if true: p Outside")]
+        public static void GetDiagnosticsFile_ShouldReportUnmatchedBranchAfterInlineMixin(string body)
+        {
+            Dictionary<string, string> sources = new()
+            {
+                [c_entryFile] = $"extends Layout\nmixin panel(): {body}",
+                ["Layout.pug"] = "main"
+            };
+            TemplateCompiler compiler = new
+            (
+                CreateOptions(sources, out _)
+            );
+            TemplateDiagnostics result = compiler.GetDiagnosticsFile<EmptyModel>(c_entryFile);
+            Diagnostic error = result.Diagnostics.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsSuccess, Is.False);
+                    Assert.That(error.Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(error.Code, Is.EqualTo("PUG014"));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(3, 1)));
+                }
+            );
         }
 
         // Generated code disables warnings; restore CS0219 so the unused local produces a warning.

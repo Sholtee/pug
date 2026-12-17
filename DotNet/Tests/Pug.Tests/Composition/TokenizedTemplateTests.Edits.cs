@@ -418,6 +418,8 @@ namespace Pug.Composition.Tests
 
         // Prefix insertion shifts every existing range; the optimized indexes must still match a full scan.
         [TestCase("mixin retained()")]
+        [TestCase("mixin retained()\n\n  include Retained.pug")]
+        [TestCase("mixin retained(): if active\n  include Retained.pug")]
         [TestCase("mixin retained()\n  include Retained.pug\n  block nested\n    p Nested")]
         public static void Prepend_ShouldMatchFreshIndexes(string declaration)
         {

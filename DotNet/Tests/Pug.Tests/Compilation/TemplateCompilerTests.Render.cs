@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
@@ -294,6 +295,36 @@ namespace Pug.Compilation.Tests
             .ConfigureAwait(false);
 
             Assert.That(html, Is.EqualTo("<p>7</p>"));
+        }
+
+        [TestCase("\n\n  include Message")]
+        [TestCase("\n  mixin message()\n    unless ok: p No\n  +message()")]
+        [TestCase(": if ok\n  p Yes\n\nelse\n  p No")]
+        [TestCase(": unless !ok: p Yes\nelse if !ok: p No")]
+        [TestCase(": each (int item) in new int[0]\n  p= item\nelse\n  p No")]
+        [TestCase(": if ok: if ok: p Yes\nelse: p Inner\nelse: p No")]
+        [TestCase(": if ok: if ok: p Yes\nelse\n  p Inner\nelse: p No")]
+        [TestCase(": if ok: each (int item) in new int[0]: p= item\nelse if !ok: p No")]
+        public static async Task CompileFile_ShouldRenderCompleteInheritedMixin(string body)
+        {
+            Dictionary<string, string> sources = new()
+            {
+                [c_entryFile] = $"extends Layout\nmixin status(bool ok){body}\nblock content\n  +status(false)",
+                ["Layout.pug"] = "main\n  block content",
+                ["Message.pug"] = "p No"
+            };
+            TemplateCompiler compiler = new
+            (
+                CreateOptions(sources, out _)
+            );
+            CompilationResult<EmptyModel> result = compiler.CompileFile<EmptyModel>(c_entryFile);
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+
+            string html = await result.RenderDelegate!
+                .RenderStringAsync(EmptyModel.Instance, RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<main><p>No</p></main>"));
         }
     }
 }

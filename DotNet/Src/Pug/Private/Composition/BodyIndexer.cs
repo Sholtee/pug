@@ -36,25 +36,21 @@ namespace Pug.Composition
         private int
             _indentationWidth,
             // Retains the filter header's start so recovery removes its header and arguments with the path.
-            _filteredIncludeStartIndex = c_noIndex,
-            // Retain the declaration across blank lines so inheritance still captures its indented body.
-            _pendingBlock = c_noIndex,
-            // Index in _mixins of the top-level mixin awaiting its end boundary.
-            _openMixin = c_noIndex;
+            _filteredIncludeStartIndex = c_noIndex;
 
-        private bool _atTopLevel = true;
+        private bool
+            _atTopLevel = true,
+            _hasPendingBlock,
+            _inMixin,
+            _hasInlineBranch;
 
-        private void AddInclude(CompositionDirective declaration, int index) => _includes.Add
-        (
-            new IncludeSlot
-            (
-                owner,
-                declaration,
-                declaration.Token is IncludePathToken ? _filteredIncludeStartIndex : index,
-                index,
-                _indentationWidth
-            )
-        );
+        private void CloseMixin(int endIndex)
+        {
+            // Only top-level mixins get slots, so the open declaration is always last.
+            _mixins[^1] = _mixins[^1] with { EndIndex = endIndex };
+            _inMixin = false;
+            _hasInlineBranch = false;
+        }
         #endregion
 
         /// <summary>
@@ -77,18 +73,27 @@ namespace Pug.Composition
         {
             // Leave a block pending across blank lines. The next non-newline token opens its
             // body if it is an indent; otherwise, the block keeps its declaration-only range.
-            if (_pendingBlock is not c_noIndex && token is not NewlineToken)
+            if (_hasPendingBlock && token is not NewlineToken)
             {
                 if (token is IndentToken indent)
                 {
-                    _blocks[_pendingBlock] = _blocks[_pendingBlock] with
-                    {
-                        BodyIndentationWidth = indent.Width
-                    };
-
-                    _openBlocks.Push(_pendingBlock);
+                    int blockIndex = _blocks.Count - 1;
+                    _blocks[blockIndex] = _blocks[blockIndex] with { BodyIndentationWidth = indent.Width };
+                    _openBlocks.Push(blockIndex);
                 }
-                _pendingBlock = c_noIndex;
+                _hasPendingBlock = false;
+            }
+
+            // Blank lines can precede the body. Keep same-level branches for the parser
+            // to match, even when several statements share a line through colon expansion.
+            if (_inMixin)
+            {
+                if (token is EosToken || (_atTopLevel && token is not (LayoutToken or ElseToken or ElseIfToken)))
+                    CloseMixin(index);
+                else if (token is OutdentToken { Width: 0 } && !_hasInlineBranch)
+                    CloseMixin(index + 1);
+                else if (_indentationWidth is 0 && token is ConditionToken or EachToken)
+                    _hasInlineBranch = true;
             }
 
             switch (token)
@@ -98,15 +103,21 @@ namespace Pug.Composition
                     break;
 
                 case IncludeToken include:
-                    AddInclude(include, index);
+                    _includes.Add
+                    (
+                        new IncludeSlot(owner, include, index, index, _indentationWidth)
+                    );
                     break;
 
                 case IncludePathToken include:
-                    AddInclude(include, index);
+                    _includes.Add
+                    (
+                        new IncludeSlot(owner, include, _filteredIncludeStartIndex, index, _indentationWidth)
+                    );
                     break;
 
                 case BlockToken block:
-                    _pendingBlock = _blocks.Count;
+                    _hasPendingBlock = true;
                     _blocks.Add
                     (
                         new BlockSlot(owner, block, index, index + 1, _indentationWidth, _indentationWidth)
@@ -114,7 +125,7 @@ namespace Pug.Composition
                     break;
 
                 case MixinToken mixin when _atTopLevel:
-                    _openMixin = _mixins.Count;
+                    _inMixin = true;
                     _mixins.Add
                     (
                         new MixinSlot(owner, mixin, index, index + 1)
@@ -146,18 +157,6 @@ namespace Pug.Composition
             // Zero indentation alone is insufficient: colon expansion still belongs to its parent.
             // The switch above uses the preceding token's scope when opening a mixin slot.
             _atTopLevel = _indentationWidth is 0 && token is LayoutToken;
-
-            // Only top-level declarations need slots. The boundary before the next declaration
-            // closes the current range; nested declarations remain within its tokens.
-            // EOF also closes malformed declarations without bodies.
-            if (_openMixin is not c_noIndex && (token is EosToken || _atTopLevel))
-            {
-                _mixins[_openMixin] = _mixins[_openMixin] with
-                {
-                    EndIndex = token is EosToken ? index : index + 1
-                };
-                _openMixin = c_noIndex;
-            }
 
             // At a stable top-level boundary, no pending block or open block/mixin spans
             // the next token position, so edits can reuse the indexed slots on either side.
@@ -282,7 +281,7 @@ namespace Pug.Composition
         /// Gets whether indexing can resume later without retaining structural state.
         /// </summary>
         // A pending declaration must survive until its body is found or ruled out, even at top level.
-        public bool IsStable => _atTopLevel && _pendingBlock is c_noIndex && _openBlocks.Count is 0 && _openMixin is c_noIndex;
+        public bool IsStable => _atTopLevel && !_hasPendingBlock && _openBlocks.Count is 0 && !_inMixin;
 
         /// <summary>
         /// Consumes the completed indexes.
