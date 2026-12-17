@@ -151,7 +151,7 @@ namespace Pug.SourceGeneration
                         (
                             new SourceDocument(generation.Request.TemplatePath!, file.FullPath)
                         ),
-                        new DiagnosticBag()
+                        []
                     )
                     {
                         CancellationToken = cancellationToken

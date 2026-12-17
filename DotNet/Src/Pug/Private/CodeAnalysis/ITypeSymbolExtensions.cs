@@ -83,16 +83,17 @@ namespace Pug.CodeAnalysis
             public bool IsPublicType => type switch
             {
                 IArrayTypeSymbol array => array.ElementType.IsPublicType,
-                INamedTypeSymbol named => named is
-                {
-                    TypeKind: not TypeKind.Error,
-                    SpecialType: not SpecialType.System_Void,
-                    IsUnboundGenericType: false,
-                    IsRefLikeType: false,
-                    IsStatic: false,
-                    DeclaredAccessibility: Accessibility.Public
-                } &&
-                    (named.ContainingType is null || named.ContainingType.IsPublicType) &&
+                INamedTypeSymbol named => 
+                    named is
+                    {
+                        TypeKind: not TypeKind.Error,
+                        SpecialType: not SpecialType.System_Void,
+                        IsUnboundGenericType: false,
+                        IsRefLikeType: false,
+                        IsStatic: false,
+                        DeclaredAccessibility: Accessibility.Public,
+                        ContainingType: null or { IsPublicType: true }
+                    } &&
                     named.TypeArguments.All(get_IsPublicType),
                 _ => false
             };

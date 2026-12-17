@@ -23,58 +23,6 @@ namespace Pug.CodeAnalysis
     internal static class SyntaxFactoryHelpers
     {
         #region Private
-        /// <summary>
-        /// Gets the namespace and type-name components of <paramref name="type"/> without generic arity markers.
-        /// </summary>
-        /// <returns>The delimited name components, with the type name as the final item.</returns>
-        private static string[] GetDelimitedName(Type type)
-        {
-            if (type.IsGenericType)
-                type = type.GetGenericTypeDefinition();
-
-            string name = type.IsNested ? type.Name : type.ToString();
-            int genericSuffix = name.IndexOf('`');
-
-            if (genericSuffix >= 0)
-                name = name[..genericSuffix];
-
-            return name.Split(Type.Delimiter);
-        }
-
-        /// <summary>
-        /// Gets the enclosing type of the nested <paramref name="type"/>, preserving constructed generic arguments.
-        /// </summary>
-        /// <returns>The enclosing type.</returns>
-        private static Type GetEnclosingType(Type type)
-        {
-            Type enclosingType = type.DeclaringType;
-
-            if (!type.IsGenericTypeDefinition)
-            {
-                int genericArgumentCount = enclosingType.GetGenericArguments().Length;
-
-                if (genericArgumentCount > 0)
-                    enclosingType = enclosingType.MakeGenericType
-                    (
-                        type.GetGenericArguments().AsSpan()[..genericArgumentCount].ToArray()
-                    );
-            }
-
-            return enclosingType;
-        }
-
-        /// <summary>
-        /// Gets only the generic arguments declared directly by <paramref name="type"/>.
-        /// </summary>
-        /// <returns>The generic arguments excluding arguments inherited from enclosing types.</returns>
-        private static IEnumerable<Type> GetOwnGenericArguments(Type type)
-        {
-            if (!type.IsGenericType)
-                return [];
-
-            return type.GetGenericArguments().Skip(type.DeclaringType?.GetGenericArguments().Length ?? 0);
-        }
-
         private static TypeSyntax CreateTypeCore(DependencyCollector? dependencyCollector, Type type, IReadOnlyList<TypeSyntax>? typeArguments)
         {
             if (type == typeof(void))
@@ -118,20 +66,22 @@ namespace Pug.CodeAnalysis
             if (type is { IsNested: true, IsGenericParameter: false })
                 names.Add
                 (
-                    (NameSyntax) CreateTypeCore(dependencyCollector, GetEnclosingType(type), null)
+                    (NameSyntax) CreateTypeCore(dependencyCollector, type.GetEnclosingType(), null)
                 );
 
-            string[] parts = GetDelimitedName(type);
+            string[] parts = type.GetDelimitedName();
 
             names.AddRange
             (
                 parts.Take(parts.Length - 1).Select(IdentifierName)
             );
 
-            IEnumerable<TypeSyntax> genericArguments = typeArguments ?? GetOwnGenericArguments(type).Select
-            (
-                genericArgument => CreateTypeCore(dependencyCollector, genericArgument, null)
-            );
+            IEnumerable<TypeSyntax> genericArguments = typeArguments ?? type
+                .GetOwnGenericArguments()
+                .Select
+                (
+                    genericArgument => CreateTypeCore(dependencyCollector, genericArgument, null)
+                );
 
             names.Add
             (

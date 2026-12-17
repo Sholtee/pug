@@ -41,7 +41,8 @@ produces:
 ```
 
 These names retain their declared C# types and casing: `UserName` is a `string`,
-and `userName` does not refer to that property.
+and `userName` does not refer to that property. Use the C# verbatim spelling
+for a property named after a keyword, as in `p= @class`.
 
 The name `cancellation` provides the current render's cancellation token, also
 inside mixins and caller blocks. Avoid shadowing it with your own declarations;

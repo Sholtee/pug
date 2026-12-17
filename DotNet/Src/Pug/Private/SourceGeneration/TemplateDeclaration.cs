@@ -173,14 +173,32 @@ namespace Pug.SourceGeneration
         }
         #endregion
 
+        /// <summary>
+        /// Gets the symbol for the declared model type, or for <see cref="EmptyModel"/>
+        /// when the attribute omits the model type.
+        /// </summary>
         public ITypeSymbol? DataType { get; } = dataType;
 
+        /// <summary>
+        /// Gets the template path relative to the declaring C# file. After successful resolution,
+        /// the path is relative to the project directory and uses forward slashes.
+        /// </summary>
         public string? TemplatePath { get; } = templatePath;
 
+        /// <summary>
+        /// Gets the name of the generated <c>Pug.Templates</c> property that exposes this template.
+        /// </summary>
         public string? MemberName { get; } = memberName;
 
+        /// <summary>
+        /// Gets the source location of the <see cref="PugTemplateAttribute"/> for reporting diagnostics.
+        /// </summary>
         public Location Location { get; } = location;
 
+        /// <summary>
+        /// Gets the diagnostics from reading or resolving the declaration, or <see langword="null"/>
+        /// if the declaration is valid.
+        /// </summary>
         public IReadOnlyCollection<RoslynDiagnostic>? Diagnostics { get; } = diagnostics;
 
         /// <summary>

@@ -28,13 +28,29 @@ namespace Pug.ASTLowerer.Tests
             private new int Caption { get; } = 42;
         }
 
+        private interface ICaption
+        {
+            string Caption { get; }
+        }
+
+        private interface ILeft : ICaption;
+
+        private interface IRight : ICaption
+        {
+            new int Caption { get; }
+        }
+
+        private interface IDiamond : ILeft, IRight;
+
         private sealed class OtherData;
 
-        private sealed class TestData
+        private sealed class TestData : ICaption
         {
             private string _value = string.Empty;
 
             private string Hidden => _value;
+
+            string ICaption.Caption => _value;
 
             public static string Static => string.Empty;
 
@@ -99,14 +115,14 @@ namespace Pug.ASTLowerer.Tests
             });
         }
 
-        // Different property types keep the inherited public property visible to reflection despite the private name collision.
-        [TestCase(false, null)]
-        [TestCase(true, "global::Pug.ASTLowerer.Tests.LoweringRequestTests.CaptionData")]
-        public void CreateForRuntime_ShouldSetInheritedPropertyReceiverType(bool ignoreAccessibility, string? expectedReceiverType)
+        [TestCase(typeof(HiddenCaptionData), false, nameof(CaptionData))]
+        [TestCase(typeof(HiddenCaptionData), true, nameof(CaptionData))]
+        [TestCase(typeof(IDiamond), false, nameof(IRight))]
+        public void CreateForRuntime_ShouldSetInheritedPropertyReceiverType(Type modelType, bool ignoreAccessibility, string declaringType)
         {
             LoweringRequest request = LoweringRequest.CreateForRuntime
             (
-                typeof(HiddenCaptionData),
+                modelType,
                 null,
                 new DependencyCollector
                 (
@@ -118,7 +134,11 @@ namespace Pug.ASTLowerer.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo(nameof(CaptionData.Caption)));
-                Assert.That(request.DataProperties[nameof(CaptionData.Caption)]?.NormalizeWhitespace().ToFullString(), Is.EqualTo(expectedReceiverType));
+                Assert.That
+                (
+                    request.DataProperties[nameof(CaptionData.Caption)]?.NormalizeWhitespace().ToFullString(),
+                    Is.EqualTo($"global::Pug.ASTLowerer.Tests.LoweringRequestTests.{declaringType}")
+                );
             });
         }
 

@@ -289,7 +289,21 @@ namespace Pug.Compilation.Tests
             );
         }
 
-        // The different property types let reflection discover the inherited property despite the private name collision.
+        [TestCase("Title", "<p>base title</p>")]
+        [TestCase("Subtitle", "<p>base subtitle</p>")]
+        [TestCase("Caption", "<p>derived caption</p>")]
+        public static async Task Compile_ShouldReadSelectedModelProperty(string name, string expected)
+        {
+            CompilationResult<DerivedPropertyModel> result = s_compiler.CompileText<DerivedPropertyModel>($"p= {name}");
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            Assert.That
+            (
+                await result.RenderDelegate!.RenderStringAsync(new DerivedPropertyModel(), RenderOptions.Default).ConfigureAwait(false),
+                Is.EqualTo(expected)
+            );
+        }
+
         [Test]
         public static async Task Compile_ShouldReadInheritedPublicPropertyHiddenByPrivateProperty()
         {

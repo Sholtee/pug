@@ -34,6 +34,7 @@ namespace Pug.ASTLowerer
     /// <param name="RequiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
     /// <param name="LanguageVersion">The effective C# language version of the target compilation.</param>
     /// <param name="TemplatePath">The normalized logical template path, or <see langword="null"/> for an anonymous template.</param>
+    /// <param name="PrivateRenderMethod">Whether the generated render method needs a private signature for a non-public model type.</param>
     internal sealed record LoweringRequest
     (
         TypeSyntax DataType,
@@ -42,7 +43,8 @@ namespace Pug.ASTLowerer
         CodeGenerationOptions CodeGeneration,
         bool RequiresSerializableOutput,
         LanguageVersion LanguageVersion,
-        string? TemplatePath
+        string? TemplatePath,
+        bool PrivateRenderMethod
     )
     {
         #region Private
@@ -73,11 +75,6 @@ namespace Pug.ASTLowerer
             Guid.NewGuid().ToString("N").ToUpperInvariant()
         );
         #endregion
-
-        /// <summary>
-        /// Gets whether the runtime render method needs a private signature for a non-public model type.
-        /// </summary>
-        public bool PrivateRenderMethod { get; private init; }
 
         /// <summary>
         /// Creates a runtime request for a reflection-backed data type and registers it for compilation.
@@ -111,37 +108,36 @@ namespace Pug.ASTLowerer
 
             bool hasDynamicProperties = false;
 
-            foreach (PropertyInfo property in dataType.GetProperties(BindingFlags.Instance | BindingFlags.Public))
+            // Reflection can omit a base property hidden by one with a non-public getter.
+            // Filter each declaration before letting it claim a name.
+            foreach (Type declaringType in dataType.GetModelTypes())
             {
-                if
-                (
-                    property.GetMethod is not { IsPublic: true } ||
-                    property.GetIndexParameters().Length != 0 ||
-                    dataProperties.ContainsKey(property.Name)
-                )
-                    continue;
+                TypeSyntax? receiverSyntax = null;
 
-                hasDynamicProperties = hasDynamicProperties || property.IsDefined
-                (
-                    typeof(DynamicAttribute),
-                    inherit: false
-                );
+                foreach (PropertyInfo property in declaringType.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly))
+                {
+                    if
+                    (
+                        property.GetGetMethod() is null ||
+                        property.GetIndexParameters().Length != 0 ||
+                        dataProperties.ContainsKey(property.Name)
+                    )
+                        continue;
 
-                dataProperties.Add
-                (
-                    property.Name,
-                    ignoreAccessibility && property.DeclaringType is { } declaringType && declaringType != dataType
-                        // With IgnoreAccessibility enabled, Roslyn can bind to a private member that hides
-                        // the public property selected by reflection. Cast the receiver to read the public one.
-                        //
-                        // class BaseModel { public string Caption => "Public"; }
-                        // class Model : BaseModel { private new int Caption => 42; }
-                        //
-                        // var Caption = request.Model.Caption;              // 42
-                        // var Caption = ((BaseModel)request.Model).Caption; // "Public"
-                        ? CreateType(dependencyCollector, declaringType)
-                        : null
-                );
+                    hasDynamicProperties = hasDynamicProperties || property.IsDefined
+                    (
+                        typeof(DynamicAttribute),
+                        inherit: false
+                    );
+
+                    // A public field can hide an inherited getter even with normal accessibility checks.
+                    // With IgnoreAccessibility enabled, private members can hide it too. Cast to the
+                    // declaring type in both modes so C# binds the selected property.
+                    if (declaringType != dataType)
+                        receiverSyntax ??= CreateType(dependencyCollector, declaringType);
+
+                    dataProperties.Add(property.Name, receiverSyntax);
+                }
             }
 
             if (hasDynamicProperties)
@@ -162,11 +158,9 @@ namespace Pug.ASTLowerer
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
                 requiresSerializableOutput,
                 languageVersion ?? CompilationOptions.Default.ParsedLanguageVersion,
-                templatePath
-            )
-            {
-                PrivateRenderMethod = ignoreAccessibility && !dataType.IsVisible
-            };
+                templatePath,
+                ignoreAccessibility && !dataType.IsVisible
+            );
         }
 
         /// <summary>
@@ -199,7 +193,8 @@ namespace Pug.ASTLowerer
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
                 true,
                 languageVersion ?? CompilationOptions.Default.ParsedLanguageVersion,
-                templatePath
+                templatePath,
+                false
             );
         }
     }
