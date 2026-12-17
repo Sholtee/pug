@@ -68,4 +68,13 @@ namespace Pug.Compilation.Tests
 
         public new string Caption { get; } = "derived caption";
     }
+
+    public interface IDynamicTemplateData
+    {
+        dynamic Data { get; }
+
+        object StaticData { get; }
+
+        IReadOnlyList<dynamic> Items { get; }
+    }
 }
