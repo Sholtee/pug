@@ -2,13 +2,13 @@
 
 Each example pairs a Pug construct with the C# it generates. Variables such
 as `name` and `condition` are assumed to be in scope. The examples use the
-default `__pug_` prefix, omit `#line` directives, and adjust whitespace for
-readability.
+default `__pug_` prefix and adjust whitespace for readability. Only the
+[source mapping examples](#source-mapping) show `#line` directives.
 
 ## Template class
 
 The generated file for `Views/Page.pug` with model `Example.PageData` contains
-an internal static class with a `RenderAsync` method.
+an internal static class with a [`RenderAsync` method](#render-method).
 
 ```csharp
 #pragma warning disable
@@ -33,6 +33,38 @@ namespace Pug.Generated
 Anonymous runtime templates have a GUID suffix and omit `TemplateSourceAttribute`.
 For template declarations and the public catalog, see
 [Source Generator Output](../SourceGeneration/GeneratedCode.md).
+
+## Render method
+
+See [Data scope](#data-scope) for the locals and
+[Escaped expression](#escaped-expression) for an example of the template output.
+
+```csharp
+// A default request bypasses the property setters.
+if (__pug_request.Output == null)
+    throw new global::System.ArgumentNullException("__pug_request.Output");
+if ((object)__pug_request.Model == null)
+    throw new global::System.ArgumentNullException("__pug_request.Model");
+
+// Data scope
+
+using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(
+    __pug_request.Output, cancellation)
+{
+    Formatting = __pug_options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
+};
+
+try
+{
+    // Escaped expression
+}
+catch
+{
+    // Discard buffered output before disposing the writer.
+    __pug_htmlWriter.Abort();
+    throw;
+}
+```
 
 ## Usings
 
@@ -59,11 +91,77 @@ using System.Linq;
 public sealed record PageData(string Title, int Count);
 ```
 
-For `PageData`, `RenderAsync` declares a local for each model property.
+`RenderAsync` declares `cancellation` for every template. It reads each public
+model property once into a local whose type C# infers from the property access.
 
 ```csharp
-global::System.String Title = __pug_request.Model.Title;
-global::System.Int32 Count = __pug_request.Model.Count;
+global::System.Threading.CancellationToken cancellation = __pug_request.CancellationToken;
+var Title = __pug_request.Model.Title;
+var Count = __pug_request.Model.Count;
+```
+
+### Dynamic properties
+
+```csharp
+using System.Collections.Generic;
+
+public sealed record Details(dynamic Data, object StaticData, IReadOnlyList<dynamic> Items);
+```
+
+C# infers `dynamic` for `Data`, `object` for `StaticData` and
+`IReadOnlyList<dynamic>` for `Items`.
+
+```csharp
+var Data = __pug_request.Model.Data;
+var StaticData = __pug_request.Model.StaticData;
+var Items = __pug_request.Model.Items;
+```
+
+### JsonData scope
+
+`Pug.JsonModel` adds one model local. JSON keys remain under `JsonData`,
+as in `JsonData.Customer.Name`.
+
+```csharp
+var JsonData = __pug_request.Model.JsonData;
+```
+
+## Source mapping
+
+`#line` maps embedded C# back to its position in the original Pug file.
+`#line default` ends the mapping and `#line hidden` hides the generated code
+that follows.
+
+### Output expression
+
+In an [escaped expression](#escaped-expression), the offset `10` accounts
+for the generated `(object?)(` prefix.
+
+```pug
+p= firstMissing
+```
+
+```csharp
+#line (1, 4) - (1, 16) 10 "Outputs.pug"
+(object?)(firstMissing
+#line default
+#line hidden
+)
+```
+
+### Unbuffered statement
+
+The statement starts after `- ` and needs no offset.
+
+```pug
+- _ = firstMissing;
+```
+
+```csharp
+#line (1, 3) - (1, 20) "Statements.pug"
+_ = firstMissing;
+#line default
+#line hidden
 ```
 
 ## Elements
