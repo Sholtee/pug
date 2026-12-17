@@ -14,7 +14,7 @@ Plain file paths are relative to the repository root. Markdown links are relativ
 | Starting a change, delegating or conducting its review, or verifying completion | [Change workflow](ChangeWorkflow.md) |
 | Adding a file of any type | [File headers](Coding.md#file-headers) |
 | Writing, editing, or reviewing production code, tests, benchmarks, scripts, configuration, or resource files | [Coding conventions](Coding.md) |
-| Writing or reviewing agent instructions, design documents, public or package documentation, or public API documentation | [Documentation conventions](Documentation.md) |
+| Writing or reviewing agent instructions, module READMEs, public or package documentation, or public API documentation | [Documentation conventions](Documentation.md) |
 | Planning, adding, changing, reviewing, or running tests or benchmarks; assessing coverage or interpreting test or benchmark results | [Test and benchmark conventions](Testing.md) |
 | Preparing tools or the environment, preparing or running commands (including `dotnet` and repository runners), or managing their workspaces and processes | [Execution and workspace management](Execution.md) |
 | Creating a GitHub issue, including drafting it | [GitHub issue workflow](GitHubIssues.md) |
