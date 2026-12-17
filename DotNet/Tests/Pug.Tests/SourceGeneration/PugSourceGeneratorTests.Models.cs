@@ -1,8 +1,10 @@
 /********************************************************************************
-* PugSourceGeneratorTests.Dynamic.cs                                            *
+* PugSourceGeneratorTests.Models.cs                                             *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
+using System.Reflection;
 using System.Threading.Tasks;
 
 using Moq;
@@ -14,6 +16,39 @@ namespace Pug.SourceGeneration.Tests
 
     internal sealed partial class PugSourceGeneratorTests
     {
+        [TestCase("public new string Value = \"field\";", "Value", "<p>base</p>")]
+        [TestCase("public new string Value { private get; set; }", "Value", "<p>base</p>")]
+        [TestCase("public new string Value => \"derived\";", "Value", "<p>derived</p>")]
+        [TestCase("public string @class => \"keyword\";", "@class", "<p>keyword</p>")]
+        [TestCase("public string @await => \"contextual\";", "@await", "<p>contextual</p>")]
+        public static async Task GeneratedTemplate_ShouldReadSelectedModelProperty(string member, string expression, string expected)
+        {
+            string source = $$"""
+                using System.Threading.Tasks;
+                using Pug;
+                [assembly: PugTemplate("Entry.pug", typeof(Model), "Page")]
+                public class Base { public string Value => "base"; }
+                public sealed class Model : Base { {{member}} }
+                public static class Consumer
+                {
+                    public static async Task<string> Render() =>
+                        await Templates.Page.RenderStringAsync(new Model(), RenderOptions.Default);
+                }
+                """;
+
+            Assembly assembly = EmitAndLoad
+            (
+                CreatePugDriver
+                (
+                    Template("Entry.pug", $"p= {expression}")
+                ),
+                CreateCompilation(source)
+            );
+            Func<Task<string>> render = CreateConsumerRenderer(assembly);
+
+            Assert.That(await render().ConfigureAwait(false), Is.EqualTo(expected));
+        }
+
         [TestCase("- int count = JsonData.count;\np= count", "<p>42</p>")]
         [TestCase("- decimal? price = JsonData.price;\np= price", "<p>1.25</p>")]
         [TestCase("- System.DayOfWeek day = JsonData.day;\np= day", "<p>Monday</p>")]

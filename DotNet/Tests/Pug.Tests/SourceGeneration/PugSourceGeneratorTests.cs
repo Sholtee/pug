@@ -26,43 +26,34 @@ namespace Pug.SourceGeneration.Tests
     [TestFixture]
     internal sealed partial class PugSourceGeneratorTests : SourceGenerationTestsBase
     {
-        #region Private
         private const string
             c_entryDeclaration = "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]",
             c_otherDeclaration = "[assembly: Pug.PugTemplate(\"Other.pug\", \"Other\")]",
             c_entryAndOtherDeclarations = c_entryDeclaration + "\n" + c_otherDeclaration;
 
-        private static readonly string
-            s_projectDirectory = Environment.CurrentDirectory,
-            s_pugDirectory = Path.Combine(s_projectDirectory, "Pug"),
-            s_fixtureDirectory = Path.Combine(s_pugDirectory, "PugFiles"),
-            s_auxiliaryDirectory = Path.Combine(s_fixtureDirectory, "Auxiliary") + Path.DirectorySeparatorChar,
-            s_invalidFixtureDirectory = Path.Combine(s_projectDirectory, "SourceGeneration", "PugFiles", "Invalid");
-
-        private static readonly ImmutableArray<AdditionalText> s_additionalFiles =
-        [
-            ..Directory
-                .EnumerateFiles(s_fixtureDirectory, "*", SearchOption.AllDirectories)
-                .Where(static path => Path.GetExtension(path) is ".pug" || path.StartsWith(s_auxiliaryDirectory, StringComparison.OrdinalIgnoreCase))
-                .Select(ReadFile)
-        ];
+        private static readonly string s_projectDirectory = Environment.CurrentDirectory;
 
         private static readonly IReadOnlyCollection<MetadataReference> s_references = CreateReferences();
 
+        /// <summary>Reads a fixture file into memory and preserves its path for the generator.</summary>
         private static MemoryAdditionalText ReadFile(string path) => new
         (
             path,
             File.ReadAllText(path)
         );
 
+        /// <summary>Creates a virtual file. A <see langword="null"/> value simulates an unreadable input.</summary>
         private static MemoryAdditionalText Template(string name, string? content) => new
         (
             VirtualPath(name),
             content
         );
 
+        /// <summary>Builds a path in the directory shared by virtual templates and their C# declarations.</summary>
         private static string VirtualPath(string name) => Path.Combine(s_projectDirectory, "SourceGeneration", "Virtual", name);
 
+        /// <summary>Creates a consumer library compilation from a single C# source file.</summary>
+        /// <remarks>By default, the declaration shares the virtual directory with the template files.</remarks>
         private static CSharpCompilation CreateCompilation(string source, string? path = null, CSharpParseOptions? parseOptions = null) => CSharpCompilation.Create
         (
             "Pug.Generated.Incremental.Tests",
@@ -78,6 +69,7 @@ namespace Pug.SourceGeneration.Tests
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
         );
 
+        /// <summary>Configures the Pug generator with the supplied additional files and the test project directory.</summary>
         private static CSharpGeneratorDriver CreatePugDriver(params IEnumerable<AdditionalText> files) => CreateDriver
         (
             new PugSourceGenerator(),
@@ -85,6 +77,7 @@ namespace Pug.SourceGeneration.Tests
             CreateAnalyzerConfigOptions(s_projectDirectory)
         );
 
+        /// <summary>Creates a driver with all <c>.pug</c> files in the directory tree in ordinal path order.</summary>
         private static CSharpGeneratorDriver CreateDirectoryDriver(string directory) => CreatePugDriver
         (
             Directory
@@ -93,18 +86,23 @@ namespace Pug.SourceGeneration.Tests
                 .Select(ReadFile)
         );
 
+        /// <summary>Returns the assembly attribute that exports <paramref name="templatePath"/> as <c>Page</c>.</summary>
+        /// <remarks>Omitting <paramref name="modelType"/> or passing <see cref="EmptyModel"/> selects the default model.</remarks>
         private static string DeclarePage(string templatePath, Type? modelType = null)
         {
             string modelArgument = modelType is null || modelType == typeof(EmptyModel) ? string.Empty : $"typeof(global::{modelType.FullName}), ";
             return $"[assembly: Pug.PugTemplate({SyntaxFactory.Literal(templatePath).Text}, {modelArgument}\"Page\")]";
         }
 
+        /// <summary>Maps case-sensitive hint names to the source text produced by the last generator run.</summary>
         private static Dictionary<string, string> GeneratedSources(GeneratorDriver driver) => driver
             .GetRunResult()
             .Results.Single()
             .GeneratedSources
             .ToDictionary(static source => source.HintName, static source => source.SourceText.ToString(), StringComparer.Ordinal);
 
+        /// <summary>Asserts that generation and compilation report no errors and returns the updated driver.</summary>
+        /// <remarks>Pass the returned driver to the next run to preserve incremental generator state.</remarks>
         private static GeneratorDriver Run(GeneratorDriver driver, CSharpCompilation compilation)
         {
             driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Microsoft.CodeAnalysis.Compilation? augmented, out ImmutableArray<RoslynDiagnostic> diagnostics);
@@ -114,7 +112,10 @@ namespace Pug.SourceGeneration.Tests
             return driver;
         }
 
-        /// <summary>Checks that the generator produced source and that the consumer compiles without errors.</summary>
+        /// <summary>
+        /// Writes the consumer assembly to <paramref name="output"/>. Asserts that the generator produced
+        /// source and that both generation and emission completed without errors.
+        /// </summary>
         private static void Emit(GeneratorDriver driver, CSharpCompilation compilation, Stream output)
         {
             driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Microsoft.CodeAnalysis.Compilation augmented, out ImmutableArray<RoslynDiagnostic> diagnostics);
@@ -138,6 +139,7 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
+        /// <summary>Emits and loads the consumer under a unique assembly name so multiple versions can coexist.</summary>
         private static Assembly EmitAndLoad(GeneratorDriver driver, CSharpCompilation compilation)
         {
             using MemoryStream output = new();
@@ -175,58 +177,13 @@ namespace Pug.SourceGeneration.Tests
                 .GetValue(null)!;
         }
 
+        /// <summary>Collects the framework, Pug and test model references used by consumer compilations.</summary>
         private static IReadOnlyCollection<MetadataReference> CreateReferences()
         {
             DependencyCollector dependencies = new(new AssemblyReferenceProvider());
             dependencies.AddType(typeof(PugTemplateAttribute));
             dependencies.AddType(typeof(PugTestData));
             return [.. dependencies.MetadataReferences];
-        }
-        #endregion
-
-        public static IEnumerable<TestCaseData> Cases
-        {
-            get
-            {
-                foreach (string pugFile in Directory.EnumerateFiles(s_fixtureDirectory, "*.pug", SearchOption.AllDirectories).OrderBy(static path => path, StringComparer.Ordinal))
-                {
-                    if (pugFile.StartsWith(s_auxiliaryDirectory, StringComparison.OrdinalIgnoreCase))
-                        continue;
-
-                    string
-                        jsonFile = Path.ChangeExtension(pugFile, ".json"),
-                        caseName = pugFile
-                            .Substring(s_fixtureDirectory.Length + 1)
-                            .Replace(Path.DirectorySeparatorChar, '/');
-
-                    Type? modelType = null;
-                    if (File.Exists(jsonFile))
-                        modelType = caseName.StartsWith("Dynamic/", StringComparison.OrdinalIgnoreCase) ? typeof(JsonModel) : typeof(PugTestData);
-
-                    yield return new TestCaseData(pugFile, modelType)
-                        .SetName($"{nameof(PugSourceGenerator_ShouldCompilePugTestsCase)}({caseName})");
-                }
-            }
-        }
-
-        [TestCaseSource(nameof(Cases))]
-        public static void PugSourceGenerator_ShouldCompilePugTestsCase(string pugFile, Type? modelType)
-        {
-            string templatePath = pugFile
-                .Substring(s_pugDirectory.Length + 1)
-                .Replace(Path.DirectorySeparatorChar, '/');
-
-            using MemoryStream output = new();
-            Emit
-            (
-                CreatePugDriver(s_additionalFiles),
-                CreateCompilation
-                (
-                    DeclarePage(templatePath, modelType),
-                    path: "Pug/GeneratorTests.cs"
-                ),
-                output
-            );
         }
     }
 }

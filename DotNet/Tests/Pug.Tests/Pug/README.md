@@ -17,7 +17,7 @@ Run the fixture from the repository root with the [unit test runner](../../../..
 | Outside `Dynamic/` and `Auxiliary/` | `CompileFile_ShouldRenderExpectedHtml` | A matching `.json` file supplies [`PugTestData`](PugTestData.cs). Otherwise the test uses `EmptyModel`. |
 | [`Dynamic/`](PugFiles/Dynamic/) | [`CompileFile_ShouldRenderExpectedDynamicHtml`](PugTests.Dynamic.cs) | A matching `.json` file is required. The test renders a `JsonModel` under the `fr-FR` culture. |
 
-Keep layouts, partials and other support files in [`Auxiliary/`](PugFiles/Auxiliary/). Snapshot discovery skips this directory, so an included HTML file does not create a test. The diagnostic tests load entries in [`Auxiliary/Composition/`](PugFiles/Auxiliary/Composition/) explicitly.
+Keep layouts, partials and other support files in [`Auxiliary/`](PugFiles/Auxiliary/). Snapshot discovery skips this directory, so an included HTML file does not create a test. Keep templates used only by the diagnostic tests in [`Auxiliary/Invalid/`](PugFiles/Auxiliary/Invalid/). [Source generator compilation tests](../SourceGeneration/PugSourceGeneratorTests.Compilation.cs) skip that directory when loading dependencies.
 
 Both rendering tests register the [fixture filters](PugTests.Filters.cs) with case-insensitive names. They normalize line endings on both sides and trim trailing newlines only from the expected file. Other whitespace matters.
 
@@ -286,7 +286,7 @@ The test checks that compilation fails, returns no renderer and reports an error
 
 ### Error reporting
 
-`PugTests.CompileFile_ShouldLocatePugJsDependencyErrors` opens the named entry under [`PugFiles/Auxiliary/Composition/`](PugFiles/Auxiliary/Composition/) and checks the filename and line reported for the error.
+`PugTests.CompileFile_ShouldLocatePugJsDependencyErrors` opens the named entry under [`PugFiles/Auxiliary/Invalid/`](PugFiles/Auxiliary/Invalid/) and checks the filename and line reported for the error.
 
 | Upstream | Status | Local test or reference | Scope or reason |
 | --- | --- | --- | --- |

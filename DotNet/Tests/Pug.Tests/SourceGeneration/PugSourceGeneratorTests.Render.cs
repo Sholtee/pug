@@ -1,5 +1,5 @@
 /********************************************************************************
-* PugSourceGeneratorTests.RenderingCancellation.cs                              *
+* PugSourceGeneratorTests.Render.cs                                             *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/

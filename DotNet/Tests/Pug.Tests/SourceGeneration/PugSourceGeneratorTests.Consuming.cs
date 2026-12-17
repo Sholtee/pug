@@ -14,6 +14,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using NUnit.Framework;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+
 namespace Pug.SourceGeneration.Tests
 {
     using TestUtilities;
@@ -68,37 +70,50 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(driver.GetRunResult().GeneratedTrees, Is.Not.Empty);
         }
 
-        [TestCase("public new string Value = \"field\";", "Value", "<p>base</p>")]
-        [TestCase("public new string Value { private get; set; }", "Value", "<p>base</p>")]
-        [TestCase("public new string Value => \"derived\";", "Value", "<p>derived</p>")]
-        [TestCase("public string @class => \"keyword\";", "@class", "<p>keyword</p>")]
-        [TestCase("public string @await => \"contextual\";", "@await", "<p>contextual</p>")]
-        public static async Task GeneratedTemplate_ShouldReadSelectedModelProperty(string member, string expression, string expected)
+        [Test]
+        public static void PugSourceGenerator_ShouldPreserveConsumerAccessibilityRules()
         {
-            string source = $$"""
-                using System.Threading.Tasks;
-                using Pug;
-                [assembly: PugTemplate("Entry.pug", typeof(Model), "Page")]
-                public class Base { public string Value => "base"; }
-                public sealed class Model : Base { {{member}} }
-                public static class Consumer
+            const string c_source = """
+                [assembly: Pug.PugTemplate("Entry.pug", "Page")]
+                public static class PageData
                 {
-                    public static async Task<string> Render() =>
-                        await Templates.Page.RenderStringAsync(new Model(), RenderOptions.Default);
+                    private static string ReadHeading() => "Private";
                 }
                 """;
 
-            Assembly assembly = EmitAndLoad
+            CreatePugDriver
             (
-                CreatePugDriver
-                (
-                    Template("Entry.pug", $"p= {expression}")
-                ),
-                CreateCompilation(source)
+                Template("Entry.pug", "h1= PageData.ReadHeading()")
+            )
+            .RunGeneratorsAndUpdateCompilation
+            (
+                CreateCompilation(c_source),
+                out Microsoft.CodeAnalysis.Compilation? augmented,
+                out _
             );
-            Func<Task<string>> render = CreateConsumerRenderer(assembly);
 
-            Assert.That(await render().ConfigureAwait(false), Is.EqualTo(expected));
+            Assert.That(augmented.GetDiagnostics(), Has.Some.Property(nameof(RoslynDiagnostic.Id)).EqualTo("CS0122"));
+        }
+
+        [Test]
+        public static void PugSourceGenerator_CaseDistinctExportsShouldCompileTogether()
+        {
+            const string c_source = """
+                [assembly: Pug.PugTemplate("Entry.pug", "Page")]
+                [assembly: Pug.PugTemplate("Entry.pug", "page")]
+                public class Consumer
+                {
+                    public object First => Pug.Templates.Page;
+                    public object Second => Pug.Templates.page;
+                }
+                """;
+
+            GeneratorDriver driver = RunEntryTemplate
+            (
+                CreateCompilation(c_source)
+            );
+
+            Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
         }
 
         [TestCaseSource(nameof(ConsumingCases))]
