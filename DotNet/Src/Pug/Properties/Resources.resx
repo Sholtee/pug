@@ -204,6 +204,9 @@
   <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
   </data>
+  <data name="SourceReader_InvalidConsumeCount" xml:space="preserve">
+    <value>The number of characters to consume must be between zero and the remaining source length.</value>
+  </data>
   <data name="TokenCursor_CannotConsumeCurrentToken" xml:space="preserve">
     <value>Current token cannot be consumed.</value>
   </data>

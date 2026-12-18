@@ -557,13 +557,33 @@ namespace Pug.Lexer.Tests
             Assert.That(input.Location, Is.EqualTo(new SourceLocation(2, 1)));
         }
 
-        [Test]
-        public static void GetLocation_ShouldReturnEndOfSourceInsertionPosition()
+        [TestCase(1)]
+        [TestCase(2)]
+        public static void GetLocation_ShouldReturnEndOfSourceInsertionPosition(int offset)
         {
             using SourceReader input = new(new StringReader("-"));
 
-            Assert.That(input.GetLocation(1), Is.EqualTo(new SourceLocation(1, 2)));
+            Assert.That(input.GetLocation(offset), Is.EqualTo(new SourceLocation(1, 2)));
             Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
+        [TestCase(-1)]
+        [TestCase(4)]
+        public static void Consume_ShouldRejectInvalidCountsWithoutDiscardingInput(int position)
+        {
+            using SourceReader input = new
+            (
+                new StringReader("ab\nc"),
+                minReadBufferLength: 2
+            );
+            input.Consume(1);
+
+            ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(() => input.Consume(position))!;
+
+            Assert.That(error.ParamName, Is.EqualTo("position"));
+            Assert.That(error.Message, Does.Contain(Properties.Resources.SourceReader_InvalidConsumeCount));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 2)));
+            Assert.That(input.ReadToEnd(), Is.EqualTo("b\nc"));
         }
 
         // A CRLF advances the line when its LF is consumed, even when code units are committed separately.

@@ -10,6 +10,8 @@ using System.Text;
 
 namespace Pug.Lexer
 {
+    using Properties;
+
     /// <summary>
     /// Reads lexer input forward while retaining already-read text for local rollback.
     /// </summary>
@@ -27,29 +29,20 @@ namespace Pug.Lexer
         private int _bufferStart;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private SourceLocation GetLocation(int offset, ReadOnlySpan<char> traversed)
+        private SourceLocation GetLocation(ReadOnlySpan<char> traversed)
         {
-            if (offset is 0)
-                return Location;
-
             int
-                lineBreaks = 0,
-                lastLineBreak = -1;
+                line = Location.Line,
+                column = Location.Column;
 
             for (int nextLineBreak; (nextLineBreak = traversed.IndexOf('\n')) is not -1;)
             {
-                lineBreaks++;
-                lastLineBreak += nextLineBreak + 1;
+                line++;
+                column = 1;
                 traversed = traversed[(nextLineBreak + 1)..];
             }
 
-            return new SourceLocation
-            (
-                Location.Line + lineBreaks,
-                lineBreaks is 0
-                    ? Location.Column + offset
-                    : offset - lastLineBreak
-            );
+            return new SourceLocation(line, column + traversed.Length);
         }
 
         private void EnsureBuffered(int count)
@@ -108,36 +101,25 @@ namespace Pug.Lexer
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private int Scan(int offset, ReadOnlySpan<char> chars, bool skipMatches)
         {
-            for (int availableLength = RetainedLength - offset, scannedLength = 0; ;)
+            for (int cursor = offset; ; cursor = RetainedLength)
             {
                 // Refill only after the retained suffix has been searched completely.
-                if (availableLength <= scannedLength)
+                if (cursor >= RetainedLength)
                 {
-                    EnsureBuffered(offset + scannedLength + 1);
+                    EnsureBuffered(cursor + 1);
 
-                    availableLength = RetainedLength - offset;
-
-                    if (availableLength <= scannedLength)
-                        return scannedLength;
+                    if (cursor >= RetainedLength)
+                        return cursor - offset;
                 }
 
-                int index = -1;
+                if (!skipMatches && chars.IsEmpty)
+                    continue;
 
-                if (skipMatches || !chars.IsEmpty)
-                {
-                    ReadOnlySpan<char> available = _buffer.AsSpan
-                    (
-                        _bufferStart + offset + scannedLength,
-                        availableLength - scannedLength
-                    );
-
-                    index = skipMatches ? s_indexOfAnyExcept(available, chars) : available.IndexOfAny(chars);
-                }
+                ReadOnlySpan<char> available = _buffer.AsSpan(_bufferStart + cursor, RetainedLength - cursor);
+                int index = skipMatches ? s_indexOfAnyExcept(available, chars) : available.IndexOfAny(chars);
 
                 if (index >= 0)
-                    return scannedLength + index;
-
-                scannedLength = availableLength;
+                    return cursor - offset + index;
             }
         }
         #endregion
@@ -161,24 +143,33 @@ namespace Pug.Lexer
         /// Gets the source location at the specified lookahead offset without consuming input.
         /// </summary>
         /// <param name="offset">The zero-based offset from the current source location.</param>
-        /// <returns>The source location at <paramref name="offset"/>.</returns>
+        /// <returns>The source location at <paramref name="offset"/>, or the end of the source if it comes first.</returns>
         public SourceLocation GetLocation(int offset) => GetLocation
         (
-            offset,
             Read(0, offset)
         );
 
         /// <summary>
         /// Discards already-tokenized characters and advances the current source location.
         /// </summary>
-        /// <param name="position">The number of retained characters to discard from the start of the buffer.</param>
+        /// <param name="position">The number of characters to discard.</param>
         /// <returns>The source location after committing <paramref name="position" /> characters.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="position"/> is negative or exceeds the remaining source length.</exception>
         public SourceLocation Consume(int position)
         {
             if (position is 0)
                 return Location;
 
-            Location = GetLocation(position);
+            if (position > RetainedLength)
+                EnsureBuffered(position);
+
+            if (position < 0 || position > RetainedLength)
+                throw new ArgumentOutOfRangeException(nameof(position), position, Resources.SourceReader_InvalidConsumeCount);
+
+            Location = GetLocation
+            (
+                _buffer.AsSpan(_bufferStart, position)
+            );
 
             // Advance the logical head instead of copying the retained suffix on every consume.
             RetainedLength -= position;
@@ -291,7 +282,7 @@ namespace Pug.Lexer
             if (RetainedLength > 0)
                 content = string.Concat(new string(_buffer, _bufferStart, RetainedLength), content);
 
-            Location = GetLocation(content.Length, content.AsSpan());
+            Location = GetLocation(content);
             RetainedLength = 0;
             _bufferStart = 0;
             EndOfSource = true;

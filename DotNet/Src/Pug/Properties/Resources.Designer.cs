@@ -348,6 +348,15 @@ namespace Pug.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The number of characters to consume must be between zero and the remaining source length..
+        /// </summary>
+        internal static string SourceReader_InvalidConsumeCount {
+            get {
+                return ResourceManager.GetString("SourceReader_InvalidConsumeCount", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Tag name can contain at most one namespace separator (&quot;:&quot;)..
         /// </summary>
         internal static string TagToken_MultipleNamespaceSeparators {
