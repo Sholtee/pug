@@ -6,7 +6,6 @@
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -19,7 +18,7 @@ namespace Pug
     /// The default value represents null. Standard implicit conversions apply before hashing;
     /// numeric values are encoded with the identity of the selected <see cref="int"/> or <see cref="long"/> case.
     /// </remarks>
-    internal readonly union FingerprintComponent(string?, int, long, IEnumerable<byte>, Enum);
+    internal readonly union FingerprintComponent(string?, int, long, IEnumerable<byte>);
 
     /// <summary>
     /// Creates consistent content fingerprints for incremental generation.
@@ -33,8 +32,7 @@ namespace Pug
             String = 1,
             Bytes = 2,
             Int32 = 3,
-            Int64 = 4,
-            Enum = 5
+            Int64 = 4
         }
 
         private static byte[] EncodeInt32(int value)
@@ -50,45 +48,17 @@ namespace Pug
             BinaryPrimitives.WriteInt64LittleEndian(bytes, value);
             return bytes;
         }
-
-        private static byte[] EncodeEnum(Enum value)
-        {
-            Type type = value.GetType();
-
-            string
-                assemblyName = type.Assembly.GetName().Name,
-                typeName = type.FullName;
-
-            int
-                assemblyNameLength = Encoding.UTF8.GetByteCount(assemblyName),
-                typeNameLength = Encoding.UTF8.GetByteCount(typeName),
-                offset = 0;
-
-            byte[] payload = new byte[2 * sizeof(int) + assemblyNameLength + typeNameLength + sizeof(long)];
-
-            BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(offset), assemblyNameLength);
-            offset += sizeof(int);
-            offset += Encoding.UTF8.GetBytes(assemblyName, 0, assemblyName.Length, payload, offset);
-
-            BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(offset), typeNameLength);
-            offset += sizeof(int);
-            offset += Encoding.UTF8.GetBytes(typeName, 0, typeName.Length, payload, offset);
-
-            long number = Convert.ToInt64(value, CultureInfo.InvariantCulture);
-            BinaryPrimitives.WriteInt64LittleEndian(payload.AsSpan(offset), number);
-            return payload;
-        }
         #endregion
 
         /// <summary>
         /// Computes the uppercase hexadecimal SHA-256 digest of typed, length-prefixed components.
         /// </summary>
         /// <remarks>
-        /// Supports null, strings, byte sequences, <see cref="int"/>, <see cref="long"/>, and enums.
+        /// Supports null, strings, byte sequences, <see cref="int"/>, and <see cref="long"/>.
         /// </remarks>
         public static string Create(params IEnumerable<FingerprintComponent> components)
         {
-            using SHA256 algorithm = SHA256.Create();
+            using IncrementalHash algorithm = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             byte[] header = new byte[1 + sizeof(int)];
 
             foreach (FingerprintComponent component in components)
@@ -99,22 +69,20 @@ namespace Pug
                     string text => (ComponentKind.String, Encoding.UTF8.GetBytes(text)),
                     int number => (ComponentKind.Int32, EncodeInt32(number)),
                     long number => (ComponentKind.Int64, EncodeInt64(number)),
-                    IEnumerable<byte> bytes => (ComponentKind.Bytes, bytes as byte[] ?? [.. bytes]),
-                    Enum value => (ComponentKind.Enum, EncodeEnum(value))
+                    IEnumerable<byte> bytes => (ComponentKind.Bytes, bytes as byte[] ?? [.. bytes])
                 };
 
                 header[0] = (byte) kind;
                 BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(1), payload.Length);
 
-                algorithm.TransformBlock(header, 0, header.Length, null, 0);
+                algorithm.AppendData(header);
                 if (payload.Length > 0)
-                    algorithm.TransformBlock(payload, 0, payload.Length, null, 0);
+                    algorithm.AppendData(payload);
             }
 
-            algorithm.TransformFinalBlock([], 0, 0);
             const string c_hexDigits = "0123456789ABCDEF";
 
-            byte[] hash = algorithm.Hash;
+            byte[] hash = algorithm.GetHashAndReset();
             Span<char> characters = stackalloc char[hash.Length * 2];
 
             for (int i = 0; i < hash.Length; i++)

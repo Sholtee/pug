@@ -45,8 +45,10 @@ namespace Pug.Composition
 
         private TokenizedTemplate Combine(BlockSlot content, bool prepend, CancellationToken cancellationToken)
         {
-            if (content.BodyStartIndex == content.BodyEndIndex)
-                return Owner.WithAdditionalImports(content.Owner.Usings, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (content.BodyStartIndex == content.BodyEndIndex)               
+                return Owner;
 
             if (BodyStartIndex == BodyEndIndex)
                 return Replace(content, cancellationToken);
@@ -59,7 +61,6 @@ namespace Pug.Composition
                 BodyEndIndex,
                 first.GetBodySlice(BodyIndentationWidth),
                 last.GetBodySlice(BodyIndentationWidth),
-                content.Owner.Usings,
                 cancellationToken
             );
         }
@@ -69,7 +70,6 @@ namespace Pug.Composition
             StartIndex + 1,
             EndIndex,
             new TokenSlice(content.Owner.Tokens, content.StartIndex + 1, content.EndIndex, IndentationWidth - content.IndentationWidth),
-            content.Owner.Usings,
             cancellationToken
         );
         #endregion
@@ -116,7 +116,6 @@ namespace Pug.Composition
                 // The removed closing outdent also separated the block from its next sibling.
                 EndIndex == StartIndex + 1 ? null : Owner.Tokens[EndIndex - 1]
             ),
-            [],
             cancellationToken
         );
 

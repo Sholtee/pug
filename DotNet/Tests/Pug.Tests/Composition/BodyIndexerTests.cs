@@ -20,7 +20,13 @@ namespace Pug.Composition.Tests
         private static TokenizedTemplate CreateTemplate(string text)
         {
             using SourceReader source = new(new StringReader(text));
-            return TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, default);
+            return new TokenizedTemplate
+            (
+                source,
+                new DiagnosticBag(),
+                TestLexer.Default,
+                default
+            );
         }
 
         [TestCase("include")]
@@ -94,6 +100,14 @@ namespace Pug.Composition.Tests
             Assert.That(indexer.Build().TopLevelMixins, Is.Empty);
         }
 
+        [Test]
+        public static void Add_ShouldKeepSameLevelBranchInMixinUntilNextStatement()
+        {
+            TokenizedTemplate owner = CreateTemplate("mixin panel(): p\n  b Body\nelse: p Outside\ninclude Next.pug");
+
+            Assert.That(owner.TopLevelMixins.Single().EndIndex, Is.EqualTo(owner.Includes.Single().Index));
+        }
+
         [TestCase(0, true)]
         [TestCase(2, false)]
         [TestCase(3, false)]
@@ -109,13 +123,11 @@ namespace Pug.Composition.Tests
             Assert.That(indexer.IsStable, Is.EqualTo(expected));
         }
 
-        // A newline after the declaration is not a reusable boundary until its optional body is known.
-        [TestCase(1)]
-        [TestCase(2)]
-        [TestCase(3)]
-        public static void IsStable_ShouldRemainFalseBeforeBlankSeparatedBlockBody(int prefixLength)
+        // Blank lines leave the declaration open until the indexer can identify its body.
+        [Test]
+        public static void IsStable_ShouldRemainFalseBeforeBlankSeparatedBody([Values("block content", "mixin panel()")] string declaration, [Values(1, 2, 3)] int prefixLength)
         {
-            TokenizedTemplate owner = CreateTemplate("block content\n\n\n  p Body\np After");
+            TokenizedTemplate owner = CreateTemplate($"{declaration}\n\n\n  p Body\np After");
             BodyIndexer indexer = new(owner);
 
             for (int index = 0; index < prefixLength; index++)
@@ -172,7 +184,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void CopyPrefix_ShouldRetainOnlyCompletedSlotsAndRebindTheirOwner()
         {
-            const string c_prefix = "include First.pug\nblock first\n  p Body\nmixin first()\n  p Mixin\n";
+            const string c_prefix = "include First.pug\nmixin first()\n  p Mixin\nblock first\n  p Body\n";
             TokenizedTemplate
                 source = CreateTemplate(c_prefix + "include Last.pug\nblock last\n  p Body\nmixin last()\n  p Mixin"),
                 owner = CreateTemplate(c_prefix);

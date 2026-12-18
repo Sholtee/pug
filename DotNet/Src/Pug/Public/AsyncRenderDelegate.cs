@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.IO;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -77,12 +76,7 @@ namespace Pug
                 )
                 .ConfigureAwait(false);
 
-                return Encoding.UTF8.GetString
-                (
-                    output.GetBuffer(),
-                    0,
-                    checked((int) output.Length)
-                );
+                return output.ToUtf8String();
             }
         }
     }

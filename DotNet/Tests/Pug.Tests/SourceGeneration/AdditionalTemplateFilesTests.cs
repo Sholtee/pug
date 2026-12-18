@@ -11,8 +11,8 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using Moq;
 using NUnit.Framework;
@@ -31,69 +31,59 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("p changed", "Views/Page.pug")]
         [TestCase("p original", "Views/Other.pug")]
         [TestCase(null, "Views/Page.pug")]
-        public static void With_ChangedFileInputsShouldRecomputeCachedFingerprint(string? content, string path)
-        {
-            AdditionalTemplateFile original = new(SourceText.From("p original"), "Views/Page.pug");
-            string fingerprint = original.Fingerprint;
-            int hashCode = original.GetHashCode();
-
-            AdditionalTemplateFile changed = original with
-            {
-                Text = content is null ? null : SourceText.From(content),
-                FullPath = path
-            };
-            AdditionalTemplateFile expected = new(changed.Text, changed.FullPath);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(changed.Fingerprint, Is.EqualTo(expected.Fingerprint));
-                    Assert.That(changed, Is.EqualTo(expected));
-                    Assert.That(changed.GetHashCode(), Is.EqualTo(expected.GetHashCode()));
-                    Assert.That(changed, Is.Not.EqualTo(original));
-                    Assert.That(original.Fingerprint, Is.EqualTo(fingerprint));
-                    Assert.That(original.GetHashCode(), Is.EqualTo(hashCode));
-                }
-            );
-        }
-
-        [Test]
-        public static void With_UnchangedFileCopyShouldPreserveTextAndPath()
-        {
-            AdditionalTemplateFile original = new(SourceText.From("p original"), "Views/Page.pug");
-            int hashCode = original.GetHashCode();
-
-            AdditionalTemplateFile copy = original with { };
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(copy.Text, Is.SameAs(original.Text));
-                    Assert.That(copy.FullPath, Is.EqualTo(original.FullPath));
-                    Assert.That(copy, Is.EqualTo(original));
-                    Assert.That(copy.GetHashCode(), Is.EqualTo(hashCode));
-                }
-            );
-        }
-
-        [Test]
-        public static void Equals_SeparateTextSnapshotsWithSameContentAndPathShouldBeEqual()
+        public static void Fingerprint_ChangedTextOrPathShouldProduceDifferentValue(string? content, string path)
         {
             AdditionalTemplateFile
-                first = new(SourceText.From("p same"), "Views/Page.pug"),
-                second = new(SourceText.From("p same"), "Views/Page.pug");
+                original = new
+                (
+                    SourceText.From("p original"),
+                    "Views/Page.pug"
+                ),
+                changed = new
+                (
+                    content is null ? null : SourceText.From(content),
+                    path
+                );
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(first, Is.EqualTo(second));
-                    Assert.That(first.GetHashCode(), Is.EqualTo(second.GetHashCode()));
-                }
-            );
+            Assert.That(changed.Fingerprint, Is.Not.EqualTo(original.Fingerprint));
         }
+
+        [Test]
+        public static void Fingerprint_EquivalentSnapshotsShouldHaveTheSameValue()
+        {
+            AdditionalTemplateFile
+                first = new
+                (
+                    SourceText.From("p same"),
+                    "Views/Page.pug"
+                ),
+                second = new
+                (
+                    SourceText.From("p same"),
+                    "Views/Page.pug"
+                );
+
+            Assert.That(first.Fingerprint, Is.EqualTo(second.Fingerprint));
+        }
+
+        [Test]
+        public static void Fingerprint_ShouldPreserveTheSourceChecksum()
+        {
+            SourceText text = SourceText.From("p Home");
+            ImmutableArray<byte> checksum = text.GetChecksum();
+            byte[] expected = [.. checksum];
+
+            _ = new AdditionalTemplateFile(text, "Page.pug").Fingerprint;
+
+            Assert.That(checksum, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public static void Fingerprint_UnavailableTextShouldUseEmptyChecksumBytes() => Assert.That
+        (
+            new AdditionalTemplateFile(null, "Page.pug").Fingerprint,
+            Is.EqualTo(Fingerprint.Create((byte[]) [], "Page.pug"))
+        );
 
         [Test]
         public static void AdditionalTemplateFiles_ShouldLoadTextOnlyOnce()
@@ -121,6 +111,17 @@ namespace Pug.SourceGeneration.Tests
             );
             input.Verify(static file => file.GetText(It.IsAny<CancellationToken>()), Times.Once);
         }
+
+        [Test]
+        public static void AdditionalTemplateFiles_ShouldHonorCancellationWhileIndexing() => Assert.Throws<OperationCanceledException>
+        (
+            () => new AdditionalTemplateFiles
+            (
+                [new MemoryAdditionalText("Page.pug", "p Hello")],
+                s_projectDirectory,
+                new CancellationToken(canceled: true)
+            )
+        );
 
         public static IEnumerable<TestCaseData> TryGet_ShouldResolveAbsoluteAndNormalizedPaths_Cases
         {
@@ -269,13 +270,6 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void Equals_NullFileShouldBeUnequal() => Assert.That
-        (
-            new AdditionalTemplateFile(null, "Page.pug").Equals(null),
-            Is.False
-        );
-
-        [Test]
         public static void Fingerprint_UnavailableTextShouldDifferFromEmptyText() => Assert.That
         (
             new AdditionalTemplateFile(null, "Page.pug").Fingerprint,
@@ -379,14 +373,17 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void AdditionalTemplateFiles_DuplicateNormalizedPathsShouldBeRejected() => Assert.Throws<ArgumentException>
-        (
-            () => new AdditionalTemplateFiles
+        public static void Open_DuplicateNormalizedPathsShouldBeUnreadable()
+        {
+            AdditionalTemplateFiles files = new
             (
                 [new MemoryAdditionalText("Views/../Page.pug", "p one"), new MemoryAdditionalText("Page.pug", "p two")],
                 s_projectDirectory,
                 CancellationToken.None
-            )
-        );
+            );
+            SourceDocument document = new("Page", "Page.pug");
+
+            Assert.Throws<FileNotFoundException>(() => files.Open(document));
+        }
     }
 }

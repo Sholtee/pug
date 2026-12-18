@@ -1,17 +1,12 @@
 /********************************************************************************
-* PugSourceGeneratorTests.Dynamic.cs                                            *
+* PugSourceGeneratorTests.Models.cs                                             *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Immutable;
-using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Emit;
 using Moq;
 using NUnit.Framework;
 
@@ -21,48 +16,50 @@ namespace Pug.SourceGeneration.Tests
 
     internal sealed partial class PugSourceGeneratorTests
     {
-        #region Private
-        /// <summary>Emits a typed catalog to exercise dynamic binding in generated consumer code.</summary>
-        private static AsyncRenderDelegate<TModel> CreateDynamicRenderer<TModel>(string template) where TModel : notnull
+        [TestCase("public new string Value = \"field\";", "Value", "<p>base</p>")]
+        [TestCase("public new string Value { private get; set; }", "Value", "<p>base</p>")]
+        [TestCase("public new string Value => \"derived\";", "Value", "<p>derived</p>")]
+        [TestCase("public string @class => \"keyword\";", "@class", "<p>keyword</p>")]
+        [TestCase("public string @await => \"contextual\";", "@await", "<p>contextual</p>")]
+        public static async Task GeneratedTemplate_ShouldReadSelectedModelProperty(string member, string expression, string expected)
         {
-            CreatePugDriver
+            string source = $$"""
+                using System.Threading.Tasks;
+                using Pug;
+                [assembly: PugTemplate("Entry.pug", typeof(Model), "Page")]
+                public class Base { public string Value => "base"; }
+                public sealed class Model : Base { {{member}} }
+                public static class Consumer
+                {
+                    public static async Task<string> Render() =>
+                        await Templates.Page.RenderStringAsync(new Model(), RenderOptions.Default);
+                }
+                """;
+
+            Assembly assembly = EmitAndLoad
             (
-                new MemoryAdditionalText
+                CreatePugDriver
                 (
-                    VirtualPath("Dynamic.pug"),
-                    template
-                )
-            )
-            .RunGeneratorsAndUpdateCompilation
-            (
-                CreateCompilation($"[assembly: Pug.PugTemplate(\"Dynamic.pug\", typeof(global::{typeof(TModel).FullName}), \"Page\")]")
-                    .WithAssemblyName($"Pug.Dynamic.{Guid.NewGuid():N}"),
-                out Microsoft.CodeAnalysis.Compilation augmented,
-                out ImmutableArray<Microsoft.CodeAnalysis.Diagnostic> diagnostics
+                    Template("Entry.pug", $"p= {expression}")
+                ),
+                CreateCompilation(source)
             );
-            Assert.That(diagnostics.Where(static diagnostic => diagnostic.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error), Is.Empty);
-            using MemoryStream assemblyStream = new();
-            EmitResult emit = augmented.Emit(assemblyStream);
-            Assert.That
-            (
-                emit.Success,
-                Is.True,
-                string.Join
-                (
-                    Environment.NewLine,
-                    emit.Diagnostics.Where(static diagnostic => diagnostic.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error)
-                )
-            );
-            Assembly assembly = Assembly.Load
-            (
-                assemblyStream.ToArray()
-            );
-            return (AsyncRenderDelegate<TModel>) assembly
-                .GetType("Pug.Templates")!
-                .GetProperty("Page")!
-                .GetValue(null)!;
+            Func<Task<string>> render = CreateConsumerRenderer(assembly);
+
+            Assert.That(await render().ConfigureAwait(false), Is.EqualTo(expected));
         }
-        #endregion
+
+        [Test]
+        public static async Task GeneratedTemplate_ShouldReadArrayLength()
+        {
+            AsyncRenderDelegate<string[]> render = CreateRenderer<string[]>("p= Length");
+
+            string html = await render
+                .RenderStringAsync(["a", "b"], RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<p>2</p>"));
+        }
 
         [TestCase("- int count = JsonData.count;\np= count", "<p>42</p>")]
         [TestCase("- decimal? price = JsonData.price;\np= price", "<p>1.25</p>")]
@@ -73,7 +70,7 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("each (int item, int index) in JsonData.items\n  p= index + item", "<p>1</p><p>3</p>")]
         public static async Task GeneratedTemplate_ShouldConvertJsonScalarsInConsumerCode(string template, string expected)
         {
-            AsyncRenderDelegate<JsonModel> render = CreateDynamicRenderer<JsonModel>(template);
+            AsyncRenderDelegate<JsonModel> render = CreateRenderer<JsonModel>(template);
             JsonModel model = new("{\"count\":42,\"price\":\"1.25\",\"day\":\"Monday\",\"items\":[1,2],\"names\":[\"Ada\",\"Grace\"]}");
 
             string html = await render.RenderStringAsync(model, RenderOptions.Default).ConfigureAwait(false);
@@ -86,7 +83,7 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("p= JsonData.@class + JsonData.number", "<p>Order 42</p>")]
         public static async Task GeneratedTemplate_ShouldRenderJsonModel(string template, string expected)
         {
-            AsyncRenderDelegate<JsonModel> render = CreateDynamicRenderer<JsonModel>(template);
+            AsyncRenderDelegate<JsonModel> render = CreateRenderer<JsonModel>(template);
             JsonModel model = new("{\"customer\":{\"first-name\":\"Ada & <Pug>\"},\"items\":[{\"name\":\"Grace\"}],\"class\":\"Order \",\"number\":4.2e1}");
 
             string html = await render.RenderStringAsync(model, RenderOptions.Default).ConfigureAwait(false);
@@ -97,16 +94,16 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static async Task GeneratedTemplate_ShouldPreserveDynamicPropertiesOnOtherModels()
         {
-            AsyncRenderDelegate<IDynamicTemplateData> render = CreateDynamicRenderer<IDynamicTemplateData>("p= Data.name\np= Data.NAME");
+            AsyncRenderDelegate<IDynamicTemplateData> render = CreateRenderer<IDynamicTemplateData>("p= Data.name\np= Data.NAME\np= Items[0].name");
             Mock<IDynamicTemplateData> model = new(MockBehavior.Strict);
-            JsonModel data = new("""{"name":"Ada","NAME":"Grace"}""");
+            JsonModel data = new("""{"name":"Ada","NAME":"Grace","items":[{"name":"Lin"}]}""");
             model.SetupGet(static value => value.Data).Returns((object) data.JsonData);
             model.SetupGet(static value => value.StaticData).Returns("unused");
-            model.SetupGet(static value => value.Items).Returns([]);
+            model.SetupGet(static value => value.Items).Returns([(object) data.JsonData.items[0]]);
 
             string html = await render.RenderStringAsync(model.Object, RenderOptions.Default).ConfigureAwait(false);
 
-            Assert.That(html, Is.EqualTo("<p>Ada</p><p>Grace</p>"));
+            Assert.That(html, Is.EqualTo("<p>Ada</p><p>Grace</p><p>Lin</p>"));
             model.VerifyGet(static value => value.Data, Times.Once);
             model.VerifyGet(static value => value.StaticData, Times.Once);
             model.VerifyGet(static value => value.Items, Times.Once);

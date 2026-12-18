@@ -29,20 +29,22 @@ namespace Pug.ASTLowerer
     /// </summary>
     /// <param name="DataType">The template data type used by the generated render method.</param>
     /// <param name="GeneratedTypeName">The collision-resistant generated holder type name.</param>
-    /// <param name="DataProperties">The public readable instance properties, with optional receiver cast types and property types.</param>
+    /// <param name="DataProperties">Maps each public readable instance property name to its optional receiver cast type.</param>
     /// <param name="CodeGeneration">The code-generation options snapshot.</param>
     /// <param name="RequiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
     /// <param name="LanguageVersion">The effective C# language version of the target compilation.</param>
     /// <param name="TemplatePath">The normalized logical template path, or <see langword="null"/> for an anonymous template.</param>
+    /// <param name="PrivateRenderMethod">Whether the generated render method needs a private signature for a non-public model type.</param>
     internal sealed record LoweringRequest
     (
         TypeSyntax DataType,
         string GeneratedTypeName,
-        IReadOnlyDictionary<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)> DataProperties,
+        IReadOnlyDictionary<string, TypeSyntax?> DataProperties,
         CodeGenerationOptions CodeGeneration,
         bool RequiresSerializableOutput,
         LanguageVersion LanguageVersion,
-        string? TemplatePath
+        string? TemplatePath,
+        bool PrivateRenderMethod
     )
     {
         #region Private
@@ -75,11 +77,6 @@ namespace Pug.ASTLowerer
         #endregion
 
         /// <summary>
-        /// Gets whether the runtime render method needs a private signature for a non-public model type.
-        /// </summary>
-        public bool PrivateRenderMethod { get; private init; }
-
-        /// <summary>
         /// Creates a runtime request for a reflection-backed data type and registers it for compilation.
         /// </summary>
         /// <param name="dataType">The reflection-backed template data type.</param>
@@ -107,43 +104,40 @@ namespace Pug.ASTLowerer
         {
             templatePath = NormalizeTemplatePath(templatePath);
 
-            Dictionary<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)> dataProperties = new(StringComparer.Ordinal);
+            Dictionary<string, TypeSyntax?> dataProperties = new(StringComparer.Ordinal);
 
             bool hasDynamicProperties = false;
 
-            foreach (PropertyInfo property in dataType.GetProperties(BindingFlags.Instance | BindingFlags.Public))
+            // Reflection can omit a base property hidden by one with a non-public getter.
+            // Filter each declaration before letting it claim a name.
+            foreach (Type declaringType in dataType.GetModelTypes())
             {
-                if
-                (
-                    property.GetMethod is not { IsPublic: true } ||
-                    property.GetIndexParameters().Length != 0 ||
-                    dataProperties.ContainsKey(property.Name)
-                )
-                    continue;
+                TypeSyntax? receiverSyntax = null;
 
-                bool isDynamic = property.PropertyType == typeof(object) && property.GetCustomAttribute<DynamicAttribute>() is { TransformFlags: [true] };
-                hasDynamicProperties |= isDynamic;
+                foreach (PropertyInfo property in declaringType.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly))
+                {
+                    if
+                    (
+                        property.GetGetMethod() is null ||
+                        property.GetIndexParameters().Length != 0 ||
+                        dataProperties.ContainsKey(property.Name)
+                    )
+                        continue;
 
-                TypeSyntax
-                    propertyType = isDynamic
-                        // Roslyn has no predefined type syntax for dynamic, so use an identifier name.
-                        ? SyntaxFactory.IdentifierName("dynamic")
-                        : CreateType(dependencyCollector, property.PropertyType),
+                    hasDynamicProperties = hasDynamicProperties || property.IsDefined
+                    (
+                        typeof(DynamicAttribute),
+                        inherit: false
+                    );
 
-                    receiverType = ignoreAccessibility && property.DeclaringType is { } declaringType && declaringType != dataType
-                        // With accessibility checks bypassed, Model.Caption can bind to a private member even though
-                        // reflection selected the inherited public property. For example:
-                        //
-                        // class BaseModel { public string Caption => "Public"; }
-                        // class Model : BaseModel { private new int Caption => 42; }
-                        //
-                        // Cast the receiver so the template local still reads the public property:
-                        //
-                        // string Caption = ((BaseModel)request.Model).Caption;
-                        ? CreateType(dependencyCollector, declaringType)
-                        : null!;
+                    // A public field can hide an inherited getter even with normal accessibility checks.
+                    // With IgnoreAccessibility enabled, private members can hide it too. Cast to the
+                    // declaring type in both modes so C# binds the selected property.
+                    if (declaringType != dataType)
+                        receiverSyntax ??= CreateType(dependencyCollector, declaringType);
 
-                dataProperties.Add(property.Name, (receiverType, propertyType));
+                    dataProperties.Add(property.Name, receiverSyntax);
+                }
             }
 
             if (hasDynamicProperties)
@@ -164,11 +158,9 @@ namespace Pug.ASTLowerer
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
                 requiresSerializableOutput,
                 languageVersion ?? CompilationOptions.Default.ParsedLanguageVersion,
-                templatePath
-            )
-            {
-                PrivateRenderMethod = ignoreAccessibility && !dataType.IsVisible
-            };
+                templatePath,
+                ignoreAccessibility && !dataType.IsVisible
+            );
         }
 
         /// <summary>
@@ -183,7 +175,10 @@ namespace Pug.ASTLowerer
         {
             templatePath = NormalizeTemplatePath(templatePath) ?? throw new ArgumentException(Resources.LoweringRequest_MissingTemplatePath, nameof(templatePath));
 
-            TypeSyntax dataTypeSyntax = ParseType(dataType);
+            TypeSyntax dataTypeSyntax = SyntaxFactory.ParseTypeName
+            (
+                dataType.ToFullyQualifiedName()
+            );
 
             return new LoweringRequest
             (
@@ -192,16 +187,15 @@ namespace Pug.ASTLowerer
                 dataType.GetProperties().ToDictionary
                 (
                     static property => property.Name,
-                    static property => ((TypeSyntax?) null, ParseType(property.Type)),
+                    property => dataType.GetPropertyReceiverTypeName(property) is { } receiver ? SyntaxFactory.ParseTypeName(receiver) : null,
                     StringComparer.Ordinal
                 ),
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
                 true,
                 languageVersion ?? CompilationOptions.Default.ParsedLanguageVersion,
-                templatePath
+                templatePath,
+                false
             );
-
-            static TypeSyntax ParseType(ITypeSymbol type) => SyntaxFactory.ParseTypeName(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
         }
     }
 }

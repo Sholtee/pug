@@ -1,16 +1,13 @@
 /********************************************************************************
-* PugSourceGeneratorTests.RenderingCancellation.cs                              *
+* PugSourceGeneratorTests.Render.cs                                             *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
 using System.IO;
-using System.Linq;
-using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
-using Microsoft.CodeAnalysis.Emit;
 using Moq;
 using NUnit.Framework;
 
@@ -20,52 +17,10 @@ namespace Pug.SourceGeneration.Tests
 
     internal sealed partial class PugSourceGeneratorTests
     {
-        #region Private
-        /// <summary>Compiles a generated catalog so tests invoke the actual emitted rendering delegate.</summary>
-        private static AsyncRenderDelegate<EmptyModel> CreateCancellationRenderer(string template)
-        {
-            CreatePugDriver
-            (
-                new MemoryAdditionalText
-                (
-                    VirtualPath("Cancellation.pug"),
-                    template
-                )
-            )
-            .RunGeneratorsAndUpdateCompilation
-            (
-                CreateCompilation("[assembly: Pug.PugTemplate(\"Cancellation.pug\", \"Page\")]")
-                    .WithAssemblyName($"Pug.Cancellation.{Guid.NewGuid():N}"),
-                out Microsoft.CodeAnalysis.Compilation augmented,
-                out _
-            );
-            using MemoryStream assemblyStream = new();
-            EmitResult emit = augmented.Emit(assemblyStream);
-            Assert.That
-            (
-                emit.Success,
-                Is.True,
-                string.Join
-                (
-                    Environment.NewLine,
-                    emit.Diagnostics.Where(static diagnostic => diagnostic.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error)
-                )
-            );
-            Assembly assembly = Assembly.Load
-            (
-                assemblyStream.ToArray()
-            );
-            return (AsyncRenderDelegate<EmptyModel>) assembly
-                .GetType("Pug.Templates")!
-                .GetProperty("Page")!
-                .GetValue(null)!;
-        }
-        #endregion
-
         [Test]
         public static async Task GeneratedRenderAsync_ShouldRejectDefaultRequest()
         {
-            AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer("p text");
+            AsyncRenderDelegate<EmptyModel> render = CreateRenderer<EmptyModel>("p text");
 
             ArgumentNullException? exception = await Assert.ThrowsTaskAsync<ArgumentNullException>
             (
@@ -79,7 +34,7 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static async Task GeneratedRenderAsync_ShouldRejectMissingModelBeforeUsingOutput()
         {
-            AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer("p text");
+            AsyncRenderDelegate<EmptyModel> render = CreateRenderer<EmptyModel>("p text");
             Mock<Stream> output = new(MockBehavior.Strict);
             RenderRequest<EmptyModel> request = default(RenderRequest<EmptyModel>) with { Output = output.Object };
 
@@ -95,7 +50,7 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static async Task GeneratedRenderAsync_ShouldPreserveTemplateFailureWithCanceledToken()
         {
-            AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer("- throw new System.InvalidOperationException(\"template failure\");");
+            AsyncRenderDelegate<EmptyModel> render = CreateRenderer<EmptyModel>("- throw new System.InvalidOperationException(\"template failure\");");
             CancellationToken token = new(true);
             using MemoryStream output = new();
 
@@ -122,7 +77,7 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("mixin panel()\n  block\n+panel()\n  p= cancellation.CanBeCanceled")]
         public static async Task GeneratedRenderAsync_ShouldCaptureInvocationTokenInTemplateCode(string template)
         {
-            AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer(template);
+            AsyncRenderDelegate<EmptyModel> render = CreateRenderer<EmptyModel>(template);
             using CancellationTokenSource source = new();
 
             string html = await render.RenderStringAsync
@@ -139,7 +94,7 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static async Task GeneratedRenderAsync_ShouldForwardFilterCancellationAndDiscardBufferedOutput()
         {
-            AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer("p buffered\n:cancel");
+            AsyncRenderDelegate<EmptyModel> render = CreateRenderer<EmptyModel>("p buffered\n:cancel");
             using CancellationTokenSource source = new();
             Mock<AsyncFilterDelegate> filter = new(MockBehavior.Strict);
             filter

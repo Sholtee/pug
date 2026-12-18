@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -13,11 +12,9 @@ using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.Emit;
 using NUnit.Framework;
 
 using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
-using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
 
 namespace Pug.SourceGeneration.Tests
 {
@@ -25,6 +22,14 @@ namespace Pug.SourceGeneration.Tests
 
     internal sealed partial class PugSourceGeneratorTests
     {
+        private static Func<Task<string>> CreateConsumerRenderer(Assembly assembly) => (Func<Task<string>>) Delegate.CreateDelegate
+        (
+            typeof(Func<Task<string>>),
+            assembly
+                .GetType("Consumer")!
+                .GetMethod("Render", BindingFlags.Public | BindingFlags.Static)!
+        );
+
         public static IEnumerable<TestCaseData> ConsumingCases
         {
             get
@@ -56,30 +61,59 @@ namespace Pug.SourceGeneration.Tests
             (
                 CreatePugDriver
                 (
-                    new MemoryAdditionalText
-                    (
-                        VirtualPath("Entry.pug"),
-                        "- string value = \"<value>\";\np(title=value) Before #{value} after !{value}"
-                    )
+                    Template("Entry.pug", "- string value = \"<value>\";\np(title=value) Before #{value} after !{value}")
                 )
                 .WithUpdatedParseOptions(parseOptions),
-                CSharpCompilation.Create
-                (
-                    "Pug.Generated.LanguageVersion.Tests",
-                    [
-                        CSharpSyntaxTree.ParseText
-                        (
-                            "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]",
-                            parseOptions,
-                            path: VirtualPath("Declaration.cs")
-                        )
-                    ],
-                    s_references,
-                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-                )
+                CreateCompilation(c_entryDeclaration, parseOptions: parseOptions)
             );
 
             Assert.That(driver.GetRunResult().GeneratedTrees, Is.Not.Empty);
+        }
+
+        [Test]
+        public static void PugSourceGenerator_ShouldPreserveConsumerAccessibilityRules()
+        {
+            const string c_source = """
+                [assembly: Pug.PugTemplate("Entry.pug", "Page")]
+                public static class PageData
+                {
+                    private static string ReadHeading() => "Private";
+                }
+                """;
+
+            CreatePugDriver
+            (
+                Template("Entry.pug", "h1= PageData.ReadHeading()")
+            )
+            .RunGeneratorsAndUpdateCompilation
+            (
+                CreateCompilation(c_source),
+                out Microsoft.CodeAnalysis.Compilation? augmented,
+                out _
+            );
+
+            Assert.That(augmented.GetDiagnostics(), Has.Some.Property(nameof(RoslynDiagnostic.Id)).EqualTo("CS0122"));
+        }
+
+        [Test]
+        public static void PugSourceGenerator_CaseDistinctExportsShouldCompileTogether()
+        {
+            const string c_source = """
+                [assembly: Pug.PugTemplate("Entry.pug", "Page")]
+                [assembly: Pug.PugTemplate("Entry.pug", "page")]
+                public class Consumer
+                {
+                    public object First => Pug.Templates.Page;
+                    public object Second => Pug.Templates.page;
+                }
+                """;
+
+            GeneratorDriver driver = RunEntryTemplate
+            (
+                CreateCompilation(c_source)
+            );
+
+            Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
         }
 
         [TestCaseSource(nameof(ConsumingCases))]
@@ -89,53 +123,19 @@ namespace Pug.SourceGeneration.Tests
                 codeReader = File.OpenText(codeFile),
                 outputReader = File.OpenText(outputFile);
 
-            GeneratorDriver driver = CreatePugDriver
+            Assembly assembly = EmitAndLoad
             (
-                [
-                    ..Directory
-                        .EnumerateFiles(Path.GetDirectoryName(codeFile)!, "*.pug", SearchOption.AllDirectories)
-                        .OrderBy(static path => path, StringComparer.Ordinal)
-                        .Select(static path => new FileAdditionalText(path))
-                ]
-            )
-            .RunGeneratorsAndUpdateCompilation
-            (
-                CSharpCompilation.Create
+                CreateDirectoryDriver
                 (
-                    $"Pug.Generated.Consumer.{Guid.NewGuid():N}",
-                    [CSharpSyntaxTree.ParseText(await codeReader.ReadToEndAsync().ConfigureAwait(false), path: codeFile)],
-                    s_references,
-                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                    Path.GetDirectoryName(codeFile)!
                 ),
-                out Microsoft.CodeAnalysis.Compilation? augmented,
-                out ImmutableArray<RoslynDiagnostic> diagnostics
+                CreateCompilation
+                (
+                    await codeReader.ReadToEndAsync().ConfigureAwait(false),
+                    codeFile
+                )
             );
-
-            using MemoryStream assemblyStream = new();
-            EmitResult emit = augmented.Emit(assemblyStream);
-
-            string errors = string.Join
-            (
-                Environment.NewLine,
-                diagnostics.Concat(emit.Diagnostics).Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error)
-            );
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(driver.GetRunResult().GeneratedTrees, Is.Not.Empty, errors);
-                    Assert.That(diagnostics.Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error), Is.Empty, errors);
-                    Assert.That(emit.Success, Is.True, errors);
-                }
-            );
-
-            Assembly assembly = Assembly.Load(assemblyStream.ToArray());
-            Func<Task<string>> render = (Func<Task<string>>) Delegate.CreateDelegate
-            (
-                typeof(Func<Task<string>>),
-                assembly.GetType("Consumer")!.GetMethod("Render", BindingFlags.Public | BindingFlags.Static)!
-            );
+            Func<Task<string>> render = CreateConsumerRenderer(assembly);
 
             string
                 actual = (await render().ConfigureAwait(false)).NormalizeLineEndings(),

@@ -39,6 +39,13 @@ namespace Pug.CodeAnalysis.Tests
         }
         #endregion
 
+        [Test]
+        public static void ToFullyQualifiedName_ShouldExpandNullableTypeArguments() => Assert.That
+        (
+            GetType("System.Collections.Generic.List<int?>").ToFullyQualifiedName(),
+            Is.EqualTo("global::System.Collections.Generic.List<global::System.Nullable<global::System.Int32>>")
+        );
+
         // Generators must reject unsupported symbols even while the consumer compilation contains errors.
         [TestCase("int", true, "")]
         [TestCase("int?", true, "")]
@@ -83,6 +90,7 @@ namespace Pug.CodeAnalysis.Tests
             Is.False
         );
 
+        [TestCase("", "int[]", new string[] { "Array", "Object" })]
         [TestCase("public interface IModel {} public class Base {} public class Model : Base, IModel {}", "Model", new string[] { "Model", "Base", "Object" })]
         [TestCase("public interface IRoot {} public interface ILeft : IRoot {} public interface IRight : IRoot {} public interface IDiamond : ILeft, IRight {}", "IDiamond", new string[] { "IDiamond", "ILeft", "IRight", "IRoot" })]
         public static void GetTypes_ShouldIncludeEachAncestorOnce(string source, string typeName, string[] expected) => Assert.That
@@ -93,11 +101,10 @@ namespace Pug.CodeAnalysis.Tests
             Is.EqualTo(expected)
         );
 
-        [TestCase("int[]")]
         [TestCase("dynamic")]
         [TestCase("T")]
         [TestCase("int*")]
-        public static void GetTypes_ShouldReturnEmptyForNonNamedType(string typeName) => Assert.That(GetType(typeName).GetTypes(), Is.Empty);
+        public static void GetTypes_ShouldReturnEmptyForTypeWithoutNamedHierarchy(string typeName) => Assert.That(GetType(typeName).GetTypes(), Is.Empty);
 
         [TestCase("public int Value { get; }")]
         [TestCase("public int Value { get; private set; }")]
@@ -167,6 +174,12 @@ namespace Pug.CodeAnalysis.Tests
         );
 
         [Test]
-        public static void GetProperties_ShouldReturnEmptyForArray() => Assert.That(GetType("int[]").GetProperties(), Is.Empty);
+        public static void GetProperties_ShouldIncludeInheritedArrayProperties() => Assert.That
+        (
+            GetType("int[,]")
+                .GetProperties()
+                .Select(static property => property.Name),
+            Does.Contain("Length").And.Contain("Rank")
+        );
     }
 }

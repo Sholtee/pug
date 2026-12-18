@@ -21,6 +21,111 @@ namespace Pug.Runtime.Tests
     [TestFixture]
     internal sealed class FilterHelpersTests
     {
+        private static Func<HtmlWriter, ValueTask> CreateRender(Action<HtmlWriter> write)
+        {
+            Mock<Func<HtmlWriter, ValueTask>> render = new(MockBehavior.Strict);
+            render
+                .Setup
+                (
+                    callback => callback(It.IsAny<HtmlWriter>())
+                )
+                .Callback(write)
+                .Returns(default(ValueTask));
+            return render.Object;
+        }
+
+        [TestCase(false, "<p><b>café &amp; tea</b></p>")]
+        [TestCase(true, "<p>\n  <b>café &amp; tea</b>\n</p>")]
+        public static async Task RenderAsync_ShouldReturnFormattedTagHtml(bool prettyPrint, string expected)
+        {
+            RenderOptions options = new() { PrettyPrint = prettyPrint };
+            Func<HtmlWriter, ValueTask> render = CreateRender
+            (
+                static writer =>
+                {
+                    writer.WriteStartElement("p");
+                    writer.WriteElementString("b", "café & tea");
+                    writer.WriteFullEndElement();
+                }
+            );
+
+            string html = await FilterHelpers.RenderAsync(render, options, CancellationToken.None).ConfigureAwait(false);
+
+            Assert.That(html.NormalizeLineEndings(), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public static async Task RenderAsync_ShouldAwaitTheCallback()
+        {
+            using CancellationTokenSource source = new();
+            TaskCompletionSource<bool> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            Mock<Func<HtmlWriter, ValueTask>> render = new(MockBehavior.Strict);
+            render
+                .Setup
+                (
+                    callback => callback
+                    (
+                        It.Is<HtmlWriter>(writer => writer.CancellationToken == source.Token)
+                    )
+                )
+                .Returns
+                (
+                    new ValueTask(completion.Task)
+                )
+                .Verifiable(Times.Once);
+
+            Task<string> rendering = FilterHelpers
+                .RenderAsync(render.Object, RenderOptions.Default, source.Token)
+                .AsTask();
+
+            Assert.That(rendering.IsCompleted, Is.False);
+            completion.SetResult(true);
+            await rendering.ConfigureAwait(false);
+            render.Verify();
+        }
+
+        [Test]
+        public static async Task RenderAsync_ShouldObserveCancellationForEmptyOutput()
+        {
+            CancellationToken token = new(canceled: true);
+
+            OperationCanceledException? exception = await Assert.ThrowsTaskAsync<OperationCanceledException>
+            (
+                () => FilterHelpers
+                    .RenderAsync(static _ => default, RenderOptions.Default, token)
+                    .AsTask()
+            ).ConfigureAwait(false);
+
+            Assert.That(exception!.CancellationToken, Is.EqualTo(token));
+        }
+
+        [Test]
+        public static async Task RenderAsync_ShouldPreserveRenderFailureWhenCanceled()
+        {
+            using CancellationTokenSource source = new();
+            InvalidOperationException expected = new();
+            Mock<Func<HtmlWriter, ValueTask>> render = new(MockBehavior.Strict);
+            render
+                .Setup
+                (
+                    callback => callback
+                    (
+                        It.Is<HtmlWriter>(tag => tag.CancellationToken == source.Token)
+                    )
+                )
+                .Callback(source.Cancel)
+                .Throws(expected);
+
+            InvalidOperationException? actual = await Assert.ThrowsTaskAsync<InvalidOperationException>
+            (
+                () => FilterHelpers
+                    .RenderAsync(render.Object, RenderOptions.Default, source.Token)
+                    .AsTask()
+            ).ConfigureAwait(false);
+
+            Assert.That(actual, Is.SameAs(expected));
+        }
+
         [Test]
         public static async Task WriteAsync_ShouldThrowForMissingFilter()
         {

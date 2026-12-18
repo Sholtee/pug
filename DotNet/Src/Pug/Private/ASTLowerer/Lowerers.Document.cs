@@ -12,6 +12,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
+
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer
@@ -54,20 +55,31 @@ namespace Pug.ASTLowerer
                 .RenderRequest
                 .AccessMember(nameof(RenderRequest<>.Model));
 
-            foreach (KeyValuePair<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)> property in context.Request.DataProperties)
+            foreach (KeyValuePair<string, TypeSyntax?> property in context.Request.DataProperties)
             {
                 ExpressionSyntax receiver = model;
-                if (property.Value.ReceiverType is { } receiverType)
+                if (property.Value is { } receiverType)
                     receiver = ParenthesizedExpression
                     (
                         CastExpression(receiverType, model)
                     );
 
+                // Symbols expose the unescaped name. Preserve the identifier value in the
+                // syntax tree and escape keywords when the generated C# is parsed again.
+                SyntaxToken name = SyntaxFacts.GetKeywordKind(property.Key) is SyntaxKind.None && SyntaxFacts.GetContextualKeywordKind(property.Key) is SyntaxKind.None
+                    ? Identifier(property.Key)
+                    : ParseToken($"@{property.Key}");
+
+                // Use var so Roslyn preserves dynamic in the property type, including array elements
+                // and generic arguments. Spelling out the reflected type would replace dynamic with object.
                 yield return CreateLocal
                 (
-                    property.Value.PropertyType,
-                    Identifier(property.Key),
-                    receiver.AccessMember(property.Key)
+                    IdentifierName("var"),
+                    name,
+                    receiver.AccessMember
+                    (
+                        IdentifierName(name)
+                    )
                 );
             }
         }

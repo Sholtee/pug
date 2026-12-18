@@ -88,7 +88,7 @@ These codes appear in build diagnostics from [source generation](source-generati
 | `PUG901` | A source-generator declaration or its resolved template path is invalid. | An export name of `class` is a C# keyword. |
 | `PUG902` | The source generator cannot read an entry template from AdditionalFiles. | `Page.pug` is declared as an export but omitted from `AdditionalFiles`. |
 | `PUG903` | Source-generator configuration is invalid. | `MSBuildProjectDirectory` is missing or is not an absolute path. |
-| `PUG904` | Multiple generated templates use the same export name. | Two template declarations both export `Page`. |
+| `PUG904` | An export name conflicts with another export or its getter. | Two template declarations both export `Page`. |
 
 ### Template codes
 

@@ -50,12 +50,12 @@ namespace Pug.ASTLowerer
         protected static ExpressionSyntax CreateLiteral(LoweringContext context, LiteralValue value) => SyntaxFactoryHelpers.CreateLiteral(context.DependencyCollector, value);
 
         /// <summary>
-        /// Creates an array with the supplied element type and initializer expressions.
+        /// Creates a typed array expression, using <c>Array.Empty&lt;T&gt;()</c> for empty input.
         /// </summary>
 #if DEBUG
         internal
 #endif
-        protected static ArrayCreationExpressionSyntax CreateArray(LoweringContext context, Type elementType, IEnumerable<ExpressionSyntax> elements) =>
+        protected static ExpressionSyntax CreateArray(LoweringContext context, Type elementType, IEnumerable<ExpressionSyntax> elements) =>
             SyntaxFactoryHelpers.CreateArray(context.DependencyCollector, elementType, elements);
 
         /// <summary>

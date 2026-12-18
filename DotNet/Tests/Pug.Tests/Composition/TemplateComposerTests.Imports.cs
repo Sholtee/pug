@@ -3,14 +3,18 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
+using Microsoft.CodeAnalysis.CSharp;
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Composition.Tests
 {
+    using CodeAnalysis;
     using Lexer;
 
     internal sealed partial class TemplateComposerTests
@@ -29,6 +33,73 @@ namespace Pug.Composition.Tests
                     Assert.That(tokens.Any(static token => token is UsingToken), Is.False);
                 }
             );
+        }
+
+        // The same layout or included fragment contributes its own imports to both entries.
+        [TestCase("extends")]
+        [TestCase("include")]
+        public static void Compose_ShouldKeepEntryImportsSeparateWhenReusingSources(string directive)
+        {
+            SourceDocument shared = Document("Shared.pug");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(shared))
+                .Returns
+                (
+                    () => new StringReader("using System . Text\np Shared")
+                );
+
+            TemplateCompositionContext context = new(sourceFactory.Object, CSharpParseOptions.Latest);
+            ComposedTemplate
+                first = ComposeEntry("First.pug", $"using system.text\n{directive} Shared.pug"),
+                second = ComposeEntry("Second.pug", $"{directive} Shared.pug");
+
+            Assert.That(first.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["system.text", "System.Text"]));
+            Assert.That(second.Usings.Select(static name => name.ToFullString()), Is.EqualTo((string[]) ["System.Text"]));
+            sourceFactory.Verify(factory => factory(shared), Times.Once);
+
+            ComposedTemplate ComposeEntry(string name, string text)
+            {
+                using StringReader reader = new(text);
+                return TemplateComposer.Compose
+                (
+                    context,
+                    new CompositionRequest
+                    (
+                        new TemplateReference
+                        (
+                            Document(name)
+                        ),
+                        new DiagnosticBag(),
+                        reader
+                    )
+                );
+            }
+        }
+
+        [TestCase("if", "System.IO", "System.Text")]
+        [TestCase("doctype html", "System.IO")]
+        [TestCase("extends Child.pug", "System.IO")]
+        public static void Compose_ShouldCollectImportsOnlyFromUsableIncludes(string body, params string[] expected)
+        {
+            SourceDocument child = Document("Child.pug");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(child))
+                .Returns
+                (
+                    () => new StringReader($"using System.Text\n{body}")
+                );
+
+            ComposedTemplate result = ComposeText
+            (
+                "using System.IO\ninclude Child.pug",
+                Document("Entry.pug"),
+                sourceFactory.Object
+            );
+
+            Assert.That(result.IsValid, Is.False);
+            Assert.That(result.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo(expected));
         }
 
         [TestCase("Extends", "PreambleAndUsings", TestName = "Compose_ShouldCollectUsingsSeparatedBySilentComments")]

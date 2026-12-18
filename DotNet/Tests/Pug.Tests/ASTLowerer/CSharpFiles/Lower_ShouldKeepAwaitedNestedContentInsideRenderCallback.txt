@@ -1,0 +1,14 @@
+await global::Pug.Runtime.FilterHelpers.WriteAsync(__pug_htmlWriter, __pug_options.Filters, "plain", new global::System.Object[] { await global::Pug.Runtime.FilterHelpers.RenderAsync(async __pug_htmlWriter =>
+{
+    __pug_htmlWriter.WriteStartElement("p");
+    {
+        __pug_htmlWriter.WriteStartElement("em");
+        {
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(await GetTextAsync()) });
+        }
+
+        __pug_htmlWriter.WriteFullEndElement();
+    }
+
+    __pug_htmlWriter.WriteFullEndElement();
+}, __pug_options, __pug_request.CancellationToken) }, global::System.Array.Empty<global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>>());

@@ -4,17 +4,14 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
@@ -26,29 +23,30 @@ namespace Pug.SourceGeneration
     using Properties;
 
     /// <summary>
-    /// Captures one assembly declaration with structural equality for incremental generation.
+    /// Captures a template export and its diagnostic location in the current compilation.
     /// </summary>
-    internal sealed record TemplateDeclaration(ITypeSymbol? DataType, string? TemplatePath, string? MemberName, Location Location, IReadOnlyCollection<RoslynDiagnostic>? Diagnostics) : IHasDiagnostics
+    /// <remarks>
+    /// A declaration belongs to its syntax tree, even when a replacement tree has the same path
+    /// and attribute span. Use <see cref="GenerationKey"/> to share template implementations.
+    /// </remarks>
+    internal sealed class TemplateDeclaration
+    (
+        ITypeSymbol? dataType,
+        string? templatePath,
+        string? memberName,
+        Location location,
+        IReadOnlyCollection<RoslynDiagnostic>? diagnostics
+    ) : IHasDiagnostics
     {
         #region Private
-        private static string GetGenerationKey(string? templatePath, ITypeSymbol? dataType)
-        {
-            return Fingerprint.Create(GetComponents());
-
-            IEnumerable<FingerprintComponent> GetComponents()
-            {
-                yield return templatePath;
-                yield return dataType?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-
-                if (dataType is not null)
-                    foreach (IPropertySymbol property in dataType.GetProperties())
-                    {
-                        yield return property.Name;
-                        yield return property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-                    }
-            }
-        }
-
+        /// <summary>
+        /// Reads and validates the arguments of an assembly-level <see cref="PugTemplateAttribute"/>.
+        /// <see cref="ResolveAll"/> resolves the path and checks for export name conflicts.
+        /// </summary>
+        /// <param name="attribute">The template attribute from the current compilation.</param>
+        /// <param name="emptyModelType">The <see cref="EmptyModel"/> symbol used when the attribute omits the model type.</param>
+        /// <param name="cancellationToken">The token used to cancel retrieval of the attribute syntax.</param>
+        /// <returns>A declaration with the original template path, or one carrying a diagnostic at the attribute location.</returns>
 #if DEBUG
         internal
 #else
@@ -66,7 +64,7 @@ namespace Pug.SourceGeneration
             if (string.IsNullOrWhiteSpace(path))
                 return Invalid(Resources.SourceGenerator_InvalidPath);
 
-            if (!SyntaxFacts.IsValidIdentifier(memberName) || memberName is TemplateCatalogEmitter.CatalogName)
+            if (!SyntaxFactoryHelpers.IsUnescapedIdentifier(memberName) || memberName is TemplateCatalogEmitter.CatalogName)
                 return Invalid(Resources.SourceGenerator_InvalidMemberName);
 
             ITypeSymbol? dataType = arguments.Length is 2 ? emptyModelType : arguments[1].Value as ITypeSymbol;
@@ -74,21 +72,14 @@ namespace Pug.SourceGeneration
             if (dataType is null || !dataType.IsPublicType)
                 return Invalid(Resources.SourceGenerator_InvalidDataType);
 
-            try
-            {
-                return new TemplateDeclaration
-                (
-                    dataType,
-                    path,
-                    memberName,
-                    location,
-                    null
-                );
-            }
-            catch (ArgumentException exception)
-            {
-                return Invalid(exception.Message);
-            }
+            return new TemplateDeclaration
+            (
+                dataType,
+                path,
+                memberName,
+                location,
+                null
+            );
 
             TemplateDeclaration Invalid(string message) => new
             (
@@ -100,15 +91,23 @@ namespace Pug.SourceGeneration
             );
         }
 
-        // Copy only the inputs so both lazy keys are recomputed on first use of the new record.
-        // This constructor is used by the "with" operator.
-        private TemplateDeclaration(TemplateDeclaration original)
+        /// <summary>
+        /// Enumerates the template and model inputs in generation key order.
+        /// </summary>
+        private IEnumerable<FingerprintComponent> GetGenerationKeyComponents()
         {
-            DataType = original.DataType;
-            TemplatePath = original.TemplatePath;
-            MemberName = original.MemberName;
-            Location = original.Location;
-            Diagnostics = original.Diagnostics;
+            yield return TemplatePath;
+            yield return DataType?.ToFullyQualifiedName();
+
+            if (DataType is null)
+                yield break;
+
+            foreach (IPropertySymbol property in DataType.GetProperties())
+            {
+                yield return property.Name;
+                yield return property.Type.ToFullyQualifiedName();
+                yield return DataType.GetPropertyReceiverTypeName(property);
+            }
         }
 
         private TemplateDeclaration ReportError(DiagnosticDescriptor descriptor, string message) => new
@@ -119,49 +118,6 @@ namespace Pug.SourceGeneration
             Location,
             [RoslynDiagnostic.Create(descriptor, Location, RoslynDiagnosticSeverity.Error, null, null, message)]
         );
-
-        /// <summary>
-        /// Gets the declaration inputs used by incremental equality, including the export name,
-        /// diagnostics, and source location in addition to <see cref="GenerationKey"/>.
-        /// </summary>
-        /// <remarks>
-        /// These extra inputs let the catalog and diagnostic locations refresh when an attribute
-        /// changes while the shared lowered template can still be reused.
-        /// </remarks>
-        /// <example>
-        /// These attributes share a generation key but have different equality keys because their
-        /// export names and source locations differ:
-        /// <code>
-        /// [assembly: PugTemplate("Views/Home.pug", typeof(PageData), "Home")]
-        /// [assembly: PugTemplate("Views/Home.pug", typeof(PageData), "Landing")]
-        /// </code>
-        /// Moving either attribute to another line also changes its equality key, so diagnostics
-        /// follow the new location without requiring the template to be lowered again.
-        /// </example>
-        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        private IStructuralEquatable EqualityKey
-        {
-            get
-            {
-                if (field is not null)
-                    return field;
-
-                FileLinePositionSpan lineSpan = Location.GetLineSpan();
-
-                return field =
-                (
-                    GenerationKey,
-                    MemberName,
-                    // Equals and GetHashCode use StructuralComparisons.StructuralEqualityComparer through
-                    // IStructuralEquatable, which recursively compares and hashes its tuple contents,
-                    // ignoring array identity.
-                    Diagnostics?.Select(static diagnostic => (diagnostic.Id, diagnostic.Severity, diagnostic.GetMessage())).ToArray(),
-                    Location.SourceSpan,
-                    lineSpan.Path,
-                    lineSpan.Span
-                );
-            }
-        }
 
         /// <summary>
         /// Resolves the template path relative to the C# file containing the declaration.
@@ -195,12 +151,26 @@ namespace Pug.SourceGeneration
 
             try
             {
-                if (Path.GetDirectoryName(Path.GetFullPath(Path.Combine(projectDirectory, sourcePath))) is not { Length: > 0 } sourceDirectory)
+                if
+                (
+                    Path.GetDirectoryName
+                    (
+                        Path.GetFullPath
+                        (
+                            Path.Combine(projectDirectory, sourcePath)
+                        )
+                    ) is not { Length: > 0 } sourceDirectory
+                )
                     return InvalidPath();
 
                 string
-                    fullPath = Path.GetFullPath(Path.Combine(sourceDirectory, path)),
-                    projectRoot = Path.GetFullPath(projectDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                    fullPath = Path.GetFullPath
+                    (
+                        Path.Combine(sourceDirectory, path)
+                    ),
+                    projectRoot = Path
+                        .GetFullPath(projectDirectory)
+                        .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
 
                 if (fullPath.Length <= projectRoot.Length || !fullPath.StartsWith(projectRoot, Path.DirectorySeparatorChar is '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
                     return InvalidPath();
@@ -208,7 +178,9 @@ namespace Pug.SourceGeneration
                 return new TemplateDeclaration
                 (
                     DataType,
-                    fullPath[projectRoot.Length..].Replace(Path.DirectorySeparatorChar, '/'),
+                    fullPath[projectRoot.Length..]
+                        .Replace(Path.DirectorySeparatorChar, '/')
+                        .Normalize(),
                     MemberName,
                     Location,
                     Diagnostics
@@ -224,7 +196,35 @@ namespace Pug.SourceGeneration
         #endregion
 
         /// <summary>
-        /// Gets the key created from the template path, model type name, and property names/types,
+        /// Gets the symbol for the declared model type, or for <see cref="EmptyModel"/>
+        /// when the attribute omits the model type.
+        /// </summary>
+        public ITypeSymbol? DataType { get; } = dataType;
+
+        /// <summary>
+        /// Gets the template path relative to the declaring C# file. After successful resolution,
+        /// the path is relative to the project directory and uses forward slashes.
+        /// </summary>
+        public string? TemplatePath { get; } = templatePath;
+
+        /// <summary>
+        /// Gets the name of the generated <c>Pug.Templates</c> property that exposes this template.
+        /// </summary>
+        public string? MemberName { get; } = memberName;
+
+        /// <summary>
+        /// Gets the source location of the <see cref="PugTemplateAttribute"/> for reporting diagnostics.
+        /// </summary>
+        public Location Location { get; } = location;
+
+        /// <summary>
+        /// Gets the diagnostics from reading or resolving the declaration, or <see langword="null"/>
+        /// if the declaration is valid.
+        /// </summary>
+        public IReadOnlyCollection<RoslynDiagnostic>? Diagnostics { get; } = diagnostics;
+
+        /// <summary>
+        /// Gets the key created from the template path, model type, properties, and receiver casts,
         /// shared by export aliases that use the same lowered template code.
         /// </summary>
         /// <remarks>
@@ -244,7 +244,10 @@ namespace Pug.SourceGeneration
         /// [assembly: PugTemplate("Views/Home.pug", typeof(AdminData), "AdminHome")]
         /// </code>
         /// </example>
-        public string GenerationKey => field ??= GetGenerationKey(TemplatePath, DataType);
+        public string GenerationKey => field ??= Fingerprint.Create
+        (
+            GetGenerationKeyComponents()
+        );
 
         /// <summary>
         /// Indicates whether the declaration contains a valid template export.
@@ -252,15 +255,6 @@ namespace Pug.SourceGeneration
         [MemberNotNullWhen(true, nameof(DataType), nameof(TemplatePath), nameof(MemberName))]
         [MemberNotNullWhen(false, nameof(Diagnostics))]
         public bool IsValid => Diagnostics is null;
-
-        /// <summary>
-        /// Compares the declaration inputs used by incremental generation.
-        /// </summary>
-        public bool Equals(TemplateDeclaration? other) =>
-            ReferenceEquals(this, other) || EqualityKey.Equals(other?.EqualityKey, StructuralComparisons.StructuralEqualityComparer);
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => EqualityKey.GetHashCode(StructuralComparisons.StructuralEqualityComparer);
 
         /// <summary>
         /// Resolves declaration paths once, preserving declaration order and duplicate-export diagnostics.
@@ -283,11 +277,26 @@ namespace Pug.SourceGeneration
                 cancellationToken.ThrowIfCancellationRequested();
 
                 if (!declaration.IsValid)
+                {
                     resolved.Add(declaration);
-                else if (!memberNames.Add(declaration.MemberName))
-                    resolved.Add(declaration.ReportError(GeneratorDiagnostics.DuplicateExport, declaration.MemberName));
-                else
-                    resolved.Add(declaration.ResolvePath(options.ProjectDirectory));
+                    continue;
+                }
+
+                string
+                    memberName = declaration.MemberName,
+                    getterName = $"get_{memberName}";
+
+                TemplateDeclaration result = memberNames.Contains(memberName) || memberNames.Contains(getterName)
+                    ? declaration.ReportError(GeneratorDiagnostics.DuplicateExport, memberName)
+                    : declaration.ResolvePath(options.ProjectDirectory);
+                resolved.Add(result);
+
+                // Reserve both names together so a rejected export cannot interfere with later declarations.
+                if (result.IsValid)
+                {
+                    memberNames.Add(memberName);
+                    memberNames.Add(getterName);
+                }
             }
 
             return resolved.MoveToImmutable();

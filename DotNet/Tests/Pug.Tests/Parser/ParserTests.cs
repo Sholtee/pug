@@ -31,6 +31,14 @@ namespace Pug.Parser.Tests
         #region Private
         private const string c_typeName = "$type";
 
+        // These are the declared item types of Block.Nodes, FilterNode.Content and ElementNode.Attributes.
+        // Register each for polymorphic serialization so snapshots include $type and derived properties.
+        private static readonly HashSet<Type> s_polymorphicBaseTypes =
+        [
+            typeof(Node),
+            typeof(TextBodyNode),
+            typeof(ElementAttributeItem)
+        ];
         private static readonly JsonSerializerOptions s_serializerOptions = CreateOptions();
 
         private sealed class CustomJsonConverter<T>(Action<Utf8JsonWriter, T, JsonSerializerOptions> write) : JsonConverter<T>
@@ -55,9 +63,9 @@ namespace Pug.Parser.Tests
         {
             DefaultJsonTypeInfoResolver resolver = new();
 
-            resolver.Modifiers.Add(typeInfo =>
+            resolver.Modifiers.Add(static typeInfo =>
             {
-                if (typeInfo.Type != typeof(Node) && typeInfo.Type != typeof(ElementAttributeItem))
+                if (!s_polymorphicBaseTypes.Contains(typeInfo.Type))
                     return;
 
                 typeInfo.PolymorphismOptions = new JsonPolymorphismOptions

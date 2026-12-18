@@ -25,17 +25,18 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldPreserveInterpolatedContent()
         {
-            FilterNode node = AssertParses<FilterNode>(":plain\n  Hello #{name}");
+            FilterNode node = AssertParses<FilterNode>(":plain\n  Hello #{name}#[br]");
 
-            Assert.That(node.Content.Nodes, Has.Count.EqualTo(2));
+            Assert.That(node.Content, Has.Count.EqualTo(3));
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(((TextNode) node.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"  Hello \""));
-                    Assert.That(((TextNode) node.Content.Nodes[0]).MustEscape, Is.False);
-                    Assert.That(((TextNode) node.Content.Nodes[1]).Expression.ToFullString(), Is.EqualTo("name"));
-                    Assert.That(((TextNode) node.Content.Nodes[1]).MustEscape, Is.True);
+                    Assert.That(((TextNode) node.Content[0]).Expression.ToFullString(), Is.EqualTo("\"  Hello \""));
+                    Assert.That(((TextNode) node.Content[0]).MustEscape, Is.False);
+                    Assert.That(((TextNode) node.Content[1]).Expression.ToFullString(), Is.EqualTo("name"));
+                    Assert.That(((TextNode) node.Content[1]).MustEscape, Is.True);
+                    Assert.That(((ElementNode) node.Content[2]).Name.ToFullString(), Is.EqualTo("\"br\""));
                 }
             );
         }
@@ -55,7 +56,7 @@ namespace Pug.Parser.Tests
 
             Assert.That(node.Name, Is.EqualTo("plain"));
             Assert.That(node.Source, Is.EqualTo(Source(1, 1, 7)));
-            Assert.That(node.Content.Nodes, Is.Empty);
+            Assert.That(node.Content, Is.Empty);
         }
     }
 }

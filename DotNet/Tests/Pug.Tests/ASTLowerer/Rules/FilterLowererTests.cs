@@ -13,6 +13,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer.Tests
 {
+    using Lexer;
     using Parser;
 
     [TestFixture]
@@ -28,15 +29,68 @@ namespace Pug.ASTLowerer.Tests
                     default,
                     "markdown",
                     [],
-                    new Block
-                    (
-                        new TextNode(default, CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("# Welcome "))), false),
-                        new TextNode(default, CSharp(IdentifierName("name")), false)
-                    )
+                    [
+                        new TextNode
+                        (
+                            default,
+                            CSharpSyntax.FromStringLiteral("# Welcome "),
+                            false
+                        ),
+                        new ElementNode
+                        (
+                            default,
+                            CSharpSyntax.FromStringLiteral("span"),
+                            [],
+                            false,
+                            Block.Empty
+                        ),
+                        new TextNode
+                        (
+                            default,
+                            CSharp
+                            (
+                                IdentifierName("name")
+                            ),
+                            false
+                        )
+                    ]
                 )
             );
 
             AssertCode(nameof(Lower_ContentShouldPreserveSourceOrder), output);
+        }
+
+        [Test]
+        public void Lower_ShouldKeepAwaitedNestedContentInsideRenderCallback()
+        {
+            TextNode text = new
+            (
+                default,
+                CSharp
+                (
+                    ParseExpression("await GetTextAsync()")
+                ),
+                true
+            );
+            ElementNode
+                inner = Wrap("em", text),
+                outer = Wrap("p", inner);
+
+            List<StatementSyntax> output = Lower
+            (
+                new FilterNode(default, "plain", [], [outer])
+            );
+
+            AssertCode(nameof(Lower_ShouldKeepAwaitedNestedContentInsideRenderCallback), output);
+
+            static ElementNode Wrap(string name, Node child) => new
+            (
+                default,
+                CSharpSyntax.FromStringLiteral(name),
+                [],
+                false,
+                new Block(child)
+            );
         }
 
         [Test]
@@ -52,7 +106,7 @@ namespace Pug.ASTLowerer.Tests
                         new ElementAttribute(default, "flavor", CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("commonmark"))), true),
                         new ElementAttribute(default, "sanitize", CSharp(LiteralExpression(SyntaxKind.TrueLiteralExpression)), false)
                     ],
-                    Block.Empty
+                    []
                 )
             );
 
@@ -64,7 +118,7 @@ namespace Pug.ASTLowerer.Tests
         {
             List<StatementSyntax> output = Lower
             (
-                new FilterNode(default, "plain", [], Block.Empty)
+                new FilterNode(default, "plain", [], [])
             );
 
             AssertCode(nameof(Lower_WithoutContentOrArgumentsShouldUseShortOverload), output);
@@ -80,7 +134,14 @@ namespace Pug.ASTLowerer.Tests
                     default,
                     "plain",
                     [],
-                    new Block(new TextNode(default, CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("content"))), false))
+                    [
+                        new TextNode
+                        (
+                            default,
+                            CSharpSyntax.FromStringLiteral("content"),
+                            false
+                        )
+                    ]
                 )
             );
 
@@ -97,7 +158,7 @@ namespace Pug.ASTLowerer.Tests
                     default,
                     "plain",
                     [new ElementAttribute(default, "enabled", CSharp(LiteralExpression(SyntaxKind.TrueLiteralExpression)), true)],
-                    Block.Empty
+                    []
                 )
             );
 

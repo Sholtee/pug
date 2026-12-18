@@ -103,7 +103,7 @@ physical paths. `{...}` denotes a set; its display order is not significant.
 | [TemplateCompositionContext](TemplateCompositionContext.cs) | Reusable across calls | `SourceFactory`, `ParseOptions`, `Lexer`, `Cache` |
 | [CompositionRequest](CompositionRequest.cs) | One source request; cloned for references | `Source`, `Directive`, optional `SourceReader`; shared `Diagnostics` and `ReferenceValidator` |
 | [TemplateReference](TemplateReference.cs) (struct) | One source description | Diagnostic document, physical identity, `IsLiteral` |
-| [TemplateComposer](TemplateComposer.cs) | One composition of an entry or included Pug fragment | `_template`, `_dependencies`, `_diagnosticCheckpoint` |
+| [TemplateComposer](TemplateComposer.cs) | One composition of an entry or included Pug fragment | `_declaredDoctype`, `_imports`, `_dependencies`, `_diagnosticCheckpoint` |
 | [TokenizedTemplate](TokenizedTemplate.cs) | Immutable source/intermediate snapshot | `Tokens`, `Extends`, `Usings`, `DeclaredDoctype`, `Includes`, `Blocks`, `TopLevelMixins`, `IndexBoundaries` |
 | [BodyIndexer](BodyIndexer.cs) | One indexing operation | Pending/open blocks, current indentation, growing slot lists, `_boundaries`, `IsStable` |
 | [InheritanceComposer](InheritanceComposer.cs) | One inheritance chain | `_layers`, a stack of descendant snapshots |
@@ -122,19 +122,21 @@ The three collections that are easy to confuse:
 
 ## 3. Enter composition and tokenize the entry
 
-**Runs:** `TemplateComposer.Compose(context, request)` creates a worker, whose
-composition starts with `TryAddReference` and `TryTokenizeSource`.
+`TemplateComposer.Compose(context, request)` creates a worker and opens a reference
+scope. `TryResolveLayout` calls `TryLoadLayer` for the entry. This records the
+dependency, checks the active references and calls `TryTokenizeSource`.
 
 | State | Before | After entry tokenization |
 | --- | --- | --- |
 | Root request | `Source = page`, `Directive = null`, `SourceReader = null` | Same request |
 | Active references | `[]` | `[page]` |
 | Entry worker `_dependencies` | `{}` | `{page}` |
+| Entry worker `_imports` | `{}` | `{System.Text}` |
 | Entry worker `_diagnosticCheckpoint` | Captures `0` at construction | Still `0` |
-| Entry worker `_template` | Not assigned | Snapshot of `page` |
+| Local `template` in `TryResolveLayout` | Not assigned | Snapshot of `page` |
 | Cache | Empty | Still empty: entry tokenization is not cached |
 
-`TryOpenSource` opens `page.pug`. `TokenizedTemplate.Create` consumes
+`TryOpenSource` opens `page.pug`. The `TokenizedTemplate` constructor consumes
 `Lexer.Tokenize` at indentation offset zero and feeds retained tokens into a
 `BodyIndexer`. The reader is disposed when tokenization finishes.
 
@@ -159,8 +161,8 @@ One small `BodyIndexer` trace, for the entry's `prepend content`:
 
 | Token encountered | Indexer state change |
 | --- | --- |
-| `BlockToken(content, Prepend)` | Add a block slot; remember it in `_pendingBlock` |
-| Opening `IndentToken`, width `2` | Set that slot's `BodyIndentationWidth = 2`; push it onto `_openBlocks`; clear pending state |
+| `BlockToken(content, Prepend)` | Add a block slot and set `_hasPendingBlock` |
+| Opening `IndentToken`, width `2` | Set the last slot's `BodyIndentationWidth` to `2`, push its index onto `_openBlocks`, and clear `_hasPendingBlock` |
 | Tokens for `h1 Hello` | Keep scanning the body |
 | Closing `OutdentToken`, width `0`, at index `6` | Set the slot's exclusive `EndIndex`; pop the open block; append boundary `7` |
 | Closing the final append block at index `14` | Append boundary `15`; `_boundaries` is now `[0, 7, 15]` |
@@ -177,19 +179,24 @@ structure before it**. It is the position after token 6, not a token of its own.
 
 ```text
 IsStable = _atTopLevel
-           && _pendingBlock < 0
+           && !_hasPendingBlock
            && _openBlocks.Count == 0
-           && _openMixin < 0
+           && !_inMixin
 ```
 
 `BodyIndexer` starts `_boundaries` at `[0]`. After an `Add(token, index)` leaves it
-stable, it appends `index + 1`. A newline inside an indented body is not stable;
-neither is a blank line while a block is still waiting for its body.
+stable, it appends `index + 1`. A newline inside an indented body or a blank
+line before a block or mixin body leaves the indexer unstable.
+
+An outdent to zero leaves the mixin open through any following `else if` or
+`else` branches. The parser matches them to their owners and reports unmatched
+branches. The next unrelated top-level statement or end of input closes the
+mixin. Index reuse can resume once the indexer reaches a stable boundary.
 
 | Source snapshot, when tokenized | `Tokens.Count` | `IndexBoundaries` |
 | --- | --- | --- |
 | `page` | `16` | `[0, 7, 15]` |
-| `article` | `15` | `[0, 7, 14]` |
+| `article` | `15` | `[0, 14]` |
 | `base` | `17` | `[0, 2, 16]` |
 | `card` | `7` | `[0, 6]` |
 | `badge` | `6` | `[0, 5]` |
@@ -199,26 +206,26 @@ boundaries to `[0]` as well. No boundary keeps an offset into the discarded prea
 
 ## 4. Walk upward: page → article → base
 
-**Runs:** `TemplateComposer.TryComposeInheritance`.
+For each `extends`, `TryResolveLayout` pushes the current snapshot onto
+`InheritanceComposer._layers` and derives a parent request. It calls
+`TryLoadLayer` again, replacing the local `template` with the parent snapshot.
 
-Each `extends` pushes the current snapshot into `InheritanceComposer._layers`,
-derives a parent request, validates the reference, and tokenizes the parent.
-
-| Moment | Layers, bottom → top | Entry worker `_template` | Active references | Entry dependencies |
+| Moment | Layers, bottom → top | Local `template` | Active references | Entry dependencies |
 | --- | --- | --- | --- | --- |
 | Start | `[]` | `page` | `[page]` | `{page}` |
-| Resolve `page extends article` | `[page]` | `article` with `{System.Text}` | `[page, article]` | `{page, article}` |
-| Resolve `article extends base` | `[page, article]` | `base` with `{System.Text}` | `[page, article, base]` | `{page, article, base}` |
+| Resolve `page extends article` | `[page]` | `article` | `[page, article]` | `{page, article}` |
+| Resolve `article extends base` | `[page, article]` | `base` | `[page, article, base]` | `{page, article, base}` |
 
-**What `TokenizedTemplate.Inherit(parent)` does here:** select the parent's body
-and metadata, carrying the accumulated imports into it. Block operations are
-still waiting in `_layers`.
+`TryLoadLayer` adds each layer's imports and records its declared doctype.
+Only `page` declares an import here, so the worker keeps `System.Text` as it
+loads `article` and `base`. The doctype comes from the last layer loaded
+successfully, even if applying the block operations later fails.
 
 | Other state | After reaching base |
 | --- | --- |
-| `_template.Extends` | `null`: stop walking upward |
-| `_template.DeclaredDoctype` | The `html` declaration from `base` |
-| `_template.IndexBoundaries` | `[0, 2, 16]`: base's body is selected; merging imports does not change its offsets |
+| `template.Extends` | `null`: stop walking upward |
+| `_declaredDoctype` | The `html` declaration from `base` |
+| `template.IndexBoundaries` | `[0, 2, 16]` from the original base snapshot |
 | Cache `_sources` | Original tokenized snapshots of `article` and `base` |
 | Cache `_fragments` | Empty |
 | Number of `TemplateComposer` workers so far | **One**: parents are loaded by the entry's worker |
@@ -235,10 +242,10 @@ validator. They replace `Source` and `Directive` and clear `SourceReader`.
 
 ## 5. Walk downward: apply article, then page
 
-**Runs:** `InheritanceComposer.Compose` → `MixinSlot.Prepend` and
+**Runs:** `InheritanceComposer.TryCompose` → `MixinSlot.Prepend` and
 `BlockSlot.Apply` → `TokenizedTemplate.ReplaceRange`.
 
-The stack enumerates **article first, page second**. Within each layer, top-level
+The layer stack yields **article first, page second**. Within each layer, top-level
 mixins are retained first, then top-level block operations run in source order.
 
 | Operation | Content of the root layout's `block content`, in order |
@@ -273,11 +280,12 @@ Both identify the same `partials/card.pug`.
 
 | State | After inheritance |
 | --- | --- |
-| `_template.Blocks` | One target declaration: base's `content` |
-| `_template.Includes` | Two surviving card includes, in token order |
-| `_template.TopLevelMixins` | `note` |
-| `_template.Tokens.Count`, `_template.IndexBoundaries` | `36`, `[0, 7, 9, 35]` |
-| `_template.Usings` | `{System.Text}` |
+| `template.Blocks` | One target declaration: base's `content` |
+| `template.Includes` | Two surviving card includes, in token order |
+| `template.TopLevelMixins` | `note` |
+| `template.Tokens.Count`, `template.IndexBoundaries` | `36`, `[0, 9, 35]` |
+| `template.Usings` | Empty. The base layout declares no imports. |
+| Entry worker `_imports` | `{System.Text}` |
 | Active references | Still `[page, article, base]` |
 | Dependencies | Still `{page, article, base}` |
 | `unused.pug` | No remaining slot, no source access, no dependency, no diagnostic |
@@ -296,13 +304,13 @@ new snapshot T1 = retained prefix + inserted tokens + retained suffix
 
 | Piece | Change |
 | --- | --- |
-| `TemplateComposer._template` | Reassigned to the returned snapshot after inheritance completes |
-| `InheritanceComposer.Compose` local `template` | Reassigned after each individual mixin/block edit |
+| `TryResolveLayout` | Returns the resulting snapshot through `layout` if inheritance succeeds |
+| `InheritanceComposer.TryCompose` local `template` | Reassigned after each individual mixin/block edit |
 | Existing snapshots, including cached sources | Remain unchanged |
 | Slots in the new snapshot | Bound to the new owner and updated token positions |
 | `BodyIndexer` | Reindexes the affected structural region; unchanged prefix/suffix metadata can be copied |
 | `IndexBoundaries` | Copy prefix offsets, rebuild offsets in the rescan window, shift suffix offsets by the token-count difference |
-| Imports | Union of the receiving snapshot and contributing imports |
+| Imports | Unchanged. The snapshot keeps the receiving source's own imports. |
 | Source locations | Retain the source file and span of the original tokens |
 
 **Use a slot from the current snapshot for the next edit.** An old slot still
@@ -313,21 +321,22 @@ so the page's later prepend and append can find it.
 
 | Current snapshot | `Tokens.Count` | `IndexBoundaries` |
 | --- | --- | --- |
-| Base with accumulated imports | `17` | `[0, 2, 16]` |
-| After prepending `mixin note` | `24` | `[0, 7, 9, 23]` |
-| After article replaces `content` | `26` | `[0, 7, 9, 25]` |
-| After page prepends `h1 Hello` | `30` | `[0, 7, 9, 29]` |
-| After page appends `aside` | `36` | `[0, 7, 9, 35]` |
+| Base | `17` | `[0, 2, 16]` |
+| After prepending `mixin note` | `24` | `[0, 9, 23]` |
+| After article replaces `content` | `26` | `[0, 9, 25]` |
+| After page prepends `h1 Hello` | `30` | `[0, 9, 29]` |
+| After page appends `aside` | `36` | `[0, 9, 35]` |
 
-For the mixin prepend, `delta = +7`: rescan the inserted `[0, 7)` and shift the
-unchanged suffix's old boundaries `2 → 9` and `16 → 23`. Later body edits keep
-`[0, 7, 9]` and rebuild the closing boundary of `html`.
+Prepending the seven mixin tokens leaves the indexer waiting for a possible
+branch. It scans through the doctype's newline, rebuilding boundary `2` at `9`,
+then shifts the remaining boundary from `16` to `23`. Later body edits keep
+`[0, 9]` and rebuild the closing boundary of `html`.
 
 In the last row, those offsets mean:
 
 ```text
-0                 7                 9                              35
-| mixin note ...  | doctype html NL | html ... final Outdent(0)     | EOS
+0                                   9                               35
+| mixin note ...    doctype html NL | html ... final Outdent(0)     | EOS
 ```
 
 There are **no reusable boundaries inside `html`**, even between sibling elements.
@@ -351,8 +360,8 @@ old end of source, it stops even without a stable boundary; no suffix remains.
 
 ## 6. Expand the first card include
 
-**Runs:** `TemplateComposer.ComposeIncludes` selects `_template.Includes[0]` →
-`ComposeTemplateInclude` → `TemplateComposer.ComposeFragment`.
+`ComposeIncludes` selects `template.Includes[0]` from the current snapshot.
+For card, `ComposeTemplateInclude` calls `ComposeFragment`.
 
 The fragment cache misses. `ComposeFragment` calls `Compose`, creating a **new
 `TemplateComposer` for card**, with its own snapshot, dependencies, and checkpoint.
@@ -396,18 +405,23 @@ Card's `ComposedTemplate` has `Usings = {System.Globalization}`,
 
 ## 7. Insert card; then reuse it inside aside
 
-**Runs:** `IncludeSlot.Replace(composedTemplate)` → `ReplaceRange`.
+`ComposeTemplateInclude` passes card's tokens to `IncludeSlot.Replace`.
+`ReplaceBody` inserts the body through `TokenizedTemplate.ReplaceRange`.
+
+The entry worker collects imports only from fragments it inserts. A fragment
+with recoverable errors can still contribute imports. A fragment that declares
+a doctype or has no available tokens contributes none.
 
 | First insertion effect | State afterward |
 | --- | --- |
 | Replace the first include token with card's body | One include remains: the one inside `aside` |
 | Adapt indentation from card's zero-offset body | Card is placed inside the current `block content` |
 | Exclude card's terminal `EosToken` from insertion | The receiving snapshot keeps its own terminal EOS |
-| Merge imports | `{System.Text, System.Globalization}` |
+| Entry worker adds card's imports to `_imports` | `{System.Text, System.Globalization}` |
 
 ### Exact rescan for the first card insertion
 
-The receiving snapshot has `36` tokens and boundaries `[0, 7, 9, 35]`.
+The receiving snapshot has `36` tokens and boundaries `[0, 9, 35]`.
 Its first include is token `23`. Card supplies `10` tokens after excluding its EOS.
 
 | Calculation / action | Value |
@@ -416,14 +430,14 @@ Its first include is token `23`. Card supplies `10` tokens after excluding its E
 | `delta` | `10 - 1 = +9` |
 | `windowStart` | `9`: last old boundary `<= 23` |
 | `sourceWindowEnd` | `35`: first old boundary `>= 24` |
-| Copied prefix boundaries | `[0, 7, 9]` |
+| Copied prefix boundaries | `[0, 9]` |
 | New tokens to reindex | `[9, 44)` because `35 + 9 = 44` |
 | Boundary produced at the closing `Outdent(0)` | `44` |
 | Old suffix | EOS at `35` moves to `44`; there are no later boundaries to copy |
-| New snapshot | `45` tokens, `IndexBoundaries = [0, 7, 9, 44]` |
+| New snapshot | `45` tokens, `IndexBoundaries = [0, 9, 44]` |
 
 This edit rescans the **whole `html` subtree**, not just the inserted card. It
-reuses the mixin and doctype prefix. The original snapshot keeps `[0, 7, 9, 35]`.
+reuses the mixin and doctype prefix. The original snapshot keeps `[0, 9, 35]`.
 
 The loop takes the first include slot from the **new** snapshot. This time:
 
@@ -444,11 +458,11 @@ ComposeFragment(card)
 | Add card/badge to the active chain? | No: reuse checks their dependencies instead |
 | Duplicate dependency or import entries? | No: sets retain distinct entries |
 | Change the cached fragment's indentation? | No: insertion adapts a token slice |
-| Remaining `_template.Includes` | Empty |
+| Remaining `template.Includes` | Empty |
 
 The second include has moved from token `27` to `36`. Replacing `[36, 37)` with
 the same ten card tokens adds another nine tokens: rescan `[9, 53)`, resulting
-in `54` tokens and `IndexBoundaries = [0, 7, 9, 53]`. Fragment reuse still requires
+in `54` tokens and `IndexBoundaries = [0, 9, 53]`. Fragment reuse still requires
 updating the receiving snapshot's indexes.
 
 The two insertions use the same fragment at different indentation widths:
@@ -463,11 +477,10 @@ exists. Original source spans are preserved; source columns are not rewritten.
 
 ## 8. Remove block wrappers and return the result
 
-**Runs:** `TokenizedTemplate.GetBody` → `TemplateComposer.CreateResult`.
-
-`GetBody` produces the effective token list. It removes the `block content`
-declaration and its extra indentation level, moving its contents from width `8`
-to width `6`. Nested content moves by the same `-2` offset.
+`TemplateComposer.CreateResult` calls `TokenizedTemplate.GetBody` on the snapshot
+returned by `ComposeIncludes`. `GetBody` removes the `block content` declaration
+and its extra indentation level, moving its contents from width `8` to width
+`6`. Nested content moves by the same `-2` offset.
 
 The final token stream has this readable Pug equivalent:
 
@@ -500,7 +513,7 @@ html
 The entry's reference scope is disposed before the result reaches the caller:
 `[page, article, base] → []`. `GetBody` does not erase slots from the immutable
 snapshot; the returned effective token list is separate from that structure.
-Here the snapshot retains `54` tokens and `IndexBoundaries = [0, 7, 9, 53]`;
+Here the snapshot retains `54` tokens and `IndexBoundaries = [0, 9, 53]`;
 the effective body has `51` tokens. `ComposedTemplate` exposes no `IndexBoundaries`:
 the parser consumes tokens and does not perform snapshot edits.
 
@@ -531,7 +544,7 @@ For a second call with a fresh request and diagnostic bag but the **same context
 | Entry | Open and tokenize `page` again |
 | Parents | Reuse tokenized `article` and `base`; apply inheritance again |
 | Both card includes | Reuse the finished card fragment after reference validation |
-| Active references and worker dependencies | Built afresh for this call |
+| Active references, dependencies and imports | Built afresh for this call |
 | File opens | Only `page` |
 
 Referenced sources must stay unchanged for the context's lifetime. There is no
@@ -577,9 +590,10 @@ diagnostic. The entry's checkpoint is `0`, so its result contains both.
 | --- | --- |
 | Apply page's last operation | No block named `missing` exists in the current layout |
 | Diagnostic | Unknown block at the page's operation |
-| `TryComposeInheritance` | Returns `false` because applying inheritance added an error |
+| `InheritanceComposer.TryCompose` | Reports all unknown blocks and returns `false` with `layout = null` |
+| `TryResolveLayout` | Passes that result back to the entry worker |
 | Includes | Never expanded; neither card nor badge is opened |
-| Final entry | `Tokens = null`, `IsValid = false`, dependencies `{page, article, base}` |
+| Final entry | `Tokens = null`, `IsValid = false`, doctype `html`, imports `{System.Text}`, dependencies `{page, article, base}` |
 
 Two distinct failure outcomes: a failed include can leave surrounding content
 available; failed inheritance makes that fragment's body unavailable.
@@ -598,29 +612,31 @@ Replace `include badge` in `card.pug` with `include badge.txt`, with this extra 
 | --- | --- | --- |
 | Request | `IsLiteral = true` | `IsLiteral = true`, even for a `.pug` path |
 | Worker | `TemplateComposer.ComposeLiteralInclude` | Same method |
-| Source reading | Capture the complete text | Capture the complete text |
+| Source reading | Capture the complete text and its source span | Same |
+| Token construction | `IncludeSlot.ReplaceLiteral` | Same method |
 | Lexer / recursive composition for this file | Neither | Neither |
 | Active references | No literal reference pushed | No literal reference pushed |
 | Dependencies | Add badge.txt as a literal dependency | Same |
 | Inserted content tokens | `PipeToken` + literal `TextInterpolationToken` | `StartPipelessTextToken` + literal `TextInterpolationToken`; retain filter header |
 | Later behavior | Output raw text | Rendering applies the configured filter |
 
-The literal read is not independently stored in `_sources` or `_fragments`.
-Its captured tokens become part of the completed card fragment, so the second
-card insertion reuses the captured text as part of that fragment.
+`ReplaceLiteral` inserts both tokens and leaves the receiving template's
+end-of-source token in place. The cache stores the completed card fragment,
+including the captured text, so the second insertion reuses it. The literal
+file has no separate entry in `_sources` or `_fragments`.
 
 ## 12. Useful debugger stops for this example
 
 | Breakpoint | Inspect |
 | --- | --- |
-| `TemplateComposer.Compose`, after entry tokenization | `_template.Extends`, `_template.Blocks`, `_template.IndexBoundaries`, `_dependencies` |
-| `TemplateComposer.TryComposeInheritance`, before `inheritance.Compose` | `_template` is base; `_layers` contains page and article |
-| `InheritanceComposer.Compose`, after each `Apply` | Local `template`; watch block body and include slots change |
-| `TemplateComposer.ComposeIncludes`, start of each iteration | `_template.Includes[0]`, especially its `Owner` and source document |
+| `TemplateComposer.TryResolveLayout`, after the first `TryLoadLayer` | `template.Extends`, `template.Blocks`, `template.IndexBoundaries`, `_dependencies` |
+| `TemplateComposer.TryResolveLayout`, before `inheritance.TryCompose` | `template` is base and `inheritance._layers` contains page and article |
+| `InheritanceComposer.TryCompose`, after each `Apply` | Local `template`; watch block body and include slots change |
+| `TemplateComposer.ComposeIncludes`, start of each iteration | `template.Includes[0]`, especially its `Owner` and source document |
 | `TokenizedTemplate` new-snapshot constructor | `delta`, `windowStart`, `sourceWindowEnd`, `tokenIndex`, `indexer.IsStable`, resulting `_indexBoundaries` |
 | `TemplateComposer.ComposeFragment` | First card misses `_fragments`; second card hits |
 | `ReferenceValidator.TryAddReference` | `_references` grows through parent loading and nested includes |
-| `TemplateComposer.CreateResult` | `_diagnosticCheckpoint`, `_dependencies`, returned `tokens` |
+| `TemplateComposer.CreateResult` | `template`, `_declaredDoctype`, `_imports`, `_diagnosticCheckpoint`, `_dependencies` |
 
 With the unmodified files, there are three `TemplateComposer` workers: entry, first
 card, and badge. There is one shared `ReferenceValidator` and one reusable

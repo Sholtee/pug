@@ -204,6 +204,9 @@
   <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
   </data>
+  <data name="SourceReader_InvalidConsumeCount" xml:space="preserve">
+    <value>The number of characters to consume must be between zero and the remaining source length.</value>
+  </data>
   <data name="TokenCursor_CannotConsumeCurrentToken" xml:space="preserve">
     <value>Current token cannot be consumed.</value>
   </data>
@@ -226,7 +229,7 @@
     <value>No lowering rule is registered for node type '{0}' at source span {1}.</value>
   </data>
   <data name="PugTemplateAttribute_InvalidMemberName" xml:space="preserve">
-    <value>Member name must be a non-empty C# identifier.</value>
+    <value>Member name must be an unescaped C# identifier other than a reserved keyword.</value>
   </data>
   <data name="SourceGenerator_DiagnosticTitle" xml:space="preserve">
     <value>PUG source generation</value>
@@ -247,13 +250,13 @@
     <value>Export name must be a non-keyword C# identifier other than 'Templates'.</value>
   </data>
   <data name="SourceGenerator_MissingInput" xml:space="preserve">
-    <value>Template '{0}' must be a readable AdditionalFiles input.</value>
+    <value>Template '{0}' must match exactly one readable AdditionalFiles input.</value>
   </data>
   <data name="SourceGenerator_InvalidProjectDirectory" xml:space="preserve">
     <value>MSBuildProjectDirectory must be exposed as an absolute CompilerVisibleProperty.</value>
   </data>
   <data name="SourceGenerator_DuplicateExport" xml:space="preserve">
-    <value>Template export '{0}' is already declared.</value>
+    <value>Template export '{0}' conflicts with another export or its getter.</value>
   </data>
   <data name="CompilationOptions_InvalidLanguageVersion" xml:space="preserve">
     <value>Unrecognized or unsupported C# language version. C# {0} or newer is required.</value>

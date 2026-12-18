@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
 using System.Text;
 
@@ -28,10 +29,24 @@ namespace Pug.Perf
             _replacement = null!,
             _emptyReplacement = null!;
 
+        private int ComposeBody(InheritanceComposer composer)
+        {
+            if (!composer.TryCompose(_root, out TokenizedTemplate? layout))
+                throw new InvalidOperationException();
+
+            return layout.GetBody().Count;
+        }
+
         private TokenizedTemplate Tokenize(string source)
         {
             using SourceReader reader = new(new StringReader(source));
-            return TokenizedTemplate.Create(reader, new DiagnosticBag(), _lexer, default);
+            return new TokenizedTemplate
+            (
+                reader,
+                new DiagnosticBag(),
+                _lexer,
+                default
+            );
         }
         #endregion
 
@@ -62,7 +77,7 @@ namespace Pug.Perf
         {
             InheritanceComposer composer = new(new DiagnosticBag());
             composer.AddLayer(_layer);
-            return composer.Compose(_root).GetBody().Count;
+            return ComposeBody(composer);
         }
 
         [Benchmark]
@@ -73,7 +88,7 @@ namespace Pug.Perf
             for (int index = 0; index < Depth; index++)
                 composer.AddLayer(_layer);
 
-            return composer.Compose(_root).GetBody().Count;
+            return ComposeBody(composer);
         }
 
         [Benchmark]
@@ -82,7 +97,7 @@ namespace Pug.Perf
             InheritanceComposer composer = new(new DiagnosticBag());
             composer.AddLayer(_emptyReplacement);
             composer.AddLayer(_layer);
-            return composer.Compose(_root).GetBody().Count;
+            return ComposeBody(composer);
         }
 
         [Benchmark]
@@ -90,7 +105,7 @@ namespace Pug.Perf
         {
             InheritanceComposer composer = new(new DiagnosticBag());
             composer.AddLayer(_replacement);
-            return composer.Compose(_root).GetBody().Count;
+            return ComposeBody(composer);
         }
     }
 }

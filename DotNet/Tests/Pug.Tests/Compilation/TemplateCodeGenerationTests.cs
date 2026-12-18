@@ -72,9 +72,8 @@ namespace Pug.Compilation.Tests
             dependencyCollector
         );
 
-        private static void AssertSourceTemplateCompiles(string name, LanguageVersion languageVersion)
+        private static (CSharpCompilation Compilation, CompilationUnitSyntax Unit) LowerSourceTemplate(string name, CSharpParseOptions parseOptions)
         {
-            CSharpParseOptions parseOptions = new(languageVersion);
             DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
             dependencyCollector.AddType(typeof(RenderRequest<>));
 
@@ -102,6 +101,14 @@ namespace Pug.Compilation.Tests
                     languageVersion: parseOptions.LanguageVersion
                 )
             );
+
+            return (compilation, unit);
+        }
+
+        private static void AssertSourceTemplateCompiles(string name, LanguageVersion languageVersion)
+        {
+            CSharpParseOptions parseOptions = new(languageVersion);
+            (CSharpCompilation compilation, CompilationUnitSyntax unit) = LowerSourceTemplate(name, parseOptions);
 
             AssertCompiles
             (
@@ -145,6 +152,17 @@ namespace Pug.Compilation.Tests
                 new AssemblyReferenceProvider()
             );
             CompilationUnitSyntax unit = LowerRuntimeTemplate(name, dependencyCollector, requiresSerializableOutput: true);
+
+            AssertCode(name, [unit], normalize: false, ignoreTrailingWhitespace: true);
+        }
+
+        [TestCase("Catalog")]
+        [TestCase("Article")]
+        [TestCase("Composed")]
+        [TestCase("MergedUsings")]
+        public void SourceTemplate_ShouldMatchGeneratedSource(string name)
+        {
+            CompilationUnitSyntax unit = LowerSourceTemplate(name, CSharpParseOptions.Latest).Unit;
 
             AssertCode(name, [unit], normalize: false, ignoreTrailingWhitespace: true);
         }

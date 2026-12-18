@@ -80,6 +80,14 @@ namespace Pug.Parser.Tests
     internal sealed class OutputNodeTests : NodeTest
     {
         [Test]
+        public static void Parse_ShouldAllowEmptyPipedText()
+        {
+            OutputNode node = AssertParses<OutputNode>("|");
+
+            Assert.That(node.Content.Nodes, Is.Empty);
+        }
+
+        [Test]
         public static void Parse_ShouldPreserveOrderedOutputContent()
         {
             OutputNode node = AssertParses<OutputNode>("| Hello #{name}; raw !{html}.");

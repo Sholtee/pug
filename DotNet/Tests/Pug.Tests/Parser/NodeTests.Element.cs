@@ -247,7 +247,9 @@ namespace Pug.Parser.Tests
 
         [TestCase("img Inline")]
         [TestCase("img= value")]
+        [TestCase("img= 0")]
         [TestCase("img: span Body")]
+        [TestCase("img.\n  #[span]")]
         [TestCase("img.\n  Body")]
         [TestCase("p #[img Inline]")]
         public static void Parse_ShouldRejectVoidContentAcrossBodyForms(string input)
@@ -268,6 +270,7 @@ namespace Pug.Parser.Tests
 
         [TestCase("#{name}\n  span", "name")]
         [TestCase("#{42}\n  span", "42")]
+        [TestCase("#{\"input\"}\n  span", "\"input\"")]
         public static void Parse_ShouldDeferDynamicElementContentValidation(string input, string name)
         {
             ElementNode element = AssertParses<ElementNode>(input);

@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
@@ -22,6 +23,39 @@ namespace Pug.ASTLowerer
     internal sealed class FilterLowerer : LowererBase, ILoweringRuleRegistrar
     {
         #region Private
+        /// <summary>
+        /// Passes text values directly to the filter and renders interpolated tags as HTML segments.
+        /// </summary>
+        private static ExpressionSyntax LowerContent(TextBodyNode content, LoweringContext context) => content switch
+        {
+            TextNode text => context.SetSourceMapping(text.Expression),
+            ElementNode element => AwaitExpression
+            (
+                CreateInvocation
+                (
+                    CreateType(context, typeof(FilterHelpers)),
+                    nameof(FilterHelpers.RenderAsync),
+                    SimpleLambdaExpression
+                    (
+                        // The lambda parameter shadows the document writer so normal element lowering
+                        // writes only to the filter's buffer, including for nested tags and awaited expressions.
+                        Parameter(context.HtmlWriter.Identifier),
+                        context.LowerAsBlock
+                        (
+                            new Block(element)
+                        )
+                    )
+                    .WithAsyncKeyword
+                    (
+                        Token(SyntaxKind.AsyncKeyword)
+                    ),
+                    context.Options,
+                    // A mixin parameter can shadow the template-visible cancellation local.
+                    context.RenderRequest.AccessMember(nameof(RenderRequest<>.CancellationToken))
+                )
+            )
+        };
+
         private void Lower(FilterNode node, LoweringContext context, IList<StatementSyntax> output)
         {
             List<ArgumentSyntax> arguments =
@@ -37,7 +71,7 @@ namespace Pug.ASTLowerer
                 )
             ];
 
-            if (node.Content.Nodes.Count > 0 || node.Arguments.Count > 0)
+            if (node.Content.Count > 0 || node.Arguments.Count > 0)
             {
                 arguments.Add
                 (
@@ -47,9 +81,9 @@ namespace Pug.ASTLowerer
                         (
                             context,
                             typeof(object),
-                            node.Content.Nodes.Select
+                            node.Content.Select
                             (
-                                content => context.SetSourceMapping(((TextNode) content).Expression)
+                                content => LowerContent(content, context)
                             )
                         )
                     )
@@ -68,7 +102,10 @@ namespace Pug.ASTLowerer
                                 (
                                     context,
                                     typeof(KeyValuePair<string, object?>),
-                                    [CreateLiteral(context, argument.Name), context.SetSourceMapping(argument.Expression!)]
+                                    [
+                                        CreateLiteral(context, argument.Name),
+                                        context.SetSourceMapping(argument.Expression!)
+                                    ]
                                 )
                             )
                         )

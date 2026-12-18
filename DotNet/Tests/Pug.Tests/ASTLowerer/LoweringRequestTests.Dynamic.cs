@@ -4,12 +4,13 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CSharp.RuntimeBinder;
-using Microsoft.CodeAnalysis;
 using NUnit.Framework;
 
 namespace Pug.ASTLowerer.Tests
@@ -19,26 +20,27 @@ namespace Pug.ASTLowerer.Tests
 
     internal sealed partial class LoweringRequestTests
     {
+        private interface IDynamicCollectionModel
+        {
+            ICollection<dynamic> Items { get; }
+        }
+
         [Test]
-        public static void CreateForRuntime_ShouldPreserveTopLevelDynamicProperty()
+        public static void CreateForRuntime_ShouldIncludeDynamicModelProperties()
         {
             DependencyCollector dependencies = new(new AssemblyReferenceProvider());
             LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(IDynamicTemplateData), null, dependencies);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(request.DataProperties[nameof(IDynamicTemplateData.Data)].PropertyType.ToString(), Is.EqualTo("dynamic"));
-                Assert.That(request.DataProperties[nameof(IDynamicTemplateData.StaticData)].PropertyType.ToString(), Is.EqualTo("global::System.Object"));
-                Assert.That(request.DataProperties[nameof(IDynamicTemplateData.Items)].PropertyType.ToString(), Is.EqualTo("global::System.Collections.Generic.IReadOnlyList<global::System.Object>"));
-            });
+            Assert.That(request.DataProperties.Keys, Is.EquivalentTo(new[] { "Data", "StaticData", "Items" }));
         }
 
-        [Test]
-        public static void CreateForRuntime_ShouldIncludeDynamicBinderReferences()
+        [TestCase(typeof(JsonModel))]
+        [TestCase(typeof(IDynamicCollectionModel))]
+        public static void CreateForRuntime_ShouldIncludeDynamicBinderReferences(Type modelType)
         {
             DependencyCollector dependencies = new(new AssemblyReferenceProvider());
 
-            _ = LoweringRequest.CreateForRuntime(typeof(JsonModel), null, dependencies);
+            _ = LoweringRequest.CreateForRuntime(modelType, null, dependencies);
 
             Assert.That
             (
@@ -51,6 +53,8 @@ namespace Pug.ASTLowerer.Tests
 
         [TestCase(typeof(EmptyModel))]
         [TestCase(typeof(TestData))]
+        // A bare Type loses the dynamic annotation and represents ICollection<object>.
+        [TestCase(typeof(ICollection<dynamic>))]
         public static void CreateForRuntime_ShouldOmitDynamicBinderRegistrationsForStaticModels(Type modelType)
         {
             DependencyCollector dependencies = new(new AssemblyReferenceProvider());
@@ -65,7 +69,7 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public static void CreateForSourceGeneration_ShouldPreserveDynamicPropertyTypes()
+        public static void CreateForSourceGeneration_ShouldIncludeDynamicModelProperties()
         {
             DependencyCollector dependencies = new(new AssemblyReferenceProvider());
             dependencies.AddType(typeof(IDynamicTemplateData));
@@ -78,12 +82,7 @@ namespace Pug.ASTLowerer.Tests
 
             LoweringRequest request = LoweringRequest.CreateForSourceGeneration(model, "Dynamic.pug");
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(request.DataProperties[nameof(IDynamicTemplateData.Data)].PropertyType.ToString(), Is.EqualTo("dynamic"));
-                Assert.That(request.DataProperties[nameof(IDynamicTemplateData.StaticData)].PropertyType.ToString(), Is.EqualTo("object"));
-                Assert.That(request.DataProperties[nameof(IDynamicTemplateData.Items)].PropertyType.ToString(), Is.EqualTo("global::System.Collections.Generic.IReadOnlyList<dynamic>"));
-            });
+            Assert.That(request.DataProperties.Keys, Is.EquivalentTo(new[] { "Data", "StaticData", "Items" }));
         }
     }
 }

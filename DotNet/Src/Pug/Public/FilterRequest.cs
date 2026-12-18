@@ -31,8 +31,8 @@ namespace Pug
         /// Gets or initializes the required filter content.
         /// </summary>
         /// <remarks>
-        /// Filter blocks evaluate Pug interpolations containing C# expressions;
-        /// filtered includes provide literal file content. Use an empty string when there is no content.
+        /// Filter blocks evaluate C# expressions and render interpolated tags as HTML.
+        /// Filtered includes provide literal file content. Use an empty string when there is no content.
         /// </remarks>
         /// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
         public required string Content

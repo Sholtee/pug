@@ -6,4 +6,9 @@ span(
   :value="item.name"
 )
 a(:link="goHere" value="static" :my-value="dynamic" @click="onClick()" :another="more") Click Me!
+div("{...attributes}"="literal")
+div('!{...attributes}'="literal")
+div("{...attributes}")
+p #[span('!{...attributes}')]
+div({{...attributes}})
 

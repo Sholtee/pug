@@ -14,10 +14,6 @@ namespace Pug.Composition
     /// <summary>
     /// Derives composition slots and stable indexing boundaries from a snapshot's token body.
     /// </summary>
-    /// <remarks>
-    /// Construction-local state; the owner must remain unpublished until indexing completes.
-    /// Reference identity keeps builders and scanner state together; value copies could diverge.
-    /// </remarks>
     internal sealed class BodyIndexer(TokenizedTemplate owner)
     {
         #region Private
@@ -25,9 +21,9 @@ namespace Pug.Composition
 
         private readonly ImmutableArray<IncludeSlot>.Builder _includes = ImmutableArray.CreateBuilder<IncludeSlot>();
 
-        private readonly ImmutableArray<BlockSlot>.Builder _blocks = ImmutableArray.CreateBuilder<BlockSlot>(0);
+        private readonly ImmutableArray<BlockSlot>.Builder _blocks = ImmutableArray.CreateBuilder<BlockSlot>();
 
-        private readonly ImmutableArray<MixinSlot>.Builder _mixins = ImmutableArray.CreateBuilder<MixinSlot>(0);
+        private readonly ImmutableArray<MixinSlot>.Builder _mixins = ImmutableArray.CreateBuilder<MixinSlot>();
 
         private readonly ImmutableArray<int>.Builder _boundaries = ImmutableArray.CreateRange([0]).ToBuilder();
 
@@ -36,25 +32,12 @@ namespace Pug.Composition
         private int
             _indentationWidth,
             // Retains the filter header's start so recovery removes its header and arguments with the path.
-            _filteredIncludeStartIndex = c_noIndex,
-            // Retain the declaration across blank lines so inheritance still captures its indented body.
-            _pendingBlock = c_noIndex,
-            // Index in _mixins of the top-level mixin awaiting its end boundary.
-            _openMixin = c_noIndex;
+            _filteredIncludeStartIndex = c_noIndex;
 
-        private bool _atTopLevel = true;
-
-        private void AddInclude(CompositionDirective declaration, int index) => _includes.Add
-        (
-            new IncludeSlot
-            (
-                owner,
-                declaration,
-                declaration.Token is IncludePathToken ? _filteredIncludeStartIndex : index,
-                index,
-                _indentationWidth
-            )
-        );
+        private bool
+            _atTopLevel = true,
+            _hasPendingBlock,
+            _inMixin;
         #endregion
 
         /// <summary>
@@ -66,8 +49,7 @@ namespace Pug.Composition
         public void ResetPreamble()
         {
             _atTopLevel = true;
-            _boundaries.Clear();
-            _boundaries.Add(0);
+            _boundaries.Count = 1;  // preserve the initial 0
         }
 
         /// <summary>
@@ -77,18 +59,35 @@ namespace Pug.Composition
         {
             // Leave a block pending across blank lines. The next non-newline token opens its
             // body if it is an indent; otherwise, the block keeps its declaration-only range.
-            if (_pendingBlock is not c_noIndex && token is not NewlineToken)
+            if (_hasPendingBlock && token is not NewlineToken)
             {
                 if (token is IndentToken indent)
                 {
-                    _blocks[_pendingBlock] = _blocks[_pendingBlock] with
-                    {
-                        BodyIndentationWidth = indent.Width
-                    };
-
-                    _openBlocks.Push(_pendingBlock);
+                    int blockIndex = _blocks.Count - 1;
+                    _blocks[blockIndex] = _blocks[blockIndex] with { BodyIndentationWidth = indent.Width };
+                    _openBlocks.Push(blockIndex);
                 }
-                _pendingBlock = c_noIndex;
+                _hasPendingBlock = false;
+            }
+
+            // `_inMixin` tracks only top-level mixins. Nested mixins stay in the token
+            // range of their enclosing mixin or block, where the parser handles their scope.
+            //
+            // Inheritance copies only the indexed mixin range. Here the outdent ends the
+            // body of the inline `if`, but the `else` still belongs to the mixin.
+            //
+            //   mixin status(bool ok): if ok
+            //     p Yes
+            //   else: p No
+            //   block content
+            //
+            // Keep the range open across layout tokens so the parser can match or diagnose
+            // any same-level `else` or `else if`. Stop before the next unrelated top-level
+            // statement (`block content` here) or at EOF, even without a final newline.
+            if (_inMixin && (token is EosToken || (_atTopLevel && token is not (LayoutToken or ElseToken or ElseIfToken))))
+            {
+                _mixins[^1] = _mixins[^1] with { EndIndex = index };
+                _inMixin = false;
             }
 
             switch (token)
@@ -98,15 +97,21 @@ namespace Pug.Composition
                     break;
 
                 case IncludeToken include:
-                    AddInclude(include, index);
+                    _includes.Add
+                    (
+                        new IncludeSlot(owner, include, index, index, _indentationWidth)
+                    );
                     break;
 
                 case IncludePathToken include:
-                    AddInclude(include, index);
+                    _includes.Add
+                    (
+                        new IncludeSlot(owner, include, _filteredIncludeStartIndex, index, _indentationWidth)
+                    );
                     break;
 
                 case BlockToken block:
-                    _pendingBlock = _blocks.Count;
+                    _hasPendingBlock = true;
                     _blocks.Add
                     (
                         new BlockSlot(owner, block, index, index + 1, _indentationWidth, _indentationWidth)
@@ -114,7 +119,7 @@ namespace Pug.Composition
                     break;
 
                 case MixinToken mixin when _atTopLevel:
-                    _openMixin = _mixins.Count;
+                    _inMixin = true;
                     _mixins.Add
                     (
                         new MixinSlot(owner, mixin, index, index + 1)
@@ -146,18 +151,6 @@ namespace Pug.Composition
             // Zero indentation alone is insufficient: colon expansion still belongs to its parent.
             // The switch above uses the preceding token's scope when opening a mixin slot.
             _atTopLevel = _indentationWidth is 0 && token is LayoutToken;
-
-            // Only top-level declarations need slots. The boundary before the next declaration
-            // closes the current range; nested declarations remain within its tokens.
-            // EOF also closes malformed declarations without bodies.
-            if (_openMixin is not c_noIndex && (token is EosToken || _atTopLevel))
-            {
-                _mixins[_openMixin] = _mixins[_openMixin] with
-                {
-                    EndIndex = token is EosToken ? index : index + 1
-                };
-                _openMixin = c_noIndex;
-            }
 
             // At a stable top-level boundary, no pending block or open block/mixin spans
             // the next token position, so edits can reuse the indexed slots on either side.
@@ -282,7 +275,7 @@ namespace Pug.Composition
         /// Gets whether indexing can resume later without retaining structural state.
         /// </summary>
         // A pending declaration must survive until its body is found or ruled out, even at top level.
-        public bool IsStable => _atTopLevel && _pendingBlock is c_noIndex && _openBlocks.Count is 0 && _openMixin is c_noIndex;
+        public bool IsStable => _atTopLevel && !_hasPendingBlock && _openBlocks.Count is 0 && !_inMixin;
 
         /// <summary>
         /// Consumes the completed indexes.

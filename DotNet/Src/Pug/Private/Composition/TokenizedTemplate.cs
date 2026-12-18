@@ -18,11 +18,11 @@ namespace Pug.Composition
     using Properties;
 
     /// <summary>
-    /// Retains an immutable template body, indexed composition slots, and the imports required by its contributors.
+    /// Retains an immutable template body, indexed composition slots, and source metadata.
     /// </summary>
     /// <remarks>
-    /// Imports are distinct normalized namespace names without ordering guarantees. Slot edits merge incoming
-    /// imports while retaining the receiving source's inheritance header and diagnostics.
+    /// Slot edits retain the receiving source's imports, inheritance header and diagnostics.
+    /// <see cref="TemplateComposer"/> collects imports across the composed subtree.
     /// Slot ranges and structural boundaries belong to this snapshot and remain unchanged after publication.
     /// </remarks>
     internal sealed class TokenizedTemplate
@@ -30,9 +30,6 @@ namespace Pug.Composition
         #region Private
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly ImmutableArray<Token> _tokens;
-
-        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        private readonly ImmutableHashSet<NameSyntax> _imports;
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly ImmutableArray<int> _indexBoundaries;
@@ -71,7 +68,62 @@ namespace Pug.Composition
             return _indexBoundaries[boundaryIndex];
         }
 
-        private TokenizedTemplate(SourceReader source, DiagnosticBag diagnostics, Lexer lexer, CancellationToken cancellationToken)
+        private TokenizedTemplate
+        (
+            // The previous snapshot supplies document metadata and reusable slot indexes.
+            TokenizedTemplate previousSnapshot,
+            ImmutableArray<Token> resultTokens,
+            int startIndexInclusive,
+            int endIndexExclusive,
+            CancellationToken cancellationToken
+        )
+        {
+            _tokens = resultTokens;
+
+            Usings = previousSnapshot.Usings;
+            Extends = previousSnapshot.Extends;
+            DeclaredDoctype = previousSnapshot.DeclaredDoctype;
+            Diagnostics = previousSnapshot.Diagnostics;
+            IsValid = previousSnapshot.IsValid;
+
+            int
+                delta = resultTokens.Length - previousSnapshot._tokens.Length,
+                windowStart = previousSnapshot.FindBoundaryBeforeOrAt(startIndexInclusive),
+                sourceWindowEnd = previousSnapshot.FindBoundaryAtOrAfter(endIndexExclusive),
+                tokenIndex = windowStart;
+
+            BodyIndexer indexer = new(this);
+            indexer.CopyPrefix(previousSnapshot, windowStart, cancellationToken);
+
+            // Reindex the edited region
+            for (int targetWindowEnd = sourceWindowEnd + delta; ; targetWindowEnd = sourceWindowEnd + delta)
+            {
+                for (; tokenIndex < targetWindowEnd; tokenIndex++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    indexer.Add(resultTokens[tokenIndex], tokenIndex);
+                }
+
+                // At a stable boundary, the indexer is at top level with no open block or mixin,
+                // so the unchanged suffix indexes can be reused. At the end of the source, all
+                // remaining tokens have been reindexed and there is no suffix left to reuse.
+                if (indexer.IsStable || sourceWindowEnd == previousSnapshot._tokens.Length)
+                    break;
+
+                sourceWindowEnd = previousSnapshot.FindBoundaryAtOrAfter(sourceWindowEnd + 1);
+            }
+
+            indexer.CopySuffix(previousSnapshot, sourceWindowEnd, delta, cancellationToken);
+
+            (Includes, Blocks, TopLevelMixins, _indexBoundaries) = indexer.Build();
+        }
+        #endregion
+
+        /// <summary>
+        /// Reports source diagnostics, extracts trustworthy headers, and indexes the recovered body.
+        /// </summary>
+        public TokenizedTemplate(SourceReader source, DiagnosticBag diagnostics, Lexer lexer, CancellationToken cancellationToken)
         {
             int
                 diagnosticCheckpoint = diagnostics.Count,
@@ -79,11 +131,7 @@ namespace Pug.Composition
 
             ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>();
 
-            ImmutableHashSet<NameSyntax>.Builder usings = ImmutableHashSet<NameSyntax>.CreateBuilder
-            (
-                static import => import.ToFullString(),
-                StringComparer.Ordinal
-            );
+            ImmutableHashSet<NameSyntax>.Builder usings = EmptyImports.ToBuilder();
 
             BodyIndexer indexer = new(this);
 
@@ -139,8 +187,8 @@ namespace Pug.Composition
             }
 
             _tokens = tokens.ToImmutable();
-            _imports = usings.ToImmutable();
 
+            Usings = usings.ToImmutable();
             Extends = extends;
             Diagnostics = diagnostics.ToReadOnlyList(diagnosticCheckpoint);
             IsValid = diagnostics.ErrorCount == errorCheckpoint;
@@ -154,72 +202,22 @@ namespace Pug.Composition
             }
         }
 
-        private TokenizedTemplate
-        (
-            // The previous snapshot supplies document metadata and reusable slot indexes.
-            TokenizedTemplate previousSnapshot,
-            // Complete body of the new snapshot. ReplaceRange supplies the edited tokens,
-            // while WithAdditionalImports shares the previous snapshot's token array.
-            ImmutableArray<Token> resultTokens,
-            ImmutableHashSet<NameSyntax> imports,
-            int startIndexInclusive,
-            int endIndexExclusive,
-            CancellationToken cancellationToken
-        )
-        {
-            _tokens = resultTokens;
-            _imports = imports;
-
-            Extends = previousSnapshot.Extends;
-            DeclaredDoctype = previousSnapshot.DeclaredDoctype;
-            Diagnostics = previousSnapshot.Diagnostics;
-            IsValid = previousSnapshot.IsValid;
-
-            int
-                delta = resultTokens.Length - previousSnapshot._tokens.Length,
-                windowStart = previousSnapshot.FindBoundaryBeforeOrAt(startIndexInclusive),
-                sourceWindowEnd = previousSnapshot.FindBoundaryAtOrAfter(endIndexExclusive),
-                tokenIndex = windowStart;
-
-            BodyIndexer indexer = new(this);
-            indexer.CopyPrefix(previousSnapshot, windowStart, cancellationToken);
-
-            // Reindex the edited region
-            for (int targetWindowEnd = sourceWindowEnd + delta; ; targetWindowEnd = sourceWindowEnd + delta)
-            {
-                for (; tokenIndex < targetWindowEnd; tokenIndex++)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-
-                    indexer.Add(resultTokens[tokenIndex], tokenIndex);
-                }
-
-                // At a stable boundary, the indexer is at top level with no open block or mixin,
-                // so the unchanged suffix indexes can be reused. At the end of the source, all
-                // remaining tokens have been reindexed and there is no suffix left to reuse.
-                if (indexer.IsStable || sourceWindowEnd == previousSnapshot._tokens.Length)
-                    break;
-
-                sourceWindowEnd = previousSnapshot.FindBoundaryAtOrAfter(sourceWindowEnd + 1);
-            }
-
-            indexer.CopySuffix(previousSnapshot, sourceWindowEnd, delta, cancellationToken);
-
-            (Includes, Blocks, TopLevelMixins, _indexBoundaries) = indexer.Build();
-        }
-        #endregion
+        /// <summary>
+        /// Gets an empty set that compares the full text of namespace imports using <see cref="StringComparer.Ordinal"/>.
+        /// </summary>
+        public static ImmutableHashSet<NameSyntax> EmptyImports { get; } = ImmutableHashSet<NameSyntax>
+            .CreateBuilder
+            (
+                static import => import.ToFullString(),
+                StringComparer.Ordinal
+            )
+            .ToImmutable();
 
         /// <summary>
         /// Replaces a snapshot range with one slice and retains the source metadata.
         /// </summary>
-        public TokenizedTemplate ReplaceRange
-        (
-            int startIndex,
-            int endIndex,
-            TokenSlice content,
-            IReadOnlyCollection<NameSyntax> usings,
-            CancellationToken cancellationToken
-        ) => ReplaceRange(startIndex, endIndex, content, default, usings, cancellationToken);
+        public TokenizedTemplate ReplaceRange(int startIndex, int endIndex, TokenSlice content, CancellationToken cancellationToken) =>
+            ReplaceRange(startIndex, endIndex, content, default, cancellationToken);
 
         /// <summary>
         /// Replaces a snapshot range with two slices, preserving surrounding tokens and source metadata.
@@ -231,7 +229,6 @@ namespace Pug.Composition
             int endIndex,
             TokenSlice first,
             TokenSlice second,
-            IReadOnlyCollection<NameSyntax> usings,
             CancellationToken cancellationToken
         )
         {
@@ -254,13 +251,10 @@ namespace Pug.Composition
                 _tokens.AsSpan(endIndex, _tokens.Length - endIndex)
             );
 
-            ImmutableHashSet<NameSyntax> imports = _imports.Union(usings);
-
             return new
             (
                 this,
                 tokens.MoveToImmutable(),
-                imports,
                 startIndex,
                 endIndex,
                 cancellationToken
@@ -291,22 +285,9 @@ namespace Pug.Composition
         public IReadOnlyList<int> IndexBoundaries => _indexBoundaries;
 
         /// <summary>
-        /// Retains this body while merging imports from another snapshot.
+        /// Gets this source's distinct normalized namespace imports, without ordering guarantees.
         /// </summary>
-        public TokenizedTemplate WithAdditionalImports(IReadOnlyCollection<NameSyntax> usings, CancellationToken cancellationToken) => new TokenizedTemplate
-        (
-            this,
-            _tokens,
-            _imports.Union(usings),
-            0,
-            0,
-            cancellationToken
-        );
-
-        /// <summary>
-        /// Gets the distinct normalized imports required by this snapshot, without ordering guarantees.
-        /// </summary>
-        public IReadOnlyCollection<NameSyntax> Usings => _imports;
+        public ImmutableHashSet<NameSyntax> Usings { get; }
 
         /// <summary>
         /// Gets the recognized inheritance directive from the source header, or <see langword="null"/> when none was extracted.
@@ -346,19 +327,6 @@ namespace Pug.Composition
         /// Gets top-level mixin declaration ranges in body order, excluding colon-expanded declarations.
         /// </summary>
         public IReadOnlyList<MixinSlot> TopLevelMixins { get; }
-
-        /// <summary>
-        /// Selects a parent layout while retaining both snapshots' imports.
-        /// </summary>
-        /// <remarks>
-        /// Imports contribute even when a descendant has no slots. The parent retains its tokens, source
-        /// diagnostics, and inheritance header; neither input snapshot is changed.
-        /// </remarks>
-        public TokenizedTemplate SelectParentLayout(TokenizedTemplate parent, CancellationToken cancellationToken = default) => parent.WithAdditionalImports
-        (
-            _imports,
-            cancellationToken
-        );
 
         /// <summary>
         /// Gets the effective token body, normalizing block declarations on demand.
@@ -428,16 +396,5 @@ namespace Pug.Composition
                 }
             }
         }
-
-        /// <summary>
-        /// Reports source diagnostics, extracts trustworthy headers, and indexes the recovered body.
-        /// </summary>
-        public static TokenizedTemplate Create(SourceReader source, DiagnosticBag diagnostics, Lexer lexer, CancellationToken cancellation) => new
-        (
-            source,
-            diagnostics,
-            lexer,
-            cancellation
-        );
     }
 }

@@ -3,11 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using System.Reflection.Emit;
 using System.Text;
 
 using NUnit.Framework;
@@ -17,58 +14,6 @@ namespace Pug.Tests
     [TestFixture]
     internal sealed class FingerprintTests
     {
-        #region Private
-
-        private enum ByteValue : byte
-        {
-            Max = byte.MaxValue
-        }
-
-        private enum SByteValue : sbyte
-        {
-            Min = sbyte.MinValue
-        }
-
-        private enum Int16Value : short
-        {
-            Min = short.MinValue,
-            One = 1
-        }
-
-        private enum UInt16Value : ushort
-        {
-            Max = ushort.MaxValue
-        }
-
-        private enum Int32Value
-        {
-            Min = int.MinValue,
-            One = 1,
-            Alias = One
-        }
-
-        private enum UInt32Value : uint
-        {
-            Max = uint.MaxValue
-        }
-
-        private enum Int64Value : long
-        {
-            Min = long.MinValue
-        }
-
-        private static Enum CreateEnum(string assemblyName)
-        {
-            EnumBuilder builder = AssemblyBuilder
-                .DefineDynamicAssembly(new AssemblyName(assemblyName), AssemblyBuilderAccess.Run)
-                .DefineDynamicModule("Enums")
-                .DefineEnum("Example.Value", TypeAttributes.Public, typeof(int));
-
-            builder.DefineLiteral("One", 1);
-            return (Enum) Enum.ToObject(builder.CreateTypeInfo()!.AsType(), 1);
-        }
-        #endregion
-
         [Test]
         public static void Create_NoComponentsShouldReturnEmptySha256Digest() => Assert.That
         (
@@ -144,63 +89,6 @@ namespace Pug.Tests
         (
             Fingerprint.Create("a", "b"),
             Is.Not.EqualTo(Fingerprint.Create("a\0b"))
-        );
-
-        [TestCase(ByteValue.Max, "677368A86020064812E9ADE70EACB1D9A14C326BE8C439FEFCE965A3846BC5EB")]
-        [TestCase(SByteValue.Min, "1283CA0D500C5C55071B9389467386CF3A5759E9826E9595423CD1326F3B117A")]
-        [TestCase(Int16Value.Min, "271D2646559A39F2A9AB24A6675B3922185E95DD3EA4395F2B87E0501C799B56")]
-        [TestCase(UInt16Value.Max, "B3D01C63354416428CFE28509B3F0185CC0E82DFF598CD1901B973CCEDC3C473")]
-        [TestCase(Int32Value.Min, "35E43764B6170219B7D61D5FEA4720ED26F2CB0BDF01CB958949E71A1975C1B3")]
-        [TestCase(UInt32Value.Max, "92E59BB33ABB7F07F7A1C7698636893B4A542E2228223160CF67BC4FB51CA91A")]
-        [TestCase(Int64Value.Min, "9DEBEEC76336673503E183603985FA852828090EED62F6B724432C60B8B75C48")]
-        [SetCulture("ar-SA")]
-        public static void Create_EnumShouldHashTypeIdentityAndNumericValueIndependentOfCulture(Enum value, string expected) =>
-            Assert.That(Fingerprint.Create(value), Is.EqualTo(expected));
-
-        [Test]
-        public static void Create_EnumAndItsNumericAndStringRepresentationsShouldProduceDistinctDigests() => Assert.That
-        (
-            new[]
-            {
-                Fingerprint.Create(Int32Value.One),
-                Fingerprint.Create(1),
-                Fingerprint.Create("One"),
-                Fingerprint.Create("1")
-            },
-            Is.Unique
-        );
-
-        [Test]
-        public static void Create_DifferentEnumTypesWithEqualValuesShouldProduceDifferentDigests() => Assert.That
-        (
-            Fingerprint.Create(Int32Value.One),
-            Is.Not.EqualTo(Fingerprint.Create(Int16Value.One))
-        );
-
-        [TestCase(Int32Value.Min, Int32Value.One)]
-        [TestCase(Int32Value.One, (Int32Value) 42)]
-        public static void Create_DifferentEnumValuesShouldProduceDifferentDigests(Enum first, Enum second) =>
-            Assert.That(Fingerprint.Create(first), Is.Not.EqualTo(Fingerprint.Create(second)));
-
-        [Test]
-        public static void Create_EnumAliasesShouldProduceEqualDigests() => Assert.That
-        (
-            Fingerprint.Create(Int32Value.One),
-            Is.EqualTo(Fingerprint.Create(Int32Value.Alias))
-        );
-
-        [Test]
-        public static void Create_EnumsWithEqualFullNamesInDifferentAssembliesShouldProduceDifferentDigests() => Assert.That
-        (
-            Fingerprint.Create(CreateEnum("FirstFingerprintEnum")),
-            Is.Not.EqualTo(Fingerprint.Create(CreateEnum("SecondFingerprintEnum")))
-        );
-
-        [Test]
-        public static void Create_EnumAssemblyVersionShouldNotAffectDigest() => Assert.That
-        (
-            Fingerprint.Create(CreateEnum("VersionedFingerprintEnum, Version=1.0.0.0")),
-            Is.EqualTo(Fingerprint.Create(CreateEnum("VersionedFingerprintEnum, Version=2.0.0.0")))
         );
 
         [Test]

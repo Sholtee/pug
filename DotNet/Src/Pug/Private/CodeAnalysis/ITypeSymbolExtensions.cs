@@ -13,26 +13,34 @@ namespace Pug.CodeAnalysis
 {
     internal static class ITypeSymbolExtensions
     {
+        private static readonly SymbolDisplayFormat s_fullyQualifiedFormat = SymbolDisplayFormat
+            .FullyQualifiedFormat
+            .RemoveMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.UseSpecialTypes)
+            .AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.ExpandNullable);
+
         extension(ITypeSymbol type)
         {
             /// <summary>
-            /// Enumerates the named type and its ancestors.
+            /// Formats model and property types for generated code and template fingerprints.
+            /// </summary>
+            /// <returns>A fully qualified name with the same spelling for predefined and nullable value types as runtime compilation.</returns>
+            public string ToFullyQualifiedName() => type.ToDisplayString(s_fullyQualifiedFormat);
+
+            /// <summary>
+            /// Enumerates named types from most derived to least derived.
             /// </summary>
             /// <remarks>
-            /// Types are returned from most derived to least derived. For an interface, inherited interfaces follow
-            /// the interface itself and each ancestor is returned once. A non-named type produces an empty sequence.
+            /// Array hierarchies start at <see cref="Array"/>. For an interface, inherited interfaces
+            /// follow the interface itself and each ancestor is returned once.
             /// </remarks>
             /// <returns>The named type hierarchy.</returns>
             public IEnumerable<INamedTypeSymbol> GetTypes()
             {
-                if (type is not INamedTypeSymbol namedType)
-                    yield break;
-
-                for (INamedTypeSymbol? t = namedType; t is not null; t = t.BaseType)
+                for (INamedTypeSymbol? t = type as INamedTypeSymbol ?? type.BaseType; t is not null; t = t.BaseType)
                     yield return t;
 
-                if (namedType.TypeKind is TypeKind.Interface)
-                    foreach (INamedTypeSymbol @interface in namedType.AllInterfaces)
+                if (type.TypeKind is TypeKind.Interface)
+                    foreach (INamedTypeSymbol @interface in type.AllInterfaces)
                         yield return @interface;
             }
 
@@ -55,6 +63,13 @@ namespace Pug.CodeAnalysis
             }
 
             /// <summary>
+            /// Gets the receiver cast needed to bind an inherited property to its declaring type.
+            /// A derived member can hide the selected getter, and inherited interfaces can share a name.
+            /// </summary>
+            public string? GetPropertyReceiverTypeName(IPropertySymbol property) =>
+                SymbolEqualityComparer.Default.Equals(type, property.ContainingType) ? null : property.ContainingType.ToFullyQualifiedName();
+
+            /// <summary>
             /// Gets whether the type can be referenced through the public source-generation surface.
             /// </summary>
             /// <remarks>
@@ -65,16 +80,17 @@ namespace Pug.CodeAnalysis
             public bool IsPublicType => type switch
             {
                 IArrayTypeSymbol array => array.ElementType.IsPublicType,
-                INamedTypeSymbol named => named is
-                {
-                    TypeKind: not TypeKind.Error,
-                    SpecialType: not SpecialType.System_Void,
-                    IsUnboundGenericType: false,
-                    IsRefLikeType: false,
-                    IsStatic: false,
-                    DeclaredAccessibility: Accessibility.Public
-                } &&
-                    (named.ContainingType is null || named.ContainingType.IsPublicType) &&
+                INamedTypeSymbol named =>
+                    named is
+                    {
+                        TypeKind: not TypeKind.Error,
+                        SpecialType: not SpecialType.System_Void,
+                        IsUnboundGenericType: false,
+                        IsRefLikeType: false,
+                        IsStatic: false,
+                        DeclaredAccessibility: Accessibility.Public,
+                        ContainingType: null or { IsPublicType: true }
+                    } &&
                     named.TypeArguments.All(get_IsPublicType),
                 _ => false
             };

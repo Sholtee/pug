@@ -30,15 +30,20 @@ using Pug;
 ```
 
 The path is relative to the C# file containing the attribute. It must resolve
-inside the project directory and match a readable `AdditionalFiles` input.
+inside the project directory and match exactly one readable `AdditionalFiles` input.
+Register each file once. Overlapping globs that register the same path more than
+once make it unreadable for every template that uses it.
+
 Relative includes and extensions are resolved from the template file that
 contains them. References without a file extension default to `.pug`. Ordinary
 includes with other extensions insert raw, unescaped text; see [includes](includes.md).
 
 The data type must be public and usable as a closed generic type argument.
-The export name must be a non-keyword C# identifier other than `Templates`,
-and each export name must be unique in the project. Multiple names may export
-the same template and data type.
+Use an unescaped C# identifier for the export name. Reserved keywords and
+`Templates` are invalid. Export names are case-sensitive, so `Page` and `page`
+can coexist. Each name must be unique and cannot conflict with another export's
+property getter. For example, exporting `Page` reserves `get_Page`.
+Multiple names may export the same template and data type.
 
 For a source-generated template without model data, declare
 `[assembly: PugTemplate("Views/Hello.pug", "Hello")]`.
@@ -133,9 +138,9 @@ ID to identify the problem:
 | ID | What to check |
 | --- | --- |
 | `PUG901` | Attribute path, data type, or export name is invalid. |
-| `PUG902` | The entry template is missing from `AdditionalFiles` or cannot be read. |
+| `PUG902` | The entry template is missing, registered more than once, or unreadable. |
 | `PUG903` | Generator configuration is invalid, including a missing absolute project directory. |
-| `PUG904` | An export name is declared more than once. |
+| `PUG904` | An export name conflicts with another export or its getter. |
 
 See the [diagnostic code reference](diagnostics.md#diagnostic-codes) for template
 and source-generator codes.

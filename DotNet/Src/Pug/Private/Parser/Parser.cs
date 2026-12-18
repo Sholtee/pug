@@ -305,11 +305,11 @@ namespace Pug.Parser
         }
 
         /// <summary>
-        /// Parses an ordered output sequence in the requested lexer text mode.
+        /// Parses a sequence of text values and interpolated elements in source order.
         /// </summary>
-        public Block ParseTextBody(TextMode mode)
+        public IReadOnlyList<TextBodyNode> ParseTextNodes(TextMode mode)
         {
-            List<Node> content = [];
+            List<TextBodyNode> content = [];
 
             textBody: while (HasCurrent)
             {
@@ -369,8 +369,15 @@ namespace Pug.Parser
                 }
             }
 
-            return content.Count is 0 ? Block.Empty : new Block(content);
+            return content;
         }
+
+        /// <summary>
+        /// Groups the parsed text nodes into a block for an element or output statement.
+        /// </summary>
+        public Block ParseTextBody(TextMode mode) => ParseTextNodes(mode) is { Count: > 0 } content
+            ? new Block(content)
+            : Block.Empty;
 
         /// <summary>
         /// Tries to parse an inline block expansion or an indented body.
@@ -441,15 +448,21 @@ namespace Pug.Parser
                 return false;
             }
 
-            if
-            (
-                DocumentType is null &&
-                body.Nodes.Count > 0 &&
-                body.Nodes[0] is ElementNode element &&
-                element.Name.Syntax is LiteralExpressionSyntax name &&
-                name.Token.ValueText is "html"
-            )
-                DocumentType = DocType.Html;
+            if (DocumentType is null)
+                foreach (Node node in body.Nodes)
+                {
+                    // Inheritance can prepend mixin declarations to the layout's root element.
+                    if (node is MixinDeclarationNode)
+                        continue;
+
+                    // Only a static html root implies terse HTML. The parser synthesizes its name,
+                    // so Name.SourceSpan is null. A dynamic tag like #{"html"} also produces a
+                    // string literal but retains the source span of the C# expression.
+                    if (node is ElementNode { Name.SourceSpan: null, Name.Syntax: LiteralExpressionSyntax { Token.ValueText: "html" } })
+                        DocumentType = DocType.Html;
+
+                    break;
+                }
 
             result = new Document(_source.Usings, body, DocumentType);
             return true;

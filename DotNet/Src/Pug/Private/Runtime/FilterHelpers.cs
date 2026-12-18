@@ -6,7 +6,10 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
+using System.Xml;
 
 namespace Pug.Runtime
 {
@@ -34,6 +37,34 @@ namespace Pug.Runtime
             (
                 await filter(request).ConfigureAwait(false)
             );
+        }
+
+        /// <summary>
+        /// Renders an interpolated tag to a filter content segment without writing to the document.
+        /// </summary>
+        /// <param name="render">Writes the tag and its contents to the supplied writer.</param>
+        /// <param name="options">The render options that control indentation.</param>
+        /// <param name="cancellationToken">The cancellation token for this render invocation.</param>
+        /// <returns>The rendered HTML for this tag.</returns>
+        public static async ValueTask<string> RenderAsync(Func<HtmlWriter, ValueTask> render, RenderOptions options, CancellationToken cancellationToken)
+        {
+            using MemoryStream buffer = new();
+            using (HtmlWriter writer = new(buffer, cancellationToken))
+            {
+                writer.Formatting = options.PrettyPrint ? Formatting.Indented : Formatting.None;
+
+                try
+                {
+                    await render(writer).ConfigureAwait(false);
+                }
+                catch
+                {
+                    writer.Abort();
+                    throw;
+                }
+            }
+
+            return buffer.ToUtf8String();
         }
 
         /// <summary>

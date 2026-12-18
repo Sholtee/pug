@@ -86,6 +86,8 @@ pug/
 |           |-- Polyfills/                     Internal language compatibility tests
 |           |-- Pug/                           End-to-end compilation and rendering tests
 |           |   `-- PugFiles/                  Pug inputs and expected HTML snapshots
+|           |       |-- Auxiliary/             Layouts, partials and other rendering dependencies
+|           |       |   `-- Invalid/           Inputs for dependency diagnostic tests
 |           |       `-- Dynamic/               Templates, JSON models, and HTML snapshots for dynamic rendering
 |           |-- Runtime/                       Runtime helper tests
 |           `-- SourceGeneration/              Source generator and template catalog emitter tests

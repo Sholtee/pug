@@ -218,11 +218,14 @@ namespace Pug.Composition.Tests
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory
                 .Setup(factory => factory(It.Is<SourceDocument>(document => document.Name == "Layout.pug")))
-                .Returns(() => new StringReader((lexingFailure ? "?\n" : "") + "block content\n  p Default"));
+                .Returns
+                (
+                    () => new StringReader("using System.IO\n" + (lexingFailure ? "?\n" : "") + "block content\n  p Default")
+                );
 
             ComposedTemplate result = ComposeText
             (
-                "extends Layout.pug\nblock unknown\n  include Hidden.pug",
+                "using System.Text\nextends Layout.pug\nblock unknown\n  include Hidden.pug",
                 entryDocument,
                 sourceFactory.Object
             );
@@ -233,12 +236,42 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Tokens, Is.Null);
+                    Assert.That(result.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "System.IO"]));
                     Assert.That(result.Diagnostics.Count(static diagnostic => diagnostic.Origin is DiagnosticOrigin.Composition), Is.EqualTo(1));
                     Assert.That(result.Diagnostics.Count(static diagnostic => diagnostic.Origin is DiagnosticOrigin.Lexer), Is.EqualTo(lexingFailure ? 1 : 0));
                     Assert.That(result.Dependencies.Select(static dependency => dependency.Document!.Name), Is.EquivalentTo(new[] { "Entry.pug", "Layout.pug" }));
                 }
             );
             sourceFactory.Verify(factory => factory(It.Is<SourceDocument>(document => document.Name == "Hidden.pug")), Times.Never);
+        }
+
+        // An unknown block (PUG020) leaves no tokens. If this template is included,
+        // the caller still needs the layout's doctype and source location to report PUG022.
+        [Test]
+        public static void Compose_ShouldRetainLayoutDoctypeWhenInheritanceFails()
+        {
+            SourceDocument layout = Document("Layout.pug");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(layout))
+                .Returns(() => new StringReader("doctype xml\nmain"));
+
+            ComposedTemplate result = ComposeText
+            (
+                "extends Layout.pug\nblock missing\n  p Child",
+                Document("Entry.pug"),
+                sourceFactory.Object
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.Tokens, Is.Null);
+                    Assert.That(result.DeclaredDoctype?.Value, Is.EqualTo("xml"));
+                    Assert.That(result.DeclaredDoctype?.SourceSpan.Document, Is.EqualTo(layout));
+                }
+            );
         }
 
         // A failed include is bounded damage even after a lexer error. Its complete header is

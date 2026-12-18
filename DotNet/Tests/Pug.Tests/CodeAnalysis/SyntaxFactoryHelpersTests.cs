@@ -62,6 +62,7 @@ namespace Pug.CodeAnalysis.Tests
                 yield return [typeof(IList), "global::System.Collections.IList"];
                 yield return [typeof(object[]), "global::System.Object[]"];
                 yield return [typeof(object[,]), "global::System.Object[, ]"];
+                yield return [typeof(object[][,]), "global::System.Object[][, ]"];
                 yield return [typeof(List<>), "global::System.Collections.Generic.List<T>"];
                 yield return [typeof(List<int>), "global::System.Collections.Generic.List<global::System.Int32>"];
                 yield return [typeof(Dictionary<string, int>), "global::System.Collections.Generic.Dictionary<global::System.String, global::System.Int32>"];
@@ -128,6 +129,16 @@ namespace Pug.CodeAnalysis.Tests
             Assert.That(Normalize(actual), Is.EqualTo("System.Collections.Generic"));
         }
 
+        [TestCase("Templates", true)]
+        [TestCase("where", true)]
+        [TestCase("class", false)]
+        [TestCase("Page.Name", false)]
+        [TestCase("@Page", false)]
+        [TestCase(@"\u0050age", false)]
+        [TestCase("P\u200Dage", false)]
+        public static void IsUnescapedIdentifier_ShouldRequireASingleIdentifierWithUnchangedSpelling(string text, bool expected) =>
+            Assert.That(SyntaxFactoryHelpers.IsUnescapedIdentifier(text), Is.EqualTo(expected));
+
         [TestCaseSource(nameof(CreateLiteralTestCases))]
         public static void CreateLiteral_ShouldCreateEquivalentSyntax(LiteralValue literal, string expected) =>
             Assert.That(Normalize(SyntaxFactoryHelpers.CreateLiteral(null, literal)), Is.EqualTo(expected));
@@ -148,7 +159,7 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public static void CreateArray_ShouldCreateEquivalentSyntax()
         {
-            ArrayCreationExpressionSyntax actual = SyntaxFactoryHelpers.CreateArray
+            ExpressionSyntax actual = SyntaxFactoryHelpers.CreateArray
             (
                 null,
                 typeof(object),
@@ -177,16 +188,34 @@ namespace Pug.CodeAnalysis.Tests
         }
 
         [Test]
-        public static void CreateArray_ShouldRegisterElementType()
+        public static void CreateArray_WithoutElementsShouldCallArrayEmpty()
+        {
+            ExpressionSyntax actual = SyntaxFactoryHelpers.CreateArray(null, typeof(int), []);
+
+            Assert.That(Normalize(actual), Is.EqualTo("global::System.Array.Empty<global::System.Int32>()"));
+        }
+
+        [TestCase(0, typeof(int), typeof(Array))]
+        [TestCase(1, typeof(int))]
+        public static void CreateArray_ShouldRegisterReferencedTypes(int elementCount, params Type[] expectedTypes)
         {
             DependencyCollector dependencyCollector = new
             (
                 new AssemblyReferenceProvider()
             );
 
-            _ = SyntaxFactoryHelpers.CreateArray(dependencyCollector, typeof(Nested), []);
+            _ = SyntaxFactoryHelpers.CreateArray
+            (
+                dependencyCollector,
+                typeof(int),
+                Enumerable.Repeat
+                (
+                    IdentifierName("value"),
+                    elementCount
+                )
+            );
 
-            Assert.That(dependencyCollector.Types, Does.Contain(typeof(Nested)));
+            Assert.That(dependencyCollector.Types, Is.EquivalentTo(expectedTypes));
         }
 
         [Test]

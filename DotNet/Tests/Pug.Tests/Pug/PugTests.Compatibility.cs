@@ -310,7 +310,7 @@ namespace Pug.Tests
         [TestCase("NestedExtends.pug", "NestedExtends.pug", 3)]
         public static void CompileFile_ShouldLocatePugJsDependencyErrors(string entry, string dependency, int line)
         {
-            string path = Path.Combine(Environment.CurrentDirectory, "Pug", "PugFiles", "Auxiliary", "Composition", entry);
+            string path = Path.Combine(Environment.CurrentDirectory, "Pug", "PugFiles", "Auxiliary", "Invalid", entry);
             CompilationResult<EmptyModel> result = s_compiler.CompileFile<EmptyModel>(path);
 
             Assert.Multiple(() =>

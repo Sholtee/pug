@@ -6,6 +6,9 @@
 using System.Collections.Generic;
 using System.Threading;
 
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
 namespace Pug.Composition
 {
     using Lexer;
@@ -27,6 +30,14 @@ namespace Pug.Composition
         int IndentationWidth
     )
     {
+        private TokenizedTemplate ReplaceBody(IReadOnlyList<Token> content, int count, CancellationToken cancellationToken) => Owner.ReplaceRange
+        (
+            Index,
+            Index + 1,
+            new TokenSlice(content, 0, count, IndentationWidth),
+            cancellationToken
+        );
+
         /// <summary>
         /// Replaces this already-diagnosed include construct with a damage marker, retaining independent content.
         /// </summary>
@@ -43,7 +54,6 @@ namespace Pug.Composition
                     Declaration.Token.SourceSpan.End
                 )
             ),
-            [],
             cancellationToken
         );
 
@@ -53,31 +63,42 @@ namespace Pug.Composition
         /// <remarks>
         /// Returns a new template without changing the owning snapshot. Subsequent replacements must use
         /// slots from the returned template. Content must have a zero-offset body and a terminal
-        /// end-of-source token, which is not inserted. Headers and source diagnostics are retained from
-        /// the owning template. This token-only overload is for content without additional imports.
+        /// end-of-source token, which is not inserted. The body may contain diagnosed damage.
+        /// The owning template retains its headers, imports and source diagnostics.
         /// </remarks>
         /// <param name="content">The content to insert.</param>
         /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
-        public TokenizedTemplate Replace(IReadOnlyList<Token> content, CancellationToken cancellationToken = default) => Owner.ReplaceRange
-        (
-            Index,
-            Index + 1,
-            new TokenSlice(content, 0, content.Count - 1, IndentationWidth),
-            [],
-            cancellationToken
-        );
+        public TokenizedTemplate Replace(IReadOnlyList<Token> content, CancellationToken cancellationToken = default) =>
+            ReplaceBody(content, content.Count - 1, cancellationToken);
 
         /// <summary>
-        /// Replaces this include with an available fragment, merging its imports into the returned snapshot.
+        /// Inserts literal file content as trusted output or as pipeless text for a filter.
         /// </summary>
-        /// <remarks>The caller supplies non-null tokens, which may contain diagnosed damage. Both inputs remain unchanged.</remarks>
-        public TokenizedTemplate Replace(ComposedTemplate content, CancellationToken cancellationToken = default) => Owner.ReplaceRange
-        (
-            Index,
-            Index + 1,
-            new TokenSlice(content.Tokens!, 0, content.Tokens!.Count - 1, IndentationWidth),
-            content.Usings,
-            cancellationToken
-        );
+        public TokenizedTemplate ReplaceLiteral(string text, SourceSpan span, CancellationToken cancellationToken = default)
+        {
+            bool filtered = Declaration is IncludePathToken;
+            Token[] content =
+            [
+                filtered
+                    ? new StartPipelessTextToken { SourceSpan = Declaration.Token.SourceSpan }
+                    : new PipeToken { SourceSpan = Declaration.Token.SourceSpan },
+                new TextInterpolationToken
+                {
+                    SourceSpan = span,
+                    Expression = new CSharpSyntax<ExpressionSyntax>
+                    (
+                        SyntaxFactory.LiteralExpression
+                        (
+                            SyntaxKind.StringLiteralExpression,
+                            SyntaxFactory.Literal(text)
+                        ),
+                        null
+                    ),
+                    MustEscape = filtered
+                }
+            ];
+
+            return ReplaceBody(content, content.Length, cancellationToken);
+        }
     }
 }

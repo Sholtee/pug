@@ -18,63 +18,11 @@ namespace Pug.CodeAnalysis
     using Compilation;
 
     /// <summary>
-    /// Provides shared Roslyn syntax construction operations.
+    /// Provides shared Roslyn operations for constructing C# syntax and checking identifiers.
     /// </summary>
     internal static class SyntaxFactoryHelpers
     {
         #region Private
-        /// <summary>
-        /// Gets the namespace and type-name components of <paramref name="type"/> without generic arity markers.
-        /// </summary>
-        /// <returns>The delimited name components, with the type name as the final item.</returns>
-        private static string[] GetDelimitedName(Type type)
-        {
-            if (type.IsGenericType)
-                type = type.GetGenericTypeDefinition();
-
-            string name = type.IsNested ? type.Name : type.ToString();
-            int genericSuffix = name.IndexOf('`');
-
-            if (genericSuffix >= 0)
-                name = name[..genericSuffix];
-
-            return name.Split(Type.Delimiter);
-        }
-
-        /// <summary>
-        /// Gets the enclosing type of the nested <paramref name="type"/>, preserving constructed generic arguments.
-        /// </summary>
-        /// <returns>The enclosing type.</returns>
-        private static Type GetEnclosingType(Type type)
-        {
-            Type enclosingType = type.DeclaringType;
-
-            if (!type.IsGenericTypeDefinition)
-            {
-                int genericArgumentCount = enclosingType.GetGenericArguments().Length;
-
-                if (genericArgumentCount > 0)
-                    enclosingType = enclosingType.MakeGenericType
-                    (
-                        type.GetGenericArguments().AsSpan()[..genericArgumentCount].ToArray()
-                    );
-            }
-
-            return enclosingType;
-        }
-
-        /// <summary>
-        /// Gets only the generic arguments declared directly by <paramref name="type"/>.
-        /// </summary>
-        /// <returns>The generic arguments excluding arguments inherited from enclosing types.</returns>
-        private static IEnumerable<Type> GetOwnGenericArguments(Type type)
-        {
-            if (!type.IsGenericType)
-                return [];
-
-            return type.GetGenericArguments().Skip(type.DeclaringType?.GetGenericArguments().Length ?? 0);
-        }
-
         private static TypeSyntax CreateTypeCore(DependencyCollector? dependencyCollector, Type type, IReadOnlyList<TypeSyntax>? typeArguments)
         {
             if (type == typeof(void))
@@ -84,48 +32,56 @@ namespace Pug.CodeAnalysis
                 );
 
             if (type.IsArray)
-                return ArrayType
+            {
+                TypeSyntax element = CreateTypeCore
                 (
-                    CreateTypeCore
-                    (
-                        dependencyCollector,
-                        type.GetElementType(),
-                        null
-                    )
-                )
-                .WithRankSpecifiers
+                    dependencyCollector,
+                    type.GetElementType(),
+                    null
+                );
+
+                ArrayRankSpecifierSyntax rank = ArrayRankSpecifier
                 (
-                    SingletonList
+                    SeparatedList<ExpressionSyntax>
                     (
-                        ArrayRankSpecifier
-                        (
-                            SeparatedList<ExpressionSyntax>
-                            (
-                                Enumerable.Repeat(OmittedArraySizeExpression(), type.GetArrayRank())
-                            )
-                        )
+                        Enumerable.Repeat(OmittedArraySizeExpression(), type.GetArrayRank())
                     )
                 );
+
+                // C# places the outermost rank first, e.g. object[][,] is a vector of matrices.
+                return element is ArrayTypeSyntax array
+                    ? array.WithRankSpecifiers
+                    (
+                        array.RankSpecifiers.Insert(0, rank)
+                    )
+                    : ArrayType
+                    (
+                        element,
+                        SingletonList(rank)
+                    );
+            }
 
             List<NameSyntax> names = [];
 
             if (type is { IsNested: true, IsGenericParameter: false })
                 names.Add
                 (
-                    (NameSyntax) CreateTypeCore(dependencyCollector, GetEnclosingType(type), null)
+                    (NameSyntax) CreateTypeCore(dependencyCollector, type.GetEnclosingType(), null)
                 );
 
-            string[] parts = GetDelimitedName(type);
+            string[] parts = type.GetDelimitedName();
 
             names.AddRange
             (
                 parts.Take(parts.Length - 1).Select(IdentifierName)
             );
 
-            IEnumerable<TypeSyntax> genericArguments = typeArguments ?? GetOwnGenericArguments(type).Select
-            (
-                genericArgument => CreateTypeCore(dependencyCollector, genericArgument, null)
-            );
+            IEnumerable<TypeSyntax> genericArguments = typeArguments ?? type
+                .GetOwnGenericArguments()
+                .Select
+                (
+                    genericArgument => CreateTypeCore(dependencyCollector, genericArgument, null)
+                );
 
             names.Add
             (
@@ -268,35 +224,61 @@ namespace Pug.CodeAnalysis
         }
 
         /// <summary>
+        /// Checks whether <paramref name="text"/> is a C# identifier whose value matches its spelling.
+        /// </summary>
+        public static bool IsUnescapedIdentifier(string text)
+        {
+            // Roslyn strips verbatim prefixes and formatting characters from an identifier's value.
+            SyntaxToken token = ParseToken(text);
+            return token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == text;
+        }
+
+        /// <summary>
         /// Converts a supported constant to a C# literal expression.
         /// </summary>
         public static ExpressionSyntax CreateLiteral(DependencyCollector? dependencyCollector, LiteralValue value) => CreateLiteralCore(dependencyCollector, value);
 
         /// <summary>
-        /// Creates an array with the supplied element type and initializer expressions, optionally registering its element type for runtime compilation.
+        /// Creates a typed array initializer or an <c>Array.Empty&lt;T&gt;()</c> call for empty input.
         /// </summary>
-        public static ArrayCreationExpressionSyntax CreateArray(DependencyCollector? dependencyCollector, Type elementType, IEnumerable<ExpressionSyntax> elements) => ArrayCreationExpression
-        (
-            ArrayType
-            (
-                CreateType(dependencyCollector, elementType),
-                SingletonList
+        public static ExpressionSyntax CreateArray(DependencyCollector? dependencyCollector, Type elementType, IEnumerable<ExpressionSyntax> elements)
+        {
+            TypeSyntax type = CreateType(dependencyCollector, elementType);
+
+            return SeparatedList(elements) is { Count: > 0 } expressions
+                ? ArrayCreationExpression
                 (
-                    ArrayRankSpecifier
+                    ArrayType
                     (
-                        SingletonSeparatedList<ExpressionSyntax>
+                        type,
+                        SingletonList
                         (
-                            OmittedArraySizeExpression()
+                            ArrayRankSpecifier
+                            (
+                                SingletonSeparatedList<ExpressionSyntax>
+                                (
+                                    OmittedArraySizeExpression()
+                                )
+                            )
+                        )
+                    ),
+                    InitializerExpression(SyntaxKind.ArrayInitializerExpression, expressions)
+                )
+                : InvocationExpression
+                (
+                    CreateType(dependencyCollector, typeof(Array)).AccessMember
+                    (
+                        GenericName
+                        (
+                            Identifier(nameof(Array.Empty)),
+                            TypeArgumentList
+                            (
+                                SingletonSeparatedList(type)
+                            )
                         )
                     )
-                )
-            ),
-            InitializerExpression
-            (
-                SyntaxKind.ArrayInitializerExpression,
-                SeparatedList(elements)
-            )
-        );
+                );
+        }
 
         /// <summary>
         /// Creates an attribute with named initializers and constructor arguments converted to literals, optionally registering its types for runtime compilation.
