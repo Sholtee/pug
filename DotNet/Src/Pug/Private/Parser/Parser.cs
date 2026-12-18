@@ -448,15 +448,18 @@ namespace Pug.Parser
                 return false;
             }
 
-            if
-            (
-                DocumentType is null &&
-                body.Nodes.Count > 0 &&
-                body.Nodes[0] is ElementNode element &&
-                element.Name.Syntax is LiteralExpressionSyntax name &&
-                name.Token.ValueText is "html"
-            )
-                DocumentType = DocType.Html;
+            if (DocumentType is null)
+                // Inheritance can prepend mixin declarations to the layout's root element.
+                foreach (Node node in body.Nodes)
+                {
+                    if (node is MixinDeclarationNode)
+                        continue;
+
+                    if (node is ElementNode { Name.Syntax: LiteralExpressionSyntax { Token.ValueText: "html" } })
+                        DocumentType = DocType.Html;
+
+                    break;
+                }
 
             result = new Document(_source.Usings, body, DocumentType);
             return true;

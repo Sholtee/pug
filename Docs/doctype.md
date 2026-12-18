@@ -25,9 +25,9 @@ template that inherits a layout with a doctype is also rejected.
 ## Document-sensitive markup
 
 Element closing and Boolean attributes depend on the selected document mode.
-`doctype html`, or a statically named `html` element as the first root node when
-no doctype is declared, selects terse HTML. Other doctypes use non-terse markup,
-while `doctype xml` selects XML behavior.
+`doctype html` selects terse HTML. If you omit the doctype, starting your
+template with `html` has the same effect, even if you define mixins before it.
+Other doctypes use non-terse markup, while `doctype xml` selects XML behavior.
 
 HTML inference applies to the complete composed template and does not insert a
 doctype declaration into the output.
@@ -38,8 +38,9 @@ doctype declaration into the output.
 | `img/` | `<img/>` | `<img/>` | `<img/>` |
 | `input(disabled)` | `<input disabled>` | `<input disabled="disabled"/>` | `<input disabled="disabled"></input>` |
 
-Known PugJS void-element names close automatically in non-XML modes. Dynamic
-tag names are never classified as void automatically.
+The void elements `area`, `base`, `br`, `col`, `embed`, `hr`, `img`, `input`,
+`link`, `meta`, `param`, `source`, `track`, and `wbr` close automatically in
+non-XML modes. Dynamic tag names are never classified as void automatically.
 
 Boolean attribute values supplied explicitly or through a spread follow the
 same rules as valueless attributes. `true` emits the attribute, mirrored to

@@ -14,10 +14,6 @@ namespace Pug.Composition
     /// <summary>
     /// Derives composition slots and stable indexing boundaries from a snapshot's token body.
     /// </summary>
-    /// <remarks>
-    /// Construction-local state; the owner must remain unpublished until indexing completes.
-    /// Reference identity keeps builders and scanner state together; value copies could diverge.
-    /// </remarks>
     internal sealed class BodyIndexer(TokenizedTemplate owner)
     {
         #region Private

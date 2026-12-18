@@ -27,6 +27,18 @@ namespace Pug.Compilation.Tests
 
     internal static partial class TemplateCompilerTests
     {
+        private static ValueTask<string> RenderEntryAsync(Dictionary<string, string> sources)
+        {
+            TemplateCompiler compiler = new
+            (
+                CreateOptions(sources, out _)
+            );
+            CompilationResult<EmptyModel> result = compiler.CompileFile<EmptyModel>(c_entryFile);
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+
+            return result.RenderDelegate!.RenderStringAsync(EmptyModel.Instance, RenderOptions.Default);
+        }
+
         [Test]
         public static async Task RenderAsync_ShouldRejectDefaultRequest()
         {
@@ -313,18 +325,24 @@ namespace Pug.Compilation.Tests
                 ["Layout.pug"] = "main\n  block content",
                 ["Message.pug"] = "p No"
             };
-            TemplateCompiler compiler = new
-            (
-                CreateOptions(sources, out _)
-            );
-            CompilationResult<EmptyModel> result = compiler.CompileFile<EmptyModel>(c_entryFile);
-            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
 
-            string html = await result.RenderDelegate!
-                .RenderStringAsync(EmptyModel.Instance, RenderOptions.Default)
-                .ConfigureAwait(false);
+            string html = await RenderEntryAsync(sources).ConfigureAwait(false);
 
             Assert.That(html, Is.EqualTo("<main><p>No</p></main>"));
+        }
+
+        [Test]
+        public static async Task CompileFile_ShouldInferHtmlModeWhenChildDeclaresMixin()
+        {
+            Dictionary<string, string> sources = new()
+            {
+                [c_entryFile] = "extends Layout\nmixin field()\n  input(disabled)\nblock content\n  +field()",
+                ["Layout.pug"] = "html\n  body\n    img\n    block content"
+            };
+
+            string html = await RenderEntryAsync(sources).ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<html><body><img><input disabled></body></html>"));
         }
     }
 }

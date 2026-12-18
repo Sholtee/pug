@@ -137,10 +137,11 @@ namespace Pug.Parser.Tests
             tokens.Verify(value => value[It.IsAny<int>()], Times.Never);
         }
 
-        [Test]
-        public static void TryParse_ShouldInferHtmlDocTypeFromStaticHtmlFirstContentNode()
+        [TestCase("\nusing System\n\nhtml", 1)]
+        [TestCase("mixin first()\n  p First\nmixin second()\n  p Second\nhtml", 3)]
+        public static void TryParse_ShouldInferHtmlDocTypeFromStaticHtmlFirstContentNode(string template, int nodeCount)
         {
-            Assert.That(TryParse("\nusing System\n\nhtml", out DiagnosticBag diagnostics, out Document? document), Is.True);
+            Assert.That(TryParse(template, out DiagnosticBag diagnostics, out Document? document), Is.True);
 
             Assert.That(diagnostics, Is.Empty);
             Assert.That(document, Is.Not.Null);
@@ -150,8 +151,8 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(document!.DocType, Is.SameAs(DocType.Html));
-                    Assert.That(document.Body.Nodes, Has.Count.EqualTo(1));
-                    Assert.That(document.Body.Nodes[0], Is.TypeOf<ElementNode>());
+                    Assert.That(document.Body.Nodes, Has.Count.EqualTo(nodeCount));
+                    Assert.That(document.Body.Nodes[^1], Is.TypeOf<ElementNode>());
                 }
             );
         }
@@ -161,6 +162,8 @@ namespace Pug.Parser.Tests
         [TestCase("//- Silent")]
         [TestCase("| text")]
         [TestCase("- var value = 1;")]
+        [TestCase("mixin heading()\n  h1 Title\n+heading()")]
+        [TestCase("mixin heading()\n  h1 Title\n//- Silent")]
         public static void TryParse_ShouldNotInferDocTypeFromNonHtmlFirstContentNode(string first)
         {
             Assert.That(TryParse(first + "\nhtml", out DiagnosticBag diagnostics, out Document? document), Is.True);
@@ -168,6 +171,15 @@ namespace Pug.Parser.Tests
             Assert.That(diagnostics, Is.Empty);
             Assert.That(document, Is.Not.Null);
 
+            Assert.That(document!.DocType, Is.Null);
+        }
+
+        [Test]
+        public static void TryParse_ShouldNotInferDocTypeFromHtmlInsideMixin()
+        {
+            Assert.That(TryParse("mixin page()\n  html", out DiagnosticBag diagnostics, out Document? document), Is.True);
+
+            Assert.That(diagnostics, Is.Empty);
             Assert.That(document!.DocType, Is.Null);
         }
 
