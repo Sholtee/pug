@@ -270,6 +270,7 @@ namespace Pug.Parser.Tests
 
         [TestCase("#{name}\n  span", "name")]
         [TestCase("#{42}\n  span", "42")]
+        [TestCase("#{\"input\"}\n  span", "\"input\"")]
         public static void Parse_ShouldDeferDynamicElementContentValidation(string input, string name)
         {
             ElementNode element = AssertParses<ElementNode>(input);

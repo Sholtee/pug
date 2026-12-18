@@ -280,7 +280,10 @@ namespace Pug.Parser
         /// Gets whether this element has a static HTML void tag name, independently of document mode or body content.
         /// </summary>
         public bool IsHtmlVoidElement =>
-            Name.Syntax is LiteralExpressionSyntax literal &&
+            // HTML void element rules do not apply to dynamic tags.
+            // For a static input tag, the parser creates "input" without a source span.
+            // In #{"input"}, the span points to the "input" expression in the template.
+            Name is { SourceSpan: null, Syntax: LiteralExpressionSyntax literal } &&
             literal.Kind() is SyntaxKind.StringLiteralExpression &&
             literal.Token.ValueText is
                 "area" or
