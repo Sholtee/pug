@@ -188,16 +188,15 @@ IsStable = _atTopLevel
 stable, it appends `index + 1`. A newline inside an indented body or a blank
 line before a block or mixin body leaves the indexer unstable.
 
-An outdent to zero normally closes a mixin. If a colon expansion introduced
-an `if`, `unless`, or `each` at that level, the indexer keeps the mixin open
-through any following `else if` or `else` branches. The parser matches them to
-their owners and reports unmatched branches. This can delay index reuse
-until the next top-level statement ends, even after a final `else`.
+An outdent to zero leaves the mixin open through any following `else if` or
+`else` branches. The parser matches them to their owners and reports unmatched
+branches. The next unrelated top-level statement or end of input closes the
+mixin. Index reuse can resume once the indexer reaches a stable boundary.
 
 | Source snapshot, when tokenized | `Tokens.Count` | `IndexBoundaries` |
 | --- | --- | --- |
 | `page` | `16` | `[0, 7, 15]` |
-| `article` | `15` | `[0, 7, 14]` |
+| `article` | `15` | `[0, 14]` |
 | `base` | `17` | `[0, 2, 16]` |
 | `card` | `7` | `[0, 6]` |
 | `badge` | `6` | `[0, 5]` |
@@ -284,7 +283,7 @@ Both identify the same `partials/card.pug`.
 | `template.Blocks` | One target declaration: base's `content` |
 | `template.Includes` | Two surviving card includes, in token order |
 | `template.TopLevelMixins` | `note` |
-| `template.Tokens.Count`, `template.IndexBoundaries` | `36`, `[0, 7, 9, 35]` |
+| `template.Tokens.Count`, `template.IndexBoundaries` | `36`, `[0, 9, 35]` |
 | `template.Usings` | Empty. The base layout declares no imports. |
 | Entry worker `_imports` | `{System.Text}` |
 | Active references | Still `[page, article, base]` |
@@ -323,20 +322,21 @@ so the page's later prepend and append can find it.
 | Current snapshot | `Tokens.Count` | `IndexBoundaries` |
 | --- | --- | --- |
 | Base | `17` | `[0, 2, 16]` |
-| After prepending `mixin note` | `24` | `[0, 7, 9, 23]` |
-| After article replaces `content` | `26` | `[0, 7, 9, 25]` |
-| After page prepends `h1 Hello` | `30` | `[0, 7, 9, 29]` |
-| After page appends `aside` | `36` | `[0, 7, 9, 35]` |
+| After prepending `mixin note` | `24` | `[0, 9, 23]` |
+| After article replaces `content` | `26` | `[0, 9, 25]` |
+| After page prepends `h1 Hello` | `30` | `[0, 9, 29]` |
+| After page appends `aside` | `36` | `[0, 9, 35]` |
 
-For the mixin prepend, `delta = +7`: rescan the inserted `[0, 7)` and shift the
-unchanged suffix's old boundaries `2 → 9` and `16 → 23`. Later body edits keep
-`[0, 7, 9]` and rebuild the closing boundary of `html`.
+Prepending the seven mixin tokens leaves the indexer waiting for a possible
+branch. It scans through the doctype's newline, rebuilding boundary `2` at `9`,
+then shifts the remaining boundary from `16` to `23`. Later body edits keep
+`[0, 9]` and rebuild the closing boundary of `html`.
 
 In the last row, those offsets mean:
 
 ```text
-0                 7                 9                              35
-| mixin note ...  | doctype html NL | html ... final Outdent(0)     | EOS
+0                                   9                               35
+| mixin note ...    doctype html NL | html ... final Outdent(0)     | EOS
 ```
 
 There are **no reusable boundaries inside `html`**, even between sibling elements.
@@ -421,7 +421,7 @@ a doctype or has no available tokens contributes none.
 
 ### Exact rescan for the first card insertion
 
-The receiving snapshot has `36` tokens and boundaries `[0, 7, 9, 35]`.
+The receiving snapshot has `36` tokens and boundaries `[0, 9, 35]`.
 Its first include is token `23`. Card supplies `10` tokens after excluding its EOS.
 
 | Calculation / action | Value |
@@ -430,14 +430,14 @@ Its first include is token `23`. Card supplies `10` tokens after excluding its E
 | `delta` | `10 - 1 = +9` |
 | `windowStart` | `9`: last old boundary `<= 23` |
 | `sourceWindowEnd` | `35`: first old boundary `>= 24` |
-| Copied prefix boundaries | `[0, 7, 9]` |
+| Copied prefix boundaries | `[0, 9]` |
 | New tokens to reindex | `[9, 44)` because `35 + 9 = 44` |
 | Boundary produced at the closing `Outdent(0)` | `44` |
 | Old suffix | EOS at `35` moves to `44`; there are no later boundaries to copy |
-| New snapshot | `45` tokens, `IndexBoundaries = [0, 7, 9, 44]` |
+| New snapshot | `45` tokens, `IndexBoundaries = [0, 9, 44]` |
 
 This edit rescans the **whole `html` subtree**, not just the inserted card. It
-reuses the mixin and doctype prefix. The original snapshot keeps `[0, 7, 9, 35]`.
+reuses the mixin and doctype prefix. The original snapshot keeps `[0, 9, 35]`.
 
 The loop takes the first include slot from the **new** snapshot. This time:
 
@@ -462,7 +462,7 @@ ComposeFragment(card)
 
 The second include has moved from token `27` to `36`. Replacing `[36, 37)` with
 the same ten card tokens adds another nine tokens: rescan `[9, 53)`, resulting
-in `54` tokens and `IndexBoundaries = [0, 7, 9, 53]`. Fragment reuse still requires
+in `54` tokens and `IndexBoundaries = [0, 9, 53]`. Fragment reuse still requires
 updating the receiving snapshot's indexes.
 
 The two insertions use the same fragment at different indentation widths:
@@ -513,7 +513,7 @@ html
 The entry's reference scope is disposed before the result reaches the caller:
 `[page, article, base] → []`. `GetBody` does not erase slots from the immutable
 snapshot; the returned effective token list is separate from that structure.
-Here the snapshot retains `54` tokens and `IndexBoundaries = [0, 7, 9, 53]`;
+Here the snapshot retains `54` tokens and `IndexBoundaries = [0, 9, 53]`;
 the effective body has `51` tokens. `ComposedTemplate` exposes no `IndexBoundaries`:
 the parser consumes tokens and does not perform snapshot edits.
 

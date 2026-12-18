@@ -37,15 +37,7 @@ namespace Pug.Composition
         private bool
             _atTopLevel = true,
             _hasPendingBlock,
-            _inMixin,
-            _hasInlineBranch;
-
-        private void CloseMixin(int endIndex)
-        {
-            // Only top-level mixins get slots, so the open declaration is always last.
-            _mixins[^1] = _mixins[^1] with { EndIndex = endIndex };
-            _inMixin = _hasInlineBranch = false;
-        }
+            _inMixin;
         #endregion
 
         /// <summary>
@@ -78,16 +70,11 @@ namespace Pug.Composition
                 _hasPendingBlock = false;
             }
 
-            // Blank lines can precede the body. Keep same-level branches for the parser
-            // to match, even when several statements share a line through colon expansion.
-            if (_inMixin)
+            // Keep same-level branches after an outdent so the parser can match or diagnose them.
+            if (_inMixin && (token is EosToken || (_atTopLevel && token is not (LayoutToken or ElseToken or ElseIfToken))))
             {
-                if (token is EosToken || (_atTopLevel && token is not (LayoutToken or ElseToken or ElseIfToken)))
-                    CloseMixin(index);
-                else if (token is OutdentToken { Width: 0 } && !_hasInlineBranch)
-                    CloseMixin(index + 1);
-                else if (_indentationWidth is 0 && token is ConditionToken or EachToken)
-                    _hasInlineBranch = true;
+                _mixins[^1] = _mixins[^1] with { EndIndex = index };
+                _inMixin = false;
             }
 
             switch (token)

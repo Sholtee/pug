@@ -82,13 +82,15 @@ namespace Pug.Compilation.Tests
             loader.VerifyNoOtherCalls();
         }
 
-        [TestCase("p Body\nelse: p Outside")]
-        [TestCase("each (int item) in new int[0]: p= item\nelse if true: p Outside")]
-        public static void GetDiagnosticsFile_ShouldReportUnmatchedBranchAfterInlineMixin(string body)
+        [TestCase(": p Body\nelse: p Outside", 3)]
+        [TestCase(": each (int item) in new int[0]: p= item\nelse if true: p Outside", 3)]
+        [TestCase(": p\n  b Body\nelse: p Outside", 4)]
+        [TestCase("\n  p Body\nelse if true: p Outside", 4)]
+        public static void GetDiagnosticsFile_ShouldReportUnmatchedBranchAfterInheritedMixin(string body, int line)
         {
             Dictionary<string, string> sources = new()
             {
-                [c_entryFile] = $"extends Layout\nmixin panel(): {body}",
+                [c_entryFile] = $"extends Layout\nmixin panel(){body}",
                 ["Layout.pug"] = "main"
             };
             TemplateCompiler compiler = new
@@ -105,7 +107,7 @@ namespace Pug.Compilation.Tests
                     Assert.That(result.IsSuccess, Is.False);
                     Assert.That(error.Origin, Is.EqualTo(DiagnosticOrigin.Parser));
                     Assert.That(error.Code, Is.EqualTo("PUG014"));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(3, 1)));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(line, 1)));
                 }
             );
         }
