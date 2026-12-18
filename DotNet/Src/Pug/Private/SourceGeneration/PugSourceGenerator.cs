@@ -112,7 +112,7 @@ namespace Pug.SourceGeneration
         /// Roslyn owns the cached values between runs of the same generator driver. These providers
         /// describe the dependency graph; downstream transforms run only when their inputs change.
         /// <code>
-        /// declarations + additional-file snapshot + options
+        /// distinct generation keys + additional files + options
         ///                         |
         ///       compose one per path/data type
         ///                         |

@@ -36,6 +36,18 @@ namespace Pug.SourceGeneration
     internal sealed record TemplateGeneration(AdditionalTemplateFiles TemplateFiles, CSharpParseOptions ParseOptions, LoweringRequest Request, string GenerationKey) : IHasDiagnostics
     {
         #region Private
+        /// <summary>
+        /// Compares valid declarations for composition only. Source output still needs the current locations and export names.
+        /// </summary>
+        private sealed class GenerationKeyComparer : IEqualityComparer<TemplateDeclaration>
+        {
+            public static GenerationKeyComparer Instance { get; } = new();
+
+            public bool Equals(TemplateDeclaration x, TemplateDeclaration y) => x.GenerationKey == y.GenerationKey;
+
+            public int GetHashCode(TemplateDeclaration obj) => obj.GenerationKey.GetHashCode();
+        }
+
         private IReadOnlyCollection<RoslynDiagnostic> MapDiagnostics(IEnumerable<Diagnostic> diagnostics) =>
         [
             .. diagnostics.Select
@@ -198,13 +210,15 @@ namespace Pug.SourceGeneration
 
             return this with
             {
-                Implementation = Parser.TryParse(Template, diagnostics, out Document? document, cancellationToken) ? DocumentLowerer.Default.Lower
-                (
-                    document,
-                    Request,
-                    dependencyCollector: null,
-                    cancellationToken
-                ) : null,
+                Implementation = Parser.TryParse(Template, diagnostics, out Document? document, cancellationToken)
+                    ? DocumentLowerer.Default.Lower
+                    (
+                        document,
+                        Request,
+                        dependencyCollector: null,
+                        cancellationToken
+                    )
+                    : null,
                 Diagnostics = MapDiagnostics(diagnostics)
             };
         }
@@ -255,13 +269,18 @@ namespace Pug.SourceGeneration
             IncrementalValueProvider<GeneratorOptions> options
         )
         {
+            IncrementalValueProvider<ImmutableArray<TemplateDeclaration>> inputs = declarations
+                .SelectMany(DistinctInputs)
+                .WithComparer(GenerationKeyComparer.Instance)
+                .Collect();
+
             // Only index additional files for active exports. Changes to export names or
             // the variable prefix alone do not require a new file snapshot.
-            IncrementalValueProvider<string?> projectDirectory = declarations
+            IncrementalValueProvider<string?> projectDirectory = inputs
                 .Combine(options)
                 .Select
                 (
-                    static (input, _) => input.Right.IsValid && input.Left.Any(static declaration => declaration.IsValid)
+                    static (input, _) => input.Right.IsValid && !input.Left.IsEmpty
                         ? input.Right.ProjectDirectory
                         : null
                 );
@@ -279,7 +298,7 @@ namespace Pug.SourceGeneration
 
             // Share tokenization and fragments across templates in the current source snapshot while composing
             // each entry independently. SelectMany exposes each result as a separate incremental value.
-            IncrementalValuesProvider<TemplateGeneration> templates = declarations
+            IncrementalValuesProvider<TemplateGeneration> templates = inputs
                 .Combine(sources)
                 .Combine(options)
                 .Combine(context.ParseOptionsProvider)
@@ -293,7 +312,8 @@ namespace Pug.SourceGeneration
                         (CSharpParseOptions) input.Right,
                         cancellationToken
                     )
-                );
+                )
+                .WithTrackingName("TemplateComposition");
 
             // Roslyn compares the composed records through TemplateGeneration.Equals before this Select.
             // Equal generation keys, parse options, variable prefixes, and dependency fingerprints reuse the
@@ -311,6 +331,19 @@ namespace Pug.SourceGeneration
                 )
             );
 
+            static IEnumerable<TemplateDeclaration> DistinctInputs(ImmutableArray<TemplateDeclaration> declarations, CancellationToken cancellationToken)
+            {
+                HashSet<TemplateDeclaration> inputs = new(GenerationKeyComparer.Instance);
+
+                foreach (TemplateDeclaration declaration in declarations)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    if (declaration.IsValid && inputs.Add(declaration))
+                        yield return declaration;
+                }
+            }
+
             static IEnumerable<TemplateGeneration> CreateAll
             (
                 ImmutableArray<TemplateDeclaration> declarations,
@@ -323,19 +356,12 @@ namespace Pug.SourceGeneration
                 if (sources is null)
                     yield break;
 
-                HashSet<string> inputs = new(StringComparer.Ordinal);
-
                 TemplateCompositionContext compositionContext = new(sources.Open, parseOptions);
 
                 foreach (TemplateDeclaration declaration in declarations)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-
-                    if (!declaration.IsValid)
-                        continue;
-
-                    if (inputs.Add(declaration.GenerationKey))
-                        yield return Create(declaration, sources, options, compositionContext, cancellationToken);
+                    yield return Create(declaration, sources, options, compositionContext, cancellationToken);
                 }
             }
         }

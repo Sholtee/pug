@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -153,7 +154,7 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void PugSourceGenerator_UnchangedModelShapeShouldReuseLoweringAcrossCompilationChanges([Values] bool editGetter)
+        public static void PugSourceGenerator_UnchangedModelShapeShouldReuseCompositionAndLowering([Values] bool editGetter)
         {
             CSharpCompilation compilation = CreateModelCompilation("public string Name => \"Before\";");
             GeneratorDriver original = RunModelTemplates(compilation, "p= Name");
@@ -162,12 +163,20 @@ namespace Pug.SourceGeneration.Tests
                 : compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText("internal sealed class Unrelated { }", path: VirtualPath("Unrelated.cs")));
 
             GeneratorDriver driver = Run(original, updated);
+            IncrementalStepRunReason[] compositionReasons = driver
+                .GetRunResult()
+                .Results.Single()
+                .TrackedSteps["TemplateComposition"]
+                .SelectMany(static step => step.Outputs)
+                .Select(static output => output.Reason)
+                .ToArray();
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(updated.GetTypeByMetadataName("PageData"), Is.Not.SameAs(compilation.GetTypeByMetadataName("PageData")));
+                    Assert.That(compositionReasons, Has.Length.EqualTo(2).And.All.EqualTo(IncrementalStepRunReason.Cached));
                     AssertGenerationUnchanged(original, driver, expectedLowered: true);
                     AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Cached);
                 }
