@@ -143,12 +143,26 @@ namespace Pug.SourceGeneration
 
             try
             {
-                if (Path.GetDirectoryName(Path.GetFullPath(Path.Combine(projectDirectory, sourcePath))) is not { Length: > 0 } sourceDirectory)
+                if 
+                (
+                    Path.GetDirectoryName
+                    (
+                        Path.GetFullPath
+                        (
+                            Path.Combine(projectDirectory, sourcePath)
+                        )
+                    ) is not { Length: > 0 } sourceDirectory
+                )
                     return InvalidPath();
 
                 string
-                    fullPath = Path.GetFullPath(Path.Combine(sourceDirectory, path)),
-                    projectRoot = Path.GetFullPath(projectDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                    fullPath = Path.GetFullPath
+                    (
+                        Path.Combine(sourceDirectory, path)
+                    ),
+                    projectRoot = Path
+                        .GetFullPath(projectDirectory)
+                        .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
 
                 if (fullPath.Length <= projectRoot.Length || !fullPath.StartsWith(projectRoot, Path.DirectorySeparatorChar is '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
                     return InvalidPath();
