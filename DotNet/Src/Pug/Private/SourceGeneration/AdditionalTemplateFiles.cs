@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
@@ -29,7 +30,15 @@ namespace Pug.SourceGeneration
         /// <summary>
         /// Identifies the path and content of an entry, include, or layout for dependency tracking.
         /// </summary>
-        public string Fingerprint => field ??= Pug.Fingerprint.Create(Text?.GetChecksum() ?? [], FullPath);
+        public string Fingerprint => field ??= Pug.Fingerprint.Create
+        (
+            // Fingerprint.Create reads Roslyn's array without modifying or retaining it.
+            ImmutableCollectionsMarshal.AsArray
+            (
+                Text?.GetChecksum() ?? default
+            ) ?? [],
+            FullPath
+        );
     }
 
     /// <summary>
@@ -51,7 +60,7 @@ namespace Pug.SourceGeneration
                 cancellation.ThrowIfCancellationRequested();
 
                 string path = TemplatePath.Normalize(projectDirectory, file.Path);
-                
+
                 index[path] = new AdditionalTemplateFile
                 (
                     index.ContainsKey(path) ? null : file.GetText(cancellation),

@@ -67,6 +67,25 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
+        public static void Fingerprint_ShouldPreserveTheSourceChecksum()
+        {
+            SourceText text = SourceText.From("p Home");
+            ImmutableArray<byte> checksum = text.GetChecksum();
+            byte[] expected = [.. checksum];
+
+            _ = new AdditionalTemplateFile(text, "Page.pug").Fingerprint;
+
+            Assert.That(checksum, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public static void Fingerprint_UnavailableTextShouldUseEmptyChecksumBytes() => Assert.That
+        (
+            new AdditionalTemplateFile(null, "Page.pug").Fingerprint,
+            Is.EqualTo(Fingerprint.Create((byte[]) [], "Page.pug"))
+        );
+
+        [Test]
         public static void AdditionalTemplateFiles_ShouldLoadTextOnlyOnce()
         {
             SourceText source = SourceText.From("p cached");
