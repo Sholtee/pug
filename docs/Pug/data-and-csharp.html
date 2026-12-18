@@ -101,7 +101,8 @@ produces:</p>
 <pre><code class="lang-html">&lt;h1&gt;Welcome&lt;/h1&gt;&lt;p&gt;Hello, Ada!&lt;/p&gt;
 </code></pre>
 <p>These names retain their declared C# types and casing: <code>UserName</code> is a <code>string</code>,
-and <code>userName</code> does not refer to that property.</p>
+and <code>userName</code> does not refer to that property. Use the C# verbatim spelling
+for a property named after a keyword, as in <code>p= @class</code>.</p>
 <p>The name <code>cancellation</code> provides the current render's cancellation token, also
 inside mixins and caller blocks. Avoid shadowing it with your own declarations;
 ordinary C# scope rules apply. See <a href="rendering.html#cancellation">cancellation</a>.</p>

@@ -96,14 +96,18 @@ this declaration is in <code>Templates.cs</code> beside the project file:</p>
 [assembly: PugTemplate(&quot;Views/Page.pug&quot;, typeof(PageData), &quot;Page&quot;)]
 </code></pre>
 <p>The path is relative to the C# file containing the attribute. It must resolve
-inside the project directory and match a readable <code>AdditionalFiles</code> input.
-Relative includes and extensions are resolved from the template file that
+inside the project directory and match exactly one readable <code>AdditionalFiles</code> input.
+Register each file once. Overlapping globs that register the same path more than
+once make it unreadable for every template that uses it.</p>
+<p>Relative includes and extensions are resolved from the template file that
 contains them. References without a file extension default to <code>.pug</code>. Ordinary
 includes with other extensions insert raw, unescaped text; see <a href="includes.html">includes</a>.</p>
 <p>The data type must be public and usable as a closed generic type argument.
-The export name must be a non-keyword C# identifier other than <code>Templates</code>,
-and each export name must be unique in the project. Multiple names may export
-the same template and data type.</p>
+Use an unescaped C# identifier for the export name. Reserved keywords and
+<code>Templates</code> are invalid. Export names are case-sensitive, so <code>Page</code> and <code>page</code>
+can coexist. Each name must be unique and cannot conflict with another export's
+property getter. For example, exporting <code>Page</code> reserves <code>get_Page</code>.
+Multiple names may export the same template and data type.</p>
 <p>For a source-generated template without model data, declare
 <code>[assembly: PugTemplate(&quot;Views/Hello.pug&quot;, &quot;Hello&quot;)]</code>.</p>
 <h3 id="declare-renderers-in-the-project-file">Declare renderers in the project file</h3>
@@ -186,7 +190,7 @@ ID to identify the problem:</p>
 </tr>
 <tr>
 <td><code>PUG902</code></td>
-<td>The entry template is missing from <code>AdditionalFiles</code> or cannot be read.</td>
+<td>The entry template is missing, registered more than once, or unreadable.</td>
 </tr>
 <tr>
 <td><code>PUG903</code></td>
@@ -194,7 +198,7 @@ ID to identify the problem:</p>
 </tr>
 <tr>
 <td><code>PUG904</code></td>
-<td>An export name is declared more than once.</td>
+<td>An export name conflicts with another export or its getter.</td>
 </tr>
 </tbody>
 </table>

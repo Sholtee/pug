@@ -90,9 +90,10 @@ root layout. Included Pug templates must omit doctype declarations; an included
 template that inherits a layout with a doctype is also rejected.</p>
 <h2 id="document-sensitive-markup">Document-sensitive markup</h2>
 <p>Element closing and Boolean attributes depend on the selected document mode.
-<code>doctype html</code>, or a statically named <code>html</code> element as the first root node when
-no doctype is declared, selects terse HTML. Other doctypes use non-terse markup,
-while <code>doctype xml</code> selects XML behavior.</p>
+<code>doctype html</code> selects terse HTML. If you omit the doctype, a static <code>html</code> tag
+at the start of the template has the same effect, even after leading mixin
+declarations. Dynamic tags such as <code>#{&quot;html&quot;}</code> do not trigger HTML inference.
+Other doctypes use non-terse markup, while <code>doctype xml</code> selects XML behavior.</p>
 <p>HTML inference applies to the complete composed template and does not insert a
 doctype declaration into the output.</p>
 <table>
@@ -125,8 +126,9 @@ doctype declaration into the output.</p>
 </tr>
 </tbody>
 </table>
-<p>Known PugJS void-element names close automatically in non-XML modes. Dynamic
-tag names are never classified as void automatically.</p>
+<p>The void elements <code>area</code>, <code>base</code>, <code>br</code>, <code>col</code>, <code>embed</code>, <code>hr</code>, <code>img</code>, <code>input</code>,
+<code>link</code>, <code>meta</code>, <code>param</code>, <code>source</code>, <code>track</code>, and <code>wbr</code> close automatically in
+non-XML modes. Dynamic tag names are never classified as void automatically.</p>
 <p>Boolean attribute values supplied explicitly or through a spread follow the
 same rules as valueless attributes. <code>true</code> emits the attribute, mirrored to
 <code>name=&quot;name&quot;</code> outside terse HTML; <code>false</code> and <code>null</code> omit it.</p>
