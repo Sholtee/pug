@@ -400,6 +400,21 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
+        [TestCase("Page")]
+        [TestCase("get_Page")]
+        public static void ResolveAll_InvalidPathShouldLeaveExportNamesAvailable(string memberName)
+        {
+            TemplateDeclaration
+                invalid = CreateDeclaration(s_sourcePath, "/invalid.pug", "Page"),
+                valid = CreateDeclaration(s_sourcePath, "Entry.pug", memberName);
+            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory, InternalVariableNamePrefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix };
+
+            ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([invalid, valid], options, CancellationToken.None);
+
+            AssertDiagnostic(resolved[0], "PUG901", Resources.SourceGenerator_InvalidPath);
+            Assert.That(resolved[1].IsValid, Is.True);
+        }
+
         [TestCase("Page", "Page")]
         [TestCase("Page", "get_Page")]
         [TestCase("get_Page", "Page")]

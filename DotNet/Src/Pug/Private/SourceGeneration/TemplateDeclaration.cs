@@ -39,6 +39,14 @@ namespace Pug.SourceGeneration
     ) : IHasDiagnostics
     {
         #region Private
+        /// <summary>
+        /// Reads and validates the arguments of an assembly-level <see cref="PugTemplateAttribute"/>.
+        /// <see cref="ResolveAll"/> resolves the path and checks for export name conflicts.
+        /// </summary>
+        /// <param name="attribute">The template attribute from the current compilation.</param>
+        /// <param name="emptyModelType">The <see cref="EmptyModel"/> symbol used when the attribute omits the model type.</param>
+        /// <param name="cancellationToken">The token used to cancel retrieval of the attribute syntax.</param>
+        /// <returns>A declaration with the original template path, or one carrying a diagnostic at the attribute location.</returns>
 #if DEBUG
         internal
 #else
@@ -143,7 +151,7 @@ namespace Pug.SourceGeneration
 
             try
             {
-                if 
+                if
                 (
                     Path.GetDirectoryName
                     (
@@ -274,28 +282,21 @@ namespace Pug.SourceGeneration
                     continue;
                 }
 
-                // Each property also declares a getter. Reserve both names together so a
-                // rejected export cannot interfere with later declarations.
                 string
                     memberName = declaration.MemberName,
                     getterName = $"get_{memberName}";
 
-                if (memberNames.Contains(memberName) || memberNames.Contains(getterName))
+                TemplateDeclaration result = memberNames.Contains(memberName) || memberNames.Contains(getterName)
+                    ? declaration.ReportError(GeneratorDiagnostics.DuplicateExport, memberName)
+                    : declaration.ResolvePath(options.ProjectDirectory);
+                resolved.Add(result);
+
+                // Reserve both names together so a rejected export cannot interfere with later declarations.
+                if (result.IsValid)
                 {
-                    resolved.Add
-                    (
-                        declaration.ReportError(GeneratorDiagnostics.DuplicateExport, memberName)
-                    );
-                    continue;
+                    memberNames.Add(memberName);
+                    memberNames.Add(getterName);
                 }
-
-                memberNames.Add(memberName);
-                memberNames.Add(getterName);
-
-                resolved.Add
-                (
-                    declaration.ResolvePath(options.ProjectDirectory)
-                );
             }
 
             return resolved.MoveToImmutable();
