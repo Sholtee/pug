@@ -68,7 +68,62 @@ namespace Pug.Composition
             return _indexBoundaries[boundaryIndex];
         }
 
-        private TokenizedTemplate(SourceReader source, DiagnosticBag diagnostics, Lexer lexer, CancellationToken cancellationToken)
+        private TokenizedTemplate
+        (
+            // The previous snapshot supplies document metadata and reusable slot indexes.
+            TokenizedTemplate previousSnapshot,
+            ImmutableArray<Token> resultTokens,
+            int startIndexInclusive,
+            int endIndexExclusive,
+            CancellationToken cancellationToken
+        )
+        {
+            _tokens = resultTokens;
+
+            Usings = previousSnapshot.Usings;
+            Extends = previousSnapshot.Extends;
+            DeclaredDoctype = previousSnapshot.DeclaredDoctype;
+            Diagnostics = previousSnapshot.Diagnostics;
+            IsValid = previousSnapshot.IsValid;
+
+            int
+                delta = resultTokens.Length - previousSnapshot._tokens.Length,
+                windowStart = previousSnapshot.FindBoundaryBeforeOrAt(startIndexInclusive),
+                sourceWindowEnd = previousSnapshot.FindBoundaryAtOrAfter(endIndexExclusive),
+                tokenIndex = windowStart;
+
+            BodyIndexer indexer = new(this);
+            indexer.CopyPrefix(previousSnapshot, windowStart, cancellationToken);
+
+            // Reindex the edited region
+            for (int targetWindowEnd = sourceWindowEnd + delta; ; targetWindowEnd = sourceWindowEnd + delta)
+            {
+                for (; tokenIndex < targetWindowEnd; tokenIndex++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    indexer.Add(resultTokens[tokenIndex], tokenIndex);
+                }
+
+                // At a stable boundary, the indexer is at top level with no open block or mixin,
+                // so the unchanged suffix indexes can be reused. At the end of the source, all
+                // remaining tokens have been reindexed and there is no suffix left to reuse.
+                if (indexer.IsStable || sourceWindowEnd == previousSnapshot._tokens.Length)
+                    break;
+
+                sourceWindowEnd = previousSnapshot.FindBoundaryAtOrAfter(sourceWindowEnd + 1);
+            }
+
+            indexer.CopySuffix(previousSnapshot, sourceWindowEnd, delta, cancellationToken);
+
+            (Includes, Blocks, TopLevelMixins, _indexBoundaries) = indexer.Build();
+        }
+        #endregion
+
+        /// <summary>
+        /// Reports source diagnostics, extracts trustworthy headers, and indexes the recovered body.
+        /// </summary>
+        public TokenizedTemplate(SourceReader source, DiagnosticBag diagnostics, Lexer lexer, CancellationToken cancellationToken)
         {
             int
                 diagnosticCheckpoint = diagnostics.Count,
@@ -147,57 +202,9 @@ namespace Pug.Composition
             }
         }
 
-        private TokenizedTemplate
-        (
-            // The previous snapshot supplies document metadata and reusable slot indexes.
-            TokenizedTemplate previousSnapshot,
-            ImmutableArray<Token> resultTokens,
-            int startIndexInclusive,
-            int endIndexExclusive,
-            CancellationToken cancellationToken
-        )
-        {
-            _tokens = resultTokens;
-
-            Usings = previousSnapshot.Usings;
-            Extends = previousSnapshot.Extends;
-            DeclaredDoctype = previousSnapshot.DeclaredDoctype;
-            Diagnostics = previousSnapshot.Diagnostics;
-            IsValid = previousSnapshot.IsValid;
-
-            int
-                delta = resultTokens.Length - previousSnapshot._tokens.Length,
-                windowStart = previousSnapshot.FindBoundaryBeforeOrAt(startIndexInclusive),
-                sourceWindowEnd = previousSnapshot.FindBoundaryAtOrAfter(endIndexExclusive),
-                tokenIndex = windowStart;
-
-            BodyIndexer indexer = new(this);
-            indexer.CopyPrefix(previousSnapshot, windowStart, cancellationToken);
-
-            // Reindex the edited region
-            for (int targetWindowEnd = sourceWindowEnd + delta; ; targetWindowEnd = sourceWindowEnd + delta)
-            {
-                for (; tokenIndex < targetWindowEnd; tokenIndex++)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-
-                    indexer.Add(resultTokens[tokenIndex], tokenIndex);
-                }
-
-                // At a stable boundary, the indexer is at top level with no open block or mixin,
-                // so the unchanged suffix indexes can be reused. At the end of the source, all
-                // remaining tokens have been reindexed and there is no suffix left to reuse.
-                if (indexer.IsStable || sourceWindowEnd == previousSnapshot._tokens.Length)
-                    break;
-
-                sourceWindowEnd = previousSnapshot.FindBoundaryAtOrAfter(sourceWindowEnd + 1);
-            }
-
-            indexer.CopySuffix(previousSnapshot, sourceWindowEnd, delta, cancellationToken);
-
-            (Includes, Blocks, TopLevelMixins, _indexBoundaries) = indexer.Build();
-        }
-        #endregion
+        /// <summary>
+        /// Gets an empty set that compares the full text of namespace imports using <see cref="StringComparer.Ordinal"/>.
+        /// </summary>
         public static ImmutableHashSet<NameSyntax> EmptyImports { get; } = ImmutableHashSet<NameSyntax>
             .CreateBuilder
             (
@@ -389,16 +396,5 @@ namespace Pug.Composition
                 }
             }
         }
-
-        /// <summary>
-        /// Reports source diagnostics, extracts trustworthy headers, and indexes the recovered body.
-        /// </summary>
-        public static TokenizedTemplate Create(SourceReader source, DiagnosticBag diagnostics, Lexer lexer, CancellationToken cancellation) => new
-        (
-            source,
-            diagnostics,
-            lexer,
-            cancellation
-        );
     }
 }

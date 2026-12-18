@@ -25,7 +25,13 @@ namespace Pug.Composition.Tests
             using StringReader textReader = new(text);
             using SourceReader source = new(textReader, new SourceDocument(documentName));
 
-            return TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, CancellationToken.None);
+            return new TokenizedTemplate
+            (
+                source,
+                new DiagnosticBag(),
+                TestLexer.Default,
+                CancellationToken.None
+            );
         }
 
         private static TokenizedTemplate Compose(TokenizedTemplate root, params TokenizedTemplate[] layers)

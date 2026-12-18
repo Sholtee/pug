@@ -31,7 +31,13 @@ namespace Pug.Perf
         private TokenizedTemplate Tokenize(string source)
         {
             using SourceReader reader = new(new StringReader(source));
-            return TokenizedTemplate.Create(reader, new DiagnosticBag(), _lexer, default);
+            return new TokenizedTemplate
+            (
+                reader,
+                new DiagnosticBag(),
+                _lexer,
+                default
+            );
         }
         #endregion
 

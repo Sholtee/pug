@@ -27,7 +27,7 @@ namespace Pug.Composition.Tests
                 new StringReader("p Shared"),
                 document
             );
-            return TokenizedTemplate.Create
+            return new TokenizedTemplate
             (
                 source,
                 new DiagnosticBag(),

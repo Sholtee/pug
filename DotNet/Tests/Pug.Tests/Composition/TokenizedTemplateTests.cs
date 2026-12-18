@@ -21,7 +21,13 @@ namespace Pug.Composition.Tests
         private static TokenizedTemplate Create(string text)
         {
             using SourceReader source = new(new StringReader(text), new SourceDocument("Page.pug"));
-            return TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, CancellationToken.None);
+            return new TokenizedTemplate
+            (
+                source,
+                new DiagnosticBag(),
+                TestLexer.Default,
+                CancellationToken.None
+            );
         }
 
         private static string Render(TokenizedTemplate template) => TokenWriter.Stringify(template.GetBody());
@@ -30,7 +36,7 @@ namespace Pug.Composition.Tests
         [TestCase("p Body")]
         [TestCase("\n//- Comment\np Body")]
         [TestCase("\n//- Comment\n")]
-        public static void Create_ShouldPreserveLexerTokensWithoutPreamble(string text)
+        public static void Constructor_ShouldPreserveLexerTokensWithoutPreamble(string text)
         {
             using SourceReader source = new(new StringReader(text), new SourceDocument("Page.pug"));
             Token[] expected = [.. TestLexer.Default.Tokenize(source, new DiagnosticBag())];
@@ -50,7 +56,7 @@ namespace Pug.Composition.Tests
 
         [TestCase("doctype", "")]
         [TestCase("using System\n\ndoctype xml\np Body", "xml")]
-        public static void Create_ShouldRetainDeclaredDoctypeInTokenStream(string input, string value)
+        public static void Constructor_ShouldRetainDeclaredDoctypeInTokenStream(string input, string value)
         {
             TokenizedTemplate template = Create(input);
             DoctypeToken declaration = template.Tokens.OfType<DoctypeToken>().Single();
@@ -68,7 +74,7 @@ namespace Pug.Composition.Tests
 
         // Header extraction records normalized distinct imports and removes their preamble trivia from the body.
         [Test]
-        public static void Create_ShouldCanonicalizePreambleImports()
+        public static void Constructor_ShouldCanonicalizePreambleImports()
         {
             TokenizedTemplate template = Create("\n//- Before\nusing  System . Text  \n//- Between\nusing global::System . IO\nusing System.Text\n\np Body");
 
@@ -89,7 +95,7 @@ namespace Pug.Composition.Tests
         // Once extends is recognized as a header, adjacent preamble trivia is not part of the body.
         [TestCase("")]
         [TestCase("using System.Text\n")]
-        public static void Create_ShouldExtractExtendsPreamble(string usings)
+        public static void Constructor_ShouldExtractExtendsPreamble(string usings)
         {
             TokenizedTemplate template = Create(usings + "\n//- Before\nextends Layout.pug\n//- After\n\np Body");
 
@@ -110,7 +116,7 @@ namespace Pug.Composition.Tests
         [TestCase("using System.Text\n//- Comment\n")]
         [TestCase("extends Layout.pug")]
         [TestCase("using System.Text\nextends Layout.pug\n//- Comment\n")]
-        public static void Create_ShouldRetainSingleEndTokenForPreambleOnly(string text)
+        public static void Constructor_ShouldRetainSingleEndTokenForPreambleOnly(string text)
         {
             TokenizedTemplate template = Create(text);
 
@@ -119,7 +125,7 @@ namespace Pug.Composition.Tests
 
         [TestCase("p Body\n")]
         [TestCase("// Visible\n")]
-        public static void Create_ShouldLeaveLateExtendsInBody(string prefix)
+        public static void Constructor_ShouldLeaveLateExtendsInBody(string prefix)
         {
             TokenizedTemplate template = Create(prefix + "extends Layout.pug");
 
@@ -135,7 +141,7 @@ namespace Pug.Composition.Tests
 
         [TestCase("p Body\n")]
         [TestCase("// Visible\n")]
-        public static void Create_ShouldKeepLateUsingAsTag(string prefix)
+        public static void Constructor_ShouldKeepLateUsingAsTag(string prefix)
         {
             TokenizedTemplate template = Create(prefix + "using System.Text");
 
@@ -152,7 +158,7 @@ namespace Pug.Composition.Tests
         // The inheritance header ends preamble recognition, so later directives are ordinary body content.
         [TestCase("using System.Text", typeof(TagToken))]
         [TestCase("extends Other.pug", typeof(ExtendsToken))]
-        public static void Create_ShouldKeepContentAfterExtendsInBody(string text, Type tokenType)
+        public static void Constructor_ShouldKeepContentAfterExtendsInBody(string text, Type tokenType)
         {
             TokenizedTemplate template = Create("extends Layout.pug\n//- Comment\n" + text);
 
@@ -168,12 +174,18 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Create_ShouldPreserveSourceSpansAfterPreambleRemoval()
+        public static void Constructor_ShouldPreserveSourceSpansAfterPreambleRemoval()
         {
             SourceDocument document = new("LogicalPage.pug", Path.GetFullPath("Page.pug"));
             using SourceReader source = new(new StringReader("using System.Text\nextends Layout.pug\np Body"), document);
 
-            TokenizedTemplate template = TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, CancellationToken.None);
+            TokenizedTemplate template = new
+            (
+                source,
+                new DiagnosticBag(),
+                TestLexer.Default,
+                CancellationToken.None
+            );
 
             Assert.Multiple
             (
@@ -190,24 +202,33 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Create_ShouldPropagateCancellation()
+        public static void Constructor_ShouldPropagateCancellation()
         {
             CancellationToken cancellation = new(canceled: true);
             using SourceReader source = new(new StringReader("using System.Text\np Body"));
 
-            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, cancellation))!;
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
+            (
+                () => new TokenizedTemplate
+                (
+                    source,
+                    new DiagnosticBag(),
+                    TestLexer.Default,
+                    cancellation
+                )
+            )!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
         }
 
         [Test]
-        public static void Create_ShouldReportAllInvalidImports()
+        public static void Constructor_ShouldReportAllInvalidImports()
         {
             SourceDocument document = new("Invalid.pug");
             using SourceReader source = new(new StringReader("using System..Text\nusing System.Linq\nusing\np Body"), document);
 
             DiagnosticBag diagnostics = new();
-            TokenizedTemplate template = TokenizedTemplate.Create(source, diagnostics, TestLexer.Default, CancellationToken.None);
+            TokenizedTemplate template = new(source, diagnostics, TestLexer.Default, CancellationToken.None);
 
             Assert.Multiple
             (
@@ -234,13 +255,13 @@ namespace Pug.Composition.Tests
         [TestCase("extends Base.pug\nextends Other.pug", 2, 1)]
         [TestCase("p Before\nextends Other.pug", 2, 1)]
         [TestCase("block content\n  p Child\nextends Other.pug", 3, 1)]
-        public static void Create_ShouldReportMisplacedExtends(string input, int line, int column)
+        public static void Constructor_ShouldReportMisplacedExtends(string input, int line, int column)
         {
             SourceDocument document = new("Invalid.pug");
             using SourceReader source = new(new StringReader(input), document);
             DiagnosticBag diagnostics = new();
 
-            TokenizedTemplate template = TokenizedTemplate.Create(source, diagnostics, TestLexer.Default, CancellationToken.None);
+            TokenizedTemplate template = new(source, diagnostics, TestLexer.Default, CancellationToken.None);
             Diagnostic diagnostic = template.Diagnostics.Single();
 
             Assert.Multiple
@@ -260,7 +281,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Create_ShouldReportEveryMisplacedExtends()
+        public static void Constructor_ShouldReportEveryMisplacedExtends()
         {
             TokenizedTemplate template = Create("extends Base.pug\nextends Other.pug\nextends Last.pug");
 
@@ -276,12 +297,18 @@ namespace Pug.Composition.Tests
         [TestCase("using System.Text\np Valid\nif", 3, 3)]
         [TestCase("extends Base.pug\nif", 2, 3)]
         [TestCase("extends Base.pug\nblock content\n  extends Other.pug", 3, 3)]
-        public static void Create_ShouldRetainLexerDiagnostics(string input, int line, int column)
+        public static void Constructor_ShouldRetainLexerDiagnostics(string input, int line, int column)
         {
             SourceDocument document = new("Invalid.pug");
             using SourceReader source = new(new StringReader(input), document);
 
-            TokenizedTemplate template = TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, CancellationToken.None);
+            TokenizedTemplate template = new
+            (
+                source,
+                new DiagnosticBag(),
+                TestLexer.Default,
+                CancellationToken.None
+            );
             Diagnostic diagnostic = template.Diagnostics.Single();
 
             using SourceReader expectedSource = new(new StringReader(input), document);

@@ -20,7 +20,13 @@ namespace Pug.Composition.Tests
         private static TokenizedTemplate CreateTemplate(string text)
         {
             using SourceReader source = new(new StringReader(text));
-            return TokenizedTemplate.Create(source, new DiagnosticBag(), TestLexer.Default, default);
+            return new TokenizedTemplate
+            (
+                source,
+                new DiagnosticBag(),
+                TestLexer.Default,
+                default
+            );
         }
 
         [TestCase("include")]

@@ -135,7 +135,7 @@ composition starts with `TryAddReference` and `TryTokenizeSource`.
 | Entry worker `_template` | Not assigned | Snapshot of `page` |
 | Cache | Empty | Still empty: entry tokenization is not cached |
 
-`TryOpenSource` opens `page.pug`. `TokenizedTemplate.Create` consumes
+`TryOpenSource` opens `page.pug`. The `TokenizedTemplate` constructor consumes
 `Lexer.Tokenize` at indentation offset zero and feeds retained tokens into a
 `BodyIndexer`. The reader is disposed when tokenization finishes.
 

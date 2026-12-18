@@ -82,7 +82,7 @@ namespace Pug.Composition
 
             using (reader)
             {
-                TokenizedTemplate result = TokenizedTemplate.Create(reader, request.Diagnostics, _context.Lexer, request.CancellationToken);
+                TokenizedTemplate result = new(reader, request.Diagnostics, _context.Lexer, request.CancellationToken);
 
                 // Lexer damage is structurally bounded. Invalid inheritance declarations are not:
                 // never choose a parent or reinterpret the fragment after a composition error.
