@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
 using System.Text;
 
@@ -27,6 +28,14 @@ namespace Pug.Perf
             _layer = null!,
             _replacement = null!,
             _emptyReplacement = null!;
+
+        private int ComposeBody(InheritanceComposer composer)
+        {
+            if (!composer.TryCompose(_root, out TokenizedTemplate? layout))
+                throw new InvalidOperationException();
+
+            return layout.GetBody().Count;
+        }
 
         private TokenizedTemplate Tokenize(string source)
         {
@@ -68,7 +77,7 @@ namespace Pug.Perf
         {
             InheritanceComposer composer = new(new DiagnosticBag());
             composer.AddLayer(_layer);
-            return composer.Compose(_root).GetBody().Count;
+            return ComposeBody(composer);
         }
 
         [Benchmark]
@@ -79,7 +88,7 @@ namespace Pug.Perf
             for (int index = 0; index < Depth; index++)
                 composer.AddLayer(_layer);
 
-            return composer.Compose(_root).GetBody().Count;
+            return ComposeBody(composer);
         }
 
         [Benchmark]
@@ -88,7 +97,7 @@ namespace Pug.Perf
             InheritanceComposer composer = new(new DiagnosticBag());
             composer.AddLayer(_emptyReplacement);
             composer.AddLayer(_layer);
-            return composer.Compose(_root).GetBody().Count;
+            return ComposeBody(composer);
         }
 
         [Benchmark]
@@ -96,7 +105,7 @@ namespace Pug.Perf
         {
             InheritanceComposer composer = new(new DiagnosticBag());
             composer.AddLayer(_replacement);
-            return composer.Compose(_root).GetBody().Count;
+            return ComposeBody(composer);
         }
     }
 }

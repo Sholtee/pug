@@ -245,6 +245,35 @@ namespace Pug.Composition.Tests
             sourceFactory.Verify(factory => factory(It.Is<SourceDocument>(document => document.Name == "Hidden.pug")), Times.Never);
         }
 
+        // An unknown block (PUG020) leaves no tokens. If this template is included,
+        // the caller still needs the layout's doctype and source location to report PUG022.
+        [Test]
+        public static void Compose_ShouldRetainLayoutDoctypeWhenInheritanceFails()
+        {
+            SourceDocument layout = Document("Layout.pug");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(layout))
+                .Returns(() => new StringReader("doctype xml\nmain"));
+
+            ComposedTemplate result = ComposeText
+            (
+                "extends Layout.pug\nblock missing\n  p Child",
+                Document("Entry.pug"),
+                sourceFactory.Object
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.Tokens, Is.Null);
+                    Assert.That(result.DeclaredDoctype?.Value, Is.EqualTo("xml"));
+                    Assert.That(result.DeclaredDoctype?.SourceSpan.Document, Is.EqualTo(layout));
+                }
+            );
+        }
+
         // A failed include is bounded damage even after a lexer error. Its complete header is
         // replaced, while later includes and siblings retain their original layout.
         [TestCase("include Missing.pug", "Missing.pug", false)]

@@ -6,6 +6,9 @@
 using System.Collections.Generic;
 using System.Threading;
 
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
 namespace Pug.Composition
 {
     using Lexer;
@@ -27,6 +30,14 @@ namespace Pug.Composition
         int IndentationWidth
     )
     {
+        private TokenizedTemplate ReplaceBody(IReadOnlyList<Token> content, int count, CancellationToken cancellationToken) => Owner.ReplaceRange
+        (
+            Index,
+            Index + 1,
+            new TokenSlice(content, 0, count, IndentationWidth),
+            cancellationToken
+        );
+
         /// <summary>
         /// Replaces this already-diagnosed include construct with a damage marker, retaining independent content.
         /// </summary>
@@ -57,12 +68,37 @@ namespace Pug.Composition
         /// </remarks>
         /// <param name="content">The content to insert.</param>
         /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
-        public TokenizedTemplate Replace(IReadOnlyList<Token> content, CancellationToken cancellationToken = default) => Owner.ReplaceRange
-        (
-            Index,
-            Index + 1,
-            new TokenSlice(content, 0, content.Count - 1, IndentationWidth),
-            cancellationToken
-        );
+        public TokenizedTemplate Replace(IReadOnlyList<Token> content, CancellationToken cancellationToken = default) =>
+            ReplaceBody(content, content.Count - 1, cancellationToken);
+
+        /// <summary>
+        /// Inserts literal file content as trusted output or as pipeless text for a filter.
+        /// </summary>
+        public TokenizedTemplate ReplaceLiteral(string text, SourceSpan span, CancellationToken cancellationToken = default)
+        {
+            bool filtered = Declaration is IncludePathToken;
+            Token[] content =
+            [
+                filtered
+                    ? new StartPipelessTextToken { SourceSpan = Declaration.Token.SourceSpan }
+                    : new PipeToken { SourceSpan = Declaration.Token.SourceSpan },
+                new TextInterpolationToken
+                {
+                    SourceSpan = span,
+                    Expression = new CSharpSyntax<ExpressionSyntax>
+                    (
+                        SyntaxFactory.LiteralExpression
+                        (
+                            SyntaxKind.StringLiteralExpression,
+                            SyntaxFactory.Literal(text)
+                        ),
+                        null
+                    ),
+                    MustEscape = filtered
+                }
+            ];
+
+            return ReplaceBody(content, content.Length, cancellationToken);
+        }
     }
 }

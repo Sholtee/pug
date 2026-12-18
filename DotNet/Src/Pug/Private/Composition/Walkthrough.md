@@ -103,7 +103,7 @@ physical paths. `{...}` denotes a set; its display order is not significant.
 | [TemplateCompositionContext](TemplateCompositionContext.cs) | Reusable across calls | `SourceFactory`, `ParseOptions`, `Lexer`, `Cache` |
 | [CompositionRequest](CompositionRequest.cs) | One source request; cloned for references | `Source`, `Directive`, optional `SourceReader`; shared `Diagnostics` and `ReferenceValidator` |
 | [TemplateReference](TemplateReference.cs) (struct) | One source description | Diagnostic document, physical identity, `IsLiteral` |
-| [TemplateComposer](TemplateComposer.cs) | One composition of an entry or included Pug fragment | `_template`, `_imports`, `_dependencies`, `_diagnosticCheckpoint` |
+| [TemplateComposer](TemplateComposer.cs) | One composition of an entry or included Pug fragment | `_declaredDoctype`, `_imports`, `_dependencies`, `_diagnosticCheckpoint` |
 | [TokenizedTemplate](TokenizedTemplate.cs) | Immutable source/intermediate snapshot | `Tokens`, `Extends`, `Usings`, `DeclaredDoctype`, `Includes`, `Blocks`, `TopLevelMixins`, `IndexBoundaries` |
 | [BodyIndexer](BodyIndexer.cs) | One indexing operation | Pending/open blocks, current indentation, growing slot lists, `_boundaries`, `IsStable` |
 | [InheritanceComposer](InheritanceComposer.cs) | One inheritance chain | `_layers`, a stack of descendant snapshots |
@@ -122,8 +122,9 @@ The three collections that are easy to confuse:
 
 ## 3. Enter composition and tokenize the entry
 
-**Runs:** `TemplateComposer.Compose(context, request)` creates a worker, whose
-composition starts with `TryAddReference` and `TryTokenizeSource`.
+`TemplateComposer.Compose(context, request)` creates a worker and opens a reference
+scope. `TryResolveLayout` calls `TryLoadLayer` for the entry. This records the
+dependency, checks the active references and calls `TryTokenizeSource`.
 
 | State | Before | After entry tokenization |
 | --- | --- | --- |
@@ -132,7 +133,7 @@ composition starts with `TryAddReference` and `TryTokenizeSource`.
 | Entry worker `_dependencies` | `{}` | `{page}` |
 | Entry worker `_imports` | `{}` | `{System.Text}` |
 | Entry worker `_diagnosticCheckpoint` | Captures `0` at construction | Still `0` |
-| Entry worker `_template` | Not assigned | Snapshot of `page` |
+| Local `template` in `TryResolveLayout` | Not assigned | Snapshot of `page` |
 | Cache | Empty | Still empty: entry tokenization is not cached |
 
 `TryOpenSource` opens `page.pug`. The `TokenizedTemplate` constructor consumes
@@ -206,27 +207,26 @@ boundaries to `[0]` as well. No boundary keeps an offset into the discarded prea
 
 ## 4. Walk upward: page → article → base
 
-**Runs:** `TemplateComposer.TryComposeInheritance`.
+For each `extends`, `TryResolveLayout` pushes the current snapshot onto
+`InheritanceComposer._layers` and derives a parent request. It calls
+`TryLoadLayer` again, replacing the local `template` with the parent snapshot.
 
-Each `extends` pushes the current snapshot into `InheritanceComposer._layers`,
-derives a parent request, validates the reference, and tokenizes the parent.
-
-| Moment | Layers, bottom → top | Entry worker `_template` | Active references | Entry dependencies |
+| Moment | Layers, bottom → top | Local `template` | Active references | Entry dependencies |
 | --- | --- | --- | --- | --- |
 | Start | `[]` | `page` | `[page]` | `{page}` |
 | Resolve `page extends article` | `[page]` | `article` | `[page, article]` | `{page, article}` |
 | Resolve `article extends base` | `[page, article]` | `base` | `[page, article, base]` | `{page, article, base}` |
 
-The entry worker collects imports from each source, even when a layer has no
-block operations or mixins. It selects each parent snapshot directly. In this
-example only `page` declares an import, so the worker keeps `System.Text`
-while `_template` changes to `article` and then `base`.
+`TryLoadLayer` adds each layer's imports and records its declared doctype.
+Only `page` declares an import here, so the worker keeps `System.Text` as it
+loads `article` and `base`. The doctype comes from the last layer loaded
+successfully, even if applying the block operations later fails.
 
 | Other state | After reaching base |
 | --- | --- |
-| `_template.Extends` | `null`: stop walking upward |
-| `_template.DeclaredDoctype` | The `html` declaration from `base` |
-| `_template.IndexBoundaries` | `[0, 2, 16]` from the original base snapshot |
+| `template.Extends` | `null`: stop walking upward |
+| `_declaredDoctype` | The `html` declaration from `base` |
+| `template.IndexBoundaries` | `[0, 2, 16]` from the original base snapshot |
 | Cache `_sources` | Original tokenized snapshots of `article` and `base` |
 | Cache `_fragments` | Empty |
 | Number of `TemplateComposer` workers so far | **One**: parents are loaded by the entry's worker |
@@ -243,10 +243,10 @@ validator. They replace `Source` and `Directive` and clear `SourceReader`.
 
 ## 5. Walk downward: apply article, then page
 
-**Runs:** `InheritanceComposer.Compose` → `MixinSlot.Prepend` and
+**Runs:** `InheritanceComposer.TryCompose` → `MixinSlot.Prepend` and
 `BlockSlot.Apply` → `TokenizedTemplate.ReplaceRange`.
 
-The stack enumerates **article first, page second**. Within each layer, top-level
+The layer stack yields **article first, page second**. Within each layer, top-level
 mixins are retained first, then top-level block operations run in source order.
 
 | Operation | Content of the root layout's `block content`, in order |
@@ -281,11 +281,11 @@ Both identify the same `partials/card.pug`.
 
 | State | After inheritance |
 | --- | --- |
-| `_template.Blocks` | One target declaration: base's `content` |
-| `_template.Includes` | Two surviving card includes, in token order |
-| `_template.TopLevelMixins` | `note` |
-| `_template.Tokens.Count`, `_template.IndexBoundaries` | `36`, `[0, 7, 9, 35]` |
-| `_template.Usings` | Empty. The base layout declares no imports. |
+| `template.Blocks` | One target declaration: base's `content` |
+| `template.Includes` | Two surviving card includes, in token order |
+| `template.TopLevelMixins` | `note` |
+| `template.Tokens.Count`, `template.IndexBoundaries` | `36`, `[0, 7, 9, 35]` |
+| `template.Usings` | Empty. The base layout declares no imports. |
 | Entry worker `_imports` | `{System.Text}` |
 | Active references | Still `[page, article, base]` |
 | Dependencies | Still `{page, article, base}` |
@@ -305,8 +305,8 @@ new snapshot T1 = retained prefix + inserted tokens + retained suffix
 
 | Piece | Change |
 | --- | --- |
-| `TemplateComposer._template` | Reassigned to the returned snapshot after inheritance completes |
-| `InheritanceComposer.Compose` local `template` | Reassigned after each individual mixin/block edit |
+| `TryResolveLayout` | Returns the resulting snapshot through `layout` if inheritance succeeds |
+| `InheritanceComposer.TryCompose` local `template` | Reassigned after each individual mixin/block edit |
 | Existing snapshots, including cached sources | Remain unchanged |
 | Slots in the new snapshot | Bound to the new owner and updated token positions |
 | `BodyIndexer` | Reindexes the affected structural region; unchanged prefix/suffix metadata can be copied |
@@ -360,8 +360,8 @@ old end of source, it stops even without a stable boundary; no suffix remains.
 
 ## 6. Expand the first card include
 
-**Runs:** `TemplateComposer.ComposeIncludes` selects `_template.Includes[0]` →
-`ComposeTemplateInclude` → `TemplateComposer.ComposeFragment`.
+`ComposeIncludes` selects `template.Includes[0]` from the current snapshot.
+For card, `ComposeTemplateInclude` calls `ComposeFragment`.
 
 The fragment cache misses. `ComposeFragment` calls `Compose`, creating a **new
 `TemplateComposer` for card**, with its own snapshot, dependencies, and checkpoint.
@@ -405,7 +405,8 @@ Card's `ComposedTemplate` has `Usings = {System.Globalization}`,
 
 ## 7. Insert card; then reuse it inside aside
 
-**Runs:** `TemplateComposer.ComposeTemplateInclude` → `IncludeSlot.Replace` → `ReplaceRange`.
+`ComposeTemplateInclude` passes card's tokens to `IncludeSlot.Replace`.
+`ReplaceBody` inserts the body through `TokenizedTemplate.ReplaceRange`.
 
 The entry worker collects imports only from fragments it inserts. A fragment
 with recoverable errors can still contribute imports. A fragment that declares
@@ -457,7 +458,7 @@ ComposeFragment(card)
 | Add card/badge to the active chain? | No: reuse checks their dependencies instead |
 | Duplicate dependency or import entries? | No: sets retain distinct entries |
 | Change the cached fragment's indentation? | No: insertion adapts a token slice |
-| Remaining `_template.Includes` | Empty |
+| Remaining `template.Includes` | Empty |
 
 The second include has moved from token `27` to `36`. Replacing `[36, 37)` with
 the same ten card tokens adds another nine tokens: rescan `[9, 53)`, resulting
@@ -476,11 +477,10 @@ exists. Original source spans are preserved; source columns are not rewritten.
 
 ## 8. Remove block wrappers and return the result
 
-**Runs:** `TokenizedTemplate.GetBody` → `TemplateComposer.CreateResult`.
-
-`GetBody` produces the effective token list. It removes the `block content`
-declaration and its extra indentation level, moving its contents from width `8`
-to width `6`. Nested content moves by the same `-2` offset.
+`TemplateComposer.CreateResult` calls `TokenizedTemplate.GetBody` on the snapshot
+returned by `ComposeIncludes`. `GetBody` removes the `block content` declaration
+and its extra indentation level, moving its contents from width `8` to width
+`6`. Nested content moves by the same `-2` offset.
 
 The final token stream has this readable Pug equivalent:
 
@@ -590,9 +590,10 @@ diagnostic. The entry's checkpoint is `0`, so its result contains both.
 | --- | --- |
 | Apply page's last operation | No block named `missing` exists in the current layout |
 | Diagnostic | Unknown block at the page's operation |
-| `TryComposeInheritance` | Returns `false` because applying inheritance added an error |
+| `InheritanceComposer.TryCompose` | Reports all unknown blocks and returns `false` with `layout = null` |
+| `TryResolveLayout` | Passes that result back to the entry worker |
 | Includes | Never expanded; neither card nor badge is opened |
-| Final entry | `Tokens = null`, `IsValid = false`, imports `{System.Text}`, dependencies `{page, article, base}` |
+| Final entry | `Tokens = null`, `IsValid = false`, doctype `html`, imports `{System.Text}`, dependencies `{page, article, base}` |
 
 Two distinct failure outcomes: a failed include can leave surrounding content
 available; failed inheritance makes that fragment's body unavailable.
@@ -611,29 +612,31 @@ Replace `include badge` in `card.pug` with `include badge.txt`, with this extra 
 | --- | --- | --- |
 | Request | `IsLiteral = true` | `IsLiteral = true`, even for a `.pug` path |
 | Worker | `TemplateComposer.ComposeLiteralInclude` | Same method |
-| Source reading | Capture the complete text | Capture the complete text |
+| Source reading | Capture the complete text and its source span | Same |
+| Token construction | `IncludeSlot.ReplaceLiteral` | Same method |
 | Lexer / recursive composition for this file | Neither | Neither |
 | Active references | No literal reference pushed | No literal reference pushed |
 | Dependencies | Add badge.txt as a literal dependency | Same |
 | Inserted content tokens | `PipeToken` + literal `TextInterpolationToken` | `StartPipelessTextToken` + literal `TextInterpolationToken`; retain filter header |
 | Later behavior | Output raw text | Rendering applies the configured filter |
 
-The literal read is not independently stored in `_sources` or `_fragments`.
-Its captured tokens become part of the completed card fragment, so the second
-card insertion reuses the captured text as part of that fragment.
+`ReplaceLiteral` inserts both tokens and leaves the receiving template's
+end-of-source token in place. The cache stores the completed card fragment,
+including the captured text, so the second insertion reuses it. The literal
+file has no separate entry in `_sources` or `_fragments`.
 
 ## 12. Useful debugger stops for this example
 
 | Breakpoint | Inspect |
 | --- | --- |
-| `TemplateComposer.Compose`, after entry tokenization | `_template.Extends`, `_template.Blocks`, `_template.IndexBoundaries`, `_dependencies` |
-| `TemplateComposer.TryComposeInheritance`, before `inheritance.Compose` | `_template` is base; `_layers` contains page and article |
-| `InheritanceComposer.Compose`, after each `Apply` | Local `template`; watch block body and include slots change |
-| `TemplateComposer.ComposeIncludes`, start of each iteration | `_template.Includes[0]`, especially its `Owner` and source document |
+| `TemplateComposer.TryResolveLayout`, after the first `TryLoadLayer` | `template.Extends`, `template.Blocks`, `template.IndexBoundaries`, `_dependencies` |
+| `TemplateComposer.TryResolveLayout`, before `inheritance.TryCompose` | `template` is base and `inheritance._layers` contains page and article |
+| `InheritanceComposer.TryCompose`, after each `Apply` | Local `template`; watch block body and include slots change |
+| `TemplateComposer.ComposeIncludes`, start of each iteration | `template.Includes[0]`, especially its `Owner` and source document |
 | `TokenizedTemplate` new-snapshot constructor | `delta`, `windowStart`, `sourceWindowEnd`, `tokenIndex`, `indexer.IsStable`, resulting `_indexBoundaries` |
 | `TemplateComposer.ComposeFragment` | First card misses `_fragments`; second card hits |
 | `ReferenceValidator.TryAddReference` | `_references` grows through parent loading and nested includes |
-| `TemplateComposer.CreateResult` | `_imports`, `_diagnosticCheckpoint`, `_dependencies`, returned `tokens` |
+| `TemplateComposer.CreateResult` | `template`, `_declaredDoctype`, `_imports`, `_diagnosticCheckpoint`, `_dependencies` |
 
 With the unmodified files, there are three `TemplateComposer` workers: entry, first
 card, and badge. There is one shared `ReferenceValidator` and one reusable

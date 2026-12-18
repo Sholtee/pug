@@ -362,6 +362,26 @@ namespace Pug.Composition.Tests
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
         }
 
+        [TestCase("include Partial.txt", typeof(PipeToken), false)]
+        [TestCase("include:plain Partial.pug", typeof(StartPipelessTextToken), true)]
+        public static void ReplaceLiteral_ShouldInsertLiteralBodyAtDirective(string directive, Type prefix, bool mustEscape)
+        {
+            TokenizedTemplate template = Create(directive);
+            IncludeSlot include = template.Includes.Single();
+
+            TokenizedTemplate result = include.ReplaceLiteral("<b>text</b>", default);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.Tokens[include.Index], Is.TypeOf(prefix));
+                    Assert.That(result.Tokens.OfType<TextInterpolationToken>().Single().MustEscape, Is.EqualTo(mustEscape));
+                    Assert.That(result.Tokens.OfType<EosToken>().Single(), Is.SameAs(template.Tokens[^1]));
+                }
+            );
+        }
+
         // Incremental reindexing across nested declarations must produce the same indexes as a full scan.
         [TestCase("block")]
         [TestCase("append")]

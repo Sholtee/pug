@@ -4,7 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
-using System.Linq;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 
 namespace Pug.Composition
@@ -17,14 +17,12 @@ namespace Pug.Composition
     /// </summary>
     /// <param name="diagnostics">The shared pipeline bag receiving composition errors.</param>
     /// <remarks>
-    /// Root and layer snapshots must be valid and tokenized at zero indentation, with directive placement already validated.
-    /// Include insertion rebases the composed result.
-    /// TemplateComposer accumulates chain imports during parent resolution, including on failure.
-    /// Operations with no active target are reported to the diagnostic bag while composition continues.
+    /// The root and layers are tokenized at zero indentation with directive placement already validated.
+    /// Recoverable lexer errors do not prevent inheritance.
     /// </remarks>
     internal sealed class InheritanceComposer(DiagnosticBag diagnostics)
     {
-        private readonly Stack<TokenizedTemplate> _layers = new();
+        private readonly Stack<TokenizedTemplate> _layers = [];
 
         /// <summary>
         /// Retains a descendant for composition after its parent has been resolved.
@@ -33,23 +31,26 @@ namespace Pug.Composition
         public void AddLayer(TokenizedTemplate template) => _layers.Push(template);
 
         /// <summary>
-        /// Applies ancestors' operations before descendants' operations, retaining an immutable result.
+        /// Applies ancestor layers before their descendants and reports all operations with no active target.
         /// </summary>
-        /// <param name="template">The root layout snapshot with its own source metadata.</param>
+        /// <param name="template">The root layout snapshot.</param>
+        /// <param name="layout">The effective layout on success, or <see langword="null"/> on failure.</param>
         /// <param name="cancellationToken">Cancellation for slot edits.</param>
-        /// <returns>The effective layout with an editable body.</returns>
-        public TokenizedTemplate Compose(TokenizedTemplate template, CancellationToken cancellationToken = default)
+        /// <returns>Whether every block operation found a target, regardless of earlier diagnostics.</returns>
+        public bool TryCompose(TokenizedTemplate template, [NotNullWhen(true)] out TokenizedTemplate? layout, CancellationToken cancellationToken = default)
         {
-            List<int> targets = [];
+            // Targets are collected in declaration order but must be applied in reverse order
+            Stack<int> targets = [];
+            bool success = true;
 
             foreach (TokenizedTemplate layer in _layers)
             {
                 // Prepending in reverse keeps declarations in their original source order.
-                foreach (MixinSlot mixin in layer.TopLevelMixins.Reverse())
+                for (int index = layer.TopLevelMixins.Count - 1; index >= 0; index--)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    template = mixin.Prepend(template, cancellationToken);
+                    template = layer.TopLevelMixins[index].Prepend(template, cancellationToken);
                 }
 
                 foreach (BlockSlot operation in layer.Blocks)
@@ -59,6 +60,7 @@ namespace Pug.Composition
                     if (operation.IndentationWidth is not 0)
                         continue;
 
+                    // Freeze the targets before editing so only later operations see inserted blocks.
                     BlockToken declaration = operation.Declaration;
                     targets.Clear();
 
@@ -71,7 +73,7 @@ namespace Pug.Composition
                         if (block.StartIndex < replacedEndIndex || block.Declaration.Value != declaration.Value)
                             continue;
 
-                        targets.Add(index);
+                        targets.Push(index);
 
                         // Replacing an outer target removes its nested targets.
                         if (declaration.Mode is BlockMode.Replace)
@@ -87,23 +89,23 @@ namespace Pug.Composition
                             declaration.SourceSpan.Start,
                             declaration.SourceSpan.Document
                         );
+                        success = false;
                         continue;
                     }
 
-                    // Freeze the target set before editing: inserted blocks are eligible only for later operations.
-                    // Slots are ordered by declaration position. Editing bodies from last to first preserves the
-                    // earlier slot indexes, including enclosing targets, whose updated bodies must be reacquired
-                    // from the current snapshot. Token identity cannot identify occurrences after duplication.
-                    for (int index = targets.Count - 1; index >= 0; index--)
+                    // Editing right to left preserves earlier slot indexes. Reacquire each slot
+                    // from the latest snapshot so enclosing blocks retain edits to their children.
+                    foreach (int index in targets)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
 
-                        template = template.Blocks[targets[index]].Apply(operation, cancellationToken);
+                        template = template.Blocks[index].Apply(operation, cancellationToken);
                     }
                 }
             }
 
-            return template;
+            layout = success ? template : null;
+            return success;
         }
     }
 }
