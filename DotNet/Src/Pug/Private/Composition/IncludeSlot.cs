@@ -43,7 +43,6 @@ namespace Pug.Composition
                     Declaration.Token.SourceSpan.End
                 )
             ),
-            [],
             cancellationToken
         );
 
@@ -53,8 +52,8 @@ namespace Pug.Composition
         /// <remarks>
         /// Returns a new template without changing the owning snapshot. Subsequent replacements must use
         /// slots from the returned template. Content must have a zero-offset body and a terminal
-        /// end-of-source token, which is not inserted. Headers and source diagnostics are retained from
-        /// the owning template. This token-only overload is for content without additional imports.
+        /// end-of-source token, which is not inserted. The body may contain diagnosed damage.
+        /// The owning template retains its headers, imports and source diagnostics.
         /// </remarks>
         /// <param name="content">The content to insert.</param>
         /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
@@ -63,20 +62,6 @@ namespace Pug.Composition
             Index,
             Index + 1,
             new TokenSlice(content, 0, content.Count - 1, IndentationWidth),
-            [],
-            cancellationToken
-        );
-
-        /// <summary>
-        /// Replaces this include with an available fragment, merging its imports into the returned snapshot.
-        /// </summary>
-        /// <remarks>The caller supplies non-null tokens, which may contain diagnosed damage. Both inputs remain unchanged.</remarks>
-        public TokenizedTemplate Replace(ComposedTemplate content, CancellationToken cancellationToken = default) => Owner.ReplaceRange
-        (
-            Index,
-            Index + 1,
-            new TokenSlice(content.Tokens!, 0, content.Tokens!.Count - 1, IndentationWidth),
-            content.Usings,
             cancellationToken
         );
     }

@@ -28,6 +28,8 @@ namespace Pug.Composition
 
         private readonly HashSet<TemplateReference> _dependencies = [];
 
+        private readonly HashSet<NameSyntax> _imports = new(TokenizedTemplate.EmptyImports.KeyComparer);
+
         private readonly int _diagnosticCheckpoint;
 
         private TokenizedTemplate _template = null!;
@@ -41,16 +43,25 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Captures only this subtree's diagnostics and dependencies, including on failure.
+        /// Captures this subtree's imports, diagnostics and dependencies, including on failure.
         /// </summary>
         private ComposedTemplate CreateResult(IReadOnlyList<Token>? tokens = null) => new
         (
             tokens,
-            _template?.Usings ?? [],
+            _imports,
             _request.Diagnostics.ToReadOnlyList(_diagnosticCheckpoint),
             _dependencies,
             _template?.DeclaredDoctype
         );
+
+        /// <summary>
+        /// Merges imports from the entry, its parents and accepted fragments.
+        /// </summary>
+        private void AddImports(IReadOnlyCollection<NameSyntax> imports)
+        {
+            if (imports.Count > 0)
+                _imports.UnionWith(imports);
+        }
 
         /// <summary>
         /// Eagerly tokenizes a source at zero indentation and extracts its preamble.
@@ -180,7 +191,8 @@ namespace Pug.Composition
             if (composedTemplate.Tokens is null)
                 return include.Error(_request.CancellationToken);
 
-            return include.Replace(composedTemplate, _request.CancellationToken);
+            AddImports(composedTemplate.Usings);
+            return include.Replace(composedTemplate.Tokens, _request.CancellationToken);
         }
 
         /// <summary>
@@ -261,8 +273,10 @@ namespace Pug.Composition
                 )
                     return false;
 
-                // Merge the parent's imports while resolving the inheritance chain.
-                _template = _template.SelectParentLayout(parentTemplate, _request.CancellationToken);
+                // Every resolved layer contributes imports, even if it supplies no operations.
+                AddImports(parentTemplate.Usings);
+
+                _template = parentTemplate;
             }
 
             // Parent lexer diagnostics do not make the layout unavailable. Only failures
@@ -284,6 +298,7 @@ namespace Pug.Composition
                 return CreateResult();
 
             _template = template;
+            AddImports(template.Usings);
 
             // Resolve inheritance before expanding includes, retaining ancestors in the active chain.
             if (_template.Extends is not null)

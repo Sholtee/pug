@@ -39,30 +39,6 @@ namespace Pug.Composition.Tests
         }
         #endregion
 
-        // Import merging creates a new snapshot while preserving both source snapshots and the body.
-        [Test]
-        public static void WithAdditionalImports_ShouldProduceMergedSnapshot()
-        {
-            TokenizedTemplate
-                template = Create("using System.Text\ndoctype xml\np Body"),
-                incoming = Create("using System.Text\nusing system.text\nusing System.IO");
-
-            TokenizedTemplate result = template.WithAdditionalImports(incoming.Usings, CancellationToken.None);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(result.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "system.text", "System.IO"]));
-                    Assert.That(template.Usings.Select(static name => name.ToFullString()), Is.EqualTo((string[]) ["System.Text"]));
-                    Assert.That(incoming.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "system.text", "System.IO"]));
-                    Assert.That(Render(result), Is.EqualTo(Render(template)));
-                    Assert.That(template.DeclaredDoctype, Is.Not.Null);
-                    Assert.That(result.DeclaredDoctype, Is.SameAs(template.DeclaredDoctype));
-                }
-            );
-        }
-
         [Test]
         public static void Apply_ShouldPreservePublishedBody()
         {
@@ -127,7 +103,7 @@ namespace Pug.Composition.Tests
         {
             TokenizedTemplate
                 template = Create("using System.Text\n" + (declared ? "doctype xml" : "extends Layout.pug") + "\nblock content\n  p Root"),
-                operation = Create($"{directive} content\n  p Child");
+                operation = Create($"using System.IO\n{directive} content\n  p Child");
 
             TokenizedTemplate updated = template.Blocks.Single().Apply(operation.Blocks.Single());
 
@@ -188,14 +164,12 @@ namespace Pug.Composition.Tests
             Assert.That(Render(updated), Is.EqualTo(expected));
         }
 
-        [TestCase("block")]
-        [TestCase("append")]
-        [TestCase("prepend")]
-        public static void Apply_ShouldPropagateCancellation(string directive)
+        [Test]
+        public static void Apply_ShouldPropagateCancellation([Values("block", "append", "prepend")] string directive, [Values("", "\n  p Child")] string body)
         {
             TokenizedTemplate
                 template = Create("block content\n  p Root"),
-                operation = Create($"{directive} content\n  p Child");
+                operation = Create($"{directive} content{body}");
             CancellationToken cancellation = new(canceled: true);
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>

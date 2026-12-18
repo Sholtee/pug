@@ -32,19 +32,20 @@ namespace Pug.Composition
         /// </remarks>
         /// <param name="target">The template receiving the declaration.</param>
         /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
-        public TokenizedTemplate Prepend(TokenizedTemplate target, CancellationToken cancellationToken = default)
-        {
-            Token boundary = Owner.Tokens[EndIndex - 1];
-
-            // A malformed declaration without a body still needs a boundary before the layout.
-            TokenSlice content = new
+        public TokenizedTemplate Prepend(TokenizedTemplate target, CancellationToken cancellationToken = default) => target.ReplaceRange
+        (
+            0,
+            0,
+            new TokenSlice
             (
                 Owner.Tokens,
                 StartIndex,
                 EndIndex,
-                trailingNewlineSource: boundary is LayoutToken ? null : boundary
-            );
-            return target.ReplaceRange(0, 0, content, Owner.Usings, cancellationToken);
-        }
+                trailingNewlineSource: Owner.Tokens[EndIndex - 1] is { } boundary and not LayoutToken
+                    ? boundary
+                    : null
+            ),
+            cancellationToken
+        );
     }
 }

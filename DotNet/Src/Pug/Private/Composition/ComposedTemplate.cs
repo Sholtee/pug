@@ -46,7 +46,10 @@ namespace Pug.Composition
         /// <summary>
         /// Gets the distinct normalized namespaces collected during composition.
         /// </summary>
-        /// <remarks>Imports are not guaranteed when <see cref="Tokens"/> is <see langword="null"/>.</remarks>
+        /// <remarks>
+        /// If composition fails, the result retains the imports collected before the failure.
+        /// A caller includes these imports only when it accepts the fragment's tokens.
+        /// </remarks>
         public IReadOnlyCollection<NameSyntax> Usings { get; } = usings;
 
         /// <summary>

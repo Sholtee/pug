@@ -218,11 +218,14 @@ namespace Pug.Composition.Tests
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory
                 .Setup(factory => factory(It.Is<SourceDocument>(document => document.Name == "Layout.pug")))
-                .Returns(() => new StringReader((lexingFailure ? "?\n" : "") + "block content\n  p Default"));
+                .Returns
+                (
+                    () => new StringReader("using System.IO\n" + (lexingFailure ? "?\n" : "") + "block content\n  p Default")
+                );
 
             ComposedTemplate result = ComposeText
             (
-                "extends Layout.pug\nblock unknown\n  include Hidden.pug",
+                "using System.Text\nextends Layout.pug\nblock unknown\n  include Hidden.pug",
                 entryDocument,
                 sourceFactory.Object
             );
@@ -233,6 +236,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Tokens, Is.Null);
+                    Assert.That(result.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "System.IO"]));
                     Assert.That(result.Diagnostics.Count(static diagnostic => diagnostic.Origin is DiagnosticOrigin.Composition), Is.EqualTo(1));
                     Assert.That(result.Diagnostics.Count(static diagnostic => diagnostic.Origin is DiagnosticOrigin.Lexer), Is.EqualTo(lexingFailure ? 1 : 0));
                     Assert.That(result.Dependencies.Select(static dependency => dependency.Document!.Name), Is.EquivalentTo(new[] { "Entry.pug", "Layout.pug" }));

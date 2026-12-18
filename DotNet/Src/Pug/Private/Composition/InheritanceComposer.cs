@@ -35,7 +35,7 @@ namespace Pug.Composition
         /// <summary>
         /// Applies ancestors' operations before descendants' operations, retaining an immutable result.
         /// </summary>
-        /// <param name="template">The root layout snapshot with the inheritance chain's imports already merged.</param>
+        /// <param name="template">The root layout snapshot with its own source metadata.</param>
         /// <param name="cancellationToken">Cancellation for slot edits.</param>
         /// <returns>The effective layout with an editable body.</returns>
         public TokenizedTemplate Compose(TokenizedTemplate template, CancellationToken cancellationToken = default)
