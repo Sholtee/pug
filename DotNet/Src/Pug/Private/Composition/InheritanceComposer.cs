@@ -57,6 +57,12 @@ namespace Pug.Composition
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
+                    // Only top-level blocks in a layer are operations.
+                    //   block content
+                    //     block sidebar
+                    //       p Default
+                    // Here "sidebar" is part of the replacement body. Applying it separately
+                    // would also overwrite other "sidebar" blocks in the layout.
                     if (operation.IndentationWidth is not 0)
                         continue;
 
@@ -70,12 +76,18 @@ namespace Pug.Composition
 
                         BlockSlot block = template.Blocks[index];
 
+                        // Replacing "content" targets only the first and last blocks in this layout.
+                        //   block content
+                        //     block content
+                        //   block sidebar
+                        //   block content
+                        // The nested match starts before replacedEndIndex and disappears with the
+                        // outer block's body. Append and prepend target all three "content" blocks.
                         if (block.StartIndex < replacedEndIndex || block.Declaration.Value != declaration.Value)
                             continue;
 
                         targets.Push(index);
 
-                        // Replacing an outer target removes its nested targets.
                         if (declaration.Mode is BlockMode.Replace)
                             replacedEndIndex = block.EndIndex;
                     }
