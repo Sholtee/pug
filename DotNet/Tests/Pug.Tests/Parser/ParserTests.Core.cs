@@ -183,10 +183,13 @@ namespace Pug.Parser.Tests
             Assert.That(document!.DocType, Is.Null);
         }
 
-        [Test]
-        public static void TryParse_ShouldNotInferDocTypeFromDynamicFirstContentNode()
+        [TestCase("#{tagName}")]
+        [TestCase("#{\"html\"}")]
+        [TestCase("mixin page()\n  p Body\n#{\"html\"}")]
+        [TestCase("mixin page()\n  p Body\n#{(\"html\")}")]
+        public static void TryParse_ShouldNotInferDocTypeFromDynamicFirstContentNode(string template)
         {
-            Assert.That(TryParse("#{tagName}", out DiagnosticBag diagnostics, out Document? document), Is.True);
+            Assert.That(TryParse(template, out DiagnosticBag diagnostics, out Document? document), Is.True);
 
             Assert.That(diagnostics, Is.Empty);
             Assert.That(document, Is.Not.Null);

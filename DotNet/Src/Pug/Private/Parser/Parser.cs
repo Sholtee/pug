@@ -449,13 +449,16 @@ namespace Pug.Parser
             }
 
             if (DocumentType is null)
-                // Inheritance can prepend mixin declarations to the layout's root element.
                 foreach (Node node in body.Nodes)
                 {
+                    // Inheritance can prepend mixin declarations to the layout's root element.
                     if (node is MixinDeclarationNode)
                         continue;
 
-                    if (node is ElementNode { Name.Syntax: LiteralExpressionSyntax { Token.ValueText: "html" } })
+                    // Only a static html root implies terse HTML. The parser synthesizes its name,
+                    // so Name.SourceSpan is null. A dynamic tag like #{"html"} also produces a
+                    // string literal but retains the source span of the C# expression.
+                    if (node is ElementNode { Name.SourceSpan: null, Name.Syntax: LiteralExpressionSyntax { Token.ValueText: "html" } })
                         DocumentType = DocType.Html;
 
                     break;

@@ -25,8 +25,9 @@ template that inherits a layout with a doctype is also rejected.
 ## Document-sensitive markup
 
 Element closing and Boolean attributes depend on the selected document mode.
-`doctype html` selects terse HTML. If you omit the doctype, starting your
-template with `html` has the same effect, even if you define mixins before it.
+`doctype html` selects terse HTML. If you omit the doctype, a static `html` tag
+at the start of the template has the same effect, even after leading mixin
+declarations. Dynamic tags such as `#{"html"}` do not trigger HTML inference.
 Other doctypes use non-terse markup, while `doctype xml` selects XML behavior.
 
 HTML inference applies to the complete composed template and does not insert a
