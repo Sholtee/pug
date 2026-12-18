@@ -49,6 +49,18 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(await render().ConfigureAwait(false), Is.EqualTo(expected));
         }
 
+        [Test]
+        public static async Task GeneratedTemplate_ShouldReadArrayLength()
+        {
+            AsyncRenderDelegate<string[]> render = CreateRenderer<string[]>("p= Length");
+
+            string html = await render
+                .RenderStringAsync(["a", "b"], RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<p>2</p>"));
+        }
+
         [TestCase("- int count = JsonData.count;\np= count", "<p>42</p>")]
         [TestCase("- decimal? price = JsonData.price;\np= price", "<p>1.25</p>")]
         [TestCase("- System.DayOfWeek day = JsonData.day;\np= day", "<p>Monday</p>")]

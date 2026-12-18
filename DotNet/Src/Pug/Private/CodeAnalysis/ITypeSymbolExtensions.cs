@@ -27,23 +27,20 @@ namespace Pug.CodeAnalysis
             public string ToFullyQualifiedName() => type.ToDisplayString(s_fullyQualifiedFormat);
 
             /// <summary>
-            /// Enumerates the named type and its ancestors.
+            /// Enumerates named types from most derived to least derived.
             /// </summary>
             /// <remarks>
-            /// Types are returned from most derived to least derived. For an interface, inherited interfaces follow
-            /// the interface itself and each ancestor is returned once. A non-named type produces an empty sequence.
+            /// Array hierarchies start at <see cref="Array"/>. For an interface, inherited interfaces
+            /// follow the interface itself and each ancestor is returned once.
             /// </remarks>
             /// <returns>The named type hierarchy.</returns>
             public IEnumerable<INamedTypeSymbol> GetTypes()
             {
-                if (type is not INamedTypeSymbol namedType)
-                    yield break;
-
-                for (INamedTypeSymbol? t = namedType; t is not null; t = t.BaseType)
+                for (INamedTypeSymbol? t = type as INamedTypeSymbol ?? type.BaseType; t is not null; t = t.BaseType)
                     yield return t;
 
-                if (namedType.TypeKind is TypeKind.Interface)
-                    foreach (INamedTypeSymbol @interface in namedType.AllInterfaces)
+                if (type.TypeKind is TypeKind.Interface)
+                    foreach (INamedTypeSymbol @interface in type.AllInterfaces)
                         yield return @interface;
             }
 
@@ -83,7 +80,7 @@ namespace Pug.CodeAnalysis
             public bool IsPublicType => type switch
             {
                 IArrayTypeSymbol array => array.ElementType.IsPublicType,
-                INamedTypeSymbol named => 
+                INamedTypeSymbol named =>
                     named is
                     {
                         TypeKind: not TypeKind.Error,
