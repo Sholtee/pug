@@ -25,7 +25,7 @@ namespace Pug.Perf
             "Empty" => [],
             "TemplateIdentity" => ["/Views/Home/Index.pug", "global::Example.Models.HomeViewModel"],
             "EmptyComponents" => [default, string.Empty, default, string.Empty],
-            "MixedComponents" => ["/Views/Home/Index.pug", 42, 123456789L, DayOfWeek.Monday, new byte[] { 0, 127, 255 }],
+            "MixedComponents" => ["/Views/Home/Index.pug", 42, 123456789L, new byte[] { 0, 127, 255 }],
             _ => throw new NotSupportedException()
         };
 
