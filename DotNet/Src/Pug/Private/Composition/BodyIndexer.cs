@@ -70,7 +70,20 @@ namespace Pug.Composition
                 _hasPendingBlock = false;
             }
 
-            // Keep same-level branches after an outdent so the parser can match or diagnose them.
+            // `_inMixin` tracks only top-level mixins. Nested mixins stay in the token
+            // range of their enclosing mixin or block, where the parser handles their scope.
+            //
+            // Inheritance copies only the indexed mixin range. Here the outdent ends the
+            // body of the inline `if`, but the `else` still belongs to the mixin.
+            //
+            //   mixin status(bool ok): if ok
+            //     p Yes
+            //   else: p No
+            //   block content
+            //
+            // Keep the range open across layout tokens so the parser can match or diagnose
+            // any same-level `else` or `else if`. Stop before the next unrelated top-level
+            // statement (`block content` here) or at EOF, even without a final newline.
             if (_inMixin && (token is EosToken || (_atTopLevel && token is not (LayoutToken or ElseToken or ElseIfToken))))
             {
                 _mixins[^1] = _mixins[^1] with { EndIndex = index };
