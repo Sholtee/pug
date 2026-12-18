@@ -141,6 +141,7 @@ namespace Pug.Composition
             // source generation can invalidate cached failures when those inputs change.
             _dependencies.UnionWith(composedTemplate.Dependencies);
 
+            // Report an included doctype (PUG022) even when inheritance failed and no tokens are available.
             if (composedTemplate.DeclaredDoctype is { } doctype)
             {
                 _request.Diagnostics.AddCompositionError
