@@ -1,16 +1,17 @@
 ```
 
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33438/24H2/2024Update/HudsonValley) (Hyper-V)
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.34034/24H2/2024Update/HudsonValley) (Hyper-V)
 AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
-.NET SDK 10.0.401
-  [Host]     : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
-  DefaultJob : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
+.NET SDK 11.0.101
+  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  Job-YIJHXA : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
 
+PowerPlanMode=67b4a053-3646-4532-affd-0535c9ea82a7  
 
 ```
-| Method                     | SourceLength | Mean      | Error    | StdDev   | Median    | Gen0   | Allocated |
-|--------------------------- |------------- |----------:|---------:|---------:|----------:|-------:|----------:|
-| **ConsumeOneCharacterAtATime** | **4095**         |  **16.05 μs** | **0.245 μs** | **0.217 μs** |  **16.04 μs** | **0.4883** |   **8.12 KB** |
-| **ConsumeOneCharacterAtATime** | **4096**         |  **15.98 μs** | **0.162 μs** | **0.143 μs** |  **15.99 μs** | **0.4883** |   **8.12 KB** |
-| **ConsumeOneCharacterAtATime** | **4097**         |  **22.92 μs** | **1.657 μs** | **4.887 μs** |  **26.53 μs** | **0.4883** |   **8.12 KB** |
-| **ConsumeOneCharacterAtATime** | **65536**        | **246.14 μs** | **2.111 μs** | **1.648 μs** | **246.64 μs** | **0.4883** |   **8.12 KB** |
+| Method                     | SourceLength | Mean      | Error    | StdDev   | Gen0   | Allocated |
+|--------------------------- |------------- |----------:|---------:|---------:|-------:|----------:|
+| **ConsumeOneCharacterAtATime** | **4095**         |  **15.93 μs** | **0.087 μs** | **0.073 μs** | **0.4883** |   **8.12 KB** |
+| **ConsumeOneCharacterAtATime** | **4096**         |  **15.95 μs** | **0.086 μs** | **0.067 μs** | **0.4883** |   **8.12 KB** |
+| **ConsumeOneCharacterAtATime** | **4097**         |  **15.97 μs** | **0.101 μs** | **0.089 μs** | **0.4883** |   **8.12 KB** |
+| **ConsumeOneCharacterAtATime** | **65536**        | **246.20 μs** | **3.097 μs** | **2.418 μs** | **0.4883** |   **8.12 KB** |

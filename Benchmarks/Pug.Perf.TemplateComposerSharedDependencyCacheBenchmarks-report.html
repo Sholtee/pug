@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.TemplateComposerSharedDependencyCacheBenchmarks-20261006-191705</title>
+<title>Pug.Perf.TemplateComposerSharedDependencyCacheBenchmarks-20261219-065205</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -13,23 +13,23 @@
 </head>
 <body>
 <pre><code>
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33438/24H2/2024Update/HudsonValley) (Hyper-V)
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.34034/24H2/2024Update/HudsonValley) (Hyper-V)
 AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
-.NET SDK 10.0.401
-  [Host]   : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
-  ShortRun : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
+.NET SDK 11.0.101
+  [Host]   : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  ShortRun : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
 </code></pre>
-<pre><code>Job=ShortRun  IterationCount=3  LaunchCount=1  
-WarmupCount=3  
+<pre><code>Job=ShortRun  PowerPlanMode=67b4a053-3646-4532-affd-0535c9ea82a7  IterationCount=3  
+LaunchCount=1  WarmupCount=3  
 </code></pre>
 
 <table>
-<thead><tr><th>Method    </th><th>TemplateCount</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Ratio</th><th>Gen0</th><th>Gen1</th><th>Allocated</th><th>Alloc Ratio</th>
+<thead><tr><th>Method    </th><th>TemplateCount</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Gen1</th><th>Allocated</th><th>Alloc Ratio</th>
 </tr>
-</thead><tbody><tr><td>PerTemplateCache</td><td>4</td><td>225.7 &mu;s</td><td>32.96 &mu;s</td><td>1.81 &mu;s</td><td>1.00</td><td>17.5781</td><td>0.9766</td><td>293.66 KB</td><td>1.00</td>
-</tr><tr><td>SharedCache</td><td>4</td><td>134.2 &mu;s</td><td>55.79 &mu;s</td><td>3.06 &mu;s</td><td>0.59</td><td>8.3008</td><td>0.4883</td><td>135.59 KB</td><td>0.46</td>
-</tr><tr><td>PerTemplateCache</td><td>16</td><td>902.8 &mu;s</td><td>108.47 &mu;s</td><td>5.95 &mu;s</td><td>1.00</td><td>70.3125</td><td>3.9063</td><td>1174.63 KB</td><td>1.00</td>
-</tr><tr><td>SharedCache</td><td>16</td><td>431.5 &mu;s</td><td>100.64 &mu;s</td><td>5.52 &mu;s</td><td>0.48</td><td>23.4375</td><td>0.9766</td><td>383.94 KB</td><td>0.33</td>
+</thead><tbody><tr><td>PerTemplateCache</td><td>4</td><td>151.50 &mu;s</td><td>67.05 &mu;s</td><td>3.675 &mu;s</td><td>1.00</td><td>0.03</td><td>21.9727</td><td>1.2207</td><td>359.53 KB</td><td>1.00</td>
+</tr><tr><td>SharedCache</td><td>4</td><td>94.58 &mu;s</td><td>39.24 &mu;s</td><td>2.151 &mu;s</td><td>0.62</td><td>0.02</td><td>10.8643</td><td>0.4883</td><td>178.97 KB</td><td>0.50</td>
+</tr><tr><td>PerTemplateCache</td><td>16</td><td>566.25 &mu;s</td><td>284.46 &mu;s</td><td>15.592 &mu;s</td><td>1.00</td><td>0.03</td><td>87.8906</td><td>4.8828</td><td>1438.13 KB</td><td>1.00</td>
+</tr><tr><td>SharedCache</td><td>16</td><td>297.93 &mu;s</td><td>76.21 &mu;s</td><td>4.177 &mu;s</td><td>0.53</td><td>0.01</td><td>32.7148</td><td>1.4648</td><td>535.31 KB</td><td>0.37</td>
 </tr></tbody></table>
 </body>
 </html>

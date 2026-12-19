@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.InheritanceComposerBenchmarks-20261006-185707</title>
+<title>Pug.Perf.InheritanceComposerBenchmarks-20261219-063242</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -13,22 +13,35 @@
 </head>
 <body>
 <pre><code>
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33438/24H2/2024Update/HudsonValley) (Hyper-V)
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.34034/24H2/2024Update/HudsonValley) (Hyper-V)
 AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
-.NET SDK 10.0.401
-  [Host]   : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
-  ShortRun : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
+.NET SDK 11.0.101
+  [Host]   : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  ShortRun : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
 </code></pre>
-<pre><code>Job=ShortRun  IterationCount=3  LaunchCount=1  
-WarmupCount=3  
+<pre><code>Job=ShortRun  PowerPlanMode=67b4a053-3646-4532-affd-0535c9ea82a7  IterationCount=3  
+LaunchCount=1  WarmupCount=3  
 </code></pre>
 
 <table>
-<thead><tr><th>Method       </th><th>Depth</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Allocated</th>
+<thead><tr><th>Method                           </th><th>Depth</th><th>Mean  </th><th>Error   </th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>ComposeNestedBlocks</td><td>1</td><td>1.600 &mu;s</td><td>0.1590 &mu;s</td><td>0.0087 &mu;s</td><td>0.1793</td><td>-</td><td>2.94 KB</td>
-</tr><tr><td>ComposeNestedBlocks</td><td>8</td><td>3.802 &mu;s</td><td>0.5502 &mu;s</td><td>0.0302 &mu;s</td><td>0.3662</td><td>0.0038</td><td>6.02 KB</td>
-</tr><tr><td>ComposeNestedBlocks</td><td>32</td><td>11.519 &mu;s</td><td>1.8856 &mu;s</td><td>0.1034 &mu;s</td><td>0.9918</td><td>0.0305</td><td>16.32 KB</td>
+</thead><tbody><tr><td>ComposeNestedBlocks</td><td>1</td><td>1,373.4 ns</td><td>427.6 ns</td><td>23.44 ns</td><td>0.2937</td><td>-</td><td>4.82 KB</td>
+</tr><tr><td>ComposeInheritanceChain</td><td>1</td><td>1,372.3 ns</td><td>337.3 ns</td><td>18.49 ns</td><td>0.2937</td><td>-</td><td>4.82 KB</td>
+</tr><tr><td>ComposeNestedBlocksWithEmptyReplacement</td><td>1</td><td>1,742.9 ns</td><td>594.2 ns</td><td>32.57 ns</td><td>0.3948</td><td>-</td><td>6.48 KB</td>
+</tr><tr><td>ReplaceNestedBlock</td><td>1</td><td>589.8 ns</td><td>392.7 ns</td><td>21.53 ns</td><td>0.1431</td><td>-</td><td>2.34 KB</td>
+</tr><tr><td>ComposeNestedBlocks</td><td>7</td><td>2,467.9 ns</td><td>3,769.0 ns</td><td>206.59 ns</td><td>0.3548</td><td>-</td><td>5.83 KB</td>
+</tr><tr><td>ComposeInheritanceChain</td><td>7</td><td>17,264.4 ns</td><td>13,483.0 ns</td><td>739.05 ns</td><td>2.2583</td><td>0.0305</td><td>36.9 KB</td>
+</tr><tr><td>ComposeNestedBlocksWithEmptyReplacement</td><td>7</td><td>3,306.9 ns</td><td>1,119.1 ns</td><td>61.34 ns</td><td>0.4730</td><td>-</td><td>7.79 KB</td>
+</tr><tr><td>ReplaceNestedBlock</td><td>7</td><td>2,454.2 ns</td><td>735.9 ns</td><td>40.34 ns</td><td>0.1945</td><td>-</td><td>3.2 KB</td>
+</tr><tr><td>ComposeNestedBlocks</td><td>8</td><td>4,180.6 ns</td><td>1,801.8 ns</td><td>98.76 ns</td><td>0.4044</td><td>-</td><td>6.63 KB</td>
+</tr><tr><td>ComposeInheritanceChain</td><td>8</td><td>32,188.7 ns</td><td>54,167.0 ns</td><td>2,969.07 ns</td><td>2.9297</td><td>-</td><td>48.33 KB</td>
+</tr><tr><td>ComposeNestedBlocksWithEmptyReplacement</td><td>8</td><td>5,734.8 ns</td><td>1,654.8 ns</td><td>90.71 ns</td><td>0.5417</td><td>-</td><td>8.95 KB</td>
+</tr><tr><td>ReplaceNestedBlock</td><td>8</td><td>2,211.4 ns</td><td>4,521.5 ns</td><td>247.84 ns</td><td>0.2213</td><td>-</td><td>3.64 KB</td>
+</tr><tr><td>ComposeNestedBlocks</td><td>32</td><td>9,073.5 ns</td><td>20,126.4 ns</td><td>1,103.19 ns</td><td>0.7858</td><td>0.0076</td><td>12.86 KB</td>
+</tr><tr><td>ComposeInheritanceChain</td><td>32</td><td>286,362.3 ns</td><td>1,066,014.2 ns</td><td>58,431.83 ns</td><td>22.9492</td><td>0.4883</td><td>379.31 KB</td>
+</tr><tr><td>ComposeNestedBlocksWithEmptyReplacement</td><td>32</td><td>16,012.2 ns</td><td>5,258.0 ns</td><td>288.21 ns</td><td>1.0681</td><td>-</td><td>17.48 KB</td>
+</tr><tr><td>ReplaceNestedBlock</td><td>32</td><td>10,362.0 ns</td><td>2,742.8 ns</td><td>150.34 ns</td><td>0.4730</td><td>-</td><td>7.81 KB</td>
 </tr></tbody></table>
 </body>
 </html>

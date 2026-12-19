@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.DocumentLowererBenchmarks-20261006-185131</title>
+<title>Pug.Perf.DocumentLowererBenchmarks-20261219-062741</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -13,23 +13,24 @@
 </head>
 <body>
 <pre><code>
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33438/24H2/2024Update/HudsonValley) (Hyper-V)
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.34034/24H2/2024Update/HudsonValley) (Hyper-V)
 AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
-.NET SDK 10.0.401
-  [Host]     : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
-  DefaultJob : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
+.NET SDK 11.0.101
+  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  Job-YIJHXA : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
 </code></pre>
-<pre><code></code></pre>
+<pre><code>PowerPlanMode=67b4a053-3646-4532-affd-0535c9ea82a7  
+</code></pre>
 
 <table>
 <thead><tr><th>Method</th><th>Input</th><th>RequireSerializableOutput</th><th>Mean    </th><th>Error </th><th>StdDev</th><th>Median  </th><th>Gen0</th><th>Gen1</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>Lower</td><td>Large.pug</td><td>False</td><td>114,793.9 &mu;s</td><td>2,211.05 &mu;s</td><td>5,506.29 &mu;s</td><td>112,165.7 &mu;s</td><td>3000.0000</td><td>1000.0000</td><td>52977.36 KB</td>
-</tr><tr><td>Lower</td><td>Large.pug</td><td>True</td><td>1,319,907.2 &mu;s</td><td>19,756.32 &mu;s</td><td>18,480.07 &mu;s</td><td>1,317,345.4 &mu;s</td><td>9000.0000</td><td>4000.0000</td><td>148972.15 KB</td>
-</tr><tr><td>Lower</td><td>Medium.pug</td><td>False</td><td>7,031.5 &mu;s</td><td>55.94 &mu;s</td><td>46.71 &mu;s</td><td>7,016.2 &mu;s</td><td>406.2500</td><td>218.7500</td><td>6654.65 KB</td>
-</tr><tr><td>Lower</td><td>Medium.pug</td><td>True</td><td>59,909.0 &mu;s</td><td>1,174.74 &mu;s</td><td>2,837.13 &mu;s</td><td>59,441.4 &mu;s</td><td>1000.0000</td><td>600.0000</td><td>18882.16 KB</td>
-</tr><tr><td>Lower</td><td>Small.pug</td><td>False</td><td>418.6 &mu;s</td><td>6.84 &mu;s</td><td>6.06 &mu;s</td><td>420.7 &mu;s</td><td>28.3203</td><td>3.9063</td><td>466.89 KB</td>
-</tr><tr><td>Lower</td><td>Small.pug</td><td>True</td><td>3,222.6 &mu;s</td><td>47.57 &mu;s</td><td>74.06 &mu;s</td><td>3,217.5 &mu;s</td><td>78.1250</td><td>15.6250</td><td>1343.08 KB</td>
+</thead><tbody><tr><td>Lower</td><td>Large.pug</td><td>False</td><td>102,166.2 &mu;s</td><td>2,763.21 &mu;s</td><td>7,748.34 &mu;s</td><td>102,596.5 &mu;s</td><td>3000.0000</td><td>1000.0000</td><td>59743.55 KB</td>
+</tr><tr><td>Lower</td><td>Large.pug</td><td>True</td><td>1,238,447.7 &mu;s</td><td>24,473.41 &mu;s</td><td>27,202.13 &mu;s</td><td>1,240,033.2 &mu;s</td><td>10000.0000</td><td>5000.0000</td><td>171891.58 KB</td>
+</tr><tr><td>Lower</td><td>Medium.pug</td><td>False</td><td>8,272.1 &mu;s</td><td>209.08 &mu;s</td><td>579.36 &mu;s</td><td>7,981.6 &mu;s</td><td>453.1250</td><td>328.1250</td><td>7518.82 KB</td>
+</tr><tr><td>Lower</td><td>Medium.pug</td><td>True</td><td>69,807.8 &mu;s</td><td>1,378.42 &mu;s</td><td>2,720.86 &mu;s</td><td>69,292.9 &mu;s</td><td>1250.0000</td><td>750.0000</td><td>21707.74 KB</td>
+</tr><tr><td>Lower</td><td>Small.pug</td><td>False</td><td>492.8 &mu;s</td><td>7.66 &mu;s</td><td>5.98 &mu;s</td><td>493.2 &mu;s</td><td>32.2266</td><td>7.8125</td><td>537.52 KB</td>
+</tr><tr><td>Lower</td><td>Small.pug</td><td>True</td><td>4,217.3 &mu;s</td><td>44.95 &mu;s</td><td>39.85 &mu;s</td><td>4,221.7 &mu;s</td><td>93.7500</td><td>23.4375</td><td>1567.89 KB</td>
 </tr></tbody></table>
 </body>
 </html>

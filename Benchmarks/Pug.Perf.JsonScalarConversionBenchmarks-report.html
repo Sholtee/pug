@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>Pug.Perf.JsonScalarConversionBenchmarks-20261219-063444</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.34034/24H2/2024Update/HudsonValley) (Hyper-V)
+AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
+.NET SDK 11.0.101
+  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  Job-XKLIUR : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+</code></pre>
+<pre><code>PowerPlanMode=67b4a053-3646-4532-affd-0535c9ea82a7  IterationCount=3  WarmupCount=3  
+</code></pre>
+
+<table>
+<thead><tr><th>Method        </th><th>Mean</th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>ClrScalarCast</td><td>1.443 ns</td><td>3.067 ns</td><td>0.1681 ns</td><td>1.01</td><td>0.14</td><td>-</td><td>-</td><td>NA</td>
+</tr><tr><td>JsonScalarAssignment</td><td>25.628 ns</td><td>73.348 ns</td><td>4.0205 ns</td><td>17.92</td><td>3.02</td><td>0.0014</td><td>24 B</td><td>NA</td>
+</tr><tr><td>JsonScalarCast</td><td>19.068 ns</td><td>5.175 ns</td><td>0.2837 ns</td><td>13.34</td><td>1.33</td><td>0.0014</td><td>24 B</td><td>NA</td>
+</tr></tbody></table>
+</body>
+</html>

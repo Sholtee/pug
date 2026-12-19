@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.ParserBenchmarks-20261006-185944</title>
+<title>Pug.Perf.ParserBenchmarks-20261219-063640</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -13,20 +13,21 @@
 </head>
 <body>
 <pre><code>
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33438/24H2/2024Update/HudsonValley) (Hyper-V)
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.34034/24H2/2024Update/HudsonValley) (Hyper-V)
 AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
-.NET SDK 10.0.401
-  [Host]     : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
-  DefaultJob : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
+.NET SDK 11.0.101
+  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  Job-YIJHXA : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
 </code></pre>
-<pre><code></code></pre>
+<pre><code>PowerPlanMode=67b4a053-3646-4532-affd-0535c9ea82a7  
+</code></pre>
 
 <table>
 <thead><tr><th>Method</th><th>Input</th><th>Mean </th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Gen2</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>Parse</td><td>Large.pug</td><td>45,938.2 &mu;s</td><td>918.02 &mu;s</td><td>1,607.85 &mu;s</td><td>1000.0000</td><td>333.3333</td><td>-</td><td>20179.83 KB</td>
-</tr><tr><td>Parse</td><td>Medium.pug</td><td>5,412.3 &mu;s</td><td>103.65 &mu;s</td><td>110.91 &mu;s</td><td>156.2500</td><td>39.0625</td><td>7.8125</td><td>2536.08 KB</td>
-</tr><tr><td>Parse</td><td>Small.pug</td><td>346.5 &mu;s</td><td>4.99 &mu;s</td><td>4.67 &mu;s</td><td>10.7422</td><td>1.9531</td><td>-</td><td>178.07 KB</td>
+</thead><tbody><tr><td>TryParse</td><td>Large.pug</td><td>35,731.7 &mu;s</td><td>945.81 &mu;s</td><td>2,728.87 &mu;s</td><td>1000.0000</td><td>333.3333</td><td>-</td><td>20101.58 KB</td>
+</tr><tr><td>TryParse</td><td>Medium.pug</td><td>4,280.5 &mu;s</td><td>75.20 &mu;s</td><td>89.52 &mu;s</td><td>156.2500</td><td>39.0625</td><td>7.8125</td><td>2523.27 KB</td>
+</tr><tr><td>TryParse</td><td>Small.pug</td><td>276.6 &mu;s</td><td>5.51 &mu;s</td><td>13.61 &mu;s</td><td>10.7422</td><td>1.9531</td><td>-</td><td>177.47 KB</td>
 </tr></tbody></table>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.TemplateComposerMixedTemplateBenchmarks-20261006-191613</title>
+<title>Pug.Perf.TemplateComposerMixedTemplateBenchmarks-20261219-065143</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -13,18 +13,19 @@
 </head>
 <body>
 <pre><code>
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33438/24H2/2024Update/HudsonValley) (Hyper-V)
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.34034/24H2/2024Update/HudsonValley) (Hyper-V)
 AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
-.NET SDK 10.0.401
-  [Host]     : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
-  DefaultJob : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
+.NET SDK 11.0.101
+  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  Job-YIJHXA : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
 </code></pre>
-<pre><code></code></pre>
+<pre><code>PowerPlanMode=67b4a053-3646-4532-affd-0535c9ea82a7  
+</code></pre>
 
 <table>
 <thead><tr><th>Method        </th><th>Mean</th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>ComposeMixedTemplate</td><td>39.45 &mu;s</td><td>0.168 &mu;s</td><td>0.206 &mu;s</td><td>2.6550</td><td>0.1221</td><td>43.69 KB</td>
+</thead><tbody><tr><td>ComposeMixedTemplate</td><td>22.25 &mu;s</td><td>0.438 &mu;s</td><td>0.430 &mu;s</td><td>2.8992</td><td>0.0305</td><td>47.72 KB</td>
 </tr></tbody></table>
 </body>
 </html>
