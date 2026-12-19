@@ -74,6 +74,26 @@ namespace Pug.Tooling.Ipc.Tests
             }
         }
 
+        [Test]
+        public async Task ReadAsync_ShouldLeaveBufferedFrameAvailableAfterCancellation()
+        {
+            using MemoryStream input = new("Content-Length: 0\r\n\r\nContent-Length: 2\r\n\r\n{}"u8.ToArray());
+            RpcFraming reader = new(input);
+            CancellationToken cancellation = new(canceled: true);
+
+            Assert.That(await reader.ReadAsync().ConfigureAwait(false), Is.Empty);
+
+            OperationCanceledException? error = await Assert
+                .ThrowsAsync<OperationCanceledException>
+                (
+                    () => reader.ReadAsync(cancellation).AsTask()
+                )
+                .ConfigureAwait(false);
+
+            Assert.That(error!.CancellationToken, Is.EqualTo(cancellation));
+            Assert.That(await reader.ReadAsync().ConfigureAwait(false), Is.EqualTo("{}"u8.ToArray()));
+        }
+
         [TestCase("Content-Length: 1\r\n\r")]
         [TestCase("Content-Length: 5\r\n\r\n1234")]
         public async Task ReadAsync_ShouldRejectTruncatedFrames(string frame)

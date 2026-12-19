@@ -109,13 +109,28 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
+        public static void TemplateChecking_ShouldValidateFilePathBeforeCancellation([Values] bool diagnosticsOnly)
+        {
+            CancellationToken cancellation = new(canceled: true);
+
+            Assert.Throws<ArgumentException>(() =>
+            {
+                _ = diagnosticsOnly switch
+                {
+                    true => s_compiler.GetDiagnosticsFile<EmptyModel>(string.Empty, cancellation),
+                    false => s_compiler.CompileFile<EmptyModel>(string.Empty, cancellation)
+                };
+            });
+        }
+
+        [Test]
         public static void Compile_ShouldPropagateCancellation([Values] EntryPoint entryPoint)
         {
             const string c_source = "p Text";
             CancellationToken cancellationToken = new(canceled: true);
             TemplateCompiler compiler = new
             (
-                CreateEntryOptions(c_source)
+                CreateOptions([], out Mock<Func<SourceDocument, TextReader>> sourceFactory)
             );
             using MemoryStream source = new
             (
@@ -135,6 +150,7 @@ namespace Pug.Compilation.Tests
             })!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
+            sourceFactory.VerifyNoOtherCalls();
         }
 
         [Test]
@@ -144,7 +160,7 @@ namespace Pug.Compilation.Tests
             CancellationToken cancellationToken = new(canceled: true);
             TemplateCompiler compiler = new
             (
-                CreateEntryOptions(c_source)
+                CreateOptions([], out Mock<Func<SourceDocument, TextReader>> sourceFactory)
             );
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>
@@ -153,6 +169,7 @@ namespace Pug.Compilation.Tests
             )!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
+            sourceFactory.VerifyNoOtherCalls();
         }
     }
 }

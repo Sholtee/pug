@@ -268,6 +268,9 @@ namespace Pug.SourceGeneration
             if (!options.IsValid)
                 return declarations;
 
+            // The loop skips empty inputs and starts only after allocating space for every declaration.
+            cancellationToken.ThrowIfCancellationRequested();
+
             HashSet<string> memberNames = new(StringComparer.Ordinal);
 
             ImmutableArray<TemplateDeclaration>.Builder resolved = ImmutableArray.CreateBuilder<TemplateDeclaration>(declarations.Length);

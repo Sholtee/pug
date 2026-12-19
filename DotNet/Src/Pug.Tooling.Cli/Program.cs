@@ -78,6 +78,9 @@ namespace Pug.Tooling.Cli
                 {
                     try
                     {
+                        // The first per-job check comes after directory inspection and assembly loading.
+                        commandToken.ThrowIfCancellationRequested();
+
                         RenderBatch batch = RenderBatch.Plan
                         (
                             result.Tokens,

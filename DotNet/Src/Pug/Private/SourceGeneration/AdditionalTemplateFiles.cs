@@ -53,6 +53,9 @@ namespace Pug.SourceGeneration
         /// </summary>
         private static IReadOnlyDictionary<string, AdditionalTemplateFile> IndexFiles(ImmutableArray<AdditionalText> files, string projectDirectory, CancellationToken cancellation)
         {
+            // An empty file list skips the loop, so check cancellation before allocating the index.
+            cancellation.ThrowIfCancellationRequested();
+
             Dictionary<string, AdditionalTemplateFile> index = new(files.Length, TemplatePath.Comparer);
 
             foreach (AdditionalText file in files)

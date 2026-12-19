@@ -76,6 +76,9 @@ namespace Pug.Composition
         /// </summary>
         public TokenizedTemplate ReplaceLiteral(string text, SourceSpan span, CancellationToken cancellationToken = default)
         {
+            // Cancellation may arrive during ReadToEnd, before we escape the entire include as a C# literal.
+            cancellationToken.ThrowIfCancellationRequested();
+
             bool filtered = Declaration is IncludePathToken;
             Token[] content =
             [

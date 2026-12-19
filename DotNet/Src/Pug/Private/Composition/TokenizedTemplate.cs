@@ -232,6 +232,9 @@ namespace Pug.Composition
             CancellationToken cancellationToken
         )
         {
+            // The prefix copy precedes both slice checks, and empty slices skip those checks entirely.
+            cancellationToken.ThrowIfCancellationRequested();
+
             ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>
             (
                 _tokens.Length - (endIndex - startIndex) + first.Count + second.Count
@@ -347,6 +350,9 @@ namespace Pug.Composition
         {
             if (Blocks.Count is 0)
                 return Tokens;
+
+            // By the time Emit checks cancellation, the output list already has space for every token.
+            cancellationToken.ThrowIfCancellationRequested();
 
             List<Token> output = new(_tokens.Length);
             Token? boundary = null;
