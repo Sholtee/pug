@@ -38,23 +38,6 @@ namespace Pug.ASTLowerer
 
         private static readonly LoweringRuleSet s_defaultRules = LoweringRuleSet.CreateDefault();
 
-        private static LocalDeclarationStatementSyntax CreateLocal(TypeSyntax type, SyntaxToken name, ExpressionSyntax value) => LocalDeclarationStatement
-        (
-            VariableDeclaration
-            (
-                type,
-                SingletonSeparatedList
-                (
-                    VariableDeclarator
-                    (
-                        name,
-                        null,
-                        EqualsValueClause(value)
-                    )
-                )
-            )
-        );
-
         private static IEnumerable<LocalDeclarationStatementSyntax> CreateModelPropertyLocals(LoweringContext context)
         {
             MemberAccessExpressionSyntax model = context

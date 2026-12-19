@@ -36,8 +36,8 @@ namespace Pug.Lexer
         (
             LexerState state,
             int start,
-            out VariableDeclarationSyntax value,
-            out VariableDeclarationSyntax? key,
+            out CSharpSyntax<ParameterSyntax> value,
+            out CSharpSyntax<ParameterSyntax>? key,
             out int tokenEnd
         )
         {
@@ -119,33 +119,24 @@ namespace Pug.Lexer
                 return false;
             }
 
-            value = ConvertToVariableDeclaration(parameters[0]);
+            value = new CSharpSyntax<ParameterSyntax>(source, start, parameters[0]);
             key = parameters.Count is 2
-                ? ConvertToVariableDeclaration(parameters[1])
+                ? new CSharpSyntax<ParameterSyntax>(source, start, parameters[1])
                 : null;
             tokenEnd = start + declarations.CloseParenToken.Span.End;
             return true;
-
-            static VariableDeclarationSyntax ConvertToVariableDeclaration(ParameterSyntax parameter) => SyntaxFactory.VariableDeclaration
-            (
-                parameter.Type!,
-                SyntaxFactory.SingletonSeparatedList
-                (
-                    SyntaxFactory.VariableDeclarator(parameter.Identifier)
-                )
-            );
         }
         #endregion
 
         /// <summary>
         /// Gets the explicitly typed value declaration.
         /// </summary>
-        public required VariableDeclarationSyntax Value { get; init; }
+        public required CSharpSyntax<ParameterSyntax> Value { get; init; }
 
         /// <summary>
         /// Gets the optional, explicitly typed key or index declaration.
         /// </summary>
-        public required VariableDeclarationSyntax? Key { get; init; }
+        public required CSharpSyntax<ParameterSyntax>? Key { get; init; }
 
         public static TokenizationResult TryTokenize(LexerState state, out EachToken token)
         {
@@ -159,7 +150,7 @@ namespace Pug.Lexer
 
             SkipInlineWhitespaces();
 
-            if (!TryReadDeclarations(state, offset, out VariableDeclarationSyntax value, out VariableDeclarationSyntax? key, out offset))
+            if (!TryReadDeclarations(state, offset, out CSharpSyntax<ParameterSyntax> value, out CSharpSyntax<ParameterSyntax>? key, out offset))
                 return TokenizationResult.Error;
 
             SkipInlineWhitespaces();

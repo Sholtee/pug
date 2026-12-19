@@ -17,8 +17,8 @@ namespace Pug.Parser
     internal sealed record EachNode
     (
         SourceSpan Source,
-        VariableDeclarationSyntax Value,
-        VariableDeclarationSyntax? Key,
+        CSharpSyntax<ParameterSyntax> Value,
+        CSharpSyntax<ParameterSyntax>? Key,
         CSharpSyntax<ExpressionSyntax> Items,
         Block Body,
         Block? ElseBody

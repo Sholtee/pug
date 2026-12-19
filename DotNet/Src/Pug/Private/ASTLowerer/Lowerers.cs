@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
@@ -66,6 +67,26 @@ namespace Pug.ASTLowerer
 #endif
         protected static ObjectCreationExpressionSyntax CreateObject(LoweringContext context, Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
             SyntaxFactoryHelpers.CreateObject(context.DependencyCollector, type, arguments, initializers);
+
+        /// <summary>
+        /// Declares a local variable with the supplied initializer.
+        /// </summary>
+        protected static LocalDeclarationStatementSyntax CreateLocal(TypeSyntax type, SyntaxToken name, ExpressionSyntax value) => LocalDeclarationStatement
+        (
+            VariableDeclaration
+            (
+                type,
+                SingletonSeparatedList
+                (
+                    VariableDeclarator
+                    (
+                        name,
+                        null,
+                        EqualsValueClause(value)
+                    )
+                )
+            )
+        );
 
         /// <summary>
         /// Creates a statement that invokes a named method on the supplied target.
