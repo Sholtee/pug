@@ -173,7 +173,9 @@ renderer; warnings alone do not prevent generation.</p>
 <p>Template diagnostics retain their <code>PUG0xx</code> codes in build output, along with
 their messages, severities, and available template locations. For example,
 <code>include Missing.pug</code> reports <code>PUG018</code> when the included file cannot be resolved.
-Embedded C# syntax errors retain their original Roslyn <code>CSxxxx</code> identifiers.</p>
+Embedded C# syntax errors retain their original Roslyn <code>CSxxxx</code> identifiers.
+The C# compiler reports <a href="diagnostics.html">warnings in template code</a> at the
+original template location using your project's warning settings.</p>
 <p>Source-generator-specific diagnostics use the <code>PUG9xx</code> range. Use the diagnostic
 ID to identify the problem:</p>
 <table>
