@@ -254,7 +254,7 @@ CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;("h
     <dd><p>The template path, relative to the current directory or absolute.</p>
 </dd>
     <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
-    <dd><p>A token that can cancel the operation.</p>
+    <dd><p>A token checked after path validation, before invoking <a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_SourceFactory">SourceFactory</a>, and during compilation.</p>
 </dd>
   </dl>
 
@@ -467,7 +467,7 @@ CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;("h
     <dd><p>The template path, relative to the current directory or absolute.</p>
 </dd>
     <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
-    <dd><p>A token that can cancel the operation.</p>
+    <dd><p>A token checked after path validation, before invoking <a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_SourceFactory">SourceFactory</a>, and during compilation.</p>
 </dd>
   </dl>
 
