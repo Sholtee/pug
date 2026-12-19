@@ -12,8 +12,7 @@ an internal static class with a [`RenderAsync` method](#render-method).
 
 ```csharp
 #pragma warning disable
-#nullable enable annotations
-#nullable restore warnings
+#nullable restore
 
 namespace Pug.Generated
 {
@@ -132,9 +131,8 @@ var JsonData = __pug_request.Model.JsonData;
 
 `#line` maps embedded C# back to its position in the original Pug file.
 `#line default` ends the mapping and `#line hidden` hides the generated code
-that follows. The renderer restores the compiler's warning settings for
-template code, including the consuming project's nullable warnings.
-Generated code keeps warnings disabled.
+that follows. Template code uses the compiler's warning settings and nullable
+context. Generated code keeps warnings disabled.
 
 ### Output expression
 

@@ -57,6 +57,7 @@ namespace Pug.Compilation
             (
                 OutputKind.DynamicallyLinkedLibrary,
                 optimizationLevel: OptimizationLevel.Release,
+                nullableContextOptions: NullableContextOptions.Annotations,
                 metadataImportOptions: ignoreAccessibility ? MetadataImportOptions.All : MetadataImportOptions.Public
             );
 

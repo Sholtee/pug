@@ -281,8 +281,7 @@ namespace Pug.ASTLowerer
         /// <code>
         /// #line hidden
         /// #pragma warning disable
-        /// #nullable enable annotations
-        /// #nullable restore warnings
+        /// #nullable restore
         /// </code>
         /// </example>
         public static CompilationUnitSyntax WithHiddenSourceMapping(this CompilationUnitSyntax unit) => unit.WithLeadingTrivia
