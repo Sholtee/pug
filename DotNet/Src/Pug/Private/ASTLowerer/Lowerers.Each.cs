@@ -30,18 +30,19 @@ namespace Pug.ASTLowerer
         private static TypeSyntax MapIterationType(CSharpSyntax<ParameterSyntax> variable, LoweringContext context)
         {
             TypeSyntax type = variable.Syntax.Type!;
-            if (variable.SourceSpan is not { } span)
-                return type;
 
-            // The lexer requires a single-line declaration beginning with the type.
-            SourceSpan typeSpan = span with
-            {
-                End = new SourceLocation(span.Start.Line, span.Start.Column + type.Span.Length)
-            };
-            return context.SetSourceMapping
+            return variable.SourceSpan is not { } span ? type : context.SetSourceMapping
             (
                 type.WithoutTrailingTrivia(),
-                typeSpan
+                // The lexer requires a single-line declaration beginning with the type.
+                span with
+                {
+                    End = new SourceLocation
+                    (
+                        span.Start.Line,
+                        span.Start.Column + type.Span.Length
+                    )
+                }
             );
         }
 
@@ -152,7 +153,7 @@ namespace Pug.ASTLowerer
 
             output.Add(loop);
 
-            if (node.ElseBody is not null)
+            if (node.ElseBody is { } elseBody)
                 output.Add
                 (
                     IfStatement
@@ -162,7 +163,7 @@ namespace Pug.ASTLowerer
                             SyntaxKind.LogicalNotExpression,
                             IdentifierName(hasValuesName!)
                         ),
-                        context.LowerAsBlock(node.ElseBody)
+                        context.LowerAsBlock(elseBody)
                     )
                 );
         }

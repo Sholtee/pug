@@ -349,7 +349,7 @@ await Body
                             }
 
                             __pug_htmlWriter.WriteFullEndElement();
-                            await global::Pug.Runtime.FilterHelpers.WriteAsync(__pug_htmlWriter, __pug_options.Filters, "markdown", new global::System.Object[] { "  # ",
+                            await global::Pug.Runtime.FilterHelpers.WriteAsync(__pug_htmlWriter, __pug_options.Filters, "markdown", new global::System.Object? [] { "  # ",
 #pragma warning restore
 
 #line (31, 13) - (31, 18) "Article.pug"
@@ -367,7 +367,7 @@ author
 #line hidden
 
 #pragma warning disable
-                            , "." }, new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>[] { new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>("flavor",
+                            , "." }, new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object?>[] { new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object?>("flavor",
 #pragma warning restore
 
 #line (30, 24) - (30, 36) "Article.pug"
@@ -376,7 +376,7 @@ author
 #line hidden
 
 #pragma warning disable
-                            ), new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>("sanitize", true) });
+                            ), new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object?>("sanitize", true) });
                         }));
                     }));
                     await panel(

@@ -156,6 +156,7 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("- [System.Obsolete(\"Old\")] string Legacy() => \"Hello\";\np= Legacy()", "CS0618", 2, 4)]
         [TestCase("- string title = null;\np= title", "CS8600", 1, 18)]
         [TestCase("- string? text = null;\np= text.Length", "CS8602", 2, 4)]
+        [TestCase("- string? text = null;\n:arguments(label=text.Length)", "CS8602", 2, 18)]
         [TestCase("-\n  #nullable disable\n  int x = 1;\np= x == x", "CS1718", 4, 4)]
         [TestCase("-\n  #pragma warning disable CS0219\n  int a = 1;\n  int b = 2;\n  #pragma warning restore CS0219\n  int c = 3;", "CS0219", 6, 7)]
         [TestCase("-\n  ;\n  #warning repeat", "CS1030", 3, 12)]
@@ -199,6 +200,8 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("- int unused = 123;", 0, NullableContextOptions.Disable)]
         [TestCase("- string? text = null;\np= text.Length", 4, NullableContextOptions.Annotations)]
         [TestCase("- string title = null;\np= title", 4, NullableContextOptions.Warnings)]
+        [TestCase(":arguments(label=null)", 4, NullableContextOptions.Enable)]
+        [TestCase("- string? text = null;\n:plain\n  #{text}", 4, NullableContextOptions.Enable)]
         public static void PugSourceGenerator_ShouldRespectConsumerWarningSettings(string template, int warningLevel, NullableContextOptions nullableContext)
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);

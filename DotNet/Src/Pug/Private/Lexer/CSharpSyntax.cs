@@ -42,16 +42,10 @@ namespace Pug.Lexer
     /// </summary>
     internal sealed record CSharpSyntax<TSyntax>(TSyntax Syntax, SourceSpan? SourceSpan) where TSyntax : CSharpSyntaxNode
     {
-        private static SourceSpan GetSourceSpan(SourceReader source, int syntaxStart, TSyntax syntax) => new
-        (
-            source.Document,
-            source.GetLocation(syntaxStart + syntax.SpanStart),
-            source.GetLocation(syntaxStart + syntax.Span.End)
-        );
-
         private static TSyntax WithoutLeadingWhitespaceTrivia(TSyntax syntax)
         {
             SyntaxTriviaList leadingTrivia = syntax.GetLeadingTrivia();
+
             while (leadingTrivia.Count > 0 && leadingTrivia[0].IsKind(SyntaxKind.WhitespaceTrivia))
                 leadingTrivia = leadingTrivia.RemoveAt(0);
 
@@ -61,6 +55,7 @@ namespace Pug.Lexer
         private static TSyntax WithoutTrailingWhitespaceTrivia(TSyntax syntax)
         {
             SyntaxTriviaList trailingTrivia = syntax.GetTrailingTrivia();
+
             while (trailingTrivia.Count > 0 && trailingTrivia[^1].IsKind(SyntaxKind.WhitespaceTrivia))
                 trailingTrivia = trailingTrivia.RemoveAt(trailingTrivia.Count - 1);
 
@@ -73,7 +68,12 @@ namespace Pug.Lexer
         public CSharpSyntax(SourceReader source, int syntaxStart, TSyntax syntax) : this
         (
             syntax,
-            GetSourceSpan(source, syntaxStart, syntax)
+            new SourceSpan
+            (
+                source.Document,
+                source.GetLocation(syntaxStart + syntax.SpanStart),
+                source.GetLocation(syntaxStart + syntax.Span.End)
+            )
         )
         {
             // SourceSpan starts at the first token, after any leading #warning. Map the leading
