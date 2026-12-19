@@ -154,6 +154,30 @@ namespace Pug.Tooling.Cli.Tests
             Assert.That(errors.ToString(), Does.Contain(missing));
         }
 
+        [Test]
+        public async Task RunAsync_ShouldReportCancellationBeforePlanning()
+        {
+            using StringWriter errors = new(CultureInfo.InvariantCulture);
+            CancellationToken cancellation = new(canceled: true);
+
+            // Planning both templates would report an output collision.
+            int result = await CreateProgram(TextWriter.Null, errors)
+                .RunAsync
+                (
+                    [
+                        "--root", TestDirectory,
+                        "--template", TemplatePath,
+                        "--template", TemplatePath,
+                        "--output-directory", TestDirectory
+                    ],
+                    cancellation
+                )
+                .ConfigureAwait(false);
+
+            Assert.That(result, Is.EqualTo(-1));
+            Assert.That(errors.ToString(), Is.EqualTo(new OperationCanceledException(cancellation).Message));
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public async Task RunAsync_ShouldReportCancellationAsAnError(bool cancelCommand)

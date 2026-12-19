@@ -72,11 +72,6 @@ namespace Pug.SourceGeneration
             )
         ];
 
-        private TemplateGeneration ReportError(DiagnosticDescriptor descriptor, string message) => this with
-        {
-            Diagnostics = [RoslynDiagnostic.Create(descriptor, Location.None, RoslynDiagnosticSeverity.Error, null, null, message)]
-        };
-
         // Preserve the generation state without copying the lazy equality key.
         // This constructor is used by the "with" operator.
         private TemplateGeneration(TemplateGeneration original)
@@ -151,7 +146,13 @@ namespace Pug.SourceGeneration
             };
 
             if (!templateFiles.TryGet(templatePath, out AdditionalTemplateFile file) || file.Text is null)
-                generation = generation.ReportError(GeneratorDiagnostics.MissingInput, templatePath);
+                generation = generation with
+                {
+                    Diagnostics =
+                    [
+                        RoslynDiagnostic.Create(GeneratorDiagnostics.MissingInput, Location.None, RoslynDiagnosticSeverity.Error, null, null, templatePath)
+                    ]
+                };
             else
             {
                 ComposedTemplate composition = TemplateComposer.Compose
@@ -185,7 +186,12 @@ namespace Pug.SourceGeneration
 
             return generation with
             {
-                FileFingerprints = [.. referencedPaths.Select(templateFiles.GetFingerprint).OrderBy(static fp => fp, StringComparer.Ordinal)]
+                FileFingerprints = referencedPaths
+                    .Select(templateFiles.GetFingerprint)
+                    .OrderBy(static fp => fp, StringComparer.Ordinal)
+                    // A collection expression targeting IReadOnlyList<string> can produce a read-only wrapper.
+                    // ToArray lets EqualityKey reuse the array without copying the fingerprints.
+                    .ToArray()
             };
         }
 
@@ -203,6 +209,9 @@ namespace Pug.SourceGeneration
         {
             if (Template?.Tokens is null)
                 return this;
+
+            // Waiting for the parser's first check would copy all diagnostics even for a canceled parse.
+            cancellationToken.ThrowIfCancellationRequested();
 
             // Template.Diagnostics is the published, read-only composition result; the parser needs a mutable bag to append its diagnostics.
             // A fresh bag keeps parsing from changing that result.
@@ -361,6 +370,7 @@ namespace Pug.SourceGeneration
                 foreach (TemplateDeclaration declaration in declarations)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+
                     yield return Create(declaration, sources, options, compositionContext, cancellationToken);
                 }
             }

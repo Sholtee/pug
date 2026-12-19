@@ -49,6 +49,9 @@ namespace Pug.Tooling.Ipc
                 throw new InvalidRpcParameterException(nameof(parameters.LanguageVersion), error);
             }
 
+            // Without filter providers, nothing else checks cancellation before the session gets a handle.
+            cancellationToken.ThrowIfCancellationRequested();
+
             RenderOptions renderOptions = RenderOptions.Default;
             if (parameters.FilterProviders.Length > 0)
                 try
@@ -94,6 +97,9 @@ namespace Pug.Tooling.Ipc
             {
                 path = Path.GetFullPath(parameters.Path, session.WorkingDirectory);
                 document = new SourceDocument(parameters.Path, path);
+                // Checking between path validation and I/O preserves the diagnostic for an invalid path.
+                cancellationToken.ThrowIfCancellationRequested();
+
                 reader = session.Compiler.Options.SourceFactory(document);
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
@@ -132,6 +138,9 @@ namespace Pug.Tooling.Ipc
         public async Task<RenderResult> RenderAsync(RenderParams parameters, CancellationToken cancellationToken)
         {
             CompiledTemplate compilation = GetHandle<CompiledTemplate>(parameters.Handle);
+
+            // Report unknown handles first. Model conversion serializes and reparses the entire input.
+            cancellationToken.ThrowIfCancellationRequested();
 
             JsonModel model;
             try

@@ -337,6 +337,15 @@ namespace Pug.Composition.Tests
             Assert.That(Render(Create(source)), Is.EqualTo(expected));
 
         [Test]
+        public static void GetBody_ShouldSkipCancellationWhenNoBlocksRequireNormalization()
+        {
+            TokenizedTemplate template = Create("p Body");
+            CancellationToken cancellation = new(canceled: true);
+
+            Assert.That(template.GetBody(cancellation), Is.EqualTo(template.Tokens));
+        }
+
+        [Test]
         public static void GetBody_ShouldRemainUsableAfterCanceledNormalization()
         {
             TokenizedTemplate template = Create("block content\n  p Body");

@@ -72,7 +72,7 @@ namespace Pug.Compilation
             /// </summary>
             /// <typeparam name="TModel">The model type. Normal accessibility rules apply unless <see cref="CompilationOptions.IgnoreAccessibility"/> is enabled.</typeparam>
             /// <param name="path">The template path, relative to the current directory or absolute.</param>
-            /// <param name="cancellationToken">A token that can cancel the operation.</param>
+            /// <param name="cancellationToken">A token checked after path validation, before invoking <see cref="CompilationOptions.SourceFactory"/>, and during compilation.</param>
             /// <returns>Compilation diagnostics and a reusable renderer on success; the renderer is null on failure.</returns>
             /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
             /// <exception cref="ArgumentException"><paramref name="path"/> is empty or invalid.</exception>
@@ -84,6 +84,8 @@ namespace Pug.Compilation
             public CompilationResult<TModel> CompileFile<TModel>(string path, CancellationToken cancellationToken = default) where TModel : notnull
             {
                 SourceDocument document = new(path, Path.GetFullPath(path));
+                cancellationToken.ThrowIfCancellationRequested();
+
                 using TextReader reader = compiler.Options.SourceFactory(document);
                 return compiler.Compile<TModel>(reader, document, cancellationToken);
             }
@@ -137,7 +139,7 @@ namespace Pug.Compilation
             /// </summary>
             /// <typeparam name="TModel">The model type. Normal accessibility rules apply unless <see cref="CompilationOptions.IgnoreAccessibility"/> is enabled.</typeparam>
             /// <param name="path">The template path, relative to the current directory or absolute.</param>
-            /// <param name="cancellationToken">A token that can cancel the operation.</param>
+            /// <param name="cancellationToken">A token checked after path validation, before invoking <see cref="CompilationOptions.SourceFactory"/>, and during compilation.</param>
             /// <returns>Diagnostics from template checking and C# analysis. Emit-only diagnostics are excluded.</returns>
             /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
             /// <exception cref="ArgumentException"><paramref name="path"/> is empty or invalid.</exception>
@@ -149,6 +151,8 @@ namespace Pug.Compilation
             public TemplateDiagnostics GetDiagnosticsFile<TModel>(string path, CancellationToken cancellationToken = default) where TModel : notnull
             {
                 SourceDocument document = new(path, Path.GetFullPath(path));
+                cancellationToken.ThrowIfCancellationRequested();
+
                 using TextReader reader = compiler.Options.SourceFactory(document);
                 return compiler.GetDiagnostics<TModel>(reader, document, cancellationToken);
             }

@@ -362,6 +362,20 @@ namespace Pug.Composition.Tests
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
         }
 
+        [Test]
+        public static void ReplaceLiteral_ShouldPropagateCancellation()
+        {
+            TokenizedTemplate template = Create("include Partial.txt");
+            CancellationToken cancellation = new(canceled: true);
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
+            (
+                () => template.Includes[0].ReplaceLiteral("text", default, cancellation)
+            )!;
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
+        }
+
         [TestCase("include Partial.txt", typeof(PipeToken), false)]
         [TestCase("include:plain Partial.pug", typeof(StartPipelessTextToken), true)]
         public static void ReplaceLiteral_ShouldInsertLiteralBodyAtDirective(string directive, Type prefix, bool mustEscape)

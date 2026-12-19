@@ -113,6 +113,19 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
+        public static void AdditionalTemplateFiles_ShouldHonorCancellationWithNoFiles()
+        {
+            CancellationToken cancellation = new(canceled: true);
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
+            (
+                () => new AdditionalTemplateFiles([], s_projectDirectory, cancellation)
+            )!;
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
+        }
+
+        [Test]
         public static void AdditionalTemplateFiles_ShouldHonorCancellationWhileIndexing() => Assert.Throws<OperationCanceledException>
         (
             () => new AdditionalTemplateFiles

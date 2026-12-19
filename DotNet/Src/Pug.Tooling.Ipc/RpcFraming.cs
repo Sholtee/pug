@@ -62,6 +62,9 @@ namespace Pug.Tooling.Ipc
         /// <summary>Reads one body, returning null only for EOF between frames.</summary>
         public async ValueTask<byte[]?> ReadAsync(CancellationToken cancellationToken = default)
         {
+            // A complete frame may already be buffered. Leave it for the next read if this one is canceled.
+            cancellationToken.ThrowIfCancellationRequested();
+
             int headerEnd;
             while ((headerEnd = _buffer.AsSpan(0, _count).IndexOf(s_headerTerminator)) < 0)
             {

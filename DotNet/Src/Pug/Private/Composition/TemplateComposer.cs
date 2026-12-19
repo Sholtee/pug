@@ -269,6 +269,9 @@ namespace Pug.Composition
         /// </summary>
         public ComposedTemplate Compose()
         {
+            // Resolving the first layout layer can open a source before the lexer checks cancellation.
+            _request.CancellationToken.ThrowIfCancellationRequested();
+
             using IDisposable referenceScope = _request.ReferenceValidator.BeginScope();
 
             return !TryResolveLayout(out TokenizedTemplate? template)

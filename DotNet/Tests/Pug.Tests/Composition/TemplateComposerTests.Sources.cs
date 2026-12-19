@@ -37,29 +37,22 @@ namespace Pug.Composition.Tests
         #endregion
 
         [Test]
-        public static void Compose_ShouldStopForCanceledToken()
+        public static void Compose_ShouldObserveCancellationBeforeOpeningSource()
         {
             CancellationToken cancellationToken = new(canceled: true);
-            using StringReader source = new("p Text");
-
-            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            TemplateCompositionContext context = new(sourceFactory.Object, CSharpParseOptions.Latest);
+            CompositionRequest request = new
             (
-                () => _ = TemplateComposer.Compose
-                (
-                    new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
-                    new CompositionRequest
-                    (
-                        new TemplateReference(null),
-                        new DiagnosticBag()
-                    )
-                    {
-                        SourceReader = source,
-                        CancellationToken = cancellationToken
-                    }
-                )
-            )!;
+                Source("Entry.pug"),
+                new DiagnosticBag(),
+                CancellationToken: cancellationToken
+            );
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => TemplateComposer.Compose(context, request))!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
+            sourceFactory.VerifyNoOtherCalls();
         }
 
         [TestCase("include")]
