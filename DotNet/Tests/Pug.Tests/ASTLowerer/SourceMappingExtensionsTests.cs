@@ -12,10 +12,65 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.ASTLowerer.Tests
 {
     using Lexer;
+    using Parser;
 
     [TestFixture]
     internal sealed class SourceMappingExtensionsTests
     {
+        private static CSharpSyntax<StatementSyntax> Statement(string text) => new
+        (
+            ParseStatement(text),
+            null
+        );
+
+        [TestCase(0, "\n#pragma warning restore\n#line (2, 3) - (5, 12) \"Views/Page.pug\"\n\n    First();\n")]
+        [TestCase(1, "    Middle();\n")]
+        [TestCase(2, "    Last();\n#line default\n#line hidden\n\n#pragma warning disable\n")]
+        public void GetMappedStatement_ShouldMapOnlyBlockBoundaries(int index, string expected)
+        {
+            CodeNode block = new
+            (
+                new SourceSpan
+                (
+                    new SourceDocument("Views/Page.pug"),
+                    new SourceLocation(2, 3),
+                    new SourceLocation(5, 12)
+                ),
+                [
+                    Statement("\n    First();\n"),
+                    Statement("    Middle();\n"),
+                    Statement("    Last();")
+                ]
+            );
+
+            Assert.That(block.GetMappedStatement(index).ToFullString(), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void GetMappedStatement_ShouldSurroundASingleStatementIncludingItsTrivia()
+        {
+            CodeNode block = new
+            (
+                new SourceSpan
+                (
+                    new SourceDocument("Page.pug"),
+                    new SourceLocation(1, 1),
+                    new SourceLocation(2, 18)
+                ),
+                [Statement("\n  Call(); // keep")]
+            );
+
+            Assert.That
+            (
+                block.GetMappedStatement(0).ToFullString(),
+                Is.EqualTo
+                (
+                    "\n#pragma warning restore\n#line (1, 1) - (2, 18) \"Page.pug\"\n" +
+                    "\n  Call(); // keep\n#line default\n#line hidden\n\n#pragma warning disable\n"
+                )
+            );
+        }
+
         [Test]
         public void WithHiddenSourceMapping_ShouldPrependDirectiveAndPreserveExistingTrivia()
         {
@@ -46,8 +101,8 @@ namespace Pug.ASTLowerer.Tests
                 mapped.ToFullString(),
                 Is.EqualTo
                 (
-                    "\n/* before */\n#line (2, 3) - (4, 5) \"Views/Page.pug\"\n" +
-                    "value\n#line default\n#line hidden\n/* after */\n"
+                    "\n#pragma warning restore\n/* before */\n#line (2, 3) - (4, 5) \"Views/Page.pug\"\n" +
+                    "value\n#line default\n#line hidden\n/* after */\n#pragma warning disable\n"
                 )
             );
         }

@@ -45,6 +45,22 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [TestCase("  1 +\n  #warning inner\n  2")]
+        // When Roslyn skips the unexpected second operand, its directive is inside skipped trivia.
+        [TestCase("1\n#warning skipped\n2")]
+        public static void Constructor_ShouldExcludeInternalDirectivesFromLeadingTrivia(string expression)
+        {
+            using SourceReader source = new
+            (
+                new StringReader(expression)
+            );
+            ExpressionSyntax syntax = SyntaxFactory.ParseExpression(expression);
+
+            CSharpSyntax<ExpressionSyntax> actual = new(source, 0, syntax);
+
+            Assert.That(actual.LeadingTriviaStart, Is.Null);
+        }
+
         [Test]
         public static void WithoutOuterWhitespaceTrivia_ShouldPreserveCommentsAndSourceSpan()
         {
@@ -65,6 +81,27 @@ namespace Pug.Lexer.Tests
                     Assert.That(actual.SourceSpan, Is.EqualTo(sourceSpan));
                 }
             );
+        }
+
+        [Test]
+        public static void WithoutOuterWhitespaceTrivia_ShouldKeepDirectiveAndTokenPositions()
+        {
+            const string c_expression = "   #warning inline\n  1";
+            using SourceReader source = new
+            (
+                new StringReader("#{" + c_expression + "}")
+            );
+            CSharpSyntax<ExpressionSyntax> syntax = new
+            (
+                source,
+                2,
+                SyntaxFactory.ParseExpression(c_expression)
+            );
+
+            CSharpSyntax<ExpressionSyntax> trimmed = syntax.WithoutOuterWhitespaceTrivia();
+
+            Assert.That(trimmed.LeadingTriviaStart, Is.EqualTo(new SourceLocation(1, 6)));
+            Assert.That(trimmed.SourceSpan?.Start, Is.EqualTo(new SourceLocation(2, 3)));
         }
     }
 }

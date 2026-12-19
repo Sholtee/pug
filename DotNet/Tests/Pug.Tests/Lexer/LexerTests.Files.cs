@@ -129,7 +129,6 @@ namespace Pug.Lexer.Tests
                     new SyntaxNodeConverter<ExpressionSyntax>(),
                     new SyntaxNodeConverter<NameSyntax>(),
                     new SyntaxNodeConverter<ParameterListSyntax>(),
-                    new SyntaxNodeConverter<VariableDeclarationSyntax>(),
                     new SyntaxListConverter<StatementSyntax>()
                 },
                 TypeInfoResolver = resolver,

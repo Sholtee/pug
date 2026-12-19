@@ -254,6 +254,7 @@ namespace Pug.Composition
             while (template.Extends is { } extends)
             {
                 _request.CancellationToken.ThrowIfCancellationRequested();
+
                 inheritance.AddLayer(template);
 
                 if (!_request.TryForDirective(extends, out CompositionRequest? parentRequest) || !TryLoadLayer(parentRequest, out template))

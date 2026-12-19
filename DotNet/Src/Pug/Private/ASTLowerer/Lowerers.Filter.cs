@@ -73,14 +73,28 @@ namespace Pug.ASTLowerer
 
             if (node.Content.Count > 0 || node.Arguments.Count > 0)
             {
+                // Reflection erases the nullable annotations on both filter content and argument values.
+                TypeSyntax
+                    nullableObject = NullableType
+                    (
+                        CreateType(context, typeof(object))
+                    ),
+                    argumentType = CreateType
+                    (
+                        context,
+                        typeof(KeyValuePair<,>),
+                        CreateType(context, typeof(string)),
+                        nullableObject
+                    );
+
                 arguments.Add
                 (
                     Argument
                     (
-                        CreateArray
+                        SyntaxFactoryHelpers.CreateArray
                         (
-                            context,
-                            typeof(object),
+                            context.DependencyCollector,
+                            nullableObject,
                             node.Content.Select
                             (
                                 content => LowerContent(content, context)
@@ -92,16 +106,15 @@ namespace Pug.ASTLowerer
                 (
                     Argument
                     (
-                        CreateArray
+                        SyntaxFactoryHelpers.CreateArray
                         (
-                            context,
-                            typeof(KeyValuePair<string, object>),
+                            context.DependencyCollector,
+                            argumentType,
                             node.Arguments.Select
                             (
-                                argument => CreateObject
+                                argument => SyntaxFactoryHelpers.CreateObject
                                 (
-                                    context,
-                                    typeof(KeyValuePair<string, object?>),
+                                    argumentType,
                                     [
                                         CreateLiteral(context, argument.Name),
                                         context.SetSourceMapping(argument.Expression!)

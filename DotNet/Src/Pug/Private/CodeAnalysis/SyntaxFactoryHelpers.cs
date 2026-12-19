@@ -241,10 +241,18 @@ namespace Pug.CodeAnalysis
         /// <summary>
         /// Creates a typed array initializer or an <c>Array.Empty&lt;T&gt;()</c> call for empty input.
         /// </summary>
-        public static ExpressionSyntax CreateArray(DependencyCollector? dependencyCollector, Type elementType, IEnumerable<ExpressionSyntax> elements)
-        {
-            TypeSyntax type = CreateType(dependencyCollector, elementType);
+        public static ExpressionSyntax CreateArray(DependencyCollector? dependencyCollector, Type elementType, IEnumerable<ExpressionSyntax> elements) => CreateArray
+        (
+            dependencyCollector,
+            CreateType(dependencyCollector, elementType),
+            elements
+        );
 
+        /// <summary>
+        /// Creates an array or an <c>Array.Empty&lt;T&gt;()</c> call using the supplied element type syntax.
+        /// </summary>
+        public static ExpressionSyntax CreateArray(DependencyCollector? dependencyCollector, TypeSyntax type, IEnumerable<ExpressionSyntax> elements)
+        {
             return SeparatedList(elements) is { Count: > 0 } expressions
                 ? ArrayCreationExpression
                 (
@@ -300,12 +308,19 @@ namespace Pug.CodeAnalysis
         /// <summary>
         /// Creates an object with the supplied constructor arguments and initializer, optionally registering its type for runtime compilation.
         /// </summary>
-        public static ObjectCreationExpressionSyntax CreateObject(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
+        public static ObjectCreationExpressionSyntax CreateObject(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) => CreateObject
+        (
+            CreateType(dependencyCollector, type),
+            arguments,
+            initializers
+        );
+
+        /// <summary>
+        /// Creates an object using the supplied type syntax.
+        /// </summary>
+        public static ObjectCreationExpressionSyntax CreateObject(TypeSyntax type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
         {
-            ObjectCreationExpressionSyntax objectCreation = ObjectCreationExpression
-            (
-                CreateType(dependencyCollector, type)
-            );
+            ObjectCreationExpressionSyntax objectCreation = ObjectCreationExpression(type);
 
             if (arguments?.Count > 0)
                 objectCreation = objectCreation.WithArgumentList

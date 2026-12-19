@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -13,6 +14,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.ASTLowerer
 {
     using CodeAnalysis;
+    using Lexer;
     using Parser;
     using Runtime;
 
@@ -22,6 +24,28 @@ namespace Pug.ASTLowerer
     internal sealed class EachLowerer : LowererBase, ILoweringRuleRegistrar
     {
         #region Private
+        /// <summary>
+        /// Maps only the type at the variable declaration, leaving repeated helper types suppressed.
+        /// </summary>
+        private static TypeSyntax MapIterationType(CSharpSyntax<ParameterSyntax> variable, LoweringContext context)
+        {
+            TypeSyntax type = variable.Syntax.Type!;
+
+            return variable.SourceSpan is not { } span ? type : context.SetSourceMapping
+            (
+                type.WithoutTrailingTrivia(),
+                // The lexer requires a single-line declaration beginning with the type.
+                span with
+                {
+                    End = new SourceLocation
+                    (
+                        span.Start.Line,
+                        span.Start.Column + type.Span.Length
+                    )
+                }
+            );
+        }
+
         private static InvocationExpressionSyntax CreateEachCall(EachNode node, LoweringContext context, params TypeSyntax[] typeArguments) => InvocationExpression
         (
             CreateType(context, typeof(IEnumerableExtensions))
@@ -45,27 +69,9 @@ namespace Pug.ASTLowerer
             )
         );
 
-        private static LocalDeclarationStatementSyntax CreateBinding(VariableDeclarationSyntax declaration, string entryName, string propertyName)
-        {
-            VariableDeclaratorSyntax variable = declaration.Variables[0].WithInitializer
-            (
-                EqualsValueClause
-                (
-                    IdentifierName(entryName).AccessMember(propertyName)
-                )
-            );
-
-            return LocalDeclarationStatement
-            (
-                declaration.WithVariables
-                (
-                    SingletonSeparatedList(variable)
-                )
-            );
-        }
-
         private void Lower(EachNode node, LoweringContext context, IList<StatementSyntax> output)
         {
+            List<StatementSyntax> body = [];
             string? hasValuesName = null;
 
             if (node.ElseBody is not null)
@@ -73,29 +79,13 @@ namespace Pug.ASTLowerer
                 hasValuesName = context.Names.Allocate("hasValues");
                 output.Add
                 (
-                    LocalDeclarationStatement
+                    CreateLocal
                     (
-                        VariableDeclaration
-                        (
-                            CreateType(context, typeof(bool)),
-                            SingletonSeparatedList
-                            (
-                                VariableDeclarator(hasValuesName).WithInitializer
-                                (
-                                    EqualsValueClause
-                                    (
-                                        LiteralExpression(SyntaxKind.FalseLiteralExpression)
-                                    )
-                                )
-                            )
-                        )
+                        CreateType(context, typeof(bool)),
+                        Identifier(hasValuesName),
+                        LiteralExpression(SyntaxKind.FalseLiteralExpression)
                     )
                 );
-            }
-
-            List<StatementSyntax> body = [];
-
-            if (hasValuesName is not null)
                 body.Add
                 (
                     ExpressionStatement
@@ -108,23 +98,44 @@ namespace Pug.ASTLowerer
                         )
                     )
                 );
+            }
 
+            TypeSyntax valueType = node.Value.Syntax.Type!;
             ForEachStatementSyntax loop;
 
             if (node.Key is { } key)
             {
                 string entryName = context.Names.Allocate("entry");
+                TypeSyntax keyType = key.Syntax.Type!;
 
-                body.Add(CreateBinding(node.Value, entryName, nameof(KeyValuePair<int, int>.Value)));
-                body.Add(CreateBinding(key, entryName, nameof(KeyValuePair<int, int>.Key)));
+                AddBinding
+                (
+                    node.Value,
+                    nameof(KeyValuePair<int, int>.Value)
+                );
+                AddBinding
+                (
+                    key,
+                    nameof(KeyValuePair<int, int>.Key)
+                );
                 context.Lower(node.Body, body);
 
                 loop = ForEachStatement
                 (
-                    CreateType(context, typeof(KeyValuePair<,>), key.Type, node.Value.Type),
+                    CreateType(context, typeof(KeyValuePair<,>), keyType, valueType),
                     Identifier(entryName),
-                    CreateEachCall(node, context, key.Type, node.Value.Type),
+                    CreateEachCall(node, context, keyType, valueType),
                     Block(body)
+                );
+
+                void AddBinding(CSharpSyntax<ParameterSyntax> variable, string property) => body.Add
+                (
+                    CreateLocal
+                    (
+                        MapIterationType(variable, context),
+                        variable.Syntax.Identifier,
+                        IdentifierName(entryName).AccessMember(property)
+                    )
                 );
             }
             else
@@ -133,16 +144,16 @@ namespace Pug.ASTLowerer
 
                 loop = ForEachStatement
                 (
-                    node.Value.Type,
-                    node.Value.Variables[0].Identifier,
-                    CreateEachCall(node, context, node.Value.Type),
+                    MapIterationType(node.Value, context),
+                    node.Value.Syntax.Identifier,
+                    CreateEachCall(node, context, valueType),
                     Block(body)
                 );
             }
 
             output.Add(loop);
 
-            if (node.ElseBody is not null)
+            if (node.ElseBody is { } elseBody)
                 output.Add
                 (
                     IfStatement
@@ -152,7 +163,7 @@ namespace Pug.ASTLowerer
                             SyntaxKind.LogicalNotExpression,
                             IdentifierName(hasValuesName!)
                         ),
-                        context.LowerAsBlock(node.ElseBody)
+                        context.LowerAsBlock(elseBody)
                     )
                 );
         }

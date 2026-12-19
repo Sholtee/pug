@@ -16,133 +16,71 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.ASTLowerer
 {
     using Lexer;
+    using Parser;
 
     internal static class SourceMappingExtensions
     {
         #region Private
         private static readonly SyntaxAnnotation s_operandAnnotation = new();
 
-        private static readonly SyntaxTrivia s_hiddenLineDirective = CreateLineDirective(SyntaxKind.HiddenKeyword);
-
-        private static readonly SyntaxTriviaList s_sourceMappingEndTrivia = TriviaList
-        (
-            LineFeed,
-            CreateLineDirective(SyntaxKind.DefaultKeyword),
-            s_hiddenLineDirective
-        );
-
-        private static SyntaxTrivia CreateLineDirective(SyntaxKind value) => Trivia
-        (
-            LineDirectiveTrivia
-            (
-                Token(value),
-                isActive: true
-            )
-            .NormalizeWhitespace(eol: "\n")
-            .WithEndOfDirectiveToken
-            (
-                Token
-                (
-                    TriviaList(),
-                    SyntaxKind.EndOfDirectiveToken,
-                    TriviaList(LineFeed)
-                )
-            )
-        );
-        #endregion
+        private static readonly SyntaxTriviaList
+            s_hiddenLineDirective = ParseLeadingTrivia("#line hidden\n"),
+            s_restoreWarnings = ParseLeadingTrivia("\n#pragma warning restore\n"),
+            s_sourceMappingEndTrivia = ParseLeadingTrivia("\n#line default\n").AddRange(s_hiddenLineDirective),
+            s_disableWarnings = ParseLeadingTrivia("\n#pragma warning disable\n");
 
         /// <summary>
-        /// Surrounds the syntax with directives that map it to its original source span.
+        /// Creates a line directive for the original template span, including its logical document name.
         /// </summary>
-        /// <remarks>A wrapper must embed the supplied operand once, with its prefix on the same line.</remarks>
-        public static TSyntax WithSourceMapping<TSyntax>(this TSyntax syntax, SourceSpan span, Func<TSyntax, TSyntax>? wrap = null) where TSyntax : CSharpSyntaxNode
+        /// <example>
+        /// For <c>p= Title</c> on line 1 of <c>100%.pug</c>, the syntax tree keeps the original
+        /// filename, while the generated C# escapes the percent sign.
+        /// <code>
+        /// #line (1, 4) - (1, 9) "100%25.pug"
+        /// </code>
+        /// </example>
+        private static LineSpanDirectiveTriviaSyntax CreateLineDirective(SourceSpan span)
         {
             string path = span.Document?.Name ?? "<anonymous>";
-
-            // Save the original leading trivia so it can be restored before the opening #line
-            // directive, even if the operand is wrapped in generated code.
-            SyntaxTriviaList leading = syntax.GetLeadingTrivia();
-
-            // Start the closing directives on a new line. #line default ends the template mapping,
-            // and #line hidden marks the generated code that follows as hidden. Preserve the
-            // original trailing trivia after the directives and put the next token on a new line.
-            syntax = syntax.WithTrailingTrivia
-            (
-                s_sourceMappingEndTrivia
-                    .AddRange(syntax.GetTrailingTrivia())
-                    .Add(LineFeed)
-            );
-
-            // A diagnostic on the generated prefix belongs to the whole operand. Keep the end
-            // directive on the operand so tokens in the generated suffix stay hidden.
-            int characterOffset = 0;
-            if (wrap is not null)
-            {
-                syntax = wrap
+            return
+                LineSpanDirectiveTrivia
                 (
-                    syntax
-                        .WithoutLeadingTrivia()
-                        .WithAdditionalAnnotations(s_operandAnnotation)
-                );
-
-                // The operand precedes any marked descendants in Roslyn's traversal.
-                SyntaxNode operand = syntax
-                    .GetAnnotatedNodes(s_operandAnnotation)
-                    .First();
-
-                characterOffset = operand.SpanStart - syntax.SpanStart;
-            }
-
-            // Start at column zero and preserve the original interior trivia,
-            // including indentation on subsequent source lines.
-            return syntax.WithLeadingTrivia
-            (
-                leading.Insert(0, LineFeed).Add(LineFeed).Add
-                (
-                    Trivia
+                    LineDirectivePosition
                     (
-                        LineSpanDirectiveTrivia
-                        (
-                            LineDirectivePosition
-                            (
-                                Literal(span.Start.Line),
-                                Literal(span.Start.Column)
-                            ),
-                            LineDirectivePosition
-                            (
-                                Literal(span.End.Line),
-                                Literal(span.End.Column)
-                            ),
-                            characterOffset is 0 ? default : Literal(characterOffset),
-                            // The tree keeps the logical name. Only the serialized filename needs
-                            // escaping, and #line treats backslashes literally.
-                            Literal($"\"{EscapeDirectivePath(path)}\"", path),
-                            true
-                        )
-                        .NormalizeWhitespace(eol: "\n")
-                        .WithEndOfDirectiveToken
-                        (
-                            Token
-                            (
-                                TriviaList(),
-                                SyntaxKind.EndOfDirectiveToken,
-                                TriviaList(LineFeed)
-                            )
-                        )
-                    )
+                        Literal(span.Start.Line),
+                        Literal(span.Start.Column)
+                    ),
+                    LineDirectivePosition
+                    (
+                        Literal(span.End.Line),
+                        Literal(span.End.Column)
+                    ),
+                    default,
+                    // The tree keeps the logical name. Only the serialized filename needs escaping.
+                    Literal(EscapeDirectivePath(path), path),
+                    true
                 )
-            );
+                .NormalizeWhitespace(eol: "\n")
+                .WithEndOfDirectiveToken
+                (
+                    Token
+                    (
+                        TriviaList(),
+                        SyntaxKind.EndOfDirectiveToken,
+                        TriviaList(LineFeed)
+                    )
+                );
 
             // In a #line directive, a quote ends the filename and a line break ends the directive.
             // Percent-encode those characters and '%' itself so a name containing the text "%22"
             // stays distinct from one containing a quote.
             static string EscapeDirectivePath(string path)
             {
-                StringBuilder? escaped = null;
+                StringBuilder escaped = new StringBuilder(path.Length + 2).Append('"');
 
-                for (int index = 0; index < path.Length; index++)
+                foreach (char character in path)
                 {
-                    string? replacement = path[index] switch
+                    string? replacement = character switch
                     {
                         '%' => "%25",
                         '"' => "%22",
@@ -154,27 +92,213 @@ namespace Pug.ASTLowerer
                         _ => null
                     };
 
-                    // Skip unchanged characters until the first escape creates the builder
-                    // and copies the unchanged prefix.
                     if (replacement is null)
-                        escaped?.Append(path[index]);
+                        escaped.Append(character);
                     else
-                    {
-                        escaped ??= new StringBuilder(path.Length).Append(path, 0, index);
                         escaped.Append(replacement);
-                    }
                 }
 
-                return escaped?.ToString() ?? path;
+                return escaped.Append('"').ToString();
             }
+        }
+        #endregion
+
+        /// <summary>
+        /// Maps an indented C# block as one fragment so authored directives span statements.
+        /// </summary>
+        /// <example>
+        /// For a block beginning with <c>-</c> on line 1 of <c>Page.pug</c>, the first statement
+        /// opens the mapping and the last closes it. The blank line after <c>#line</c> represents
+        /// the line with the dash. The template's pragma applies to both declarations.
+        /// <code>
+        /// #pragma warning restore
+        /// #line (1, 1) - (4, 13) "Page.pug"
+        ///
+        ///   #pragma warning disable CS0219
+        ///   int x = 1;
+        ///   int y = 2;
+        ///
+        /// #line default
+        /// #line hidden
+        ///
+        /// #pragma warning disable
+        /// </code>
+        /// </example>
+        public static StatementSyntax GetMappedStatement(this CodeNode block, int index)
+        {
+            StatementSyntax statement = block.Statements[index].Syntax;
+
+            // The first statement retains the newline after "-" and the original indentation.
+            if (index is 0)
+                statement = statement.WithLeadingTrivia
+                (
+                    s_restoreWarnings
+                        .Add
+                        (
+                            Trivia
+                            (
+                                CreateLineDirective(block.Source)
+                            )
+                        )
+                        .AddRange
+                        (
+                            statement.GetLeadingTrivia()
+                        )
+                );
+
+            if (index == block.Statements.Count - 1)
+                statement = statement.WithTrailingTrivia
+                (
+                    statement
+                        .GetTrailingTrivia()
+                        .AddRange(s_sourceMappingEndTrivia)
+                        .AddRange(s_disableWarnings)
+                );
+
+            return statement;
+        }
+
+        /// <summary>
+        /// Maps a C# fragment to its template span and restores compiler warnings for the fragment.
+        /// </summary>
+        /// <remarks>
+        /// When supplied, <paramref name="wrap"/> must embed the operand once after a single-line prefix.
+        /// The prefix has its own mapping so conversion errors point to the template while warnings
+        /// stay disabled on the generated code.
+        /// </remarks>
+        /// <example>
+        /// For <c>if ready</c>, only the condition needs a mapping. The first character of
+        /// <c>ready</c> maps to column 4, even though it starts at column 1 in the generated C#.
+        /// <code>
+        /// if (
+        /// #pragma warning restore
+        ///
+        /// #line (1, 4) - (1, 9) "Page.pug"
+        /// ready
+        /// #line default
+        /// #line hidden
+        ///
+        /// #pragma warning disable
+        /// )
+        /// </code>
+        /// For <c>p= 1 + missing</c>, the first <c>#line</c> maps the generated cast. The second
+        /// <c>#line</c> preserves token positions, so Roslyn reports <c>missing</c> at column 8.
+        /// <code>
+        /// #line (1, 4) - (1, 15) 10 "Page.pug"
+        /// (object?)(
+        /// #pragma warning restore
+        ///
+        /// #line (1, 4) - (1, 15) "Page.pug"
+        /// 1 + missing
+        /// #line default
+        /// #line hidden
+        ///
+        /// #pragma warning disable
+        /// )
+        /// </code>
+        /// For <c>p= System.GC.Collect()</c>, the call returns <c>void</c>. Roslyn flags the
+        /// generated cast with <c>CS0030</c>. The first mapping points that error to the call
+        /// starting at column 4.
+        /// </example>
+        public static TSyntax WithSourceMapping<TSyntax>(this TSyntax syntax, SourceSpan span, Func<TSyntax, TSyntax>? wrap = null, SourceLocation? leadingTriviaStart = null) where TSyntax : CSharpSyntaxNode
+        {
+            LineSpanDirectiveTriviaSyntax line = CreateLineDirective(span);
+
+            // Restore warnings before any template pragma so the author can still disable a warning.
+            SyntaxTriviaList leading = s_restoreWarnings;
+            if (leadingTriviaStart is { } start)
+                // A #warning can precede the first token, where the operand's mapping begins.
+                leading = leading.Add
+                (
+                    Trivia
+                    (
+                        CreateLineDirective
+                        (
+                            new SourceSpan(span.Document, start, span.Start)
+                        )
+                    )
+                );
+
+            // Attach the closing directives to the operand so they precede the wrapper's final ')'.
+            syntax = syntax
+                .WithLeadingTrivia
+                (
+                    leading
+                        .AddRange
+                        (
+                            syntax.GetLeadingTrivia()
+                        )
+                        .Add(LineFeed)
+                        .Add
+                        (
+                            Trivia(line)
+                        )
+                )
+                .WithTrailingTrivia
+                (
+                    s_sourceMappingEndTrivia
+                        .AddRange
+                        (
+                            syntax.GetTrailingTrivia()
+                        )
+                        .AddRange(s_disableWarnings)
+                );
+
+            if (wrap is null)
+                return syntax;
+
+            // Mark the operand before wrapping it. In (value)(value), only the second "value"
+            // is the operand, even though the generated type has the same spelling.
+            TSyntax wrapped = wrap
+            (
+                syntax.WithAdditionalAnnotations(s_operandAnnotation)
+            );
+
+            // The operand's FullSpan starts before its leading directives. For "unless ready",
+            // subtracting the wrapper's start leaves just "!(" (2 characters). The operand's
+            // SpanStart would count the #pragma and #line text as part of the prefix.
+            SyntaxToken offset =
+                Literal
+                (
+                    wrapped
+                        .GetAnnotatedNodes(s_operandAnnotation)
+                        .First()
+                        .FullSpan
+                        .Start - wrapped.SpanStart
+                )
+                .WithTrailingTrivia(Space);
+
+            return wrapped.WithLeadingTrivia
+            (
+                LineFeed,
+                Trivia
+                (
+                    // The 10 in '#line (1, 4) - (1, 15) 10 "Page.pug"' is the length of "(object?)(".
+                    // Roslyn maps errors starting within those 10 characters to the declared span.
+                    // Only this copy has an offset. The operand keeps its own column mapping.
+                    line.WithCharacterOffset(offset)
+                )
+            );
         }
 
         /// <summary>
         /// Hides generated code that is outside an explicitly mapped source span.
         /// </summary>
+        /// <example>
+        /// At the start of a renderer, <c>#line hidden</c> hides the generated setup from the
+        /// debugger. The existing directives control warnings and nullable analysis separately.
+        /// <code>
+        /// #line hidden
+        /// #pragma warning disable
+        /// #nullable restore
+        /// </code>
+        /// </example>
         public static CompilationUnitSyntax WithHiddenSourceMapping(this CompilationUnitSyntax unit) => unit.WithLeadingTrivia
         (
-            TriviaList(s_hiddenLineDirective).AddRange(unit.GetLeadingTrivia())
+            s_hiddenLineDirective.AddRange
+            (
+                unit.GetLeadingTrivia()
+            )
         );
     }
 }

@@ -42,16 +42,10 @@ namespace Pug.Lexer
     /// </summary>
     internal sealed record CSharpSyntax<TSyntax>(TSyntax Syntax, SourceSpan? SourceSpan) where TSyntax : CSharpSyntaxNode
     {
-        private static SourceSpan GetSourceSpan(SourceReader source, int syntaxStart, TSyntax syntax) => new
-        (
-            source.Document,
-            source.GetLocation(syntaxStart + syntax.SpanStart),
-            source.GetLocation(syntaxStart + syntax.Span.End)
-        );
-
         private static TSyntax WithoutLeadingWhitespaceTrivia(TSyntax syntax)
         {
             SyntaxTriviaList leadingTrivia = syntax.GetLeadingTrivia();
+
             while (leadingTrivia.Count > 0 && leadingTrivia[0].IsKind(SyntaxKind.WhitespaceTrivia))
                 leadingTrivia = leadingTrivia.RemoveAt(0);
 
@@ -61,6 +55,7 @@ namespace Pug.Lexer
         private static TSyntax WithoutTrailingWhitespaceTrivia(TSyntax syntax)
         {
             SyntaxTriviaList trailingTrivia = syntax.GetTrailingTrivia();
+
             while (trailingTrivia.Count > 0 && trailingTrivia[^1].IsKind(SyntaxKind.WhitespaceTrivia))
                 trailingTrivia = trailingTrivia.RemoveAt(trailingTrivia.Count - 1);
 
@@ -73,19 +68,42 @@ namespace Pug.Lexer
         public CSharpSyntax(SourceReader source, int syntaxStart, TSyntax syntax) : this
         (
             syntax,
-            GetSourceSpan(source, syntaxStart, syntax)
+            new SourceSpan
+            (
+                source.Document,
+                source.GetLocation(syntaxStart + syntax.SpanStart),
+                source.GetLocation(syntaxStart + syntax.Span.End)
+            )
         )
         {
+            // SourceSpan starts at the first token, after any leading #warning. Map the leading
+            // trivia from FullSpan.Start so Roslyn counts blank lines and indentation before the directive.
+            if (syntax.ContainsDirectives && syntax.GetFirstDirective()?.SpanStart < syntax.SpanStart)
+                LeadingTriviaStart = source.GetLocation(syntaxStart + syntax.FullSpan.Start);
         }
+
+        /// <summary>
+        /// The template position of leading trivia when it contains directives before the first token.
+        /// </summary>
+        public SourceLocation? LeadingTriviaStart { get; private init; }
 
         /// <summary>
         /// Removes outer whitespace trivia while preserving comments and the original source span.
         /// </summary>
-        public CSharpSyntax<TSyntax> WithoutOuterWhitespaceTrivia() => new
-        (
-            WithoutTrailingWhitespaceTrivia(WithoutLeadingWhitespaceTrivia(Syntax)),
-            SourceSpan
-        );
+        public CSharpSyntax<TSyntax> WithoutOuterWhitespaceTrivia()
+        {
+            TSyntax trimmed = WithoutLeadingWhitespaceTrivia(Syntax);
+            return this with
+            {
+                Syntax = WithoutTrailingWhitespaceTrivia(trimmed),
+
+                // Trimming spaces and tabs leaves the line unchanged. Advance the source column
+                // by the width removed from the front, before trailing whitespace is trimmed.
+                LeadingTriviaStart = LeadingTriviaStart is { } start
+                    ? new SourceLocation(start.Line, start.Column + Syntax.FullSpan.Length - trimmed.FullSpan.Length)
+                    : null
+            };
+        }
 
         /// <summary>
         /// Returns the full text represented by the wrapped syntax.

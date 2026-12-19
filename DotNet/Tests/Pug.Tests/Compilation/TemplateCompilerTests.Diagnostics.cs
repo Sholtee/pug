@@ -112,35 +112,70 @@ namespace Pug.Compilation.Tests
             );
         }
 
-        // Generated code disables warnings; restore CS0219 so the unused local produces a warning.
-        // Successful compilation must retain that warning and still provide a usable renderer.
-        [Test]
-        public static async Task Compile_ShouldExposeRendererWhenWarningsAllowSuccess()
+        [TestCase("- int unused = 123;\np Hello", "CS0219")]
+        [TestCase("p= `\n  #warning output`\n  \"Hello\"", "CS1030")]
+        [TestCase("- [System.Obsolete(\"Old\")] string Legacy() => \"Hello\";\np= Legacy()", "CS0618")]
+#if NETCOREAPP
+        [TestCase("each (System.TimeZone zone) in new object[0]\n  p= zone\nelse\n  p Hello", "CS0618")]
+#endif
+        public static async Task Compile_ShouldExposeRendererWhenWarningsAllowSuccess(string template, string code)
         {
-            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>("-\n  #pragma warning restore CS0219\n  int unused = 1;\np Text");
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>(template);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
-                Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0219"));
-                Assert.That(result.Diagnostics, Has.None.Property(nameof(Diagnostic.Severity)).EqualTo(DiagnosticSeverity.Error));
-            });
-
-            Assert.That(await result.RenderDelegate!.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false), Is.EqualTo("<p>Text</p>"));
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            Assert.That(result.Diagnostics.Single().Code, Is.EqualTo(code));
+            Assert.That(await result.RenderDelegate!.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false), Is.EqualTo("<p>Hello</p>"));
         }
 
-        // Generated code disables warnings; restore CS0219 to make the unused local observable
-        // and verify that a successful diagnostics result still includes the warning.
-        [Test]
-        public static void GetDiagnostics_ShouldKeepWarningsOnSuccess()
+        [TestCase("- int unused = 123;\np Hello", "CS0219", 1, 7)]
+        [TestCase("-\n  #nullable enable\n  string? text = null;\np= text.Length", "CS8602", 4, 4)]
+        [TestCase("-\n  #nullable disable\n  int x = 1;\np= x == x", "CS1718", 4, 4)]
+        [TestCase("= `\n  #warning output`\n  1", "CS1030", 2, 12)]
+        [TestCase("if `\n  #warning condition`\n  true\n  p Hello", "CS1030", 2, 12)]
+        [TestCase("mixin m(int value)\n  p= value\n+m(`\n  #warning argument`\n  1)", "CS1030", 4, 12)]
+        [TestCase("mixin m(`\n  #warning parameter`\n  int value)\n  p= value\n+m(1)", "CS1030", 2, 12)]
+        [TestCase("p #{   #warning inline`\n  1}", "CS1030", 1, 17)]
+        [TestCase("each (System.ExecutionEngineException ex) in new object[0]\n  p= ex", "CS0618", 1, 7)]
+        [TestCase("div\n  for (object value,   System.ExecutionEngineException key) in new object[0]\n    p= key", "CS0618", 2, 24)]
+        public static void GetDiagnostics_ShouldMapWarningsOnSuccess(string template, string code, int line, int column)
         {
-            TemplateDiagnostics result = s_compiler.GetDiagnosticsText<EmptyModel>("-\n  #pragma warning restore CS0219\n  int unused = 1;\np Text");
+            SourceDocument document = new("Page.pug");
+            TemplateDiagnostics result = s_compiler.GetDiagnosticsText<EmptyModel>(template, document);
+            Diagnostic warning = result.Diagnostics.Single();
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(result.IsSuccess, Is.True);
-                Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0219"));
-            });
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsSuccess, Is.True);
+                    Assert.That(warning.Code, Is.EqualTo(code));
+                    Assert.That(warning.Severity, Is.EqualTo(DiagnosticSeverity.Warning));
+                    Assert.That(warning.Origin, Is.EqualTo(DiagnosticOrigin.Compilation));
+                    Assert.That(warning.Document?.Name, Is.EqualTo(document.Name));
+                    Assert.That(warning.Location, Is.EqualTo(new SourceLocation(line, column)));
+                }
+            );
+        }
+
+        [Test]
+        public static void GetDiagnostics_ShouldEnableOnlyNullableAnnotationsByDefault()
+        {
+            TemplateDiagnostics result = s_compiler.GetDiagnosticsText<EmptyModel>("- string? text = null;\np= text.Length");
+
+            Assert.That(result.Diagnostics, Is.Empty);
+        }
+
+        // The pragma covers both locals. The return makes the generated write unreachable.
+        [Test]
+        public static void TemplateChecking_ShouldRespectWarningBoundaries([Values] bool emit)
+        {
+            const string c_source = "-\n  #pragma warning disable CS0219\n  int first = 1;\n  int second = 2;\n  return;\np Unreachable";
+
+            TemplateDiagnostics result = emit
+                ? s_compiler.CompileText<EmptyModel>(c_source)
+                : s_compiler.GetDiagnosticsText<EmptyModel>(c_source);
+
+            Assert.That(result.Diagnostics, Is.Empty);
         }
 
         // Pug creates a new SourceDocument from the filename Roslyn reports through the #line mapping.
@@ -160,11 +195,12 @@ namespace Pug.Compilation.Tests
         [TestCase(true)]
         public static void TemplateChecking_ShouldReportEachDirectiveWarningOnce(bool emit)
         {
-            const string c_source = "-\n  #pragma warning restore CS1030\n  #warning repeat\n  ;\n  #warning repeat";
+            const string c_source = "-\n  #warning repeat\n  ;\n  #warning repeat";
+            SourceDocument document = new("Page.pug");
 
             TemplateDiagnostics result = emit
-                ? s_compiler.CompileText<EmptyModel>(c_source)
-                : s_compiler.GetDiagnosticsText<EmptyModel>(c_source);
+                ? s_compiler.CompileText<EmptyModel>(c_source, document)
+                : s_compiler.GetDiagnosticsText<EmptyModel>(c_source, document);
             Diagnostic[] warnings = [.. result.Diagnostics.Where(static diagnostic => diagnostic.Code == "CS1030")];
 
             Assert.Multiple
@@ -173,6 +209,9 @@ namespace Pug.Compilation.Tests
                 {
                     Assert.That(result.IsSuccess, Is.True);
                     Assert.That(warnings, Has.Length.EqualTo(2));
+                    Assert.That(warnings.Select(static warning => warning.Document?.Name), Is.All.EqualTo(document.Name));
+                    Assert.That(warnings[0].Location, Is.EqualTo(new SourceLocation(2, 12)));
+                    Assert.That(warnings[1].Location, Is.EqualTo(new SourceLocation(4, 12)));
                     Assert.That(warnings.Select(static diagnostic => diagnostic.Message), Is.EqualTo(new[] { "#warning: 'repeat'", "#warning: 'repeat'" }));
                     Assert.That(warnings.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Warning));
                     Assert.That(warnings.Select(static diagnostic => diagnostic.Origin), Is.All.EqualTo(DiagnosticOrigin.Compilation));

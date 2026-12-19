@@ -96,7 +96,7 @@ namespace Pug.ASTLowerer
             for (int index = 0; index < node.Statements.Count; index++)
                 output.Add
                 (
-                    context.SetSourceMapping(node.Statements[index])
+                    context.SetSourceMapping(node, index)
                 );
         }
 

@@ -14,5 +14,5 @@ and [source generation](../SourceGeneration/README.md) share the same rules.
 | [LoweringRequest](LoweringRequest.cs) | Supplies C# options and the most-derived public readable instance property for each name. |
 | [LoweringRuleSet](LoweringRuleSet.cs) | Selects the rule that translates each kind of node. |
 | [LoweringContext](LoweringContext.cs) | Tracks generated names and coordinates nested nodes for one document. |
-| [SourceMappingExtensions](SourceMappingExtensions.cs) | Maps embedded C# back to the template, include or layout that supplied it. |
+| [SourceMappingExtensions](SourceMappingExtensions.cs) | Restores compiler warnings for [embedded C#](GeneratedCode.md#source-mapping) and maps diagnostics back to the original template, include or layout. |
 | [DependencyCollector](../Compilation/DependencyCollector.cs) | Records the references needed for one runtime compilation. |

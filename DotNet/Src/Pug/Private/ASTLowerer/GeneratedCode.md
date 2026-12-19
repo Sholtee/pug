@@ -12,6 +12,7 @@ an internal static class with a [`RenderAsync` method](#render-method).
 
 ```csharp
 #pragma warning disable
+#nullable restore
 
 namespace Pug.Generated
 {
@@ -130,12 +131,15 @@ var JsonData = __pug_request.Model.JsonData;
 
 `#line` maps embedded C# back to its position in the original Pug file.
 `#line default` ends the mapping and `#line hidden` hides the generated code
-that follows.
+that follows. Template code uses the compiler's warning settings and nullable
+context. Generated code keeps warnings disabled.
 
 ### Output expression
 
-In an [escaped expression](#escaped-expression), the offset `10` accounts
-for the generated `(object?)(` prefix.
+In an [escaped expression](#escaped-expression), the offset `10` maps
+conversion errors on the generated `(object?)(` prefix to the whole
+expression. A second mapping restores warnings and preserves the column
+of each token in the expression.
 
 ```pug
 p= firstMissing
@@ -143,25 +147,33 @@ p= firstMissing
 
 ```csharp
 #line (1, 4) - (1, 16) 10 "Outputs.pug"
-(object?)(firstMissing
+(object?)(
+#pragma warning restore
+#line (1, 4) - (1, 16) "Outputs.pug"
+firstMissing
 #line default
 #line hidden
+#pragma warning disable
 )
 ```
 
 ### Unbuffered statement
 
-The statement starts after `- ` and needs no offset.
+An inline statement starts after `- ` and needs no offset. An indented
+block shares one mapping so that `#pragma warning` applies across statements
+and `#warning` directives retain their template locations.
 
 ```pug
 - _ = firstMissing;
 ```
 
 ```csharp
+#pragma warning restore
 #line (1, 3) - (1, 20) "Statements.pug"
 _ = firstMissing;
 #line default
 #line hidden
+#pragma warning disable
 ```
 
 ## Elements

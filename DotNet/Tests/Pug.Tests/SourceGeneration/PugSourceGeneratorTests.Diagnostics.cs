@@ -11,6 +11,7 @@ using System.Linq;
 using System.Text.Json;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
 using NUnit.Framework;
 
@@ -149,6 +150,80 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(augmented.GetDiagnostics().Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error), Is.Empty);
                 }
             );
+        }
+
+        [TestCase("- int unused = 123;\np Hello", "CS0219", 1, 7)]
+        [TestCase("- [System.Obsolete(\"Old\")] string Legacy() => \"Hello\";\np= Legacy()", "CS0618", 2, 4)]
+        [TestCase("- string title = null;\np= title", "CS8600", 1, 18)]
+        [TestCase("- string? text = null;\np= text.Length", "CS8602", 2, 4)]
+        [TestCase("- string? text = null;\n:arguments(label=text.Length)", "CS8602", 2, 18)]
+        [TestCase("-\n  #nullable disable\n  int x = 1;\np= x == x", "CS1718", 4, 4)]
+        [TestCase("-\n  #pragma warning disable CS0219\n  int a = 1;\n  int b = 2;\n  #pragma warning restore CS0219\n  int c = 3;", "CS0219", 6, 7)]
+        [TestCase("-\n  ;\n  #warning repeat", "CS1030", 3, 12)]
+        [TestCase("= `\n  #warning output`\n  1", "CS1030", 2, 12)]
+        [TestCase("if `\n  #warning condition`\n  true\n  p Hello", "CS1030", 2, 12)]
+        [TestCase("mixin m(int value)\n  p= value\n+m(`\n  #warning argument`\n  1)", "CS1030", 4, 12)]
+        [TestCase("mixin m(`\n  #warning parameter`\n  int value)\n  p= value\n+m(1)", "CS1030", 2, 12)]
+        [TestCase("p #{   #warning inline`\n  1}", "CS1030", 1, 17)]
+        [TestCase("each (System.ExecutionEngineException ex) in new object[0]\n  p= ex", "CS0618", 1, 7)]
+        [TestCase("div\n  for (object value,   System.ExecutionEngineException key) in new object[0]\n    p= key", "CS0618", 2, 24)]
+        [TestCase("each (System.Collections.Generic.List<   System.ExecutionEngineException> items, int i) in new object[0]\n  p= items", "CS0618", 1, 42)]
+        public static void PugSourceGenerator_ShouldExposeOnlyMappedTemplateWarnings(string template, string code, int line, int column)
+        {
+            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
+
+            CreatePugDriver
+            (
+                Template("Entry.pug", template)
+            )
+            .RunGeneratorsAndUpdateCompilation
+            (
+                compilation.WithOptions
+                (
+                    compilation.Options.WithNullableContextOptions(NullableContextOptions.Enable)
+                ),
+                out Microsoft.CodeAnalysis.Compilation? augmented,
+                out ImmutableArray<RoslynDiagnostic> diagnostics
+            );
+
+            RoslynDiagnostic warning = augmented.GetDiagnostics().Single();
+
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(warning.Severity, Is.EqualTo(RoslynDiagnosticSeverity.Warning));
+            Assert.That
+            (
+                Snapshot(warning, "Compiler"),
+                Is.EqualTo(new ExpectedDiagnostic("Compiler", code, "SourceGeneration/Virtual/Entry.pug", line, column))
+            );
+        }
+
+        [TestCase("- int unused = 123;", 0, NullableContextOptions.Disable)]
+        [TestCase("- string? text = null;\np= text.Length", 4, NullableContextOptions.Annotations)]
+        [TestCase("- string title = null;\np= title", 4, NullableContextOptions.Warnings)]
+        [TestCase(":arguments(label=null)", 4, NullableContextOptions.Enable)]
+        [TestCase("- string? text = null;\n:plain\n  #{text}", 4, NullableContextOptions.Enable)]
+        public static void PugSourceGenerator_ShouldRespectConsumerWarningSettings(string template, int warningLevel, NullableContextOptions nullableContext)
+        {
+            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
+
+            CreatePugDriver
+            (
+                Template("Entry.pug", template)
+            )
+            .RunGeneratorsAndUpdateCompilation
+            (
+                compilation.WithOptions
+                (
+                    compilation.Options
+                        .WithWarningLevel(warningLevel)
+                        .WithNullableContextOptions(nullableContext)
+                ),
+                out Microsoft.CodeAnalysis.Compilation? augmented,
+                out ImmutableArray<RoslynDiagnostic> diagnostics
+            );
+
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(augmented.GetDiagnostics(), Is.Empty);
         }
 
         [Test]

@@ -110,8 +110,7 @@ namespace Pug.Parser.Tests
                     ),
                     CreateSyntaxNodeConverter<ArgumentListSyntax>(),
                     CreateSyntaxNodeConverter<NameSyntax>(),
-                    CreateSyntaxNodeConverter<ParameterListSyntax>(),
-                    CreateSyntaxNodeConverter<VariableDeclarationSyntax>()
+                    CreateSyntaxNodeConverter<ParameterListSyntax>()
                 },
                 TypeInfoResolver = resolver,
                 WriteIndented = true

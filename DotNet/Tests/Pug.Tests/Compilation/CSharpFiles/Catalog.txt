@@ -1,5 +1,6 @@
 #line hidden
 #pragma warning disable
+#nullable restore
 using Pug.Compilation.Tests;
 using System.Linq;
 
@@ -34,12 +35,14 @@ namespace Pug.Generated
                 __pug_htmlWriter.WriteDocType("html", null, null, null);
                 __pug_htmlWriter.WriteStartElement("html");
                 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("lang",
+#pragma warning restore
 
 #line (5, 11) - (5, 15) "Catalog.pug"
 "en"
 #line default
 #line hidden
 
+#pragma warning disable
                 , true) });
                 {
                     __pug_htmlWriter.WriteStartElement("head");
@@ -47,12 +50,16 @@ namespace Pug.Generated
                         __pug_htmlWriter.WriteStartElement("title");
                         {
                             global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (7, 12) - (7, 17) 10 "Catalog.pug"
-(object?)(Title
+(object?)(
+#pragma warning restore
+
+#line (7, 12) - (7, 17) "Catalog.pug"
+Title
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                         }
 
@@ -65,34 +72,44 @@ namespace Pug.Generated
                         __pug_htmlWriter.WriteComment(" Catalog content");
                         __pug_htmlWriter.WriteStartElement("header");
                         global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("id", "top", false), global::Pug.Runtime.Attribute.Item("class", "page-header", false), global::Pug.Runtime.Attribute.Item("data-title",
+#pragma warning restore
 
 #line (11, 39) - (11, 44) "Catalog.pug"
 Title
 #line default
 #line hidden
 
+#pragma warning disable
                         , true) });
                         {
                             __pug_htmlWriter.WriteStartElement("h1");
                             {
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (12, 12) - (12, 17) 10 "Catalog.pug"
-(object?)(Title
+(object?)(
+#pragma warning restore
+
+#line (12, 12) - (12, 17) "Catalog.pug"
+Title
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )(" ") });
                                 __pug_htmlWriter.WriteStartElement("small");
                                 {
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (12, 29) - (12, 43) 10 "Catalog.pug"
-(object?)(Products.Count
+(object?)(
+#pragma warning restore
+
+#line (12, 29) - (12, 43) "Catalog.pug"
+Products.Count
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )(" products") });
                                 }
@@ -102,22 +119,26 @@ Title
 
                             __pug_htmlWriter.WriteFullEndElement();
                             if (
+#pragma warning restore
 
 #line (13, 10) - (13, 17) "Catalog.pug"
 IsAdmin
 #line default
 #line hidden
 
+#pragma warning disable
                             )
                             {
                                 __pug_htmlWriter.WriteStartElement("a");
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("href",
+#pragma warning restore
 
 #line (14, 16) - (14, 24) "Catalog.pug"
 "/admin"
 #line default
 #line hidden
 
+#pragma warning disable
                                 , true) });
                                 {
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("Manage catalog") });
@@ -126,22 +147,26 @@ IsAdmin
                                 __pug_htmlWriter.WriteFullEndElement();
                             }
                             else if (
+#pragma warning restore
 
 #line (15, 15) - (15, 30) "Catalog.pug"
 IsAuthenticated
 #line default
 #line hidden
 
+#pragma warning disable
                             )
                             {
                                 __pug_htmlWriter.WriteStartElement("a");
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("href",
+#pragma warning restore
 
 #line (16, 16) - (16, 26) "Catalog.pug"
 "/account"
 #line default
 #line hidden
 
+#pragma warning disable
                                 , true) });
                                 {
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("My account") });
@@ -153,12 +178,14 @@ IsAuthenticated
                             {
                                 __pug_htmlWriter.WriteStartElement("a");
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("href",
+#pragma warning restore
 
 #line (18, 16) - (18, 24) "Catalog.pug"
 "/login"
 #line default
 #line hidden
 
+#pragma warning disable
                                 , true) });
                                 {
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("Sign in") });
@@ -171,90 +198,129 @@ IsAuthenticated
                         __pug_htmlWriter.WriteFullEndElement();
                         __pug_htmlWriter.WriteStartElement("main");
                         global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "catalog", false), global::Pug.Runtime.Attribute.Spread(
+#pragma warning restore
 
 #line (19, 22) - (19, 32) "Catalog.pug"
 Attributes
 #line default
 #line hidden
 
+#pragma warning disable
                         , true), global::Pug.Runtime.Attribute.Item("class",
+#pragma warning restore
 
 #line (19, 40) - (19, 70) "Catalog.pug"
 new[] { "grid", "responsive" }
 #line default
 #line hidden
 
+#pragma warning disable
                         , true), global::Pug.Runtime.Attribute.Item("style",
+#pragma warning restore
 
 #line (19, 77) - (19, 93) "Catalog.pug"
 "display: grid;"
 #line default
 #line hidden
 
+#pragma warning disable
                         , true), global::Pug.Runtime.Attribute.Item("data-title",
+#pragma warning restore
 
 #line (19, 106) - (19, 128) "Catalog.pug"
 "Catalog &amp; offers"
 #line default
 #line hidden
 
+#pragma warning disable
                         , false) });
                         {
                             global::System.Boolean __pug_hasValues_0 = false;
                             foreach (global::System.Collections.Generic.KeyValuePair<int, Product> __pug_entry_0 in global::Pug.Runtime.IEnumerableExtensions.Each<int, Product>(
+#pragma warning restore
 
 #line (20, 44) - (20, 89) "Catalog.pug"
 Products.Where(product => product.Stock >= 0)
 #line default
 #line hidden
 
+#pragma warning disable
                             ))
                             {
                                 __pug_hasValues_0 = true;
-                                Product product = __pug_entry_0.Value;
-                                int index = __pug_entry_0.Key;
+
+#pragma warning restore
+
+#line (20, 13) - (20, 20) "Catalog.pug"
+Product
+#line default
+#line hidden
+
+#pragma warning disable
+product = __pug_entry_0.Value;
+
+#pragma warning restore
+
+#line (20, 30) - (20, 33) "Catalog.pug"
+int
+#line default
+#line hidden
+
+#pragma warning disable
+index = __pug_entry_0.Key;
                                 __pug_htmlWriter.WriteStartElement("article");
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "product", false), global::Pug.Runtime.Attribute.Item("data-index",
+#pragma warning restore
 
 #line (21, 36) - (21, 41) "Catalog.pug"
 index
 #line default
 #line hidden
 
+#pragma warning disable
                                 , true) });
                                 {
                                     __pug_htmlWriter.WriteStartElement("h2");
                                     {
                                         global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (22, 15) - (22, 27) 10 "Catalog.pug"
-(object?)(product.Name
+(object?)(
+#pragma warning restore
+
+#line (22, 15) - (22, 27) "Catalog.pug"
+product.Name
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                                     }
 
                                     __pug_htmlWriter.WriteFullEndElement();
                                     switch (
+#pragma warning restore
 
 #line (23, 16) - (23, 29) "Catalog.pug"
 product.Stock
 #line default
 #line hidden
 
+#pragma warning disable
                                     )
                                     {
                                         case
+#pragma warning restore
 
 #line (24, 18) - (24, 19) "Catalog.pug"
 0
 #line default
 #line hidden
 
+#pragma warning disable
                                         :
                                         {
 
+#pragma warning restore
 
 #line (25, 17) - (25, 43) "Catalog.pug"
 string status = "Sold out"
@@ -263,16 +329,21 @@ string status = "Sold out"
 #line hidden
 
 
+#pragma warning disable
                                             __pug_htmlWriter.WriteStartElement("p");
                                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "status", false) });
                                             {
                                                 global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (26, 25) - (26, 31) 10 "Catalog.pug"
-(object?)(status
+(object?)(
+#pragma warning restore
+
+#line (26, 25) - (26, 31) "Catalog.pug"
+status
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                                             }
 
@@ -281,23 +352,28 @@ string status = "Sold out"
                                         }
 
                                         case
+#pragma warning restore
 
 #line (27, 18) - (27, 19) "Catalog.pug"
 1
 #line default
 #line hidden
 
+#pragma warning disable
                                         :
                                         case
+#pragma warning restore
 
 #line (28, 18) - (28, 19) "Catalog.pug"
 2
 #line default
 #line hidden
 
+#pragma warning disable
                                         :
                                         {
 
+#pragma warning restore
 
 #line (29, 17) - (29, 46) "Catalog.pug"
 string status = "Almost gone"
@@ -306,16 +382,21 @@ string status = "Almost gone"
 #line hidden
 
 
+#pragma warning disable
                                             __pug_htmlWriter.WriteStartElement("p");
                                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "status", false) });
                                             {
                                                 global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (30, 25) - (30, 31) 10 "Catalog.pug"
-(object?)(status
+(object?)(
+#pragma warning restore
+
+#line (30, 25) - (30, 31) "Catalog.pug"
+status
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                                             }
 
@@ -326,6 +407,7 @@ string status = "Almost gone"
                                         default:
                                         {
 
+#pragma warning restore
 
 #line (32, 17) - (32, 44) "Catalog.pug"
 string status = "Available"
@@ -334,16 +416,21 @@ string status = "Available"
 #line hidden
 
 
+#pragma warning disable
                                             __pug_htmlWriter.WriteStartElement("p");
                                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "status", false) });
                                             {
                                                 global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (33, 25) - (33, 31) 10 "Catalog.pug"
-(object?)(status
+(object?)(
+#pragma warning restore
+
+#line (33, 25) - (33, 31) "Catalog.pug"
+status
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                                             }
 
@@ -356,25 +443,40 @@ string status = "Available"
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "tags", false) });
                                     {
                                         global::System.Boolean __pug_hasValues_1 = false;
-                                        foreach (string tag in global::Pug.Runtime.IEnumerableExtensions.Each<string>(
+                                        foreach (
+#pragma warning restore
+
+#line (35, 19) - (35, 25) "Catalog.pug"
+string
+#line default
+#line hidden
+
+#pragma warning disable
+tag in global::Pug.Runtime.IEnumerableExtensions.Each<string>(
+#pragma warning restore
 
 #line (35, 34) - (35, 46) "Catalog.pug"
 product.Tags
 #line default
 #line hidden
 
+#pragma warning disable
                                         ))
                                         {
                                             __pug_hasValues_1 = true;
                                             __pug_htmlWriter.WriteStartElement("li");
                                             {
                                                 global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (36, 19) - (36, 22) 10 "Catalog.pug"
-(object?)(tag
+(object?)(
+#pragma warning restore
+
+#line (36, 19) - (36, 22) "Catalog.pug"
+tag
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                                             }
 
@@ -395,12 +497,14 @@ product.Tags
                                     __pug_htmlWriter.WriteFullEndElement();
                                     __pug_htmlWriter.WriteStartElement("button");
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("disabled"), global::Pug.Runtime.Attribute.Item("data-product",
+#pragma warning restore
 
 #line (39, 40) - (39, 52) "Catalog.pug"
 product.Name
 #line default
 #line hidden
 
+#pragma warning disable
                                     , true) });
                                     {
                                         global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("Add to cart") });
@@ -426,12 +530,16 @@ product.Name
 
                         __pug_htmlWriter.WriteFullEndElement();
                         if (
-
 #line (42, 12) - (42, 27) 2 "Catalog.pug"
-!(IsAuthenticated
+!(
+#pragma warning restore
+
+#line (42, 12) - (42, 27) "Catalog.pug"
+IsAuthenticated
 #line default
 #line hidden
 
+#pragma warning disable
 ))
                         {
                             __pug_htmlWriter.WriteStartElement("p");
@@ -446,6 +554,7 @@ product.Name
                         global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "pagination", false) });
                         {
 
+#pragma warning restore
 
 #line (45, 9) - (45, 21) "Catalog.pug"
 int page = 1
@@ -454,37 +563,47 @@ int page = 1
 #line hidden
 
 
+#pragma warning disable
                             while (
+#pragma warning restore
 
 #line (46, 13) - (46, 22) "Catalog.pug"
 page <= 3
 #line default
 #line hidden
 
+#pragma warning disable
                             )
                             {
                                 __pug_htmlWriter.WriteStartElement("a");
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("href",
+#pragma warning restore
 
 #line (47, 16) - (47, 39) "Catalog.pug"
 "/catalog?page=" + page
 #line default
 #line hidden
 
+#pragma warning disable
                                 , true) });
                                 {
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (47, 42) - (47, 46) 10 "Catalog.pug"
-(object?)(page
+(object?)(
+#pragma warning restore
+
+#line (47, 42) - (47, 46) "Catalog.pug"
+page
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                                 }
 
                                 __pug_htmlWriter.WriteFullEndElement();
 
+#pragma warning restore
 
 #line (48, 11) - (48, 17) "Catalog.pug"
 page++
@@ -493,34 +612,45 @@ page++
 #line hidden
 
 
+#pragma warning disable
                             }
                         }
 
                         __pug_htmlWriter.WriteFullEndElement();
                         __pug_htmlWriter.WriteStartElement(
-
 #line (49, 7) - (49, 18) 1 "Catalog.pug"
-(ElementName
+(
+#pragma warning restore
+
+#line (49, 7) - (49, 18) "Catalog.pug"
+ElementName
 #line default
 #line hidden
 
+#pragma warning disable
 ).ToString());
                         global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("data-kind",
+#pragma warning restore
 
 #line (49, 30) - (49, 41) "Catalog.pug"
 "promotion"
 #line default
 #line hidden
 
+#pragma warning disable
                         , true) });
                         {
                             global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (50, 11) - (50, 22) 10 "Catalog.pug"
-(object?)(TrustedHtml
+(object?)(
+#pragma warning restore
+
+#line (50, 11) - (50, 22) "Catalog.pug"
+TrustedHtml
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                         }
 

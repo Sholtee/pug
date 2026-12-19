@@ -123,7 +123,11 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 finalized.DescendantNodes().OfType<BinaryExpressionSyntax>().Single().ToFullString(),
-                Is.EqualTo("\n\n#line (2, 3) - (2, 18) \"Views/Page.pug\"\nfirst+   second\n#line default\n#line hidden\n\n")
+                Is.EqualTo
+                (
+                    "\n#pragma warning restore\n\n#line (2, 3) - (2, 18) \"Views/Page.pug\"\n" +
+                    "first+   second\n#line default\n#line hidden\n\n#pragma warning disable\n"
+                )
             );
         }
 
@@ -154,7 +158,11 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 finalized.DescendantNodes().OfType<IfStatementSyntax>().Single().ToFullString(),
-                Is.EqualTo("\n\n#line (2, 3) - (3, 20) \"Views/Page.pug\"\nif (ready)\n    Call(  value );\n#line default\n#line hidden\n\n")
+                Is.EqualTo
+                (
+                    "\n#pragma warning restore\n\n#line (2, 3) - (3, 20) \"Views/Page.pug\"\n" +
+                    "if (ready)\n    Call(  value );\n#line default\n#line hidden\n\n#pragma warning disable\n"
+                )
             );
         }
 

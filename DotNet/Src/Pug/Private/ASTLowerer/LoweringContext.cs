@@ -39,9 +39,9 @@ namespace Pug.ASTLowerer
         private const string c_sourceMapping = "Pug.SourceMapping";
 
         /// <summary>
-        /// Provides a stand-in for a mapped C# expression during whitespace normalization.
+        /// Provides a stand-in for a mapped C# expression or type during whitespace normalization.
         /// </summary>
-        private static readonly ExpressionSyntax s_expressionPlaceholder = IdentifierName("__pugMappedExpression");
+        private static readonly IdentifierNameSyntax s_expressionPlaceholder = IdentifierName("__pugMappedExpression");
 
         /// <summary>
         /// Provides an empty statement to stand in for a mapped C# statement during whitespace normalization.
@@ -76,8 +76,18 @@ namespace Pug.ASTLowerer
             if (syntax.SourceSpan is not { } span)
                 return wrap is null ? syntax.Syntax : wrap(syntax.Syntax);
 
-            TSyntax mapped = syntax.Syntax.WithSourceMapping(span, wrap);
+            return PreserveMapping
+            (
+                syntax.Syntax.WithSourceMapping(span, wrap, syntax.LeadingTriviaStart),
+                placeholder
+            );
+        }
 
+        /// <summary>
+        /// Protects mapped syntax from whitespace normalization when serializing generated C#.
+        /// </summary>
+        private TSyntax PreserveMapping<TSyntax>(TSyntax mapped, TSyntax placeholder) where TSyntax : CSharpSyntaxNode
+        {
             // Roslyn can consume the mapped node directly when compiling the syntax tree.
             // Placeholders protect its original trivia during whitespace normalization for generated C# text.
             if (!Request.RequiresSerializableOutput)
@@ -132,6 +142,15 @@ namespace Pug.ASTLowerer
             SetSourceMapping(syntax, s_expressionPlaceholder, wrap);
 
         /// <summary>
+        /// Sets the source mapping for an embedded C# type.
+        /// </summary>
+        public TypeSyntax SetSourceMapping(TypeSyntax type, SourceSpan span) => PreserveMapping
+        (
+            type.WithSourceMapping(span),
+            s_expressionPlaceholder
+        );
+
+        /// <summary>
         /// Sets the source mapping for an authored mixin parameter.
         /// </summary>
         public ParameterSyntax SetSourceMapping(CSharpSyntax<ParameterSyntax> syntax) =>
@@ -142,6 +161,17 @@ namespace Pug.ASTLowerer
         /// </summary>
         public ArgumentSyntax SetSourceMapping(CSharpSyntax<ArgumentSyntax> syntax) =>
             SetSourceMapping(syntax, s_argumentPlaceholder);
+
+        /// <summary>
+        /// Keeps the statements in a multiline block together, including their original trivia.
+        /// </summary>
+        public StatementSyntax SetSourceMapping(CodeNode node, int index) => node.Source.Start.Line == node.Source.End.Line
+            ? SetSourceMapping(node.Statements[index])
+            : PreserveMapping
+            (
+                node.GetMappedStatement(index),
+                s_statementPlaceholder
+            );
 
         /// <summary>
         /// Sets the source mapping for an embedded C# statement.

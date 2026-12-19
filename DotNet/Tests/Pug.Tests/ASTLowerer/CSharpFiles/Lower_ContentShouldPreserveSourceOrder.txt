@@ -1,5 +1,5 @@
-await global::Pug.Runtime.FilterHelpers.WriteAsync(__pug_htmlWriter, __pug_options.Filters, "markdown", new global::System.Object[] { "# Welcome ", await global::Pug.Runtime.FilterHelpers.RenderAsync(async __pug_htmlWriter =>
+await global::Pug.Runtime.FilterHelpers.WriteAsync(__pug_htmlWriter, __pug_options.Filters, "markdown", new global::System.Object? [] { "# Welcome ", await global::Pug.Runtime.FilterHelpers.RenderAsync(async __pug_htmlWriter =>
 {
     __pug_htmlWriter.WriteStartElement("span");
     __pug_htmlWriter.WriteFullEndElement();
-}, __pug_options, __pug_request.CancellationToken), name }, global::System.Array.Empty<global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>>());
+}, __pug_options, __pug_request.CancellationToken), name }, global::System.Array.Empty<global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object?>>());

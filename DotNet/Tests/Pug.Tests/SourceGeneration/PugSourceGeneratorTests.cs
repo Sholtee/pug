@@ -67,6 +67,13 @@ namespace Pug.SourceGeneration.Tests
             ],
             s_references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+#if NETFRAMEWORK
+                // Match the SDK default when net48 redirects Pug's System.Threading.Tasks.Extensions reference.
+                .WithSpecificDiagnosticOptions
+                (
+                    [new KeyValuePair<string, ReportDiagnostic>("CS1702", ReportDiagnostic.Suppress)]
+                )
+#endif
         );
 
         /// <summary>Configures the Pug generator with the supplied additional files and the test project directory.</summary>
