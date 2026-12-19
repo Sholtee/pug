@@ -78,7 +78,7 @@ namespace Pug.ASTLowerer
 
             return PreserveMapping
             (
-                syntax.Syntax.WithSourceMapping(span, wrap),
+                syntax.Syntax.WithSourceMapping(span, wrap, syntax.LeadingTriviaStart),
                 placeholder
             );
         }

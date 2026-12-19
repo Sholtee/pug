@@ -26,8 +26,7 @@ namespace Pug.ASTLowerer
         private static readonly SyntaxTriviaList
             s_hiddenLineDirective = ParseLeadingTrivia("#line hidden\n"),
             s_restoreWarnings = ParseLeadingTrivia("\n#pragma warning restore\n"),
-            s_sourceMappingEndTrivia = ParseLeadingTrivia("\n#line default\n")
-                .AddRange(s_hiddenLineDirective),
+            s_sourceMappingEndTrivia = ParseLeadingTrivia("\n#line default\n").AddRange(s_hiddenLineDirective),
             s_disableWarnings = ParseLeadingTrivia("\n#pragma warning disable\n");
 
         /// <summary>
@@ -43,44 +42,45 @@ namespace Pug.ASTLowerer
         private static LineSpanDirectiveTriviaSyntax CreateLineDirective(SourceSpan span)
         {
             string path = span.Document?.Name ?? "<anonymous>";
-            return LineSpanDirectiveTrivia
-            (
-                LineDirectivePosition
+            return
+                LineSpanDirectiveTrivia
                 (
-                    Literal(span.Start.Line),
-                    Literal(span.Start.Column)
-                ),
-                LineDirectivePosition
-                (
-                    Literal(span.End.Line),
-                    Literal(span.End.Column)
-                ),
-                default,
-                // The tree keeps the logical name. Only the serialized filename needs escaping.
-                Literal($"\"{EscapeDirectivePath(path)}\"", path),
-                true
-            )
-            .NormalizeWhitespace(eol: "\n")
-            .WithEndOfDirectiveToken
-            (
-                Token
-                (
-                    TriviaList(),
-                    SyntaxKind.EndOfDirectiveToken,
-                    TriviaList(LineFeed)
+                    LineDirectivePosition
+                    (
+                        Literal(span.Start.Line),
+                        Literal(span.Start.Column)
+                    ),
+                    LineDirectivePosition
+                    (
+                        Literal(span.End.Line),
+                        Literal(span.End.Column)
+                    ),
+                    default,
+                    // The tree keeps the logical name. Only the serialized filename needs escaping.
+                    Literal(EscapeDirectivePath(path), path),
+                    true
                 )
-            );
+                .NormalizeWhitespace(eol: "\n")
+                .WithEndOfDirectiveToken
+                (
+                    Token
+                    (
+                        TriviaList(),
+                        SyntaxKind.EndOfDirectiveToken,
+                        TriviaList(LineFeed)
+                    )
+                );
 
             // In a #line directive, a quote ends the filename and a line break ends the directive.
             // Percent-encode those characters and '%' itself so a name containing the text "%22"
             // stays distinct from one containing a quote.
             static string EscapeDirectivePath(string path)
             {
-                StringBuilder? escaped = null;
+                StringBuilder escaped = new StringBuilder(path.Length + 2).Append('"');
 
-                for (int index = 0; index < path.Length; index++)
+                foreach (char character in path)
                 {
-                    string? replacement = path[index] switch
+                    string? replacement = character switch
                     {
                         '%' => "%25",
                         '"' => "%22",
@@ -92,18 +92,13 @@ namespace Pug.ASTLowerer
                         _ => null
                     };
 
-                    // Skip unchanged characters until the first escape creates the builder
-                    // and copies the unchanged prefix.
                     if (replacement is null)
-                        escaped?.Append(path[index]);
+                        escaped.Append(character);
                     else
-                    {
-                        escaped ??= new StringBuilder(path.Length).Append(path, 0, index);
                         escaped.Append(replacement);
-                    }
                 }
 
-                return escaped?.ToString() ?? path;
+                return escaped.Append('"').ToString();
             }
         }
         #endregion
@@ -134,22 +129,22 @@ namespace Pug.ASTLowerer
             StatementSyntax statement = block.Statements[index].Syntax;
 
             // The first statement retains the newline after "-" and the original indentation.
-            if (index == 0)
-            {
-                SyntaxTrivia line = Trivia
-                (
-                    CreateLineDirective(block.Source)
-                );
+            if (index is 0)
                 statement = statement.WithLeadingTrivia
                 (
                     s_restoreWarnings
-                        .Add(line)
+                        .Add
+                        (
+                            Trivia
+                            (
+                                CreateLineDirective(block.Source)
+                            )
+                        )
                         .AddRange
                         (
                             statement.GetLeadingTrivia()
                         )
                 );
-            }
 
             if (index == block.Statements.Count - 1)
                 statement = statement.WithTrailingTrivia
@@ -205,16 +200,30 @@ namespace Pug.ASTLowerer
         /// generated cast with <c>CS0030</c>. The first mapping points that error to the call
         /// starting at column 4.
         /// </example>
-        public static TSyntax WithSourceMapping<TSyntax>(this TSyntax syntax, SourceSpan span, Func<TSyntax, TSyntax>? wrap = null) where TSyntax : CSharpSyntaxNode
+        public static TSyntax WithSourceMapping<TSyntax>(this TSyntax syntax, SourceSpan span, Func<TSyntax, TSyntax>? wrap = null, SourceLocation? leadingTriviaStart = null) where TSyntax : CSharpSyntaxNode
         {
             LineSpanDirectiveTriviaSyntax line = CreateLineDirective(span);
 
             // Restore warnings before any template pragma so the author can still disable a warning.
+            SyntaxTriviaList leading = s_restoreWarnings;
+            if (leadingTriviaStart is { } start)
+                // A #warning can precede the first token, where the operand's mapping begins.
+                leading = leading.Add
+                (
+                    Trivia
+                    (
+                        CreateLineDirective
+                        (
+                            new SourceSpan(span.Document, start, span.Start)
+                        )
+                    )
+                );
+
             // Attach the closing directives to the operand so they precede the wrapper's final ')'.
             syntax = syntax
                 .WithLeadingTrivia
                 (
-                    s_restoreWarnings
+                    leading
                         .AddRange
                         (
                             syntax.GetLeadingTrivia()
