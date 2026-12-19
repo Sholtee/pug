@@ -1,5 +1,6 @@
 #line hidden
 #pragma warning disable
+#nullable restore
 using System.Globalization;
 using System.Text;
 using System.Threading.Tasks;
@@ -33,19 +34,23 @@ namespace Pug.Generated
             try
             {
                 async global::System.Threading.Tasks.ValueTask summary(
+#pragma warning restore
 
 #line (4, 15) - (4, 29) "MergedUsingsMixin.pug"
 string heading
 #line default
 #line hidden
 
+#pragma warning disable
                 ,
+#pragma warning restore
 
 #line (4, 31) - (4, 40) "MergedUsingsMixin.pug"
 int count
 #line default
 #line hidden
 
+#pragma warning disable
                 , global::Pug.Runtime.MixinBlock block = default)
                 {
                     __pug_htmlWriter.WriteStartElement("section");
@@ -53,12 +58,16 @@ int count
                         __pug_htmlWriter.WriteStartElement("h1");
                         {
                             global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (6, 9) - (6, 39) 10 "MergedUsingsMixin.pug"
-(object?)(await Task.FromResult(heading)
+(object?)(
+#pragma warning restore
+
+#line (6, 9) - (6, 39) "MergedUsingsMixin.pug"
+await Task.FromResult(heading)
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                         }
 
@@ -66,12 +75,16 @@ int count
                         __pug_htmlWriter.WriteStartElement("p");
                         {
                             global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (7, 8) - (7, 58) 10 "MergedUsingsMixin.pug"
-(object?)(count.ToString("N0", CultureInfo.InvariantCulture)
+(object?)(
+#pragma warning restore
+
+#line (7, 8) - (7, 58) "MergedUsingsMixin.pug"
+count.ToString("N0", CultureInfo.InvariantCulture)
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                         }
 
@@ -80,6 +93,7 @@ int count
 
                     __pug_htmlWriter.WriteFullEndElement();
                 }
+#pragma warning restore
 
 #line (6, 3) - (6, 49) "MergedUsings.pug"
 StringBuilder title = new StringBuilder(Title)
@@ -88,20 +102,25 @@ StringBuilder title = new StringBuilder(Title)
 #line hidden
 
 
+#pragma warning disable
                 await summary(
+#pragma warning restore
 
 #line (7, 10) - (7, 68) "MergedUsings.pug"
 await Task.FromResult(title.Append(" catalog").ToString())
 #line default
 #line hidden
 
+#pragma warning disable
                 ,
+#pragma warning restore
 
 #line (7, 70) - (7, 84) "MergedUsings.pug"
 Products.Count
 #line default
 #line hidden
 
+#pragma warning disable
                 );
             }
             catch

@@ -46,6 +46,32 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
+        public static void TryTokenize_ShouldPreserveIterationVariableSpans()
+        {
+            SourceDocument document = new("Page.pug");
+            using SourceReader source = new
+            (
+                new StringReader("\n  for (Item item,   int index) in items"),
+                document
+            );
+            source.Consume(3);
+
+            EachToken token = (EachToken) AssertTokenizes<EachToken>
+            (
+                CreateStateFor(source)
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Value.SourceSpan, Is.EqualTo(new SourceSpan(document, new SourceLocation(2, 8), new SourceLocation(2, 17))));
+                    Assert.That(token.Key?.SourceSpan, Is.EqualTo(new SourceSpan(document, new SourceLocation(2, 21), new SourceLocation(2, 30))));
+                }
+            );
+        }
+
+        [Test]
         public static void TryTokenize_ShouldReadNestedExpressionCompletely()
         {
             const string c_expression = "GetItems(Model[GetIndex(\"not ]\")], \"not )\")";

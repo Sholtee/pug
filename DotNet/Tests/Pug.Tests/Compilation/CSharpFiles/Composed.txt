@@ -1,5 +1,6 @@
 #line hidden
 #pragma warning disable
+#nullable restore
 using Pug.Compilation.Tests;
 using System.Linq;
 
@@ -39,12 +40,16 @@ namespace Pug.Generated
                         __pug_htmlWriter.WriteStartElement("title");
                         {
                             global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (6, 12) - (6, 17) 10 "Layout.pug"
-(object?)(Title
+(object?)(
+#pragma warning restore
+
+#line (6, 12) - (6, 17) "Layout.pug"
+Title
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                         }
 
@@ -58,12 +63,14 @@ namespace Pug.Generated
                         {
                             __pug_htmlWriter.WriteStartElement("a");
                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("href",
+#pragma warning restore
 
 #line (9, 14) - (9, 17) "Layout.pug"
 "/"
 #line default
 #line hidden
 
+#pragma warning disable
                             , true) });
                             {
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("Store") });
@@ -80,12 +87,16 @@ namespace Pug.Generated
                             {
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("Home / ") });
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (5, 25) - (5, 30) 10 "Composed.pug"
-(object?)(Title
+(object?)(
+#pragma warning restore
+
+#line (5, 25) - (5, 30) "Composed.pug"
+Title
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                             }
 
@@ -95,12 +106,16 @@ namespace Pug.Generated
                             __pug_htmlWriter.WriteStartElement("h1");
                             {
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (8, 7) - (8, 12) 10 "Composed.pug"
-(object?)(Title
+(object?)(
+#pragma warning restore
+
+#line (8, 7) - (8, 12) "Composed.pug"
+Title
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                             }
 
@@ -109,13 +124,24 @@ namespace Pug.Generated
                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "products", false) });
                             {
                                 global::System.Boolean __pug_hasValues_0 = false;
-                                foreach (Product product in global::Pug.Runtime.IEnumerableExtensions.Each<Product>(
+                                foreach (
+#pragma warning restore
+
+#line (4, 8) - (4, 15) "ProductList.pug"
+Product
+#line default
+#line hidden
+
+#pragma warning disable
+product in global::Pug.Runtime.IEnumerableExtensions.Each<Product>(
+#pragma warning restore
 
 #line (4, 28) - (4, 36) "ProductList.pug"
 Products
 #line default
 #line hidden
 
+#pragma warning disable
                                 ))
                                 {
                                     __pug_hasValues_0 = true;
@@ -124,23 +150,29 @@ Products
                                         __pug_htmlWriter.WriteStartElement("span");
                                         {
                                             global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (6, 13) - (6, 25) 10 "ProductList.pug"
-(object?)(product.Name
+(object?)(
+#pragma warning restore
+
+#line (6, 13) - (6, 25) "ProductList.pug"
+product.Name
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                                         }
 
                                         __pug_htmlWriter.WriteFullEndElement();
                                         if (
+#pragma warning restore
 
 #line (7, 10) - (7, 27) "ProductList.pug"
 product.Stock > 0
 #line default
 #line hidden
 
+#pragma warning disable
                                         )
                                         {
                                             __pug_htmlWriter.WriteStartElement("span");
@@ -180,12 +212,16 @@ product.Stock > 0
                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "total", false) });
                             {
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] {
-
 #line (10, 12) - (10, 28) 10 "Composed.pug"
-(object?)(Products.Count()
+(object?)(
+#pragma warning restore
+
+#line (10, 12) - (10, 28) "Composed.pug"
+Products.Count()
 #line default
 #line hidden
 
+#pragma warning disable
 )});
                             }
 
@@ -203,12 +239,14 @@ product.Stock > 0
                             __pug_htmlWriter.WriteFullEndElement();
                             __pug_htmlWriter.WriteStartElement("a");
                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("href",
+#pragma warning restore
 
 #line (13, 10) - (13, 17) "Composed.pug"
 "/help"
 #line default
 #line hidden
 
+#pragma warning disable
                             , true) });
                             {
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("Help") });

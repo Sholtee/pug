@@ -12,14 +12,18 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer.Tests
 {
+    using Lexer;
     using Parser;
 
     [TestFixture]
     internal sealed class EachLowererTests : LowererTestsBase
     {
         #region Private
-        private static VariableDeclarationSyntax ParseDeclaration(string declaration) =>
-            ((LocalDeclarationStatementSyntax) ParseStatement($"{declaration};")).Declaration;
+        private static CSharpSyntax<ParameterSyntax> ParseDeclaration(string declaration) => new
+        (
+            ParseParameterList($"({declaration})").Parameters[0],
+            null
+        );
         #endregion
 
         [Test]
