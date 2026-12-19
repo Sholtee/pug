@@ -30,6 +30,12 @@ namespace Pug.ASTLowerer
     internal sealed class DocumentLowerer(LoweringRuleSet rules) : LowererBase
     {
         #region Private
+        // Generated files need an explicit nullable context. Let the consumer choose which warnings to report.
+        private static readonly SyntaxTriviaList s_rendererDirectives = ParseLeadingTrivia
+        (
+            "#pragma warning disable\n#nullable enable annotations\n#nullable restore warnings\n"
+        );
+
         private static readonly LoweringRuleSet s_defaultRules = LoweringRuleSet.CreateDefault();
 
         private static LocalDeclarationStatementSyntax CreateLocal(TypeSyntax type, SyntaxToken name, ExpressionSyntax value) => LocalDeclarationStatement
@@ -312,17 +318,7 @@ namespace Pug.ASTLowerer
                         )
                     )
                 )
-                .WithLeadingTrivia
-                (
-                    Trivia
-                    (
-                        PragmaWarningDirectiveTrivia
-                        (
-                            Token(SyntaxKind.DisableKeyword),
-                            true
-                        )
-                    )
-                );
+                .WithLeadingTrivia(s_rendererDirectives);
 
             return context.FinalizeUnit(unit);
         }

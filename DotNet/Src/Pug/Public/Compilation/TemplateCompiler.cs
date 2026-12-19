@@ -29,8 +29,8 @@ namespace Pug.Compilation
     /// All referenced sources, including raw and filtered includes, must remain unchanged for the compiler's lifetime;
     /// create a new compiler after changing those sources.
     /// Each successful compilation loads a new assembly.
-    /// Diagnostics queries report C# analysis diagnostics; compilation reports emission diagnostics.
-    /// These diagnostic lists are not guaranteed to be identical.
+    /// Diagnostic queries report C# analysis diagnostics. Compilation reports emission diagnostics.
+    /// Both include warnings from embedded C# even on success. The two lists can differ.
     /// Stream, text, and file overloads are provided by <see cref="TemplateCompilerExtensions"/>.
     /// Use <see cref="EmptyModel"/> for templates that do not require model data.
     /// Runtime compilation is incompatible with Native AOT and trimming; use source-generated templates instead.
