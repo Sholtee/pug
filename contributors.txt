@@ -1,5 +1,5 @@
-PUG Project Contributor Agreement
-=================================
+Pug.NET Project Contributor Agreement
+=====================================
 
 By adding my entry below, I confirm that I have read, understood
 and agree to the following terms.
