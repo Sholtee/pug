@@ -23,12 +23,12 @@ namespace Pug.ASTLowerer.Tests
 
         protected static IReadOnlyList<CSharpSyntax<StatementSyntax>> CSharp(SyntaxList<StatementSyntax> syntax) => [.. syntax.Select(CSharp)];
 
-        protected static LoweringContext CreateContext(LoweringRuleSet rules) => new
+        protected static LoweringContext CreateContext(LoweringRuleSet rules, DocumentMode documentMode = DocumentMode.NonTerse) => new
         (
             rules,
             LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
             null,
-            DocumentMode.NonTerse
+            documentMode
         );
 
         protected static List<StatementSyntax> Lower(Node node, LoweringRuleSet? rules = null)

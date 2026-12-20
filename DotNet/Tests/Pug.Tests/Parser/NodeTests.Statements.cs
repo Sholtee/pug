@@ -16,6 +16,8 @@ namespace Pug.Parser.Tests
     {
         [TestCase("// Rendered comment", " Rendered comment", true)]
         [TestCase("//- Silent comment", " Silent comment", false)]
+        [TestCase("//->", ">", false)]
+        [TestCase("//- ignored -- content -", " ignored -- content -", false)]
         public static void Parse_ShouldCreateComment(string input, string value, bool isRendered)
         {
             CommentNode node = AssertParses<CommentNode>(input);
@@ -27,6 +29,31 @@ namespace Pug.Parser.Tests
                     Assert.That(node.Source, Is.EqualTo(Source(1, 1, input.Length + 1)));
                     Assert.That(node.Value, Is.EqualTo(value));
                     Assert.That(node.IsRendered, Is.EqualTo(isRendered));
+                }
+            );
+        }
+
+        [TestCase("doctype html", ">")]
+        [TestCase("doctype html", " nested <!-- comment")]
+        [TestCase("doctype html", " early --> end")]
+        [TestCase("doctype html", " early --!> end")]
+        [TestCase("doctype html", " end <!-")]
+        [TestCase("doctype xml", " menu -- desktop")]
+        [TestCase("doctype xml", " menu -")]
+        [TestCase("doctype strict", " menu -- desktop")]
+        [TestCase("", " menu -")]
+        public static void Parse_ShouldReportInvalidCommentAtOpeningSlashes(string preamble, string text)
+        {
+            Diagnostic[] diagnostics = AssertParseDiagnostics($"{preamble}\nnav\n  //{text}");
+
+            Assert.That(diagnostics, Has.Length.EqualTo(1));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG025"));
+                    Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(3, 3)));
                 }
             );
         }

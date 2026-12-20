@@ -148,6 +148,25 @@ namespace Pug.Tests
             Assert.That(actual, Is.EqualTo(expected));
         }
 
+        [TestCase("doctype html\n// menu -- desktop\nnav Links", "<!DOCTYPE html><!-- menu -- desktop--><nav>Links</nav>")]
+        [TestCase("doctype html\n// menu -\nnav Links", "<!DOCTYPE html><!-- menu ---><nav>Links</nav>")]
+        [TestCase("doctype xml\n// menu - desktop", "<?xml version=\"1.0\" encoding=\"utf-8\" ?><!-- menu - desktop-->")]
+        [TestCase("html\n  // menu - desktop\n  nav Links", "<html>\n  <!-- menu - desktop-->\n  <nav>Links</nav>\n</html>", true)]
+        [TestCase("html\n  // menu -- desktop\n  nav Links", "<html>\n  <!-- menu -- desktop-->\n  <nav>Links</nav>\n</html>", true)]
+        [TestCase("doctype html\n// menu -\nnav Links", "<!DOCTYPE html>\n<!-- menu --->\n<nav>Links</nav>", true)]
+        public static async Task CompileText_ShouldPreserveCommentHyphens(string source, string expected, bool prettyPrint = false)
+        {
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>(source);
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+
+            RenderOptions options = new() { PrettyPrint = prettyPrint };
+            string html = await result.RenderDelegate!
+                .RenderStringAsync(EmptyModel.Instance, options)
+                .ConfigureAwait(false);
+
+            Assert.That(html.NormalizeLineEndings(), Is.EqualTo(expected));
+        }
+
         [TestCase(false, "firstsecond")]
         [TestCase(true, "secondsecond")]
         public static async Task CompileText_ShouldLookUpFiltersInAssignedRegistry(bool ignoreCase, string expected)

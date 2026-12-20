@@ -71,21 +71,24 @@ namespace Pug.ASTLowerer
         }
 
         /// <summary>
-        /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes <c>__pug_htmlWriter.WriteComment(value)</c> for
-        /// a rendered comment; a silent comment produces no statement.
+        /// Selects the comment writer for the document mode.
         /// </summary>
         private void Lower(CommentNode node, LoweringContext context, IList<StatementSyntax> output)
         {
-            if (node.IsRendered)
-                output.Add
+            if (!node.IsRendered)
+                return;
+
+            output.Add
+            (
+                CreateCall
                 (
-                    CreateCall
-                    (
-                        context.HtmlWriter,
-                        nameof(HtmlWriter.WriteComment),
-                        CreateLiteral(context, node.Value)
-                    )
-                );
+                    context.HtmlWriter,
+                    context.DocumentMode is DocumentMode.Html
+                        ? nameof(HtmlWriter.WriteHtmlComment)
+                        : nameof(HtmlWriter.WriteComment),
+                    CreateLiteral(context, node.Value)
+                )
+            );
         }
 
         /// <summary>

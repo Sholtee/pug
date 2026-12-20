@@ -204,6 +204,12 @@
   <data name="Parser_GotoNotAllowed" xml:space="preserve">
     <value>The 'goto' statement is not allowed in unbuffered C# code.</value>
   </data>
+  <data name="Parser_InvalidHtmlComment" xml:space="preserve">
+    <value>HTML comments cannot start with '&gt;', contain '&lt;!--', '--&gt;' or '--!&gt;', or end with '&lt;!-'.</value>
+  </data>
+  <data name="Parser_InvalidXmlComment" xml:space="preserve">
+    <value>XML comments cannot contain '--' or end with '-'.</value>
+  </data>
   <data name="Parser_TokensUnavailable" xml:space="preserve">
     <value>Template tokens are unavailable.</value>
   </data>

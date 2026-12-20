@@ -69,7 +69,7 @@ Title
                     __pug_htmlWriter.WriteFullEndElement();
                     __pug_htmlWriter.WriteStartElement("body");
                     {
-                        __pug_htmlWriter.WriteComment(" Catalog content");
+                        __pug_htmlWriter.WriteHtmlComment(" Catalog content");
                         __pug_htmlWriter.WriteStartElement("header");
                         global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("id", "top", false), global::Pug.Runtime.Attribute.Item("class", "page-header", false), global::Pug.Runtime.Attribute.Item("data-title",
 #pragma warning restore

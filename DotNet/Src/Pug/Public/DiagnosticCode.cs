@@ -164,6 +164,12 @@ namespace Pug
         EscapingJump = 24,
 
         /// <summary>
+        /// A rendered comment contains text that the document mode cannot represent.
+        /// </summary>
+        /// <example><c>// menu -- desktop</c> in a template with <c>doctype xml</c>.</example>
+        InvalidComment = 25,
+
+        /// <summary>
         /// A source-generator declaration or its resolved template path is invalid.
         /// </summary>
         /// <example>An export name of <c>class</c> is a C# keyword.</example>

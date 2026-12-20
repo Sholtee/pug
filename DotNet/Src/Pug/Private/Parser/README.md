@@ -16,5 +16,6 @@ source locations for the [AST lowerer](../ASTLowerer/README.md).
 | [TextBodyNode](Nodes.cs) | Represents text, a C# expression or an interpolated element. Elements and output statements group these nodes in a block. |
 | [ElementNode](Nodes.Element.cs) | Stores the tag name, attributes, self-closing flag and body. Reports content inside HTML void elements. |
 | [CodeNode](Nodes.Statements.cs) | Reports `goto` and jumps into the surrounding template at the keyword identified by [CodeAnalysis](../CodeAnalysis/README.md). |
+| [CommentNode](Nodes.Statements.cs) | Checks rendered comments against the effective document mode. |
 | [FilterNode](Nodes.Filter.cs) | Stores a filter name and its arguments, keeping the text nodes in source order. |
 | [Document](Document.cs) | Combines the root block, namespace imports and effective doctype. |
