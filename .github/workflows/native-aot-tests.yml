@@ -1,9 +1,8 @@
 #############################################################################
-#                                                                           #
 # native-aot-tests.yml                                                      #
 #                                                                           #
-# Author: Denes Solti                                                       #
-#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Checks the published Native AOT consumer.                    #
 #############################################################################
 name: Run Native AOT tests
 

@@ -1,9 +1,8 @@
 #############################################################################
-#                                                                           #
 # dependabot.yml                                                            #
 #                                                                           #
-# Author: Denes Solti                                                       #
-#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Schedules NuGet, npm and GitHub Actions dependency updates.  #
 #############################################################################
 version: 2
 

@@ -1,9 +1,8 @@
 #############################################################################
-#                                                                           #
 # performance.yml                                                           #
 #                                                                           #
-# Author: Denes Solti                                                       #
-#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Runs benchmarks and optionally publishes the results.        #
 #############################################################################
 name: Run performance tests
 

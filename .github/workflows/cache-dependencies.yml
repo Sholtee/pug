@@ -1,9 +1,8 @@
 #############################################################################
-#                                                                           #
 # cache-dependencies.yml                                                    #
 #                                                                           #
-# Author: Codex                                                             #
-#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Prepares dependency caches for subsequent workflow jobs.     #
 #############################################################################
 name: Prepare dependency caches
 

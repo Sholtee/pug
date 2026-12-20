@@ -1,9 +1,8 @@
 #############################################################################
-#                                                                           #
 # pr.yml                                                                    #
 #                                                                           #
-# Author: Denes Solti                                                       #
-#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Runs tests on pull requests targeting master.                #
 #############################################################################
 name: Run tests on pull requests
 
