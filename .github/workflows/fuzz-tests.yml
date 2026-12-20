@@ -92,7 +92,7 @@ jobs:
         # If checkout or .NET setup fails, !cancelled() stays true. Check the fuzz outcome
         # even in debug mode because a skipped fuzz step never creates the report directory.
         if: ${{ !cancelled() && (steps.fuzz.outcome == 'failure' || (inputs.debug && steps.fuzz.outcome == 'success')) }}
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           aws-region: ${{ vars.AWS_REGION }}
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
