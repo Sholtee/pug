@@ -127,6 +127,10 @@ pug/
 - `DotNet/Tests/Pug.Fuzz/Pug.Fuzz.csproj` runs [fuzz tests](#fuzz-tests) and replays saved inputs.
 - `DotNet/Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
 
+## Contributing
+
+Read the [contributor agreement](CONTRIBUTORS.md) and add your entry with your first pull request.
+
 ## Codex in Docker
 
 See the [container setup instructions](Docker/Codex/README.md) to use the Codex desktop interface in your browser, with the app running in Docker against this checkout.

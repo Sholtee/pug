@@ -1,7 +1,7 @@
 /********************************************************************************
 * IEnumerableExtensions.cs                                                      *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Collections;
@@ -13,7 +13,7 @@ namespace Pug.Runtime
     using Properties;
 
     /// <summary>
-    /// Provides helpers for enumerating runtime collection values.
+    /// Extends <see cref="System.Collections.IEnumerable"/> for iterating over model data in generated templates.
     /// </summary>
     /// <remarks>
     /// This type is public so generated code can access it, but it is an implementation detail and is not part of

@@ -1,7 +1,7 @@
 /********************************************************************************
 * TypeExtensions.cs                                                             *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using System.Linq;
 namespace Pug.CodeAnalysis
 {
     /// <summary>
-    /// Inspects runtime model hierarchies and the components of reflected type names.
+    /// Provides <see cref="Type"/> extensions for inspecting runtime types during C# generation.
     /// </summary>
     internal static class TypeExtensions
     {

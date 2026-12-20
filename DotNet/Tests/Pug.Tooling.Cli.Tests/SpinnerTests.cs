@@ -1,7 +1,7 @@
 /********************************************************************************
 * SpinnerTests.cs                                                               *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Globalization;
 using System.IO;

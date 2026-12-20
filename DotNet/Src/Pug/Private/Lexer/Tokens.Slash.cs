@@ -1,7 +1,7 @@
 /********************************************************************************
 * Tokens.Slash.cs                                                               *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 namespace Pug.Lexer
 {
@@ -12,7 +12,7 @@ namespace Pug.Lexer
     internal sealed record SlashToken : Token
     {
         public static TokenizationResult TryTokenize(LexerState state, out SlashToken token)
-        {   
+        {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '/')

@@ -1,7 +1,7 @@
 /********************************************************************************
 * DiagnosticBagExtensions.cs                                                    *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
 
@@ -9,6 +9,9 @@ namespace Pug.Lexer
 {
     using CodeAnalysis;
 
+    /// <summary>
+    /// Extends <see cref="DiagnosticBag"/> to report template and embedded C# errors during tokenization.
+    /// </summary>
     internal static class DiagnosticBagExtensions
     {
         extension(DiagnosticBag self)

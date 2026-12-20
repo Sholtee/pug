@@ -1,9 +1,8 @@
 #############################################################################
-#                                                                           #
 # master.yml                                                                #
 #                                                                           #
-# Author: Denes Solti                                                       #
-#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Runs tests and publishes artifacts on pushes to master.      #
 #############################################################################
 name: Run tests and publish artifacts
 

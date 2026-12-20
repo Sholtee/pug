@@ -1,8 +1,9 @@
-#
-# New-GitHubIssue.ps1
-#
-# Author: Denes Solti
-#
+#############################################################################
+# New-GitHubIssue.ps1                                                       #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Opens a GitHub issue using a title and a body from a file.   #
+#############################################################################
 
 param(
   [Parameter(Position = 0, Mandatory = $true)][string] $title,

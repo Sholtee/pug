@@ -1,8 +1,9 @@
-#
-# Create-NuGetPackages.ps1
-#
-# Author: Denes Solti
-#
+#############################################################################
+# Create-NuGetPackages.ps1                                                  #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Creates NuGet and symbol packages for the selected project.  #
+#############################################################################
 
 #Requires -Version 7.4
 

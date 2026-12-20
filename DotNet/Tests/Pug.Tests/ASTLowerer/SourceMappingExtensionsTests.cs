@@ -1,7 +1,7 @@
 /********************************************************************************
 * SourceMappingExtensionsTests.cs                                               *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;

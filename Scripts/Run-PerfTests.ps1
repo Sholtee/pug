@@ -1,8 +1,9 @@
-#
-# Run-PerfTests.ps1
-#
-# Author: Denes Solti
-#
+#############################################################################
+# Run-PerfTests.ps1                                                         #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Runs selected BenchmarkDotNet performance tests.             #
+#############################################################################
 
 #Requires -Version 7.4
 

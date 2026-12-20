@@ -1,8 +1,9 @@
-#
-# Build-Docs.ps1
-#
-# Author: Denes Solti
-#
+#############################################################################
+# Build-Docs.ps1                                                            #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Builds the DocFX documentation and optionally serves it.     #
+#############################################################################
 
 #Requires -Version 7.4
 

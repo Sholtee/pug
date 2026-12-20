@@ -1,7 +1,7 @@
 /********************************************************************************
 * sdk.test.ts                                                                   *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 import assert from "node:assert/strict";
 import { dirname } from "node:path";

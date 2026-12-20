@@ -1,10 +1,13 @@
 /********************************************************************************
 * DiagnosticBagExtensions.cs                                                    *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 namespace Pug.Composition
 {
+    /// <summary>
+    /// Extends <see cref="DiagnosticBag"/> to report problems while composing templates.
+    /// </summary>
     internal static class DiagnosticBagExtensions
     {
         extension(DiagnosticBag self)

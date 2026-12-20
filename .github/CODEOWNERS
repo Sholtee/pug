@@ -1,9 +1,8 @@
 #############################################################################
-#                                                                           #
 # CODEOWNERS                                                                #
 #                                                                           #
-# Author: Denes Solti                                                       #
-#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Assigns the default reviewer for repository changes.         #
 #############################################################################
 
 # Default owner for all files in the repository.

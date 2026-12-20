@@ -1,7 +1,7 @@
 /********************************************************************************
 * InheritanceComposerTests.cs                                                   *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Collections.Generic;

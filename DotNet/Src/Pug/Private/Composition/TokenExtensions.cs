@@ -1,12 +1,15 @@
 /********************************************************************************
 * TokenExtensions.cs                                                            *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 namespace Pug.Composition
 {
     using Lexer;
 
+    /// <summary>
+    /// Provides <see cref="Token"/> extensions for combining token streams from different templates.
+    /// </summary>
     internal static class TokenExtensions
     {
         extension(Token token)

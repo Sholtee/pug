@@ -1,7 +1,7 @@
 /********************************************************************************
 * eslint.config.mjs                                                             *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 import tsParser from "@typescript-eslint/parser";
 

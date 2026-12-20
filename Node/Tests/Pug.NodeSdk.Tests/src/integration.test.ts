@@ -1,7 +1,7 @@
 /********************************************************************************
 * integration.test.ts                                                           *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";

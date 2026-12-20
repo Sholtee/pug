@@ -1,12 +1,15 @@
 /********************************************************************************
 * CSharpParseOptionsExtensions.cs                                               *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using Microsoft.CodeAnalysis.CSharp;
 
 namespace Pug.CodeAnalysis
 {
+    /// <summary>
+    /// Provides <see cref="CSharpParseOptions"/> extensions for parsing embedded and generated C#.
+    /// </summary>
     internal static class CSharpParseOptionsExtensions
     {
         private static readonly CSharpParseOptions

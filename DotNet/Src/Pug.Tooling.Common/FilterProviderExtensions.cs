@@ -1,7 +1,7 @@
 /********************************************************************************
 * FilterProviderExtensions.cs                                                   *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Reflection;
@@ -11,7 +11,7 @@ namespace Pug.Tooling.Common
 {
     using Properties;
 
-    /// <summary>Registers a filter provider with a copy of the rendering options.</summary>
+    /// <summary>Extends <see cref="RenderOptions"/> to integrate filters from an <see cref="IFilterProvider"/>.</summary>
     public static class FilterProviderExtensions
     {
         /// <summary>Constructs the selected provider and propagates its constructor exceptions to the caller.</summary>

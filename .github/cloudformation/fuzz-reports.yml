@@ -1,9 +1,8 @@
 #############################################################################
-#                                                                           #
 # fuzz-reports.yml                                                          #
 #                                                                           #
-# Author: Denes Solti                                                       #
-#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Sets up S3 storage and an upload role for fuzz reports.      #
 #############################################################################
 AWSTemplateFormatVersion: '2010-09-09'
 Description: Private S3 reports and an OIDC upload role for the Run fuzz tests GitHub Actions workflow.

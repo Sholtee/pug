@@ -1,7 +1,7 @@
 /********************************************************************************
 * framing.test.ts                                                               *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";

@@ -1,7 +1,7 @@
 /********************************************************************************
 * JsonObject.cs                                                                 *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Collections;
@@ -216,7 +216,7 @@ namespace Pug.Runtime
         void IDictionary.Clear() => Dictionary.Clear();
 
         void IDictionary.Remove(object key) => Dictionary.Remove(key);
-        
+
         void ICollection.CopyTo(Array array, int index) => Dictionary.CopyTo(array, index);
 
         IDictionaryEnumerator IDictionary.GetEnumerator() => Dictionary.GetEnumerator();

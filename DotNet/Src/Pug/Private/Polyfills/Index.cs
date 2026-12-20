@@ -1,7 +1,7 @@
 /********************************************************************************
 * Index.cs                                                                      *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 namespace System
 {
@@ -10,6 +10,7 @@ namespace System
     /// <summary>
     /// Represents a zero-based position measured from the start or end of a sequence.
     /// </summary>
+    /// <seealso href="https://github.com/dotnet/runtime/blob/af7109c896ccf89111f2246d1db9472428dd50db/src/libraries/System.Private.CoreLib/src/System/Index.cs#L23">.NET runtime source</seealso>
     internal readonly record struct Index
     {
         private readonly int _value;

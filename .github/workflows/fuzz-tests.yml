@@ -1,9 +1,8 @@
 #############################################################################
-#                                                                           #
 # fuzz-tests.yml                                                            #
 #                                                                           #
-# Author: Denes Solti                                                       #
-#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Runs scheduled or manual fuzz tests and uploads reports.     #
 #############################################################################
 name: Run fuzz tests
 

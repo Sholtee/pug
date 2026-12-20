@@ -1,8 +1,9 @@
-#
-# Update-GitHubPages.ps1
-#
-# Author: Denes Solti
-#
+#############################################################################
+# Update-GitHubPages.ps1                                                    #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Publishes updated artifacts to the gh-pages branch.          #
+#############################################################################
 
 #Requires -Version 7.4
 

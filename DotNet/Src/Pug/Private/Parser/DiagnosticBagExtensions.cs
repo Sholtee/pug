@@ -1,10 +1,13 @@
 /********************************************************************************
 * DiagnosticBagExtensions.cs                                                    *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 namespace Pug.Parser
 {
+    /// <summary>
+    /// Extends <see cref="DiagnosticBag"/> to report syntax errors while parsing template tokens.
+    /// </summary>
     internal static class DiagnosticBagExtensions
     {
         extension(DiagnosticBag self)

@@ -1,7 +1,7 @@
 /********************************************************************************
 * TemplateCompilerTests.SourceMapping.cs                                        *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
@@ -86,7 +86,7 @@ namespace Pug.Compilation.Tests
             sourceFactory
                 .Setup(factory => factory(fragment))
                 .Returns(() => new StringReader("?\ndiv#first#second"));
-            
+
             TemplateCompiler compiler = new(TestUtilities.TestCompilationOptions.Default with { SourceFactory = sourceFactory.Object });
 
             const string c_source = "include Missing.pug\ninclude Fragment.pug\nelse";

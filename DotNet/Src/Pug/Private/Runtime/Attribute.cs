@@ -1,7 +1,7 @@
 /********************************************************************************
 * Attribute.cs                                                                  *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;

@@ -1,7 +1,7 @@
 /********************************************************************************
 * TemplateCatalogEmitter.cs                                                     *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Collections.Immutable;
 using System.Linq;

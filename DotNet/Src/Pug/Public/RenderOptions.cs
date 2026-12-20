@@ -1,7 +1,7 @@
 /********************************************************************************
 * RenderOptions.cs                                                              *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
@@ -71,7 +71,7 @@ namespace Pug
     }
 
     /// <summary>
-    /// Provides extension methods for creating rendering options with registered filters.
+    /// Provides helpers for customizing <see cref="RenderOptions"/> while preserving the original settings.
     /// </summary>
     public static class RenderOptionsExtensions
     {

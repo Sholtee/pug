@@ -1,7 +1,7 @@
 /********************************************************************************
 * AsyncRenderDelegate.cs                                                        *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.IO;
@@ -23,7 +23,7 @@ namespace Pug
     public delegate ValueTask AsyncRenderDelegate<TModel>(RenderRequest<TModel> request, RenderOptions options) where TModel : notnull;
 
     /// <summary>
-    /// Provides methods for rendering compiled templates to strings.
+    /// Provides <see cref="AsyncRenderDelegate{TModel}"/> extensions for invoking compiled templates.
     /// </summary>
     /// <remarks>
     /// These methods buffer the complete UTF-8 output before returning it as a string.

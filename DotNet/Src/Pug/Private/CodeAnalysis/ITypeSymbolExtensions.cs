@@ -1,7 +1,7 @@
 /********************************************************************************
 * ITypeSymbolExtensions.cs                                                      *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
@@ -11,6 +11,9 @@ using Microsoft.CodeAnalysis;
 
 namespace Pug.CodeAnalysis
 {
+    /// <summary>
+    /// Extends <see cref="ITypeSymbol"/> to inspect model types and their members during source generation.
+    /// </summary>
     internal static class ITypeSymbolExtensions
     {
         private static readonly SymbolDisplayFormat s_fullyQualifiedFormat = SymbolDisplayFormat

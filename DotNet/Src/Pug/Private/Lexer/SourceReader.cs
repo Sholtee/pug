@@ -1,7 +1,7 @@
 /********************************************************************************
 * SourceReader.cs                                                               *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.IO;
@@ -288,6 +288,9 @@ namespace Pug.Lexer
         }
     }
 
+    /// <summary>
+    /// Provides <see cref="SourceReader"/> extensions shared by lexer rules.
+    /// </summary>
     internal static class SourceReaderExtensions
     {
         extension(SourceReader source)

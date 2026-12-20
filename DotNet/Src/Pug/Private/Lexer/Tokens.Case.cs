@@ -1,7 +1,7 @@
 /********************************************************************************
 * Tokens.Case.cs                                                                *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 

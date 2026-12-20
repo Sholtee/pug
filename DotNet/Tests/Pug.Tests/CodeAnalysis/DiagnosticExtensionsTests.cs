@@ -1,7 +1,7 @@
 /********************************************************************************
-* DiagnosticExtensionsTests.cs                                                 *
+* DiagnosticExtensionsTests.cs                                                  *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Collections.Immutable;
 using System.Globalization;

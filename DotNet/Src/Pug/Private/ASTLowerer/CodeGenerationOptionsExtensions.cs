@@ -1,12 +1,12 @@
 /********************************************************************************
 * CodeGenerationOptionsExtensions.cs                                            *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 namespace Pug.ASTLowerer
 {
     /// <summary>
-    /// Provides internal name construction for code-generation options.
+    /// Provides helpers for applying <see cref="CodeGenerationOptions"/> when lowering templates to C#.
     /// </summary>
     internal static class CodeGenerationOptionsExtensions
     {

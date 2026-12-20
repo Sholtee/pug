@@ -1,7 +1,7 @@
 /********************************************************************************
 * ExpressionSyntaxExtensions.cs                                                 *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -10,6 +10,9 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.CodeAnalysis
 {
+    /// <summary>
+    /// Extends <see cref="ExpressionSyntax"/> to build C# expressions for template renderers and catalogs.
+    /// </summary>
     internal static class ExpressionSyntaxExtensions
     {
         extension(ExpressionSyntax expression)

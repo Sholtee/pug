@@ -1,9 +1,8 @@
 #############################################################################
-#                                                                           #
 # integration-tests.yml                                                     #
 #                                                                           #
-# Author: Denes Solti                                                       #
-#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Tests consumers against a freshly built NuGet package.       #
 #############################################################################
 name: Run integration tests
 

@@ -1,7 +1,7 @@
 /********************************************************************************
 * vitest.config.ts                                                              *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";

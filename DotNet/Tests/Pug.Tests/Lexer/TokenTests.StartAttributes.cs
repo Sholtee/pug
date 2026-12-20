@@ -1,7 +1,7 @@
 /********************************************************************************
-* TokenTests.StartAttributes.cs                                                *
+* TokenTests.StartAttributes.cs                                                 *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.IO;
 

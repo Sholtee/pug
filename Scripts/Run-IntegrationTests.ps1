@@ -1,8 +1,9 @@
-#
-# Run-IntegrationTests.ps1
-#
-# Author: Denes Solti
-#
+#############################################################################
+# Run-IntegrationTests.ps1                                                  #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Runs integration tests against a local NuGet package.        #
+#############################################################################
 
 #Requires -Version 7.4
 

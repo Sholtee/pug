@@ -1,7 +1,7 @@
 /********************************************************************************
 * AssertExtensions.cs                                                           *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Threading.Tasks;
@@ -10,7 +10,7 @@ using NUnit.Framework;
 
 namespace Pug.TestUtilities
 {
-    /// <summary>Provides awaitable assertions across the supported NUnit versions.</summary>
+    /// <summary>Provides awaitable <see cref="Assert"/> extensions across the supported NUnit versions.</summary>
     internal static class AssertExtensions
     {
         extension(Assert)

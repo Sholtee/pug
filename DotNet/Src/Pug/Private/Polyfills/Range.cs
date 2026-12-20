@@ -1,13 +1,14 @@
 /********************************************************************************
 * Range.cs                                                                      *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 namespace System
 {
     /// <summary>
     /// Represents a sequence slice with an inclusive start and an exclusive end.
     /// </summary>
+    /// <seealso href="https://github.com/dotnet/runtime/blob/af7109c896ccf89111f2246d1db9472428dd50db/src/libraries/System.Private.CoreLib/src/System/Range.cs#L28">.NET runtime source</seealso>
     internal readonly record struct Range(Index Start, Index End)
     {
         public static Range All => new(Index.Start, Index.End);

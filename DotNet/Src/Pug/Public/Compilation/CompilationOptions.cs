@@ -1,7 +1,7 @@
 /********************************************************************************
 * CompilationOptions.cs                                                         *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
@@ -173,7 +173,7 @@ namespace Pug.Compilation
     }
 
     /// <summary>
-    /// Provides helpers for customizing compilation options.
+    /// Provides helpers for customizing <see cref="CompilationOptions"/> while preserving the original settings.
     /// </summary>
     public static class CompilationOptionsExtensions
     {

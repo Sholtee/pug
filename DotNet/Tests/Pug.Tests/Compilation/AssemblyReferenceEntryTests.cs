@@ -1,7 +1,7 @@
 /********************************************************************************
 * AssemblyReferenceEntryTests.cs                                                *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.IO;
@@ -58,7 +58,7 @@ namespace Pug.Compilation.Tests
 
             using (PEReader reader = new(new MemoryStream(image, writable: false)))
                 image[reader.PEHeaders.MetadataStartOffset] = 0;
-            
+
             File.WriteAllBytes(_assemblyPath, image);
 
             Assert.Throws<BadImageFormatException>(() => _ = new AssemblyReferenceEntry(_assemblyPath));

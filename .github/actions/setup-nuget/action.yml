@@ -1,9 +1,8 @@
 #############################################################################
-#                                                                           #
 # action.yml                                                                #
 #                                                                           #
-# Author: Codex                                                             #
-#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Restores and caches NuGet packages for projects and tools.   #
 #############################################################################
 name: Setup NuGet
 description: Restore and cache project and local-tool packages before builds run.

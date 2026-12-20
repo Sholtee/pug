@@ -1,7 +1,8 @@
 /********************************************************************************
 * SourceReader.Compatibility.cs                                                 *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
+* Description: Provides .NET compatibility helpers for SourceReader.            *
 ********************************************************************************/
 using System;
 using System.Reflection;

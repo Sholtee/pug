@@ -1,7 +1,7 @@
 /********************************************************************************
 * JsonModel.cs                                                                  *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Diagnostics.CodeAnalysis;

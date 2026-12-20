@@ -1,8 +1,9 @@
-#
-# Run-FuzzTests.ps1
-#
-# Author: Denes Solti
-#
+#############################################################################
+# Run-FuzzTests.ps1                                                         #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Runs fuzz targets or replays saved inputs.                   #
+#############################################################################
 
 #Requires -Version 7.4
 

@@ -1,7 +1,7 @@
 /********************************************************************************
 * SourceProductionContextExtensions.cs                                          *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Collections.Generic;
 using System.Text;
@@ -15,7 +15,7 @@ using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
 namespace Pug.CodeAnalysis
 {
     /// <summary>
-    /// Provides source emission and diagnostic reporting helpers for source generators.
+    /// Extends <see cref="SourceProductionContext"/> to publish template generation results through Roslyn.
     /// </summary>
     internal static class SourceProductionContextExtensions
     {

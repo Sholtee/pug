@@ -1,7 +1,7 @@
 /********************************************************************************
 * TestCompilationOptions.cs                                                     *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 namespace Pug.TestUtilities
 {

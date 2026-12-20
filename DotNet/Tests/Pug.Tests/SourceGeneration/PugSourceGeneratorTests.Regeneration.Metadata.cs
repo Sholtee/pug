@@ -1,7 +1,7 @@
 /********************************************************************************
 * PugSourceGeneratorTests.Regeneration.Metadata.cs                              *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Linq;
 
