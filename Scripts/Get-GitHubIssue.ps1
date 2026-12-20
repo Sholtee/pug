@@ -1,8 +1,9 @@
-#
-# Get-GitHubIssue.ps1
-#
-# Author: Denes Solti
-#
+#############################################################################
+# Get-GitHubIssue.ps1                                                       #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Retrieves the body of a GitHub issue by number.              #
+#############################################################################
 
 param(
   [Parameter(Position = 0, Mandatory = $true)]

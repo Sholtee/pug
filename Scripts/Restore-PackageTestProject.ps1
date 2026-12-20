@@ -1,8 +1,9 @@
-#
-# Restore-PackageTestProject.ps1
-#
-# Author: Denes Solti
-#
+#############################################################################
+# Restore-PackageTestProject.ps1                                            #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Restores a test project against a freshly built package.     #
+#############################################################################
 
 #Requires -Version 7.4
 

@@ -1,8 +1,9 @@
-#
-# Set-GitHubToken.ps1
-#
-# Author: Denes Solti
-#
+#############################################################################
+# Set-GitHubToken.ps1                                                       #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Stores the GitHub issue token in a PowerShell secret vault.  #
+#############################################################################
 
 param(
   [Parameter(Mandatory = $true)][securestring] $token

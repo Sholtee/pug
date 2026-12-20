@@ -1,8 +1,9 @@
-#
-# Run-NativeAotTests.ps1
-#
-# Author: Denes Solti
-#
+#############################################################################
+# Run-NativeAotTests.ps1                                                    #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Publishes and runs the Native AOT test consumer.             #
+#############################################################################
 
 #Requires -Version 7.4
 

@@ -1,8 +1,9 @@
-#
-# Run-Tests.ps1
-#
-# Author: Denes Solti
-#
+#############################################################################
+# Run-Tests.ps1                                                             #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Runs the .NET and Node.js tests and collects coverage.       #
+#############################################################################
 
 #Requires -Version 7.6
 
