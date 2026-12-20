@@ -43,7 +43,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.AsyncRenderDelegateExtensions",
-      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.AsyncRenderDelegateExtensions.yml\" sourcestartlinenumber=\"1\">Provides methods for rendering compiled templates to strings.</p>\n"
+      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.AsyncRenderDelegateExtensions.yml\" sourcestartlinenumber=\"1\">Provides <xref href=\"Pug.AsyncRenderDelegate%601\" data-throw-if-not-resolved=\"false\"></xref> extensions for invoking compiled templates.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -85,7 +85,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Compilation.CompilationOptionsExtensions",
-      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.Compilation.CompilationOptionsExtensions.yml\" sourcestartlinenumber=\"1\">Provides helpers for customizing compilation options.</p>\n"
+      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.Compilation.CompilationOptionsExtensions.yml\" sourcestartlinenumber=\"1\">Provides helpers for customizing <xref href=\"Pug.Compilation.CompilationOptions\" data-throw-if-not-resolved=\"false\"></xref> while preserving the original settings.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -155,7 +155,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Compilation.TemplateCompilerExtensions",
-      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.Compilation.TemplateCompilerExtensions.yml\" sourcestartlinenumber=\"1\">Provides stream, text, and file compilation and diagnostics for strongly typed templates.</p>\n"
+      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.Compilation.TemplateCompilerExtensions.yml\" sourcestartlinenumber=\"1\">Adapts template sources for compilation and diagnostics through <xref href=\"Pug.Compilation.ITemplateCompiler\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -225,7 +225,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.DiagnosticCodeExtensions",
-      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.DiagnosticCodeExtensions.yml\" sourcestartlinenumber=\"1\">Formats Pug diagnostic codes for diagnostic consumers.</p>\n"
+      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.DiagnosticCodeExtensions.yml\" sourcestartlinenumber=\"1\">Provides <xref href=\"Pug.DiagnosticCode\" data-throw-if-not-resolved=\"false\"></xref> extensions for presenting diagnostics to template authors.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -337,7 +337,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.RenderOptionsExtensions",
-      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.RenderOptionsExtensions.yml\" sourcestartlinenumber=\"1\">Provides extension methods for creating rendering options with registered filters.</p>\n"
+      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.RenderOptionsExtensions.yml\" sourcestartlinenumber=\"1\">Provides helpers for customizing <xref href=\"Pug.RenderOptions\" data-throw-if-not-resolved=\"false\"></xref> while preserving the original settings.</p>\n"
     },
     {
       "type": "ManagedReference",
