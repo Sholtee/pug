@@ -5,41 +5,41 @@
 
 ## File Headers
 
-- Add the standard header at the top of each new hand-authored C#, TypeScript, or JavaScript file, GitHub Actions workflow, and PowerShell script.
-- For other hand-authored file types, follow any established header convention for that type. Keep formats that lack comments in their native form.
-- Leave headers in generated files to the generator. Temporary artifacts are exempt.
-- Replace the filename and author placeholders with the actual values. Preserve existing attribution and any copyright and license text.
+- Add a header to each hand-authored C#, TypeScript, or JavaScript file, PowerShell script, and GitHub Actions workflow.
+- Use the exact filename with its extension, followed by a blank separator and the license line shown below. Describe the file's responsibility in one short sentence. Keep the borders aligned.
+- Preserve third-party notices, including copyright and license text. Skip generated files, test inputs, snapshots, submodules, temporary artifacts, and formats without comment support.
 
-C#, TypeScript, or JavaScript file
+C#, TypeScript, and JavaScript
 
-```text
+```csharp
 /********************************************************************************
-* <file name with extension>                                                    *
+* Diagnostic.cs                                                                 *
 *                                                                               *
-* Author: <author_1, author_2>                                                  *
+* License: MIT (see LICENSE)                                                    *
+* Description: Represents a diagnostic from template processing or compilation. *
 ********************************************************************************/
 ```
 
-GitHub Actions workflow
+PowerShell
 
-```yaml
+```powershell
 #############################################################################
+# Run-Tests.ps1                                                             #
 #                                                                           #
-# <file name>.yml                                                           #
-#                                                                           #
-# Author: <author_1, author_2>                                              #
-#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Runs the .NET and Node.js tests and collects coverage.       #
 #############################################################################
 ```
 
-PowerShell script
+GitHub Actions and other files with hash borders
 
-```powershell
-#
-# <file name>.ps1
-#
-# Author: <author_1, author_2>
-#
+```yaml
+#############################################################################
+# pr.yml                                                                    #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Runs tests on pull requests targeting master.                #
+#############################################################################
 ```
 
 ## File Format and Namespace Imports
