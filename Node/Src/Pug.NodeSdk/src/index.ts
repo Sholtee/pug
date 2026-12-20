@@ -1,7 +1,7 @@
 /********************************************************************************
 * index.ts                                                                      *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -72,7 +72,9 @@ function compiler(connection: Connection, handle: number): Compiler {
       const result: CompileResult = await connection.request("compiler.compileFile", { handle, path });
       return compilation(connection, result);
     },
-    release: () => connection.request("handle.release", { handle }),
+    release() {
+      return connection.request("handle.release", { handle });
+    },
   };
 }
 
@@ -86,6 +88,8 @@ function compilation(connection: Connection, { compilationHandle: handle, diagno
       const { html, outputPath: resolvedPath }: RpcMethods["compilation.render"]["result"] = await connection.request("compilation.render", { handle, data, prettyPrint, outputPath });
       return html ?? resolvedPath;
     },
-    release: () => connection.request("handle.release", { handle }),
+    release() {
+      return connection.request("handle.release", { handle });
+    },
   };
 }

@@ -1,7 +1,8 @@
 /********************************************************************************
 * framing.ts                                                                    *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
+* Description: Encodes RPC requests and decodes replies from a byte stream.     *
 ********************************************************************************/
 import type { RpcReply, RpcRequest } from "./rpc.js";
 

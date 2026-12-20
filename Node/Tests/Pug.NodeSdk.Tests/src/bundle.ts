@@ -1,7 +1,7 @@
 /********************************************************************************
 * bundle.ts                                                                     *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
