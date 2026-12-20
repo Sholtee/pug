@@ -87,18 +87,21 @@ namespace Pug.Parser
                     continue;
 
                 SourceSpan source = statement.SourceSpan!.Value;
-                // The statement span and ToString() both start after leading trivia.
-                ReadOnlySpan<char> prefix = statement.Syntax
-                    .ToString()
-                    .AsSpan(0, keyword.SpanStart - statement.Syntax.SpanStart);
-
+                
                 parser.Diagnostics.AddParserError
                 (
                     DiagnosticCode.EscapingJump,
                     keyword.IsKind(SyntaxKind.GotoKeyword)
                         ? Resources.Parser_GotoNotAllowed
                         : string.Format(CultureInfo.InvariantCulture, Resources.Parser_EscapingJump, keyword.Text),
-                    source.Start.Advance(prefix),
+                    source.Start.Advance
+                    (
+                        // The statement span and ToString() both start after leading trivia.
+                        statement
+                            .Syntax
+                            .ToString()
+                            .AsSpan(0, keyword.SpanStart - statement.Syntax.SpanStart)
+                    ),
                     source.Document
                 );
             }
