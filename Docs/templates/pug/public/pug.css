@@ -1,4 +1,9 @@
-/* Pug.NET-specific additions to the Material theme. */
+/********************************************************************************
+* pug.css                                                                       *
+*                                                                               *
+* License: MIT (see LICENSE)                                                    *
+* Description: Styles the logo and navigation menus for the Pug.NET docs.       *
+********************************************************************************/
 .navbar-brand > img {
   width: 32px;
   height: 32px;
