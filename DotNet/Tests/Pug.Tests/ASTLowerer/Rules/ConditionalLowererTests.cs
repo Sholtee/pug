@@ -1,7 +1,7 @@
 /********************************************************************************
-* ConditionalLowererTests.cs                                                   *
+* ConditionalLowererTests.cs                                                    *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Collections.Generic;
 

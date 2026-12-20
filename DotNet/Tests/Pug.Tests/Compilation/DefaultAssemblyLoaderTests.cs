@@ -1,7 +1,7 @@
 /********************************************************************************
 * DefaultAssemblyLoaderTests.cs                                                 *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.IO;

@@ -1,7 +1,7 @@
 /********************************************************************************
 * TemplateGenerationTests.Provider.cs                                           *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Collections.Immutable;
 using System.IO;

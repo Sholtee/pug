@@ -1,7 +1,7 @@
 /********************************************************************************
 * NodeTests.Statements.cs                                                       *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using Microsoft.CodeAnalysis;
 using NUnit.Framework;

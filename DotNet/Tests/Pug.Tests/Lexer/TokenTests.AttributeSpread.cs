@@ -1,7 +1,7 @@
 /********************************************************************************
 * TokenTests.AttributeSpread.cs                                                 *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.IO;
 using System.Linq;

@@ -1,7 +1,7 @@
 /********************************************************************************
 * AssemblyLoadContextLoader.cs                                                  *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 #if NETCOREAPP
 using System.IO;

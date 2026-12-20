@@ -1,7 +1,7 @@
 /********************************************************************************
 * ProgramTests.HandleRelease.cs                                                 *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.IO.Pipes;
 using System.Text.Json;

@@ -1,7 +1,7 @@
 /********************************************************************************
 * SourceTextReaderTests.cs                                                      *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using Microsoft.CodeAnalysis.Text;
 using NUnit.Framework;

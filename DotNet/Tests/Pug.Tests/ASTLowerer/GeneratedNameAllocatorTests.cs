@@ -1,7 +1,7 @@
 /********************************************************************************
 * GeneratedNameAllocatorTests.cs                                                *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using NUnit.Framework;
 

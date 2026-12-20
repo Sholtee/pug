@@ -1,7 +1,7 @@
 /********************************************************************************
-* TokenTests.Using.cs                                                          *
+* TokenTests.Using.cs                                                           *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.IO;
 using System.Linq;

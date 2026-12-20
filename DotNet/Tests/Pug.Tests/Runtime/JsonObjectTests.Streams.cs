@@ -1,7 +1,7 @@
 /********************************************************************************
 * JsonObjectTests.Streams.cs                                                    *
 *                                                                               *
-* Author: OpenAI Codex                                                          *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.IO;
