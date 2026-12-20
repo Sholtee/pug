@@ -111,6 +111,7 @@ Pug.Diagnostic.Severity.init -> void
 Pug.DiagnosticCode
 Pug.DiagnosticCode.CircularTemplateReference = 19 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.DuplicateExport = 904 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.EscapingJump = 24 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.ExpectedToken = 1 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.ExtendsMustBeTopLevel = 6 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.ExtendsSourceResolutionFailed = 17 -> Pug.DiagnosticCode

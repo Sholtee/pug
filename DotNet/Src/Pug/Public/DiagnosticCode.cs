@@ -157,6 +157,13 @@ namespace Pug
         InvalidExtends = 23,
 
         /// <summary>
+        /// An unbuffered statement uses <c>goto</c>, or a <c>break</c>, <c>continue</c> or <c>return</c>
+        /// would transfer control outside the embedded C# code.
+        /// </summary>
+        /// <example><c>- break</c> inside a Pug <c>while</c> loop.</example>
+        EscapingJump = 24,
+
+        /// <summary>
         /// A source-generator declaration or its resolved template path is invalid.
         /// </summary>
         /// <example>An export name of <c>class</c> is a C# keyword.</example>

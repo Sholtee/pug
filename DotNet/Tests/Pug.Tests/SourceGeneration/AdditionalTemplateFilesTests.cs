@@ -190,10 +190,13 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(exception!.FileName, Is.EqualTo("Views/Page.pug"));
         }
 
-        [TestCase(1, 1, 0, 0, 0)]
-        [TestCase(2, 2, 1, 1, 5)]
+        [TestCase("abc\nxy", 1, 1, 0, 0, 0)]
+        [TestCase("abc\nxy", 2, 2, 1, 1, 5)]
+        [TestCase("a\rb", 1, 3, 1, 0, 2)]
+        [TestCase("a\u2028b\u2029c\r\nxy", 2, 2, 3, 1, 8)]
         public static void GetLocation_ValidCoordinatesShouldMapToZeroBasedPosition
         (
+            string content,
             int line,
             int column,
             int expectedLine,
@@ -201,7 +204,7 @@ namespace Pug.SourceGeneration.Tests
             int expectedOffset
         )
         {
-            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", "abc\nxy")], s_projectDirectory, CancellationToken.None);
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", content)], s_projectDirectory, CancellationToken.None);
             Diagnostic diagnostic = new("TEST001", "error", DiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Views/Page.pug"));
 
             Location location = files.GetLocation(diagnostic, Location.None);

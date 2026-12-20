@@ -40,6 +40,7 @@ namespace Pug.Tests
         [TestCase(DiagnosticCode.UnexpectedBlock, "PUG021")]
         [TestCase(DiagnosticCode.UnexpectedIncludedDoctype, "PUG022")]
         [TestCase(DiagnosticCode.InvalidExtends, "PUG023")]
+        [TestCase(DiagnosticCode.EscapingJump, "PUG024")]
         [SetCulture("ar-SA")]
         public static void ToCode_ShouldReturnStableIdentifier(DiagnosticCode code, string expected)
         {

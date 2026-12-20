@@ -3,13 +3,19 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Parser
 {
+    using CodeAnalysis;
     using Lexer;
+    using Properties;
 
     /// <summary>
     /// Represents a document type declaration.
@@ -41,7 +47,32 @@ namespace Pug.Parser
         /// <summary>
         /// Parses an unbuffered code token.
         /// </summary>
-        public static CodeNode Parse(UnbufferedCodeToken token) => new(token.SourceSpan, token.Statements);
+        public static CodeNode Parse(Parser parser, UnbufferedCodeToken token)
+        {
+            foreach (CSharpSyntax<StatementSyntax> statement in token.Statements)
+            {
+                if (!statement.Syntax.TryFindEscapingJump(out SyntaxToken keyword))
+                    continue;
+
+                SourceSpan source = statement.SourceSpan!.Value;
+                // The statement span and ToString() both start after leading trivia.
+                ReadOnlySpan<char> prefix = statement.Syntax
+                    .ToString()
+                    .AsSpan(0, keyword.SpanStart - statement.Syntax.SpanStart);
+
+                parser.Diagnostics.AddParserError
+                (
+                    DiagnosticCode.EscapingJump,
+                    keyword.IsKind(SyntaxKind.GotoKeyword)
+                        ? Resources.Parser_GotoNotAllowed
+                        : string.Format(CultureInfo.InvariantCulture, Resources.Parser_EscapingJump, keyword.Text),
+                    source.Start.Advance(prefix),
+                    source.Document
+                );
+            }
+
+            return new CodeNode(token.SourceSpan, token.Statements);
+        }
     }
 
     /// <summary>

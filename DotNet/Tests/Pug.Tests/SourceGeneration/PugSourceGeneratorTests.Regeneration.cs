@@ -134,6 +134,7 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("include Entry.pug", "PUG019", TestName = "PugSourceGenerator_CompositionFailureShouldRemoveSourcesAndRecover")]
         [TestCase("else\n  p orphan", "PUG014", TestName = "PugSourceGenerator_ParsingFailureShouldRemoveSourcesAndRecover")]
         [TestCase("br content", "PUG015", TestName = "PugSourceGenerator_LoweringFailureShouldRemoveSourcesAndRecover")]
+        [TestCase("mixin item()\n  div\n    - return\n+item()", "PUG024", TestName = "PugSourceGenerator_EscapingJumpShouldRemoveSourcesAndRecover")]
         public static void PugSourceGenerator_InvalidContentShouldRemoveSourcesAndRecover(string invalidContent, string expectedCode)
         {
             CSharpCompilation compilation = CreateCompilation(c_entryAndOtherDeclarations);

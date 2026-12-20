@@ -227,6 +227,30 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
+        public static void PugSourceGenerator_ShouldLocateJumpKeywordsAfterUnicodeLineSeparator()
+        {
+            CreatePugDriver
+            (
+                Template("Entry.pug", "- if (true)\u0085break; continue")
+            )
+            .RunGeneratorsAndUpdateCompilation
+            (
+                CreateCompilation(c_entryDeclaration),
+                out _,
+                out ImmutableArray<RoslynDiagnostic> diagnostics
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.All.EqualTo("PUG024"));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.SourceSpan.Start), Is.EqualTo(new[] { 12, 19 }));
+                }
+            );
+        }
+
+        [Test]
         public static void PugSourceGenerator_ShouldReportParserErrorsAfterCompositionDiagnostics()
         {
             GeneratorDriver driver = CreatePugDriver

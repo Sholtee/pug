@@ -28,23 +28,6 @@ namespace Pug.Lexer
         // Keeping a movable head avoids shifting the retained suffix after every Consume call.
         private int _bufferStart;
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private SourceLocation GetLocation(ReadOnlySpan<char> traversed)
-        {
-            int
-                line = Location.Line,
-                column = Location.Column;
-
-            for (int nextLineBreak; (nextLineBreak = traversed.IndexOf('\n')) is not -1;)
-            {
-                line++;
-                column = 1;
-                traversed = traversed[(nextLineBreak + 1)..];
-            }
-
-            return new SourceLocation(line, column + traversed.Length);
-        }
-
         private void EnsureBuffered(int count)
         {
             // TextReader may return a positive short read, so keep filling until the requested
@@ -144,7 +127,7 @@ namespace Pug.Lexer
         /// </summary>
         /// <param name="offset">The zero-based offset from the current source location.</param>
         /// <returns>The source location at <paramref name="offset"/>, or the end of the source if it comes first.</returns>
-        public SourceLocation GetLocation(int offset) => GetLocation
+        public SourceLocation GetLocation(int offset) => Location.Advance
         (
             Read(0, offset)
         );
@@ -166,7 +149,7 @@ namespace Pug.Lexer
             if (position < 0 || position > RetainedLength)
                 throw new ArgumentOutOfRangeException(nameof(position), position, Resources.SourceReader_InvalidConsumeCount);
 
-            Location = GetLocation
+            Location = Location.Advance
             (
                 _buffer.AsSpan(_bufferStart, position)
             );
@@ -282,7 +265,7 @@ namespace Pug.Lexer
             if (RetainedLength > 0)
                 content = string.Concat(new string(_buffer, _bufferStart, RetainedLength), content);
 
-            Location = GetLocation(content);
+            Location = Location.Advance(content);
             RetainedLength = 0;
             _bufferStart = 0;
             EndOfSource = true;
