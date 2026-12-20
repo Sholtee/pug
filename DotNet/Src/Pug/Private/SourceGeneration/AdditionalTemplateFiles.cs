@@ -23,8 +23,50 @@ namespace Pug.SourceGeneration
     /// </summary>
     internal sealed class AdditionalTemplateFile(SourceText? text, string fullPath)
     {
+        /// <summary>
+        /// Returns the span of each Pug line, excluding its LF or CRLF terminator.
+        /// </summary>
+        private static IReadOnlyList<TextSpan> GetPugLines(SourceText text)
+        {
+            TextLineCollection roslynLines = text.Lines;
+            List<TextSpan> lines = new(roslynLines.Count);
+
+            for (int index = 0, start = 0; index < roslynLines.Count; index++)
+            {
+                TextLine line = roslynLines[index];
+
+                // Roslyn also splits lines at a lone CR, U+0085, U+2028 and U+2029.
+                // SourceLocation.Advance counts each as one column, so keep the span open
+                // until the next LF, CRLF or end of file.
+                if (line.End < text.Length && text[line.EndIncludingLineBreak - 1] != '\n')
+                    continue;
+
+                lines.Add
+                (
+                    TextSpan.FromBounds(start, line.End)
+                );
+
+                start = line.EndIncludingLineBreak;
+            }
+
+            return lines;
+        }
+
+        /// <summary>
+        /// Gets the source text, or <see langword="null"/> if Roslyn could not read the file
+        /// or multiple inputs share the same normalized path.
+        /// </summary>
         public SourceText? Text { get; } = text;
 
+        /// <summary>
+        /// Gets the Pug line spans, computed and cached on the first diagnostic lookup for this file.
+        /// </summary>
+        /// <remarks>Callers must first verify that <see cref="Text"/> is available.</remarks>
+        public IReadOnlyList<TextSpan> PugLines => field ??= GetPugLines(Text!);
+
+        /// <summary>
+        /// Gets the normalized absolute path used for file lookup and diagnostic locations.
+        /// </summary>
         public string FullPath { get; } = fullPath;
 
         /// <summary>
@@ -126,12 +168,14 @@ namespace Pug.SourceGeneration
             if (diagnostic.Location is not { } location || diagnostic.Document?.FilePath is not { } path || !TryGet(path, out AdditionalTemplateFile file) || file.Text is not { } text)
                 return fallback;
 
-            TextLine line = text.Lines
+            // Even raw includes get their source positions from Pug's SourceReader. Resolve the
+            // Pug position to a file offset before asking Roslyn for its own line and column.
+            TextSpan line = file.PugLines
             [
                 Math.Min
                 (
                     Math.Max(location.Line - 1, 0),
-                    text.Lines.Count - 1
+                    file.PugLines.Count - 1
                 )
             ];
 
@@ -140,7 +184,7 @@ namespace Pug.SourceGeneration
                 line.Start + Math.Min
                 (
                     Math.Max(location.Column - 1, 0),
-                    line.Span.Length
+                    line.Length
                 ),
                 0
             );

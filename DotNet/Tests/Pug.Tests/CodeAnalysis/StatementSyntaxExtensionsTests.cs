@@ -16,13 +16,16 @@ namespace Pug.CodeAnalysis.Tests
     [TestFixture]
     internal sealed class StatementSyntaxExtensionsTests
     {
+        [TestCase("{ goto done; done: ; }", "goto")]
+        [TestCase("switch (value) { case 1: goto default; default: break; }", "goto")]
+        [TestCase("while (ready) goto case 2;", "goto")]
         [TestCase("[A] break;", "break")]
         [TestCase("[A] continue;", "continue")]
         [TestCase("for (;;) { [A] return value; }", "return")]
         [TestCase("switch (value) { default: continue; }", "continue")]
         [TestCase("{ while (ready) break; continue; return; }", "continue")]
         [TestCase("try { Work(); } catch { if (failed) break; }", "break")]
-        public static void TryFindEscapingJump_ShouldIdentifyTheFirstEscapingKeyword(string source, string expectedKeyword)
+        public static void TryFindEscapingJump_ShouldIdentifyTheFirstProhibitedKeyword(string source, string expectedKeyword)
         {
             StatementSyntax statement = ParseStatement(source);
             int expectedStart = source.IndexOf(expectedKeyword, StringComparison.Ordinal);
@@ -38,6 +41,8 @@ namespace Pug.CodeAnalysis.Tests
         [TestCase("while (ready) switch (value) { default: continue; }")]
         [TestCase("switch (value) { default: break; }")]
         [TestCase("{ void Local() { return; } }")]
+        [TestCase("void Local() { goto done; done: ; }")]
+        [TestCase("Invoke(() => { goto done; done: ; });")]
         [TestCase("Action action = () => { return; };")]
         [TestCase("Invoke(delegate { return; });")]
         [TestCase("if (Any(x => { return x; })) Act();")]

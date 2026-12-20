@@ -157,7 +157,8 @@ namespace Pug
         InvalidExtends = 23,
 
         /// <summary>
-        /// A break, continue or return statement would transfer control outside the embedded C# code.
+        /// An unbuffered statement uses <c>goto</c>, or a <c>break</c>, <c>continue</c> or <c>return</c>
+        /// would transfer control outside the embedded C# code.
         /// </summary>
         /// <example><c>- break</c> inside a Pug <c>while</c> loop.</example>
         EscapingJump = 24,

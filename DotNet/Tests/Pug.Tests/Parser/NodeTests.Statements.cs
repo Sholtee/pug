@@ -64,6 +64,8 @@ namespace Pug.Parser.Tests
         [TestCase("each (int item) in items\n  - if (skip) continue", "continue", 2, 15)]
         [TestCase("mixin item()\r\n  -\r\n    if (skip)\r\n      return;", "return", 4, 7)]
         [TestCase("- [A] break", "break", 1, 7)]
+        // Roslyn treats U+0085 as a line break. Pug counts it as a single column.
+        [TestCase("- if (true)\u0085break", "break", 1, 13)]
         public static void Parse_ShouldReportEscapingJumpAtKeyword(string input, string keyword, int line, int column)
         {
             Diagnostic[] diagnostics = AssertParseDiagnostics(input);
@@ -78,6 +80,23 @@ namespace Pug.Parser.Tests
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_EscapingJump, keyword)));
                     Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                     Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(line, column)));
+                }
+            );
+        }
+
+        [Test]
+        public static void Parse_ShouldRejectGotoEvenWhenTheLabelIsLocal()
+        {
+            Diagnostic[] diagnostics = AssertParseDiagnostics("- if (true) goto done; done: ;");
+
+            Assert.That(diagnostics, Has.Length.EqualTo(1));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG024"));
+                    Assert.That(diagnostics[0].Message, Is.EqualTo(Resources.Parser_GotoNotAllowed));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 13)));
                 }
             );
         }

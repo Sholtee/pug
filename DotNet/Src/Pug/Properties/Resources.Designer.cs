@@ -231,6 +231,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The &apos;goto&apos; statement is not allowed in unbuffered C# code..
+        /// </summary>
+        internal static string Parser_GotoNotAllowed {
+            get {
+                return ResourceManager.GetString("Parser_GotoNotAllowed", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Template tokens are unavailable..
         /// </summary>
         internal static string Parser_TokensUnavailable {

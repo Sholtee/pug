@@ -19,6 +19,14 @@ namespace Pug.CodeAnalysis
                 case LocalFunctionStatementSyntax or LocalDeclarationStatementSyntax or ExpressionStatementSyntax or ExpressionSyntax:
                     return false;
 
+                // A named goto can reach a label in another snippet. Both goto case and goto default
+                // can target the switch generated for a Pug case. Either path can skip closing tags.
+                // Reject all three forms, even for local targets, to avoid resolving labels
+                // across statements and tracking which switch each jump targets.
+                case GotoStatementSyntax @goto:
+                    keyword = @goto.GotoKeyword;
+                    return true;
+
                 case ReturnStatementSyntax @return:
                     keyword = @return.ReturnKeyword;
                     return true;
@@ -51,7 +59,7 @@ namespace Pug.CodeAnalysis
         extension(StatementSyntax statement)
         {
             /// <summary>
-            /// Finds the first break, continue or return that would transfer control outside this statement.
+            /// Finds the first goto or the first break, continue or return that would leave the unbuffered code.
             /// </summary>
             public bool TryFindEscapingJump(out SyntaxToken keyword) =>
                 TryFindEscapingJump(statement, canBreak: false, canContinue: false, out keyword);

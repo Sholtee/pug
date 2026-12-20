@@ -52,6 +52,10 @@ If you use `- break` or `- continue` to control a Pug loop, or `- return` to exi
 a mixin or stop rendering the template, compilation fails with
 [PUG024](diagnostics.md).
 
+Pug also reports `PUG024` for `goto`, `goto case`, and `goto default` in
+unbuffered code, even when the target is in the same snippet. Local functions
+and lambdas follow C# control flow rules within their own bodies.
+
 Use the `while` condition to decide when to stop a loop. To skip items, use
 `if`. This example skips zero and renders `<p>1</p><p>2</p>`.
 

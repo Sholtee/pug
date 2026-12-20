@@ -201,6 +201,9 @@
   <data name="Parser_EscapingJump" xml:space="preserve">
     <value>The '{0}' statement cannot transfer control outside the embedded C# code.</value>
   </data>
+  <data name="Parser_GotoNotAllowed" xml:space="preserve">
+    <value>The 'goto' statement is not allowed in unbuffered C# code.</value>
+  </data>
   <data name="Parser_TokensUnavailable" xml:space="preserve">
     <value>Template tokens are unavailable.</value>
   </data>

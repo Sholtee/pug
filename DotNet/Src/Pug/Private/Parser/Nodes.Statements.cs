@@ -3,12 +3,13 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace Pug.Parser
 {
@@ -54,24 +55,18 @@ namespace Pug.Parser
                     continue;
 
                 SourceSpan source = statement.SourceSpan!.Value;
-                FileLinePositionSpan span = statement.Syntax.SyntaxTree.GetLineSpan
-                (
-                    TextSpan.FromBounds(statement.Syntax.SpanStart, keyword.SpanStart)
-                );
-                int lines = span.EndLinePosition.Line - span.StartLinePosition.Line;
+                // The statement span and ToString() both start after leading trivia.
+                ReadOnlySpan<char> prefix = statement.Syntax
+                    .ToString()
+                    .AsSpan(0, keyword.SpanStart - statement.Syntax.SpanStart);
 
-                // Only the first line starts at the statement's column. Later lines retain their template indentation.
                 parser.Diagnostics.AddParserError
                 (
                     DiagnosticCode.EscapingJump,
-                    string.Format(CultureInfo.InvariantCulture, Resources.Parser_EscapingJump, keyword.Text),
-                    new SourceLocation
-                    (
-                        source.Start.Line + lines,
-                        lines is 0
-                            ? source.Start.Column + span.EndLinePosition.Character - span.StartLinePosition.Character
-                            : span.EndLinePosition.Character + 1
-                    ),
+                    keyword.IsKind(SyntaxKind.GotoKeyword)
+                        ? Resources.Parser_GotoNotAllowed
+                        : string.Format(CultureInfo.InvariantCulture, Resources.Parser_EscapingJump, keyword.Text),
+                    source.Start.Advance(prefix),
                     source.Document
                 );
             }

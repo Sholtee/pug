@@ -15,6 +15,6 @@ types and report errors at their PUG source locations.
 | [ITypeSymbolExtensions](ITypeSymbolExtensions.cs) | Finds readable model properties on Roslyn symbols at build time. |
 | [SyntaxFactoryHelpers](SyntaxFactoryHelpers.cs) | Builds C# syntax and checks that identifiers retain their requested names. |
 | [ExpressionSyntaxExtensions](ExpressionSyntaxExtensions.cs) | Builds expressions that access a member by name. |
-| [StatementSyntaxExtensions](StatementSyntaxExtensions.cs) | Finds a `break`, `continue` or `return` that would leave a C# statement. |
+| [StatementSyntaxExtensions](StatementSyntaxExtensions.cs) | Finds the first `goto` or escaping `break`, `continue` or `return` in an unbuffered statement. |
 | [DiagnosticExtensions](DiagnosticExtensions.cs) | Converts Roslyn diagnostics while preserving their codes, severity and source locations. |
 | [SourceProductionContextExtensions](SourceProductionContextExtensions.cs) | Publishes generated C# and reports diagnostics to Roslyn. |

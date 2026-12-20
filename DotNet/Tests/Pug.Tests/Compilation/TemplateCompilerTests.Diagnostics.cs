@@ -82,10 +82,13 @@ namespace Pug.Compilation.Tests
             loader.VerifyNoOtherCalls();
         }
 
-        [Test]
-        public static void CompileText_ShouldRejectBreakFromPugLoop()
+        [TestCase("while true\n  div\n    - break\np After")]
+        [TestCase("div\n  - goto Done\n- Done: ;\np After")]
+        [TestCase("case 1\n  when 1\n    div\n      - goto case 2\n  when 2: p Second")]
+        [TestCase("case 1\n  when 1\n    div\n      - goto default\n  default: p Other")]
+        public static void CompileText_ShouldRejectJumpsIntoTheTemplate(string source)
         {
-            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>("while true\n  div\n    - break\np After");
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>(source);
 
             Assert.That(result.RenderDelegate, Is.Null);
             Assert.That(result.Diagnostics.Single().Code, Is.EqualTo("PUG024"));
