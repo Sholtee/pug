@@ -2,6 +2,7 @@
 * connection.ts                                                                 *
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
+* Description: Starts the IPC host and matches RPC replies to pending requests. *
 ********************************************************************************/
 import { spawn, type ChildProcess, type ChildProcessByStdio } from "node:child_process";
 import { once } from "node:events";
