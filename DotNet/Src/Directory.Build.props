@@ -37,7 +37,7 @@
       Restore the converter with the project, including in Visual Studio, without shipping it.
       Dependabot still recognizes this PackageReference.
     -->
-    <PackageReference Include="Svg.Skia.Converter" Version="5.2.5" GeneratePathProperty="true" PrivateAssets="all" ExcludeAssets="all" />
+    <PackageReference Include="Svg.Skia.Converter" Version="6.0.0" GeneratePathProperty="true" PrivateAssets="all" ExcludeAssets="all" />
   </ItemGroup>
 
   <Target Name="GeneratePackageIcon" BeforeTargets="_GetPackageFiles"
