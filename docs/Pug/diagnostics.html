@@ -293,6 +293,11 @@ matching <code>CSxxxx</code>.</p>
 <td>An extends declaration is repeated or appears outside the template preamble.</td>
 <td><code>extends Base.pug</code> appears after <code>p Hello</code>.</td>
 </tr>
+<tr>
+<td><code>PUG024</code></td>
+<td><a href="code.html#control-flow-in-unbuffered-code">Unbuffered C# code</a> uses <code>goto</code>, or a <code>break</code>, <code>continue</code> or <code>return</code> would leave the snippet.</td>
+<td><code>- break</code> targets a Pug <code>while</code> loop.</td>
+</tr>
 </tbody>
 </table>
 

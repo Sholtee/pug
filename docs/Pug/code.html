@@ -104,6 +104,21 @@ statement lists and require their normal semicolons.</p>
 <p>Unbuffered code must contain one or more syntactically valid C# statements. An
 empty bare <code>-</code> is rejected. Compilation-unit constructs such as namespace and
 type declarations are not statements and are also rejected.</p>
+<h3 id="control-flow-in-unbuffered-code">Control flow in unbuffered code</h3>
+<p>You can use <code>break</code> and <code>continue</code> in a C# loop, <code>break</code> in a C# <code>switch</code>, and
+<code>return</code> in a local function or lambda.</p>
+<p>If you use <code>- break</code> or <code>- continue</code> to control a Pug loop, or <code>- return</code> to exit
+a mixin or stop rendering the template, compilation fails with
+<a href="diagnostics.html">PUG024</a>.</p>
+<p>Pug also reports <code>PUG024</code> for <code>goto</code>, <code>goto case</code>, and <code>goto default</code> in
+unbuffered code, even when the target is in the same snippet. Local functions
+and lambdas follow C# control flow rules within their own bodies.</p>
+<p>Use the <code>while</code> condition to decide when to stop a loop. To skip items, use
+<code>if</code>. This example skips zero and renders <code>&lt;p&gt;1&lt;/p&gt;&lt;p&gt;2&lt;/p&gt;</code>.</p>
+<pre><code class="lang-pug">each (int value) in new[] { 1, 0, 2 }
+  if value != 0
+    p= value
+</code></pre>
 <h2 id="unbuffered-code-cannot-own-pug-blocks">Unbuffered code cannot own Pug blocks</h2>
 <p>Pug.NET does not attach indented template content to an unbuffered C# statement:</p>
 <pre><code class="lang-pug">//- Not supported

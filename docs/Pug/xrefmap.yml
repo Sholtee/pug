@@ -729,6 +729,12 @@ references:
   commentId: F:Pug.DiagnosticCode.DuplicateExport
   fullName: Pug.DiagnosticCode.DuplicateExport
   nameWithType: DiagnosticCode.DuplicateExport
+- uid: Pug.DiagnosticCode.EscapingJump
+  name: EscapingJump
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_EscapingJump
+  commentId: F:Pug.DiagnosticCode.EscapingJump
+  fullName: Pug.DiagnosticCode.EscapingJump
+  nameWithType: DiagnosticCode.EscapingJump
 - uid: Pug.DiagnosticCode.ExpectedToken
   name: ExpectedToken
   href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_ExpectedToken
