@@ -6,7 +6,8 @@
 ## File Headers
 
 - Add a header to each hand-authored C#, TypeScript, or JavaScript file, PowerShell script, and GitHub Actions workflow.
-- Use the exact filename with its extension, followed by a blank separator and the license line shown below. Describe the [file's purpose](#source-comments) in one short sentence. Keep the borders aligned.
+- Use the exact filename with its extension, followed by a blank separator and the license line shown below. Keep the borders aligned.
+- Omit the `Description` line for test files or when the [source comments](#source-comments) already explain the file's purpose. Otherwise, describe that purpose in one short sentence.
 - Preserve third-party notices, including copyright and license text. Skip generated files, test inputs, snapshots, submodules, temporary artifacts, and formats without comment support.
 
 C#, TypeScript, and JavaScript
@@ -16,7 +17,6 @@ C#, TypeScript, and JavaScript
 * Diagnostic.cs                                                                 *
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
-* Description: Represents a diagnostic from template processing or compilation. *
 ********************************************************************************/
 ```
 
@@ -230,7 +230,7 @@ Order members within a type from private implementation details toward the inher
 
 ## Source Comments
 
-- Explain the purpose of the whole file or type in its header or XML summary. For an extension class, identify the type it extends and the task its helpers support. Reserve details of individual operations for member documentation.
+- Focus each type's XML summary on its purpose. For an extension class, identify the type it extends and the task its helpers support. Reserve details of individual operations for member documentation.
 - Give nontrivial internal types and helpers concise XML summaries describing their purpose and result. Do not repeat the signature in prose or add boilerplate documentation to obvious implementation details.
 - Use remarks for consequential preconditions, ownership, lifetime, or ordering guarantees that callers must understand.
 - Place `//` comments next to the code whose rationale they explain. Document non-obvious ordering, invariants, recovery boundaries, and performance constraints; avoid narrating assignments and method calls.
