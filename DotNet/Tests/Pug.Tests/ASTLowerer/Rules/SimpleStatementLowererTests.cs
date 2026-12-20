@@ -49,10 +49,19 @@ namespace Pug.ASTLowerer.Tests
             AssertCode(nameof(Lower_CustomDoctypeShouldWriteRawDeclaration), output);
         }
 
-        [Test]
-        public void Lower_RenderedCommentShouldWriteComment()
+        [TestCase(DocumentMode.Xml)]
+        [TestCase(DocumentMode.NonTerse)]
+        public void Lower_RenderedCommentShouldWriteComment(DocumentMode documentMode)
         {
-            List<StatementSyntax> output = Lower(new CommentNode(default, " Rendered comment", true));
+            LoweringRuleSet rules = LoweringRuleSet.CreateDefault();
+            List<StatementSyntax> output = [];
+
+            rules.Lower
+            (
+                new CommentNode(default, " Rendered comment", true),
+                CreateContext(rules, documentMode),
+                output
+            );
 
             AssertCode(nameof(Lower_RenderedCommentShouldWriteComment), output);
         }

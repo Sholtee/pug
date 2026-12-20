@@ -120,3 +120,4 @@ These codes appear in `Diagnostic.Code` from runtime compilation, diagnostic que
 | `PUG022` | An included template declares a doctype. | An included template contains `doctype html`. |
 | `PUG023` | An extends declaration is repeated or appears outside the template preamble. | `extends Base.pug` appears after `p Hello`. |
 | `PUG024` | [Unbuffered C# code](code.md#control-flow-in-unbuffered-code) uses `goto`, or a `break`, `continue` or `return` would leave the snippet. | `- break` targets a Pug `while` loop. |
+| `PUG025` | A rendered comment breaks the [comment rules for the document mode](comments.md#comment-text-by-document-mode). | `// menu -- desktop` follows `doctype xml`. |

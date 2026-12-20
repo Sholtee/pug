@@ -240,6 +240,24 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to HTML comments cannot start with '&gt;', contain '&lt;!--', '--&gt;' or '--!&gt;', or end with '&lt;!-'..
+        /// </summary>
+        internal static string Parser_InvalidHtmlComment {
+            get {
+                return ResourceManager.GetString("Parser_InvalidHtmlComment", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to XML comments cannot contain '--' or end with '-'..
+        /// </summary>
+        internal static string Parser_InvalidXmlComment {
+            get {
+                return ResourceManager.GetString("Parser_InvalidXmlComment", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Template tokens are unavailable..
         /// </summary>
         internal static string Parser_TokensUnavailable {

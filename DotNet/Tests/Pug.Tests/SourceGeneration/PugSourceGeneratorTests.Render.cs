@@ -92,6 +92,18 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
+        public static async Task GeneratedRenderAsync_ShouldUseInferredHtmlModeForCommentsInLeadingMixins()
+        {
+            AsyncRenderDelegate<EmptyModel> render = CreateRenderer<EmptyModel>("mixin menu()\n  // menu -- desktop\nhtml\n  +menu()\n  nav Links");
+
+            string html = await render
+                .RenderStringAsync(EmptyModel.Instance, RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<html><!-- menu -- desktop--><nav>Links</nav></html>"));
+        }
+
+        [Test]
         public static async Task GeneratedRenderAsync_ShouldForwardFilterCancellationAndDiscardBufferedOutput()
         {
             AsyncRenderDelegate<EmptyModel> render = CreateRenderer<EmptyModel>("p buffered\n:cancel");

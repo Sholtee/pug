@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Runtime.ExceptionServices;
 using System.Text;
@@ -21,7 +22,8 @@ namespace Pug.Runtime
     /// <remarks>
     /// Standard XML writers reject HTML and framework-style attribute names, cannot emit valueless attributes, and
     /// cannot produce the exact <c>&gt;</c> and <c>/&gt;</c> empty-element endings required by document modes. This
-    /// type adds those HTML features while retaining structured writing for the rest of the document.
+    /// type adds those features and supports HTML comments with double or trailing hyphens while retaining
+    /// structured writing for the rest of the document.
     /// <para>
     /// This type is public so generated code can access it, but it is an implementation detail and is not part of
     /// the supported public API.
@@ -113,39 +115,42 @@ namespace Pug.Runtime
 
         private sealed class ElementTextWriter(OutputStream stream, CancellationToken cancellationToken) : StreamWriter(stream, s_encoding, 1024, false)
         {
-            public void Abort()
-            {
-                stream.Abort();
-                SuppressWrites = true;
-            }
+            public void Abort() => stream.Abort();
 
             public override void Flush()
             {
                 if (stream.Aborted)
                     return;
 
-                // SuppressWrites blocks new characters from entering the buffer. Flush() drains characters already buffered,
-                // which can include valid markup written before suppression began -> we don't need suppression check here
+                // Redirection affects new writes only. Earlier markup may still need flushing.
                 cancellationToken.ThrowIfCancellationRequested();
                 base.Flush();
             }
 
             public override void Write(char value)
             {
-                if (SuppressWrites)
+                if (stream.Aborted)
                     return;
 
                 cancellationToken.ThrowIfCancellationRequested();
-                base.Write(value);
+
+                if (Redirect is { } target)
+                    target.Write(value);
+                else
+                    base.Write(value);
             }
 
             public override void Write(char[] buffer, int index, int count)
             {
-                if (SuppressWrites)
+                if (stream.Aborted)
                     return;
 
                 cancellationToken.ThrowIfCancellationRequested();
-                base.Write(buffer, index, count);
+
+                if (Redirect is { } target)
+                    target.Write(buffer, index, count);
+                else
+                    base.Write(buffer, index, count);
             }
 
             // XmlTextWriter writes its empty-element suffix through this overload.
@@ -159,14 +164,20 @@ namespace Pug.Runtime
 
             public override void Write(string? value)
             {
-                if (SuppressWrites)
+                if (stream.Aborted)
                     return;
 
                 cancellationToken.ThrowIfCancellationRequested();
-                base.Write(value);
+
+                if (Redirect is { } target)
+                    target.Write(value);
+                else
+                    base.Write(value);
             }
 
-            public bool SuppressWrites { get; set; }
+            public bool Aborted => stream.Aborted;
+
+            public TextWriter? Redirect { get; set; }
         }
 
         private static readonly Encoding s_encoding = new UTF8Encoding(false);
@@ -179,9 +190,27 @@ namespace Pug.Runtime
             Namespaces = false;
         }
 
+        /// <summary>
+        /// Redirects one XML operation while preserving its effect on the writer's state and formatting.
+        /// </summary>
+        private void WriteTo(TextWriter target, Action<XmlWriter> write)
+        {
+            TextWriter? previous = _output.Redirect;
+            _output.Redirect = target;
+
+            try
+            {
+                write(this);
+            }
+            finally
+            {
+                _output.Redirect = previous;
+            }
+        }
+
         private static void ValidateAttributeName(string name, string parameterName)
         {
-            if (name.Length == 0)
+            if (name.Length is 0)
                 InvalidAttributeName();
 
             for (int i = 0; i < name.Length; i++)
@@ -279,20 +308,44 @@ namespace Pug.Runtime
         /// </remarks>
         public void WriteEmptyElement(bool terse)
         {
-            // XmlTextWriter has no state-only close: WriteEndElement pops its element stack but emits " />".
-            // Discard that suffix so we can write the required ">" or "/>" below.
-            _output.SuppressWrites = true;
-
-            try
-            {
-                WriteEndElement();
-            }
-            finally
-            {
-                _output.SuppressWrites = false;
-            }
-
+            // Pop the element without emitting the XML suffix " />".
+            WriteTo
+            (
+                TextWriter.Null,
+                static writer => writer.WriteEndElement()
+            );
             _output.Write(terse ? ">" : "/>");
+        }
+
+        /// <summary>
+        /// Writes an HTML comment verbatim while preserving indentation of the surrounding markup.
+        /// </summary>
+        /// <param name="text">The comment body validated by the template parser.</param>
+        public void WriteHtmlComment(string text)
+        {
+            const string c_end = "-->";
+
+            // Abort suppresses redirected writes too, so trimming "-->" from the empty buffer would throw.
+            if (_output.Aborted)
+                return;
+
+            using StringWriter comment = new(CultureInfo.InvariantCulture);
+
+            // Capture an empty comment so XmlTextWriter closes any open start tag and handles indentation.
+            // WriteRaw would mark the parent as mixed content and suppress indentation for later siblings.
+            WriteTo
+            (
+                comment,
+                static writer => writer.WriteComment(null)
+            );
+
+            StringBuilder markup = comment.GetStringBuilder();
+            _output.Write
+            (
+                markup.ToString(0, markup.Length - c_end.Length)
+            );
+            _output.Write(text);
+            _output.Write(c_end);
         }
 
         /// <inheritdoc/>

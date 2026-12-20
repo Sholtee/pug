@@ -24,7 +24,8 @@ template that inherits a layout with a doctype is also rejected.
 
 ## Document-sensitive markup
 
-Element closing and Boolean attributes depend on the selected document mode.
+Element closing, Boolean attributes, and [rendered comments](comments.md#comment-text-by-document-mode)
+depend on the selected document mode.
 `doctype html` selects terse HTML. If you omit the doctype, a static `html` tag
 at the start of the template has the same effect, even after leading mixin
 declarations. Dynamic tags such as `#{"html"}` do not trigger HTML inference.
@@ -38,6 +39,7 @@ doctype declaration into the output.
 | `img` | `<img>` | `<img/>` | `<img></img>` |
 | `img/` | `<img/>` | `<img/>` | `<img/>` |
 | `input(disabled)` | `<input disabled>` | `<input disabled="disabled"/>` | `<input disabled="disabled"></input>` |
+| `// menu -- desktop` | `<!-- menu -- desktop-->` | `PUG025` | `PUG025` |
 
 The void elements `area`, `base`, `br`, `col`, `embed`, `hr`, `img`, `input`,
 `link`, `meta`, `param`, `source`, `track`, and `wbr` close automatically in

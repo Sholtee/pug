@@ -16,6 +16,8 @@ using NUnit.Framework;
 
 namespace Pug.Runtime.Tests
 {
+    using TestUtilities;
+
     [TestFixture]
     internal sealed class HtmlWriterTests
     {
@@ -180,6 +182,11 @@ namespace Pug.Runtime.Tests
                     nameof(HtmlWriter.WriteComment),
                     static writer => writer.WriteComment("comment")
                 );
+                yield return Create
+                (
+                    nameof(HtmlWriter.WriteHtmlComment),
+                    static writer => writer.WriteHtmlComment(" menu -- desktop")
+                );
 
                 static TestCaseData Create(string operation, Action<HtmlWriter> write) => new TestCaseData(write)
                     .SetName($"{nameof(Write_ShouldObserveInvocationCancellation)}({operation})");
@@ -267,6 +274,24 @@ namespace Pug.Runtime.Tests
                     Assert.That(output.CanWrite, Is.True);
                 }
             );
+        }
+
+        [Test]
+        public static void Abort_ShouldDiscardRedirectedWritesAfterCancellation()
+        {
+            using CancellationTokenSource source = new();
+            using MemoryStream output = new();
+            using HtmlWriter writer = new(output, source.Token);
+
+            writer.WriteStartElement("br");
+            source.Cancel();
+            writer.Abort();
+
+            writer.WriteEmptyElement(terse: true);
+            writer.WriteHtmlComment(" menu -- desktop");
+            writer.Close();
+
+            Assert.That(output.Length, Is.Zero);
         }
 
         // Match generated rendering scopes: a failure aborts output before the using scope disposes the writer.
@@ -416,6 +441,76 @@ namespace Pug.Runtime.Tests
             }
 
             Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<parent><element/>content</parent>"));
+        }
+
+        [Test]
+        public static void WriteEmptyElement_ShouldObserveCancellationBeforeCompletingTheElement()
+        {
+            using CancellationTokenSource source = new();
+            using MemoryStream output = new();
+            using HtmlWriter writer = new(output, source.Token);
+            writer.WriteStartElement("br");
+            source.Cancel();
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => writer.WriteEmptyElement(terse: true))!;
+            writer.Abort();
+
+            // Cancellation during the XML close must not leave the writer reporting a completed element.
+            Assert.That(writer.WriteState, Is.EqualTo(WriteState.Error));
+            Assert.That(exception.CancellationToken, Is.EqualTo(source.Token));
+        }
+
+        [Test]
+        public static void WriteHtmlComment_ShouldKeepTheNextCommentSeparate()
+        {
+            string html = Render
+            (
+                static writer =>
+                {
+                    writer.WriteHtmlComment(" menu -- desktop");
+                    writer.WriteComment(" links");
+                }
+            );
+
+            Assert.That(html, Is.EqualTo("<element><!-- menu -- desktop--><!-- links--></element>"));
+        }
+
+        [Test]
+        public static void WriteHtmlComment_ShouldPreserveCustomIndentationAcrossEmptyElements()
+        {
+            string html = Render
+            (
+                static writer =>
+                {
+                    writer.Formatting = Formatting.Indented;
+                    writer.Indentation = 1;
+                    writer.IndentChar = '\t';
+                    writer.WriteHtmlComment(" menu -- desktop");
+                    writer.WriteStartElement("br");
+                    writer.WriteEmptyElement(true);
+                    writer.WriteHtmlComment(" links");
+                }
+            );
+
+            const string c_expected = "<element>\n\t<!-- menu -- desktop-->\n\t<br>\n\t<!-- links-->\n</element>";
+            Assert.That(html.NormalizeLineEndings(), Is.EqualTo(c_expected));
+        }
+
+        [Test]
+        public static void WriteHtmlComment_ShouldPreserveWhitespaceInMixedContent()
+        {
+            string html = Render
+            (
+                static writer =>
+                {
+                    writer.Formatting = Formatting.Indented;
+                    writer.WriteString("Before");
+                    writer.WriteHtmlComment(" menu -");
+                    writer.WriteElementString("nav", "Links");
+                }
+            );
+
+            Assert.That(html, Is.EqualTo("<element>Before<!-- menu ---><nav>Links</nav></element>"));
         }
 
         [TestCase("disabled")]

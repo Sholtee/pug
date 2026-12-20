@@ -37,6 +37,38 @@ namespace Pug.Parser
         /// Parses a comment and records whether it should be rendered.
         /// </summary>
         public static CommentNode Parse(CommentToken token) => new(token.SourceSpan, token.Value, token.IsRendered);
+
+        /// <summary>
+        /// Reports comment text that cannot be represented in the effective document mode.
+        /// </summary>
+        public void Validate(bool html, DiagnosticBag diagnostics)
+        {
+            // Pug source             HTML       XML and non-terse
+            //   // menu - desktop    valid      valid
+            //   // menu -- desktop   valid      invalid
+            //   // menu -            valid      invalid
+            //   //> menu             invalid    valid
+            //   // menu --> end      invalid    invalid
+            //
+            // In HTML, "//> menu" would produce "<!--> menu-->", closing the comment immediately.
+            // The lexer treats "//-> menu" as silent, so a rendered comment cannot start with "->".
+            bool invalid = html
+                ? Value.StartsWith(">", StringComparison.Ordinal) ||
+                    Value.Contains("<!--") ||
+                    Value.Contains("-->") ||
+                    Value.Contains("--!>") ||
+                    Value.EndsWith("<!-", StringComparison.Ordinal)
+                : Value.Contains("--") || Value.EndsWith("-", StringComparison.Ordinal);
+
+            if (invalid)
+                diagnostics.AddParserError
+                (
+                    DiagnosticCode.InvalidComment,
+                    html ? Resources.Parser_InvalidHtmlComment : Resources.Parser_InvalidXmlComment,
+                    Source.Start,
+                    Source.Document
+                );
+        }
     }
 
     /// <summary>
@@ -55,18 +87,21 @@ namespace Pug.Parser
                     continue;
 
                 SourceSpan source = statement.SourceSpan!.Value;
-                // The statement span and ToString() both start after leading trivia.
-                ReadOnlySpan<char> prefix = statement.Syntax
-                    .ToString()
-                    .AsSpan(0, keyword.SpanStart - statement.Syntax.SpanStart);
-
+                
                 parser.Diagnostics.AddParserError
                 (
                     DiagnosticCode.EscapingJump,
                     keyword.IsKind(SyntaxKind.GotoKeyword)
                         ? Resources.Parser_GotoNotAllowed
                         : string.Format(CultureInfo.InvariantCulture, Resources.Parser_EscapingJump, keyword.Text),
-                    source.Start.Advance(prefix),
+                    source.Start.Advance
+                    (
+                        // The statement span and ToString() both start after leading trivia.
+                        statement
+                            .Syntax
+                            .ToString()
+                            .AsSpan(0, keyword.SpanStart - statement.Syntax.SpanStart)
+                    ),
                     source.Document
                 );
             }

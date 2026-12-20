@@ -620,6 +620,21 @@ __pug_htmlWriter.WriteDocType("html", null, null, null);
 
 ### Rendered comment
 
+HTML mode uses `WriteHtmlComment` for all rendered comments. It preserves double
+and trailing hyphens and the indentation of surrounding elements.
+
+```pug
+doctype html
+// menu -- desktop
+```
+
+```csharp
+__pug_htmlWriter.WriteDocType("html", null, null, null);
+__pug_htmlWriter.WriteHtmlComment(" menu -- desktop");
+```
+
+XML and non-terse modes use `WriteComment`.
+
 ```pug
 // Rendered comment
 ```

@@ -29,6 +29,15 @@ namespace Pug.Parser
 
         private DoctypeToken? _declaredDoctype;
 
+        // Defer comment validation until the document mode is known. Here the parser
+        // sees the comment before the html root tells it that "--" is allowed.
+        //
+        //     mixin menu()
+        //       // menu -- desktop
+        //     html
+        //       +menu()
+        private List<CommentNode>? _renderedComments;
+
         // Private so each operation starts with fresh mutable state and the instance cannot escape.
         private Parser(ComposedTemplate source, DiagnosticBag diagnostics, CancellationToken cancellationToken = default)
         {
@@ -116,7 +125,13 @@ namespace Pug.Parser
                                 case DoctypeToken doctype:
                                     return DoctypeNode.Parse(parser, doctype);
                                 case CommentToken comment:
-                                    return CommentNode.Parse(comment);
+                                {
+                                    CommentNode node = CommentNode.Parse(comment);
+                                    if (node.IsRendered)
+                                        (parser._renderedComments ??= []).Add(node);
+
+                                    return node;
+                                }
                                 case UnbufferedCodeToken code:
                                     return CodeNode.Parse(parser, code);
                                 case WhileToken @while:
@@ -442,12 +457,6 @@ namespace Pug.Parser
                 Debug.Assert(Diagnostics.HasErrors, "No error has been recorded");
             }
 
-            if (Diagnostics.HasErrors)
-            {
-                result = null;
-                return false;
-            }
-
             if (DocumentType is null)
                 foreach (Node node in body.Nodes)
                 {
@@ -463,6 +472,21 @@ namespace Pug.Parser
 
                     break;
                 }
+
+            // Comments in leading mixins also use the mode inferred from the root element.
+            if (_renderedComments is not null)
+            {
+                bool html = DocumentType?.Mode is DocumentMode.Html;
+
+                foreach (CommentNode comment in _renderedComments)
+                    comment.Validate(html, Diagnostics);
+            }
+
+            if (Diagnostics.HasErrors)
+            {
+                result = null;
+                return false;
+            }
 
             result = new Document(_source.Usings, body, DocumentType);
             return true;

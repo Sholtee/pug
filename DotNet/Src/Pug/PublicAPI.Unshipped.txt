@@ -117,6 +117,7 @@ Pug.DiagnosticCode.ExtendsMustBeTopLevel = 6 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.ExtendsSourceResolutionFailed = 17 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.IncludeSourceResolutionFailed = 18 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InconsistentIndentation = 3 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.InvalidComment = 25 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidConfiguration = 903 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidDeclaration = 901 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidEachVariableDeclarations = 9 -> Pug.DiagnosticCode
