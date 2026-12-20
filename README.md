@@ -129,7 +129,7 @@ pug/
 
 ## Contributing
 
-Read the [contributor agreement](contributors.txt) and add your entry with your first pull request.
+Read the [contributor agreement](CONTRIBUTORS.md) and add your entry with your first pull request.
 
 ## Codex in Docker
 
