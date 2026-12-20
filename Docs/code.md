@@ -43,6 +43,24 @@ Unbuffered code must contain one or more syntactically valid C# statements. An
 empty bare `-` is rejected. Compilation-unit constructs such as namespace and
 type declarations are not statements and are also rejected.
 
+### Control flow in unbuffered code
+
+You can use `break` and `continue` in a C# loop, `break` in a C# `switch`, and
+`return` in a local function or lambda.
+
+If you use `- break` or `- continue` to control a Pug loop, or `- return` to exit
+a mixin or stop rendering the template, compilation fails with
+[PUG024](diagnostics.md).
+
+Use the `while` condition to decide when to stop a loop. To skip items, use
+`if`. This example skips zero and renders `<p>1</p><p>2</p>`.
+
+```pug
+each (int value) in new[] { 1, 0, 2 }
+  if value != 0
+    p= value
+```
+
 ## Unbuffered code cannot own Pug blocks
 
 Pug.NET does not attach indented template content to an unbuffered C# statement:

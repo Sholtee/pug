@@ -4,12 +4,17 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Globalization;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace Pug.Parser
 {
+    using CodeAnalysis;
     using Lexer;
+    using Properties;
 
     /// <summary>
     /// Represents a document type declaration.
@@ -41,7 +46,38 @@ namespace Pug.Parser
         /// <summary>
         /// Parses an unbuffered code token.
         /// </summary>
-        public static CodeNode Parse(UnbufferedCodeToken token) => new(token.SourceSpan, token.Statements);
+        public static CodeNode Parse(Parser parser, UnbufferedCodeToken token)
+        {
+            foreach (CSharpSyntax<StatementSyntax> statement in token.Statements)
+            {
+                if (!statement.Syntax.TryFindEscapingJump(out SyntaxToken keyword))
+                    continue;
+
+                SourceSpan source = statement.SourceSpan!.Value;
+                FileLinePositionSpan span = statement.Syntax.SyntaxTree.GetLineSpan
+                (
+                    TextSpan.FromBounds(statement.Syntax.SpanStart, keyword.SpanStart)
+                );
+                int lines = span.EndLinePosition.Line - span.StartLinePosition.Line;
+
+                // Only the first line starts at the statement's column. Later lines retain their template indentation.
+                parser.Diagnostics.AddParserError
+                (
+                    DiagnosticCode.EscapingJump,
+                    string.Format(CultureInfo.InvariantCulture, Resources.Parser_EscapingJump, keyword.Text),
+                    new SourceLocation
+                    (
+                        source.Start.Line + lines,
+                        lines is 0
+                            ? source.Start.Column + span.EndLinePosition.Character - span.StartLinePosition.Character
+                            : span.EndLinePosition.Character + 1
+                    ),
+                    source.Document
+                );
+            }
+
+            return new CodeNode(token.SourceSpan, token.Statements);
+        }
     }
 
     /// <summary>

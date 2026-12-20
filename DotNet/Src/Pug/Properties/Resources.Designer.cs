@@ -222,6 +222,15 @@ namespace Pug.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The &apos;{0}&apos; statement cannot transfer control outside the embedded C# code..
+        /// </summary>
+        internal static string Parser_EscapingJump {
+            get {
+                return ResourceManager.GetString("Parser_EscapingJump", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Template tokens are unavailable..
         /// </summary>
         internal static string Parser_TokensUnavailable {

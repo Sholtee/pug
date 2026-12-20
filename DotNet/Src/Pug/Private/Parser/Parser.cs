@@ -118,7 +118,7 @@ namespace Pug.Parser
                                 case CommentToken comment:
                                     return CommentNode.Parse(comment);
                                 case UnbufferedCodeToken code:
-                                    return CodeNode.Parse(code);
+                                    return CodeNode.Parse(parser, code);
                                 case WhileToken @while:
                                     return WhileNode.Parse(parser, @while);
                                 case MixinToken mixin:

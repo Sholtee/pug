@@ -119,3 +119,4 @@ These codes appear in `Diagnostic.Code` from runtime compilation, diagnostic que
 | `PUG021` | A block declaration appears where template inheritance is not available. | A standalone template declares `block content` without `extends`. |
 | `PUG022` | An included template declares a doctype. | An included template contains `doctype html`. |
 | `PUG023` | An extends declaration is repeated or appears outside the template preamble. | `extends Base.pug` appears after `p Hello`. |
+| `PUG024` | A `break`, `continue` or `return` would leave the [unbuffered C# code](code.md#control-flow-in-unbuffered-code). | `- break` targets a Pug `while` loop. |

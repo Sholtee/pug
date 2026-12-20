@@ -82,6 +82,28 @@ namespace Pug.Compilation.Tests
             loader.VerifyNoOtherCalls();
         }
 
+        [Test]
+        public static void CompileText_ShouldRejectBreakFromPugLoop()
+        {
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>("while true\n  div\n    - break\np After");
+
+            Assert.That(result.RenderDelegate, Is.Null);
+            Assert.That(result.Diagnostics.Single().Code, Is.EqualTo("PUG024"));
+        }
+
+        [Test]
+        public static async Task CompileText_ShouldRenderSiblingsAfterBreakFromCSharpLoop()
+        {
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>("div\n  - while (true) { break; }\np After");
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            string html = await result.RenderDelegate!
+                .RenderStringAsync(EmptyModel.Instance, RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<div></div><p>After</p>"));
+        }
+
         [TestCase(": p Body\nelse: p Outside", 3)]
         [TestCase(": each (int item) in new int[0]: p= item\nelse if true: p Outside", 3)]
         [TestCase(": p\n  b Body\nelse: p Outside", 4)]
@@ -165,11 +187,11 @@ namespace Pug.Compilation.Tests
             Assert.That(result.Diagnostics, Is.Empty);
         }
 
-        // The pragma covers both locals. The return makes the generated write unreachable.
+        // The pragma covers both locals. The throw makes the generated write unreachable.
         [Test]
         public static void TemplateChecking_ShouldRespectWarningBoundaries([Values] bool emit)
         {
-            const string c_source = "-\n  #pragma warning disable CS0219\n  int first = 1;\n  int second = 2;\n  return;\np Unreachable";
+            const string c_source = "-\n  #pragma warning disable CS0219\n  int first = 1;\n  int second = 2;\n  throw new System.InvalidOperationException();\np Unreachable";
 
             TemplateDiagnostics result = emit
                 ? s_compiler.CompileText<EmptyModel>(c_source)
