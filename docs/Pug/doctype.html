@@ -89,7 +89,8 @@ and <code>plist</code>. Any other value is emitted verbatim; for example:</p>
 root layout. Included Pug templates must omit doctype declarations; an included
 template that inherits a layout with a doctype is also rejected.</p>
 <h2 id="document-sensitive-markup">Document-sensitive markup</h2>
-<p>Element closing and Boolean attributes depend on the selected document mode.
+<p>Element closing, Boolean attributes, and <a href="comments.html#comment-text-by-document-mode">rendered comments</a>
+depend on the selected document mode.
 <code>doctype html</code> selects terse HTML. If you omit the doctype, a static <code>html</code> tag
 at the start of the template has the same effect, even after leading mixin
 declarations. Dynamic tags such as <code>#{&quot;html&quot;}</code> do not trigger HTML inference.
@@ -123,6 +124,12 @@ doctype declaration into the output.</p>
 <td><code>&lt;input disabled&gt;</code></td>
 <td><code>&lt;input disabled=&quot;disabled&quot;/&gt;</code></td>
 <td><code>&lt;input disabled=&quot;disabled&quot;&gt;&lt;/input&gt;</code></td>
+</tr>
+<tr>
+<td><code>// menu -- desktop</code></td>
+<td><code>&lt;!-- menu -- desktop--&gt;</code></td>
+<td><code>PUG025</code></td>
+<td><code>PUG025</code></td>
 </tr>
 </tbody>
 </table>

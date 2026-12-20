@@ -78,16 +78,29 @@
 <p>Pug.NET supports rendered comments for HTML readers and silent comments for
 template authors.</p>
 <h2 id="rendered-comments">Rendered comments</h2>
-<p>Start a comment with <code>//</code> to emit an HTML comment:</p>
+<p>Start a comment with <code>//</code> to emit an HTML comment.</p>
 <pre><code class="lang-pug">// Main navigation
 nav
   // Current page
   a(href=&quot;/&quot;) Home
 </code></pre>
-<p>The first comment renders as <code>&lt;!-- Main navigation--&gt;</code>. Indented comment text is
-captured as part of the same comment rather than parsed as Pug statements.</p>
+<p>The first comment renders as <code>&lt;!-- Main navigation--&gt;</code>. Indented lines become
+part of the same comment, so the rules below apply to the entire block.</p>
+<h3 id="comment-text-by-document-mode">Comment text by document mode</h3>
+<p>In HTML mode, a comment can contain double hyphens (<code>--</code>) or end with a
+hyphen (<code>-</code>).</p>
+<pre><code class="lang-pug">doctype html
+// menu -- desktop
+nav Links
+</code></pre>
+<p>With the default rendering options, this produces the following HTML.</p>
+<pre><code class="lang-html">&lt;!DOCTYPE html&gt;&lt;!-- menu -- desktop--&gt;&lt;nav&gt;Links&lt;/nav&gt;
+</code></pre>
+<p>Without <code>doctype html</code>, this example uses non-terse mode, where <code>--</code> is invalid.
+See <a href="doctype.html#document-sensitive-markup">how Pug.NET selects the document mode</a>.</p>
 <h2 id="silent-comments">Silent comments</h2>
-<p>Start a comment with <code>//-</code> to omit it from rendered output:</p>
+<p>Start a comment with <code>//-</code> to omit it from rendered output. The restrictions
+above do not apply to silent comments.</p>
 <pre><code class="lang-pug">//- The current page is selected by the renderer
 nav
 </code></pre>

@@ -765,6 +765,12 @@ references:
   commentId: F:Pug.DiagnosticCode.InconsistentIndentation
   fullName: Pug.DiagnosticCode.InconsistentIndentation
   nameWithType: DiagnosticCode.InconsistentIndentation
+- uid: Pug.DiagnosticCode.InvalidComment
+  name: InvalidComment
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidComment
+  commentId: F:Pug.DiagnosticCode.InvalidComment
+  fullName: Pug.DiagnosticCode.InvalidComment
+  nameWithType: DiagnosticCode.InvalidComment
 - uid: Pug.DiagnosticCode.InvalidConfiguration
   name: InvalidConfiguration
   href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidConfiguration
