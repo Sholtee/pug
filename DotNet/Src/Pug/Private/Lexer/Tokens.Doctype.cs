@@ -1,7 +1,7 @@
 /********************************************************************************
 * Tokens.Doctype.cs                                                             *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 namespace Pug.Lexer
 {
@@ -14,7 +14,7 @@ namespace Pug.Lexer
         private const string c_keyword = "doctype";
 
         public static TokenizationResult TryTokenize(LexerState state, out DoctypeToken token)
-        {      
+        {
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int tokenEnd))

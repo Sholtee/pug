@@ -1,8 +1,8 @@
-/*******************************************************************************
-* DiagnosticCode.cs                                                            *
-*                                                                              *
-* Author: Denes Solti                                                          *
-*******************************************************************************/
+/********************************************************************************
+* DiagnosticCode.cs                                                             *
+*                                                                               *
+* License: MIT (see LICENSE)                                                    *
+********************************************************************************/
 using System.Globalization;
 
 namespace Pug
@@ -189,7 +189,7 @@ namespace Pug
     }
 
     /// <summary>
-    /// Formats Pug diagnostic codes for diagnostic consumers.
+    /// Provides <see cref="DiagnosticCode"/> extensions for presenting diagnostics to template authors.
     /// </summary>
     public static class DiagnosticCodeExtensions
     {

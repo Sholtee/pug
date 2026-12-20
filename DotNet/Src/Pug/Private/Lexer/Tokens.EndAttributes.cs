@@ -1,7 +1,7 @@
 /********************************************************************************
 * Tokens.EndAttributes.cs                                                       *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 namespace Pug.Lexer
 {
@@ -12,7 +12,7 @@ namespace Pug.Lexer
     internal sealed record EndAttributesToken : Token
     {
         public static TokenizationResult TryTokenize(LexerState state, out EndAttributesToken token)
-        {           
+        {
             SourceReader source = state.Source;
             int leadingWhitespace = source.Skip(0, c_whitespaceCharacters);
 

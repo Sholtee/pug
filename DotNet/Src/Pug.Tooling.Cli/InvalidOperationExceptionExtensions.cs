@@ -1,7 +1,7 @@
 /********************************************************************************
 * InvalidOperationExceptionExtensions.cs                                        *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Diagnostics.CodeAnalysis;
@@ -10,6 +10,9 @@ namespace Pug.Tooling.Cli
 {
     using Properties;
 
+    /// <summary>
+    /// Extends <see cref="InvalidOperationException"/> for localized error reporting in the command-line renderer.
+    /// </summary>
     internal static class InvalidOperationExceptionExtensions
     {
         extension(InvalidOperationException)

@@ -1,7 +1,7 @@
 /********************************************************************************
 * StringBuilderPool.cs                                                          *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Text;
 using System.Threading;

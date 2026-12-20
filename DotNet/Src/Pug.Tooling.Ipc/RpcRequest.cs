@@ -1,7 +1,7 @@
 /********************************************************************************
 * RpcRequest.cs                                                                 *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;

@@ -1,7 +1,7 @@
 /********************************************************************************
 * TemplateCompilerExtensions.cs                                                 *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.IO;
@@ -11,7 +11,7 @@ using System.Threading;
 namespace Pug.Compilation
 {
     /// <summary>
-    /// Provides stream, text, and file compilation and diagnostics for strongly typed templates.
+    /// Adapts template sources for compilation and diagnostics through <see cref="ITemplateCompiler"/>.
     /// </summary>
     /// <example>
     /// <code>

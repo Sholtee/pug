@@ -1,7 +1,7 @@
 /********************************************************************************
 * Tokens.Mixin.cs                                                               *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
@@ -53,7 +53,7 @@ namespace Pug.Lexer
 
             if (source.Peek(parametersStart) is '(')
             {
-                if 
+                if
                 (
                     !TryReadParenthesizedSyntax
                     (

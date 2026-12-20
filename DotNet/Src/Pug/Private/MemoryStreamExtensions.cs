@@ -1,13 +1,16 @@
 /********************************************************************************
 * MemoryStreamExtensions.cs                                                     *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.IO;
 using System.Text;
 
 namespace Pug
 {
+    /// <summary>
+    /// Extends <see cref="MemoryStream"/> for working with buffered output from renderers and filters.
+    /// </summary>
     internal static class MemoryStreamExtensions
     {
         extension(MemoryStream stream)

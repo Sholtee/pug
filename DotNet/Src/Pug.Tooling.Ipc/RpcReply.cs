@@ -1,7 +1,8 @@
 /********************************************************************************
 * RpcReply.cs                                                                   *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
+* Description: Defines the success and error replies sent by the RPC host.      *
 ********************************************************************************/
 using System.Text.Json.Serialization;
 

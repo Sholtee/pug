@@ -1,7 +1,7 @@
 /********************************************************************************
 * DiagnosticExtensions.cs                                                       *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Linq;
 
@@ -16,7 +16,7 @@ namespace Pug.CodeAnalysis
     using Properties;
 
     /// <summary>
-    /// Provides transformations for Roslyn diagnostics.
+    /// Extends <see cref="Microsoft.CodeAnalysis.Diagnostic"/> to report C# diagnostics at template locations.
     /// </summary>
     internal static class DiagnosticExtensions
     {

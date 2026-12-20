@@ -1,7 +1,7 @@
 /********************************************************************************
 * ComposedTemplate.cs                                                           *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;

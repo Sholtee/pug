@@ -1,7 +1,7 @@
 /********************************************************************************
 * SourceMappingExtensions.cs                                                    *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Linq;
@@ -18,6 +18,9 @@ namespace Pug.ASTLowerer
     using Lexer;
     using Parser;
 
+    /// <summary>
+    /// Extends <see cref="CodeNode"/> and <see cref="CSharpSyntaxNode"/> to map generated C# to template source.
+    /// </summary>
     internal static class SourceMappingExtensions
     {
         #region Private

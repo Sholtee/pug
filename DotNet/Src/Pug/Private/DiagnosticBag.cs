@@ -1,7 +1,7 @@
 /********************************************************************************
 * DiagnosticBag.cs                                                              *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Collections;
@@ -81,7 +81,7 @@ namespace Pug
     }
 
     /// <summary>
-    /// Provides helpers for appending diagnostic sequences and creating error diagnostics.
+    /// Provides <see cref="DiagnosticBag"/> extensions shared across template processing stages.
     /// </summary>
     internal static class DiagnosticBagExtensions
     {

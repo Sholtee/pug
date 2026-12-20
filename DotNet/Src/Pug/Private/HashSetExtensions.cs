@@ -1,7 +1,7 @@
 /********************************************************************************
 * HashSetExtensions.cs                                                          *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
@@ -9,6 +9,9 @@ using System.Collections.Immutable;
 
 namespace Pug
 {
+    /// <summary>
+    /// Provides extensions for building <see cref="HashSet{T}"/> and <see cref="ImmutableHashSet{T}"/> collections.
+    /// </summary>
     internal static class HashSetExtensions
     {
         private sealed class ByKeyComparer<T, TKey>(Func<T, TKey> getKey, IEqualityComparer<TKey> comparer) : IEqualityComparer<T>

@@ -1,7 +1,8 @@
 /********************************************************************************
 * RpcMethods.cs                                                                 *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
+* Description: Defines RPC method names, parameters and results.                *
 ********************************************************************************/
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;

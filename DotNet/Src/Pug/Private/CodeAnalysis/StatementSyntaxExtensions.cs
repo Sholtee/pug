@@ -1,13 +1,16 @@
 /********************************************************************************
 * StatementSyntaxExtensions.cs                                                  *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.CodeAnalysis
 {
+    /// <summary>
+    /// Provides <see cref="StatementSyntax"/> extensions for validating C# statements embedded in templates.
+    /// </summary>
     internal static class StatementSyntaxExtensions
     {
         private static bool TryFindEscapingJump(SyntaxNode node, bool canBreak, bool canContinue, out SyntaxToken keyword)

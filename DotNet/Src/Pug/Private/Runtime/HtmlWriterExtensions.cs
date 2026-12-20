@@ -1,7 +1,7 @@
 /********************************************************************************
 * HtmlWriterExtensions.cs                                                       *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.Collections;
@@ -31,7 +31,7 @@ namespace Pug.Runtime
     }
 
     /// <summary>
-    /// Provides extension methods for the <see cref="HtmlWriter"/> class.
+    /// Extends <see cref="HtmlWriter"/> to emit markup from generated render methods.
     /// </summary>
     /// <remarks>
     /// This type is public so generated code can access it, but it is an implementation detail and is not part of

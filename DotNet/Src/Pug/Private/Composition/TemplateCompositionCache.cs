@@ -1,7 +1,7 @@
 /********************************************************************************
 * TemplateCompositionCache.cs                                                   *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
@@ -32,7 +32,7 @@ namespace Pug.Composition
 
         private readonly ConcurrentDictionary<TemplateCacheKey, ComposedTemplate> _fragments = new();
 
-        private static bool TryFindCore<T>(ConcurrentDictionary<TemplateCacheKey, T> store, TemplateReference reference, [NotNullWhen(true)] out T? result) where T: class
+        private static bool TryFindCore<T>(ConcurrentDictionary<TemplateCacheKey, T> store, TemplateReference reference, [NotNullWhen(true)] out T? result) where T : class
         {
             if (reference.Identity.FilePath is null)
             {

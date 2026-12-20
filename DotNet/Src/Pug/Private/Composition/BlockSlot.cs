@@ -1,7 +1,7 @@
 /********************************************************************************
 * BlockSlot.cs                                                                  *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Threading;
 
@@ -47,7 +47,7 @@ namespace Pug.Composition
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (content.BodyStartIndex == content.BodyEndIndex)               
+            if (content.BodyStartIndex == content.BodyEndIndex)
                 return Owner;
 
             if (BodyStartIndex == BodyEndIndex)

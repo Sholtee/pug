@@ -1,7 +1,7 @@
 /********************************************************************************
 * SourceTextReader.cs                                                           *
 *                                                                               *
-* Author: Denes Solti                                                           *
+* License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
 using System.IO;
@@ -10,6 +10,9 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Pug.SourceGeneration
 {
+    /// <summary>
+    /// Adapts Roslyn source text to a sequential text reader.
+    /// </summary>
     internal sealed class SourceTextReader(SourceText source) : TextReader
     {
         private const int c_noData = -1;
