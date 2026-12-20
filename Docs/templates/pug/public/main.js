@@ -1,3 +1,9 @@
+/********************************************************************************
+* main.js                                                                       *
+*                                                                               *
+* License: MIT (see LICENSE)                                                    *
+* Description: Loads the custom stylesheet and adds the GitHub navigation link. *
+********************************************************************************/
 // Load Pug.NET styles after the base theme without changing the upstream template.
 const stylesheet = document.createElement('link')
 stylesheet.rel = 'stylesheet'
