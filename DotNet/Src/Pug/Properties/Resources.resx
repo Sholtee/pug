@@ -231,6 +231,9 @@
   <data name="CodeGenerationOptions_InvalidInternalVariableNamePrefix" xml:space="preserve">
     <value>Internal variable name prefix must be a non-empty C# identifier prefix.</value>
   </data>
+  <data name="Lowering_UnsupportedModelProperty" xml:space="preserve">
+    <value>Property '{0}.{1}' (type '{2}') cannot be exposed to a template because it returns by reference or has a ref-like type.</value>
+  </data>
   <data name="LoweringRequest_MissingTemplatePath" xml:space="preserve">
     <value>A template path is required.</value>
   </data>

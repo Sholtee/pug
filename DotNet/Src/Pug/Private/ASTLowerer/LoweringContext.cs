@@ -27,6 +27,7 @@ namespace Pug.ASTLowerer
     (
         LoweringRuleSet rules,
         LoweringRequest request,
+        DiagnosticBag diagnostics,
         DependencyCollector? dependencyCollector,
         DocumentMode documentMode,
         CancellationToken cancellationToken = default
@@ -239,6 +240,11 @@ namespace Pug.ASTLowerer
         /// Gets the immutable inputs for this lowering operation.
         /// </summary>
         public LoweringRequest Request { get; } = request;
+
+        /// <summary>
+        /// Gets the caller's bag for reporting lowering diagnostics.
+        /// </summary>
+        public DiagnosticBag Diagnostics { get; } = diagnostics;
 
         /// <summary>
         /// Gets the optional runtime dependency collector.

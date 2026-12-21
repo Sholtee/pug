@@ -44,6 +44,11 @@ These names retain their declared C# types and casing: `UserName` is a `string`,
 and `userName` does not refer to that property. Use the C# verbatim spelling
 for a property named after a keyword, as in `p= @class`.
 
+An exposed property cannot return by reference (`ref` or `ref readonly`) or
+have a ref-like type such as `ReadOnlySpan<char>`.
+For example, compiling `p= Length` for `ReadOnlyMemory<char>` fails because
+its `Span` property returns `ReadOnlySpan<char>`.
+
 The name `cancellation` provides the current render's cancellation token, also
 inside mixins and caller blocks. Avoid shadowing it with your own declarations;
 ordinary C# scope rules apply. See [cancellation](rendering.md#cancellation).

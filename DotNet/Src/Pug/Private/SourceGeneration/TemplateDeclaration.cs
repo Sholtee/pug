@@ -106,7 +106,9 @@ namespace Pug.SourceGeneration
             {
                 yield return property.Name;
                 yield return property.Type.ToFullyQualifiedName();
-                yield return DataType.GetPropertyReceiverTypeName(property);
+                // The property type name stays the same when a struct becomes ref-like or a getter starts returning by reference.
+                yield return (int) DataPropertyFlags.For(property);
+                yield return DataType.GetPropertyReceiverType(property)?.ToFullyQualifiedName();
             }
         }
 

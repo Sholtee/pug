@@ -3,15 +3,18 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
+
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
@@ -20,6 +23,7 @@ namespace Pug.ASTLowerer
     using CodeAnalysis;
     using Compilation;
     using Parser;
+    using Properties;
     using Runtime;
 
     using static CodeAnalysis.SyntaxFactoryHelpers;
@@ -41,10 +45,34 @@ namespace Pug.ASTLowerer
                 .RenderRequest
                 .AccessMember(nameof(RenderRequest<>.Model));
 
-            foreach (KeyValuePair<string, TypeSyntax?> property in context.Request.DataProperties)
+            foreach (KeyValuePair<string, DataProperty> property in context.Request.DataProperties)
             {
+                // RenderAsync creates a local for every exposed property, even unused ones.
+                // C# versions before 13 forbid ref-like locals in async methods. In C# 13 and later,
+                // mixins (local functions) and caller blocks (lambdas) still cannot capture them.
+                // Even an unrelated mixin call introduces an implicit await that a ref-like value
+                // cannot cross. Reject these properties consistently across C# versions.
+                // A plain var local would copy a ref or ref readonly result and lose the reference.
+                if (property.Value.Flags.HasFlag(DataPropertyFlags.ByRefOrRefLike))
+                {
+                    context.Diagnostics.AddError
+                    (
+                        DiagnosticOrigin.Lowering,
+                        DiagnosticCode.UnsupportedModelProperty,
+                        string.Format
+                        (
+                            CultureInfo.InvariantCulture,
+                            Resources.Lowering_UnsupportedModelProperty,
+                            context.Request.DataType,
+                            property.Key,
+                            property.Value.Type
+                        )
+                    );
+                    continue;
+                }
+
                 ExpressionSyntax receiver = model;
-                if (property.Value is { } receiverType)
+                if (property.Value.ReceiverType is { } receiverType)
                     receiver = ParenthesizedExpression
                     (
                         CastExpression(receiverType, model)
@@ -243,9 +271,18 @@ namespace Pug.ASTLowerer
         public static SyntaxToken RenderMethodName { get; } = Identifier("RenderAsync");
 
         /// <summary>
-        /// Lowers <paramref name="document"/> into a complete C# compilation unit.
+        /// Lowers a parsed document and appends diagnostics to the caller's bag.
         /// </summary>
-        public CompilationUnitSyntax Lower(Document document, LoweringRequest request, DependencyCollector? dependencyCollector = null, CancellationToken cancellationToken = default)
+        /// <returns>Whether a complete C# compilation unit was produced without errors.</returns>
+        public bool TryLower
+        (
+            Document document,
+            LoweringRequest request,
+            DiagnosticBag diagnostics,
+            DependencyCollector? dependencyCollector,
+            [NotNullWhen(true)] out CompilationUnitSyntax? result,
+            CancellationToken cancellationToken = default
+        )
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -253,6 +290,7 @@ namespace Pug.ASTLowerer
             (
                 rules,
                 request,
+                diagnostics,
                 dependencyCollector,
                 document.DocType?.Mode ?? DocumentMode.NonTerse,
                 cancellationToken
@@ -300,7 +338,14 @@ namespace Pug.ASTLowerer
                 )
                 .WithLeadingTrivia(s_rendererDirectives);
 
-            return context.FinalizeUnit(unit);
+            if (diagnostics.HasErrors)
+            {
+                result = null;
+                return false;
+            }
+
+            result = context.FinalizeUnit(unit);
+            return true;
         }
     }
 }

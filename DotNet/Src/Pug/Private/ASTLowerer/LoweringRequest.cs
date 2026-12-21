@@ -29,7 +29,7 @@ namespace Pug.ASTLowerer
     /// </summary>
     /// <param name="DataType">The template data type used by the generated render method.</param>
     /// <param name="GeneratedTypeName">The collision-resistant generated holder type name.</param>
-    /// <param name="DataProperties">Maps each public readable instance property name to its optional receiver cast type.</param>
+    /// <param name="DataProperties">The public readable instance properties exposed by name to the template.</param>
     /// <param name="CodeGeneration">The code-generation options snapshot.</param>
     /// <param name="RequiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
     /// <param name="LanguageVersion">The effective C# language version of the target compilation.</param>
@@ -39,7 +39,7 @@ namespace Pug.ASTLowerer
     (
         TypeSyntax DataType,
         string GeneratedTypeName,
-        IReadOnlyDictionary<string, TypeSyntax?> DataProperties,
+        IReadOnlyDictionary<string, DataProperty> DataProperties,
         CodeGenerationOptions CodeGeneration,
         bool RequiresSerializableOutput,
         LanguageVersion LanguageVersion,
@@ -104,7 +104,7 @@ namespace Pug.ASTLowerer
         {
             templatePath = NormalizeTemplatePath(templatePath);
 
-            Dictionary<string, TypeSyntax?> dataProperties = new(StringComparer.Ordinal);
+            Dictionary<string, DataProperty> dataProperties = new(StringComparer.Ordinal);
 
             bool hasDynamicProperties = false;
 
@@ -136,7 +136,23 @@ namespace Pug.ASTLowerer
                     if (declaringType != dataType)
                         receiverSyntax ??= CreateType(dependencyCollector, declaringType);
 
-                    dataProperties.Add(property.Name, receiverSyntax);
+                    // Reflection wraps ref and ref readonly returns in T&. Only the element type belongs in the value syntax.
+                    Type propertyType = property.PropertyType;
+
+                    dataProperties.Add
+                    (
+                        property.Name,
+                        new DataProperty
+                        (
+                            CreateType
+                            (
+                                null,
+                                propertyType.IsByRef ? propertyType.GetElementType() : propertyType
+                            ),
+                            receiverSyntax,
+                            DataPropertyFlags.For(property)
+                        )
+                    );
                 }
             }
 
@@ -187,7 +203,18 @@ namespace Pug.ASTLowerer
                 dataType.GetProperties().ToDictionary
                 (
                     static property => property.Name,
-                    property => dataType.GetPropertyReceiverTypeName(property) is { } receiver ? SyntaxFactory.ParseTypeName(receiver) : null,
+                    property => new DataProperty
+                    (
+                        SyntaxFactory.ParseTypeName
+                        (
+                            property.Type.ToFullyQualifiedName()
+                        ),
+                        dataType.GetPropertyReceiverType(property) is not { } receiverType ? null : SyntaxFactory.ParseTypeName
+                        (
+                            receiverType.ToFullyQualifiedName()
+                        ),
+                        DataPropertyFlags.For(property)
+                    ),
                     StringComparer.Ordinal
                 ),
                 codeGenerationOptions ?? CodeGenerationOptions.Default,

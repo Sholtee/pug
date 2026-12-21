@@ -121,3 +121,4 @@ These codes appear in `Diagnostic.Code` from runtime compilation, diagnostic que
 | `PUG023` | An extends declaration is repeated or appears outside the template preamble. | `extends Base.pug` appears after `p Hello`. |
 | `PUG024` | [Unbuffered C# code](code.md#control-flow-in-unbuffered-code) uses `goto`, or a `break`, `continue` or `return` would leave the snippet. | `- break` targets a Pug `while` loop. |
 | `PUG025` | A rendered comment breaks the [comment rules for the document mode](comments.md#comment-text-by-document-mode). | `// menu -- desktop` follows `doctype xml`. |
+| `PUG026` | A property in the [template data scope](data-and-csharp.md#data-scope) has a ref-like type or returns by reference. | `ReadOnlyMemory<char>.Span` returns `ReadOnlySpan<char>`, or a getter returns `ref int`. |

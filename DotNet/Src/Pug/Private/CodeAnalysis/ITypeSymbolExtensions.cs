@@ -69,8 +69,8 @@ namespace Pug.CodeAnalysis
             /// Gets the receiver cast needed to bind an inherited property to its declaring type.
             /// A derived member can hide the selected getter, and inherited interfaces can share a name.
             /// </summary>
-            public string? GetPropertyReceiverTypeName(IPropertySymbol property) =>
-                SymbolEqualityComparer.Default.Equals(type, property.ContainingType) ? null : property.ContainingType.ToFullyQualifiedName();
+            public INamedTypeSymbol? GetPropertyReceiverType(IPropertySymbol property) =>
+                SymbolEqualityComparer.Default.Equals(type, property.ContainingType) ? null : property.ContainingType;
 
             /// <summary>
             /// Gets whether the type can be referenced through the public source-generation surface.

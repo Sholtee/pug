@@ -137,6 +137,7 @@ Pug.DiagnosticCode.UnexpectedToken = 14 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.UnknownBlock = 20 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.UnsupportedAndAttributes = 4 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.UnsupportedLineEnding = 12 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.UnsupportedModelProperty = 26 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.VoidElementContent = 15 -> Pug.DiagnosticCode
 Pug.DiagnosticCodeExtensions
 Pug.DiagnosticCodeExtensions.extension(Pug.DiagnosticCode)
