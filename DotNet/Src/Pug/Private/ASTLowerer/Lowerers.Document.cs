@@ -55,9 +55,8 @@ namespace Pug.ASTLowerer
                 // A plain var local would copy a ref or ref readonly result and lose the reference.
                 if (property.Value.Flags.HasFlag(DataPropertyFlags.ByRefOrRefLike))
                 {
-                    context.Diagnostics.AddError
+                    context.Diagnostics.AddLoweringError
                     (
-                        DiagnosticOrigin.Lowering,
                         DiagnosticCode.UnsupportedModelProperty,
                         string.Format
                         (
