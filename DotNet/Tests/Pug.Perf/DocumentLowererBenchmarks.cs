@@ -8,6 +8,7 @@ using System.IO;
 
 using BenchmarkDotNet.Attributes;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Perf
 {
@@ -21,6 +22,8 @@ namespace Pug.Perf
     public class DocumentLowererBenchmarks
     {
         private readonly TemplateCompositionContext _compositionContext = new(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest);
+
+        private readonly DiagnosticBag _diagnostics = [];
 
         private Document _document = null!;
 
@@ -39,20 +42,19 @@ namespace Pug.Perf
             using StreamReader reader = new(resource);
             using StringReader source = new(reader.ReadToEnd());
 
-            DiagnosticBag diagnostics = new();
             ComposedTemplate composition = TemplateComposer.Compose
             (
                 _compositionContext,
                 new CompositionRequest
                 (
                     new TemplateReference(null),
-                    diagnostics
+                    _diagnostics
                 )
                 {
                     SourceReader = source
                 }
             );
-            if (!Parser.TryParse(composition, diagnostics, out Document? document))
+            if (!Parser.TryParse(composition, _diagnostics, out Document? document))
                 throw new InvalidOperationException();
 
             _document = document;
@@ -69,6 +71,8 @@ namespace Pug.Perf
         }
 
         [Benchmark]
-        public object Lower() => DocumentLowerer.Default.Lower(_document, _request);
+        public object Lower() => DocumentLowerer.Default.TryLower(_document, _request, _diagnostics, null, out CompilationUnitSyntax? unit)
+            ? unit
+            : throw new InvalidOperationException();
     }
 }

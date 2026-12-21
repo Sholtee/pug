@@ -172,6 +172,7 @@ namespace Pug.ASTLowerer.Tests
                         InternalVariableNamePrefix = "_custom_"
                     }
                 ),
+                [],
                 null,
                 DocumentMode.NonTerse
             );

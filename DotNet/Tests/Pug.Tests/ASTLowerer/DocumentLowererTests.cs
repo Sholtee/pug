@@ -3,6 +3,7 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -18,9 +19,11 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer.Tests
 {
+    using CodeAnalysis;
     using Compilation;
     using Parser;
     using Runtime;
+    using TestUtilities;
 
     [TestFixture]
     internal sealed class DocumentLowererTests : LowererTestsBase
@@ -191,14 +194,56 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void TryLower_UnsupportedModelPropertyShouldReportLoweringError()
+        {
+            DependencyCollector dependencies = new
+            (
+                new AssemblyReferenceProvider()
+            );
+            DiagnosticBag diagnostics = [];
+
+            bool success = DocumentLowerer.Default.TryLower
+            (
+                new Document([], Block.Empty, null),
+                LoweringRequest.CreateForRuntime(typeof(ReadOnlyMemory<char>), null, dependencies),
+                diagnostics,
+                dependencies,
+                out CompilationUnitSyntax? unit
+            );
+            Diagnostic error = diagnostics.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(success, Is.False);
+                    Assert.That(unit, Is.Null);
+                    Assert.That(error.Code, Is.EqualTo("PUG026"));
+                    Assert.That(error.Origin, Is.EqualTo(DiagnosticOrigin.Lowering));
+                    Assert.That(error.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                }
+            );
+        }
+
+        [Test]
         public void Lower_DataPropertiesShouldUseTheirReceiverTypes()
         {
             LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug") with
             {
-                DataProperties = new Dictionary<string, TypeSyntax?>
+                DataProperties = new Dictionary<string, DataProperty>
                 {
-                    ["Title"] = ParseTypeName("global::Example.BaseData<string>"),
-                    ["Count"] = null
+                    ["Title"] = new DataProperty
+                    (
+                        ParseTypeName("string"),
+                        ParseTypeName("global::Example.BaseData<string>"),
+                        DataPropertyFlags.None
+                    ),
+                    ["Count"] = new DataProperty
+                    (
+                        ParseTypeName("int"),
+                        null,
+                        DataPropertyFlags.None
+                    )
                 }
             };
 

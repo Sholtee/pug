@@ -133,6 +133,25 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
+        [TestCase("private int _value; public int Value => _value;", "private int _value; public ref int Value => ref _value;")]
+        [TestCase("public struct Item { } public Item Value => default;", "public ref struct Item { } public Item Value => default;")]
+        public static void PugSourceGenerator_ChangedPropertyFlagsShouldInvalidateLowering(string before, string after)
+        {
+            GeneratorDriver original = RunModelTemplates
+            (
+                CreateModelCompilation(before),
+                "p= Value"
+            );
+
+            GeneratorDriver updated = original.RunGenerators
+            (
+                CreateModelCompilation(after)
+            );
+
+            AssertLowering(updated, "Entry.pug", IncrementalStepRunReason.Modified);
+            Assert.That(updated.GetRunResult().Diagnostics.Single().Id, Is.EqualTo("PUG026"));
+        }
+
         [Test]
         public static void PugSourceGenerator_MovingPropertyToBaseTypeShouldRefreshReceiver()
         {
@@ -150,7 +169,7 @@ namespace Pug.SourceGeneration.Tests
             );
             TemplateGeneration changed = AssertLowering(updated, "Entry.pug", IncrementalStepRunReason.Modified);
 
-            Assert.That(changed.Request.DataProperties["Name"]?.ToString(), Is.EqualTo("global::BaseData"));
+            Assert.That(changed.Request.DataProperties["Name"].ReceiverType?.ToString(), Is.EqualTo("global::BaseData"));
         }
 
         [Test]

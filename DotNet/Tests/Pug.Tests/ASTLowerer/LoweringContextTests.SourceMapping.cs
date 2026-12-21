@@ -39,6 +39,7 @@ namespace Pug.ASTLowerer.Tests
             (
                 new LoweringRuleSet(),
                 request,
+                [],
                 dependencyCollector,
                 DocumentMode.NonTerse
             );

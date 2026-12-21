@@ -26,6 +26,7 @@ namespace Pug.ASTLowerer.Tests
         (
             LoweringRuleSet.CreateDefault(),
             LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
+            [],
             null,
             DocumentMode.NonTerse,
             cancellationToken
@@ -121,7 +122,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringRuleSet rules = new();
             LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
-            LoweringContext context = new(rules, request, null, DocumentMode.NonTerse);
+            LoweringContext context = new(rules, request, [], null, DocumentMode.NonTerse);
 
             Assert.That(context.Request, Is.SameAs(request));
         }
@@ -135,6 +136,7 @@ namespace Pug.ASTLowerer.Tests
             (
                 new LoweringRuleSet(),
                 request,
+                [],
                 dependencyCollector,
                 DocumentMode.NonTerse
             );
@@ -149,6 +151,7 @@ namespace Pug.ASTLowerer.Tests
             (
                 new LoweringRuleSet(),
                 LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
+                [],
                 null,
                 DocumentMode.Xml
             );
@@ -196,6 +199,7 @@ namespace Pug.ASTLowerer.Tests
             (
                 new LoweringRuleSet(),
                 request,
+                [],
                 null,
                 DocumentMode.NonTerse
             );
