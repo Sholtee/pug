@@ -103,6 +103,10 @@ produces:</p>
 <p>These names retain their declared C# types and casing: <code>UserName</code> is a <code>string</code>,
 and <code>userName</code> does not refer to that property. Use the C# verbatim spelling
 for a property named after a keyword, as in <code>p= @class</code>.</p>
+<p>An exposed property cannot return by reference (<code>ref</code> or <code>ref readonly</code>) or
+have a ref-like type such as <code>ReadOnlySpan&lt;char&gt;</code>.
+For example, compiling <code>p= Length</code> for <code>ReadOnlyMemory&lt;char&gt;</code> fails because
+its <code>Span</code> property returns <code>ReadOnlySpan&lt;char&gt;</code>.</p>
 <p>The name <code>cancellation</code> provides the current render's cancellation token, also
 inside mixins and caller blocks. Avoid shadowing it with your own declarations;
 ordinary C# scope rules apply. See <a href="rendering.html#cancellation">cancellation</a>.</p>

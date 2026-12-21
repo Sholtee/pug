@@ -885,6 +885,12 @@ references:
   commentId: F:Pug.DiagnosticCode.UnsupportedLineEnding
   fullName: Pug.DiagnosticCode.UnsupportedLineEnding
   nameWithType: DiagnosticCode.UnsupportedLineEnding
+- uid: Pug.DiagnosticCode.UnsupportedModelProperty
+  name: UnsupportedModelProperty
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_UnsupportedModelProperty
+  commentId: F:Pug.DiagnosticCode.UnsupportedModelProperty
+  fullName: Pug.DiagnosticCode.UnsupportedModelProperty
+  nameWithType: DiagnosticCode.UnsupportedModelProperty
 - uid: Pug.DiagnosticCode.VoidElementContent
   name: VoidElementContent
   href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_VoidElementContent
