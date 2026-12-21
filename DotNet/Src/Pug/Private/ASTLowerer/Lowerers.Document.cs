@@ -213,7 +213,12 @@ namespace Pug.ASTLowerer
                 TokenList
                 (
                     // A private entry point may use a non-public model in its signature.
-                    Token(context.Request.PrivateRenderMethod ? SyntaxKind.PrivateKeyword : SyntaxKind.PublicKeyword),
+                    Token
+                    (
+                        context.Request.Flags.HasFlag(LoweringFlags.PrivateRenderMethod)
+                            ? SyntaxKind.PrivateKeyword
+                            : SyntaxKind.PublicKeyword
+                    ),
                     Token(SyntaxKind.StaticKeyword),
                     Token(SyntaxKind.AsyncKeyword)
                 )

@@ -91,7 +91,7 @@ namespace Pug.ASTLowerer
         {
             // Roslyn can consume the mapped node directly when compiling the syntax tree.
             // Placeholders protect its original trivia during whitespace normalization for generated C# text.
-            if (!Request.RequiresSerializableOutput)
+            if (!Request.Flags.HasFlag(LoweringFlags.RequiresSerializableOutput))
                 return mapped;
 
             // Normalize only generated scaffolding and small placeholders. Keep mapped syntax out of
@@ -112,7 +112,7 @@ namespace Pug.ASTLowerer
         /// </summary>
         public CompilationUnitSyntax FinalizeUnit(CompilationUnitSyntax unit)
         {
-            if (!Request.RequiresSerializableOutput)
+            if (!Request.Flags.HasFlag(LoweringFlags.RequiresSerializableOutput))
                 return unit;
 
             if (_mappedSyntax.Count is 0)
