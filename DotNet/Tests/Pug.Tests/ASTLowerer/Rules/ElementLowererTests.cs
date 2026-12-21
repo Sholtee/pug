@@ -53,6 +53,7 @@ namespace Pug.ASTLowerer.Tests
             (
                 rules,
                 LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
+                [],
                 null,
                 documentMode
             );

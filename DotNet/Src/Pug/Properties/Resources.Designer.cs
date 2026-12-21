@@ -186,6 +186,15 @@ namespace Pug.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Property &apos;{0}.{1}&apos; (type &apos;{2}&apos;) cannot be exposed to a template because it returns by reference or has a ref-like type..
+        /// </summary>
+        internal static string Lowering_UnsupportedModelProperty {
+            get {
+                return ResourceManager.GetString("Lowering_UnsupportedModelProperty", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to A template path is required..
         /// </summary>
         internal static string LoweringRequest_MissingTemplatePath {

@@ -92,8 +92,10 @@ using System.Linq;
 public sealed record PageData(string Title, int Count);
 ```
 
-`RenderAsync` declares `cancellation` for every template. It reads each public
+`RenderAsync` declares `cancellation` for every template. It reads each selected
 model property once into a local whose type C# infers from the property access.
+The lowerer rejects ref-like properties even when the target C# version allows
+ref-like locals in async methods.
 
 ```csharp
 global::System.Threading.CancellationToken cancellation = __pug_request.CancellationToken;

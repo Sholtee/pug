@@ -67,9 +67,7 @@ namespace Pug.SourceGeneration
             if (!SyntaxFactoryHelpers.IsUnescapedIdentifier(memberName) || memberName is TemplateCatalogEmitter.CatalogName)
                 return Invalid(Resources.SourceGenerator_InvalidMemberName);
 
-            ITypeSymbol? dataType = arguments.Length is 2 ? emptyModelType : arguments[1].Value as ITypeSymbol;
-
-            if (dataType is null || !dataType.IsPublicType)
+            if ((arguments.Length is 2 ? emptyModelType : arguments[1].Value as ITypeSymbol) is not { IsPublicType: true } dataType)
                 return Invalid(Resources.SourceGenerator_InvalidDataType);
 
             return new TemplateDeclaration
@@ -106,7 +104,9 @@ namespace Pug.SourceGeneration
             {
                 yield return property.Name;
                 yield return property.Type.ToFullyQualifiedName();
-                yield return DataType.GetPropertyReceiverTypeName(property);
+                // The property type name stays the same when a struct becomes ref-like or a getter starts returning by reference.
+                yield return (int) DataPropertyFlags.For(property);
+                yield return DataType.GetPropertyReceiverType(property)?.ToFullyQualifiedName();
             }
         }
 

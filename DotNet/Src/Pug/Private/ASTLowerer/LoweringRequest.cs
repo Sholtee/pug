@@ -25,26 +25,43 @@ namespace Pug.ASTLowerer
     using static CodeAnalysis.SyntaxFactoryHelpers;
 
     /// <summary>
+    /// Controls how the lowerer emits the generated render method and its syntax tree.
+    /// </summary>
+    [Flags]
+    internal enum LoweringFlags : byte
+    {
+        None = 0,
+
+        /// <summary>
+        /// The lowered tree must round-trip through generated C# text.
+        /// </summary>
+        RequiresSerializableOutput = 1 << 0,
+
+        /// <summary>
+        /// The render method must be private so its signature can use a non-public model type.
+        /// </summary>
+        PrivateRenderMethod = 1 << 1
+    }
+
+    /// <summary>
     /// Contains immutable caller-supplied inputs for one lowering operation.
     /// </summary>
     /// <param name="DataType">The template data type used by the generated render method.</param>
     /// <param name="GeneratedTypeName">The collision-resistant generated holder type name.</param>
-    /// <param name="DataProperties">Maps each public readable instance property name to its optional receiver cast type.</param>
+    /// <param name="DataProperties">The public readable instance properties exposed by name to the template.</param>
     /// <param name="CodeGeneration">The code-generation options snapshot.</param>
-    /// <param name="RequiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
     /// <param name="LanguageVersion">The effective C# language version of the target compilation.</param>
     /// <param name="TemplatePath">The normalized logical template path, or <see langword="null"/> for an anonymous template.</param>
-    /// <param name="PrivateRenderMethod">Whether the generated render method needs a private signature for a non-public model type.</param>
+    /// <param name="Flags">The output requirements for this lowering operation.</param>
     internal sealed record LoweringRequest
     (
         TypeSyntax DataType,
         string GeneratedTypeName,
-        IReadOnlyDictionary<string, TypeSyntax?> DataProperties,
+        IReadOnlyDictionary<string, DataProperty> DataProperties,
         CodeGenerationOptions CodeGeneration,
-        bool RequiresSerializableOutput,
         LanguageVersion LanguageVersion,
         string? TemplatePath,
-        bool PrivateRenderMethod
+        LoweringFlags Flags
     )
     {
         #region Private
@@ -104,7 +121,7 @@ namespace Pug.ASTLowerer
         {
             templatePath = NormalizeTemplatePath(templatePath);
 
-            Dictionary<string, TypeSyntax?> dataProperties = new(StringComparer.Ordinal);
+            Dictionary<string, DataProperty> dataProperties = new(StringComparer.Ordinal);
 
             bool hasDynamicProperties = false;
 
@@ -136,7 +153,23 @@ namespace Pug.ASTLowerer
                     if (declaringType != dataType)
                         receiverSyntax ??= CreateType(dependencyCollector, declaringType);
 
-                    dataProperties.Add(property.Name, receiverSyntax);
+                    // Reflection wraps ref and ref readonly returns in T&. Only the element type belongs in the value syntax.
+                    Type propertyType = property.PropertyType;
+
+                    dataProperties.Add
+                    (
+                        property.Name,
+                        new DataProperty
+                        (
+                            CreateType
+                            (
+                                null,
+                                propertyType.IsByRef ? propertyType.GetElementType() : propertyType
+                            ),
+                            receiverSyntax,
+                            DataPropertyFlags.For(property)
+                        )
+                    );
                 }
             }
 
@@ -148,6 +181,10 @@ namespace Pug.ASTLowerer
 
             TypeSyntax dataTypeSyntax = CreateType(dependencyCollector, dataType);
 
+            LoweringFlags flags = requiresSerializableOutput ? LoweringFlags.RequiresSerializableOutput : LoweringFlags.None;
+            if (ignoreAccessibility && !dataType.IsVisible)
+                flags |= LoweringFlags.PrivateRenderMethod;
+
             return new LoweringRequest
             (
                 dataTypeSyntax,
@@ -156,10 +193,9 @@ namespace Pug.ASTLowerer
                     : CreateRandomGeneratedTypeName(),
                 dataProperties,
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
-                requiresSerializableOutput,
                 languageVersion ?? CompilationOptions.Default.ParsedLanguageVersion,
                 templatePath,
-                ignoreAccessibility && !dataType.IsVisible
+                flags
             );
         }
 
@@ -187,14 +223,24 @@ namespace Pug.ASTLowerer
                 dataType.GetProperties().ToDictionary
                 (
                     static property => property.Name,
-                    property => dataType.GetPropertyReceiverTypeName(property) is { } receiver ? SyntaxFactory.ParseTypeName(receiver) : null,
+                    property => new DataProperty
+                    (
+                        SyntaxFactory.ParseTypeName
+                        (
+                            property.Type.ToFullyQualifiedName()
+                        ),
+                        dataType.GetPropertyReceiverType(property) is not { } receiverType ? null : SyntaxFactory.ParseTypeName
+                        (
+                            receiverType.ToFullyQualifiedName()
+                        ),
+                        DataPropertyFlags.For(property)
+                    ),
                     StringComparer.Ordinal
                 ),
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
-                true,
                 languageVersion ?? CompilationOptions.Default.ParsedLanguageVersion,
                 templatePath,
-                false
+                LoweringFlags.RequiresSerializableOutput
             );
         }
     }

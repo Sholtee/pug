@@ -3,6 +3,7 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -18,6 +19,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer.Tests
 {
+    using CodeAnalysis;
     using Compilation;
     using Parser;
     using Runtime;
@@ -35,22 +37,20 @@ namespace Pug.ASTLowerer.Tests
             Assert.That(DocumentLowerer.Default, Is.SameAs(DocumentLowerer.Default));
 
         [Test]
-        public void Lower_ReflectionDataTypeShouldCreateRuntimeScaffolding()
+        public void TryLower_ReflectionDataTypeShouldCreateRuntimeScaffolding()
         {
             DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
 
-            ParameterSyntax renderRequest = DocumentLowerer
-                .Default
-                .Lower
-                (
-                    new Document([], Block.Empty, null),
-                    LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector),
-                    dependencyCollector
-                )
-                .DescendantNodes()
-                .OfType<MethodDeclarationSyntax>()
-                .Single()
-                .ParameterList.Parameters[0];
+            ParameterSyntax renderRequest = LowerDocument
+            (
+                new Document([], Block.Empty, null),
+                LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector),
+                dependencyCollector
+            )
+            .DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single()
+            .ParameterList.Parameters[0];
 
             Assert.That
             (
@@ -60,11 +60,11 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_ShouldCollectRuntimeScaffoldingDependencies()
+        public void TryLower_ShouldCollectRuntimeScaffoldingDependencies()
         {
             DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
 
-            _ = DocumentLowerer.Default.Lower
+            _ = LowerDocument
             (
                 new Document([], Block.Empty, null),
                 LoweringRequest.CreateForRuntime(typeof(object), null, dependencyCollector),
@@ -84,19 +84,17 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_SourceGenerationDataTypeShouldCreateRuntimeScaffolding()
+        public void TryLower_SourceGenerationDataTypeShouldCreateRuntimeScaffolding()
         {
-            ParameterSyntax renderRequest = DocumentLowerer
-                .Default
-                .Lower
-                (
-                    new Document([], new Block(), null),
-                    LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
-                )
-                .DescendantNodes()
-                .OfType<MethodDeclarationSyntax>()
-                .Single()
-                .ParameterList.Parameters[0];
+            ParameterSyntax renderRequest = LowerDocument
+            (
+                new Document([], new Block(), null),
+                LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
+            )
+            .DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single()
+            .ParameterList.Parameters[0];
 
             Assert.That
             (
@@ -106,82 +104,53 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_AnonymousRuntimeTemplateShouldOmitTemplateSourceMetadata()
+        public void TryLower_AnonymousRuntimeTemplateShouldOmitTemplateSourceMetadata()
         {
             DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
 
             string[] attributes =
             [
-                .. DocumentLowerer
-                    .Default
-                    .Lower
-                    (
-                        new Document([], new Block(), null),
-                        LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector),
-                        dependencyCollector
-                    )
-                    .DescendantNodes()
-                    .OfType<ClassDeclarationSyntax>()
-                    .Single()
-                    .AttributeLists
-                    .SelectMany(static list => list.Attributes)
-                    .Select(static attribute => attribute.Name.ToString())
-            ];
-
-            Assert.That(attributes, Does.Not.Contain("global::Pug.TemplateSourceAttribute"));
-        }
-
-        [Test]
-        public void Lower_RuntimeDataPropertiesShouldCreateLocals()
-        {
-            DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
-
-            LocalDeclarationStatementSyntax propertyLocal = DocumentLowerer
-                .Default
-                .Lower
+                .. LowerDocument
                 (
                     new Document([], new Block(), null),
                     LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector),
                     dependencyCollector
                 )
                 .DescendantNodes()
-                .OfType<MethodDeclarationSyntax>()
+                .OfType<ClassDeclarationSyntax>()
                 .Single()
-                .Body!
-                .Statements
-                .OfType<LocalDeclarationStatementSyntax>()
-                .Single
+                .AttributeLists
+                .SelectMany(static list => list.Attributes)
+                .Select
                 (
-                    static local => local.Declaration.Variables.Single().Identifier.ValueText == "Title"
-                );
-
-            Assert.That
-            (
-                propertyLocal.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("var Title = __pug_request.Model.Title;")
-            );
-        }
-
-        [Test]
-        public void Lower_SourceGenerationDataPropertiesShouldCreateLocals()
-        {
-            LocalDeclarationStatementSyntax propertyLocal = DocumentLowerer
-                .Default
-                .Lower
-                (
-                    new Document([], new Block(), null),
-                    LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
+                    static attribute => attribute.Name.ToString()
                 )
-                .DescendantNodes()
-                .OfType<MethodDeclarationSyntax>()
-                .Single()
-                .Body!
-                .Statements
-                .OfType<LocalDeclarationStatementSyntax>()
-                .Single
-                (
-                    static local => local.Declaration.Variables.Single().Identifier.ValueText == "Title"
-                );
+            ];
+
+            Assert.That(attributes, Does.Not.Contain("global::Pug.TemplateSourceAttribute"));
+        }
+
+        [Test]
+        public void TryLower_RuntimeDataPropertiesShouldCreateLocals()
+        {
+            DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
+
+            LocalDeclarationStatementSyntax propertyLocal = LowerDocument
+            (
+                new Document([], new Block(), null),
+                LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector),
+                dependencyCollector
+            )
+            .DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single()
+            .Body!
+            .Statements
+            .OfType<LocalDeclarationStatementSyntax>()
+            .Single
+            (
+                static local => local.Declaration.Variables.Single().Identifier.ValueText == "Title"
+            );
 
             Assert.That
             (
@@ -191,59 +160,123 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_DataPropertiesShouldUseTheirReceiverTypes()
+        public void TryLower_SourceGenerationDataPropertiesShouldCreateLocals()
+        {
+            LocalDeclarationStatementSyntax propertyLocal = LowerDocument
+            (
+                new Document([], new Block(), null),
+                LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
+            )
+            .DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single()
+            .Body!
+            .Statements
+            .OfType<LocalDeclarationStatementSyntax>()
+            .Single
+            (
+                static local => local.Declaration.Variables.Single().Identifier.ValueText == "Title"
+            );
+
+            Assert.That
+            (
+                propertyLocal.NormalizeWhitespace().ToFullString(),
+                Is.EqualTo("var Title = __pug_request.Model.Title;")
+            );
+        }
+
+        [Test]
+        public void TryLower_UnsupportedModelPropertyShouldReportLoweringError()
+        {
+            DependencyCollector dependencies = new
+            (
+                new AssemblyReferenceProvider()
+            );
+            DiagnosticBag diagnostics = [];
+
+            bool success = DocumentLowerer.Default.TryLower
+            (
+                new Document([], Block.Empty, null),
+                LoweringRequest.CreateForRuntime(typeof(ReadOnlyMemory<char>), null, dependencies),
+                diagnostics,
+                dependencies,
+                out CompilationUnitSyntax? unit
+            );
+            Diagnostic error = diagnostics.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(success, Is.False);
+                    Assert.That(unit, Is.Null);
+                    Assert.That(error.Code, Is.EqualTo("PUG026"));
+                    Assert.That(error.Origin, Is.EqualTo(DiagnosticOrigin.Lowering));
+                    Assert.That(error.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                }
+            );
+        }
+
+        [Test]
+        public void TryLower_DataPropertiesShouldUseTheirReceiverTypes()
         {
             LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug") with
             {
-                DataProperties = new Dictionary<string, TypeSyntax?>
+                DataProperties = new Dictionary<string, DataProperty>
                 {
-                    ["Title"] = ParseTypeName("global::Example.BaseData<string>"),
-                    ["Count"] = null
+                    ["Title"] = new DataProperty
+                    (
+                        ParseTypeName("string"),
+                        ParseTypeName("global::Example.BaseData<string>"),
+                        DataPropertyFlags.None
+                    ),
+                    ["Count"] = new DataProperty
+                    (
+                        ParseTypeName("int"),
+                        null,
+                        DataPropertyFlags.None
+                    )
                 }
             };
 
-            IEnumerable<LocalDeclarationStatementSyntax> propertyLocals = DocumentLowerer
-                .Default
-                .Lower
-                (
-                    new Document([], Block.Empty, null),
-                    request
-                )
-                .DescendantNodes()
-                .OfType<MethodDeclarationSyntax>()
-                .Single()
-                .Body!
-                .Statements
-                .OfType<LocalDeclarationStatementSyntax>()
-                .Where
-                (
-                    local => request.DataProperties.ContainsKey(local.Declaration.Variables.Single().Identifier.ValueText)
-                );
+            IEnumerable<LocalDeclarationStatementSyntax> propertyLocals = LowerDocument
+            (
+                new Document([], Block.Empty, null),
+                request
+            )
+            .DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single()
+            .Body!
+            .Statements
+            .OfType<LocalDeclarationStatementSyntax>()
+            .Where
+            (
+                local => request.DataProperties.ContainsKey(local.Declaration.Variables.Single().Identifier.ValueText)
+            );
 
-            AssertCode(nameof(Lower_DataPropertiesShouldUseTheirReceiverTypes), propertyLocals);
+            AssertCode(nameof(TryLower_DataPropertiesShouldUseTheirReceiverTypes), propertyLocals);
         }
 
         [Test]
-        public void Lower_CustomInternalVariableNamePrefixShouldApplyToScaffolding()
+        public void TryLower_CustomInternalVariableNamePrefixShouldApplyToScaffolding()
         {
-            MethodDeclarationSyntax renderMethod = DocumentLowerer
-                .Default
-                .Lower
+            MethodDeclarationSyntax renderMethod = LowerDocument
+            (
+                new Document([], new Block(), null),
+                LoweringRequest.CreateForSourceGeneration
                 (
-                    new Document([], new Block(), null),
-                    LoweringRequest.CreateForSourceGeneration
-                    (
-                        SourceTypes.PageData,
-                        "Views/Page.pug",
-                        new CodeGenerationOptions
-                        {
-                            InternalVariableNamePrefix = "_custom_"
-                        }
-                    )
+                    SourceTypes.PageData,
+                    "Views/Page.pug",
+                    new CodeGenerationOptions
+                    {
+                        InternalVariableNamePrefix = "_custom_"
+                    }
                 )
-                .DescendantNodes()
-                .OfType<MethodDeclarationSyntax>()
-                .Single();
+            )
+            .DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single();
 
             LocalDeclarationStatementSyntax
                 htmlWriter = renderMethod
@@ -272,7 +305,7 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_ShouldCreateDocumentScaffoldingAndLowerBody()
+        public void TryLower_ShouldCreateDocumentScaffoldingAndLowerBody()
         {
             Document document = new
             (
@@ -283,9 +316,9 @@ namespace Pug.ASTLowerer.Tests
 
             AssertCode
             (
-                nameof(Lower_ShouldCreateDocumentScaffoldingAndLowerBody),
+                nameof(TryLower_ShouldCreateDocumentScaffoldingAndLowerBody),
                 [
-                    DocumentLowerer.Default.Lower
+                    LowerDocument
                     (
                         document,
                         LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
@@ -295,7 +328,7 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_ShouldPassDocumentModeToContext()
+        public void TryLower_ShouldPassDocumentModeToContext()
         {
             Mock<LowerNodeDelegate<DoctypeNode>> lower = new();
             LoweringRuleSet rules = new LoweringRuleSet()
@@ -307,10 +340,11 @@ namespace Pug.ASTLowerer.Tests
                 DocType.Xml
             );
 
-            _ = new DocumentLowerer(rules).Lower
+            _ = LowerDocument
             (
                 document,
-                LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
+                LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
+                lowerer: new DocumentLowerer(rules)
             );
 
             lower.Verify

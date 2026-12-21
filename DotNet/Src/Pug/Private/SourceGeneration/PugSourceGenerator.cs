@@ -74,7 +74,7 @@ namespace Pug.SourceGeneration
 
                 TemplateGeneration template = templates[declaration.GenerationKey];
 
-                // Missing templates have no source location, so report their diagnostics at the declaration.
+                // Report missing inputs and model errors at each export that shares this template.
                 context.ReportDiagnostics(template.Diagnostics, declaration.Location);
 
                 if (!template.IsLowered)

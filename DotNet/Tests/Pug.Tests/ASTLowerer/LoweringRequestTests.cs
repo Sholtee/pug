@@ -12,6 +12,7 @@ using NUnit.Framework;
 
 namespace Pug.ASTLowerer.Tests
 {
+    using CodeAnalysis;
     using Compilation;
 
     [TestFixture]
@@ -41,6 +42,13 @@ namespace Pug.ASTLowerer.Tests
         }
 
         private interface IDiamond : ILeft, IRight;
+
+        private interface IRefData
+        {
+            ref int Number { get; }
+
+            ReadOnlySpan<int> Values { get; }
+        }
 
         private sealed class OtherData;
 
@@ -111,8 +119,33 @@ namespace Pug.ASTLowerer.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo(nameof(TestData.Readable)));
-                Assert.That(request.DataProperties[nameof(TestData.Readable)], Is.Null);
+                Assert.That(request.DataProperties[nameof(TestData.Readable)].ReceiverType, Is.Null);
             });
+        }
+
+        [TestCase(nameof(IRefData.Number), "global::System.Int32")]
+        [TestCase(nameof(IRefData.Values), "global::System.ReadOnlySpan<global::System.Int32>")]
+        public void CreateForRuntime_ShouldRetainValueTypeForByRefOrRefLikeProperties(string name, string expectedType)
+        {
+            LoweringRequest request = LoweringRequest.CreateForRuntime
+            (
+                typeof(IRefData),
+                null,
+                new DependencyCollector
+                (
+                    new AssemblyReferenceProvider()
+                )
+            );
+            DataProperty property = request.DataProperties[name];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(property.Flags, Is.EqualTo(DataPropertyFlags.ByRefOrRefLike));
+                    Assert.That(property.Type.NormalizeWhitespace().ToFullString(), Is.EqualTo(expectedType));
+                }
+            );
         }
 
         [TestCase(typeof(HiddenCaptionData), false, nameof(CaptionData))]
@@ -136,20 +169,24 @@ namespace Pug.ASTLowerer.Tests
                 Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo(nameof(CaptionData.Caption)));
                 Assert.That
                 (
-                    request.DataProperties[nameof(CaptionData.Caption)]?.NormalizeWhitespace().ToFullString(),
+                    request.DataProperties[nameof(CaptionData.Caption)].ReceiverType
+                        ?.NormalizeWhitespace()
+                        .ToFullString(),
                     Is.EqualTo($"global::Pug.ASTLowerer.Tests.LoweringRequestTests.{declaringType}")
                 );
             });
         }
 
         // A public generic definition still needs a private signature when its type argument is non-public.
-        [TestCase(typeof(object), false, false)]
-        [TestCase(typeof(object), true, false)]
-        [TestCase(typeof(TestData), false, false)]
-        [TestCase(typeof(TestData), true, true)]
-        [TestCase(typeof(List<TestData>), false, false)]
-        [TestCase(typeof(List<TestData>), true, true)]
-        public void CreateForRuntime_ShouldSetRenderMethodVisibility(Type dataType, bool ignoreAccessibility, bool expectedPrivateRenderMethod)
+        [TestCase(typeof(object), false, false, LoweringFlags.None)]
+        [TestCase(typeof(object), false, true, LoweringFlags.None)]
+        [TestCase(typeof(TestData), false, false, LoweringFlags.None)]
+        [TestCase(typeof(TestData), false, true, LoweringFlags.PrivateRenderMethod)]
+        [TestCase(typeof(List<TestData>), false, false, LoweringFlags.None)]
+        [TestCase(typeof(List<TestData>), false, true, LoweringFlags.PrivateRenderMethod)]
+        [TestCase(typeof(TestData), true, false, LoweringFlags.RequiresSerializableOutput)]
+        [TestCase(typeof(TestData), true, true, LoweringFlags.RequiresSerializableOutput | LoweringFlags.PrivateRenderMethod)]
+        public void CreateForRuntime_ShouldSetLoweringFlags(Type dataType, bool requiresSerializableOutput, bool ignoreAccessibility, LoweringFlags expectedFlags)
         {
             LoweringRequest request = LoweringRequest.CreateForRuntime
             (
@@ -159,10 +196,11 @@ namespace Pug.ASTLowerer.Tests
                 (
                     new AssemblyReferenceProvider()
                 ),
+                requiresSerializableOutput,
                 ignoreAccessibility: ignoreAccessibility
             );
 
-            Assert.That(request.PrivateRenderMethod, Is.EqualTo(expectedPrivateRenderMethod));
+            Assert.That(request.Flags, Is.EqualTo(expectedFlags));
         }
 
         [Test]
@@ -267,16 +305,16 @@ namespace Pug.ASTLowerer.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo("Title"));
-                Assert.That(request.DataProperties["Title"], Is.Null);
+                Assert.That(request.DataProperties["Title"].ReceiverType, Is.Null);
             });
         }
 
         [Test]
-        public void CreateForSourceGeneration_ShouldKeepRenderMethodPublic()
+        public void CreateForSourceGeneration_ShouldSetLoweringFlags()
         {
             LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
 
-            Assert.That(request.PrivateRenderMethod, Is.False);
+            Assert.That(request.Flags, Is.EqualTo(LoweringFlags.RequiresSerializableOutput));
         }
 
         [Test]

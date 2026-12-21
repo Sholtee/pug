@@ -27,6 +27,7 @@ namespace Pug.ASTLowerer
     (
         LoweringRuleSet rules,
         LoweringRequest request,
+        DiagnosticBag diagnostics,
         DependencyCollector? dependencyCollector,
         DocumentMode documentMode,
         CancellationToken cancellationToken = default
@@ -90,7 +91,7 @@ namespace Pug.ASTLowerer
         {
             // Roslyn can consume the mapped node directly when compiling the syntax tree.
             // Placeholders protect its original trivia during whitespace normalization for generated C# text.
-            if (!Request.RequiresSerializableOutput)
+            if (!Request.Flags.HasFlag(LoweringFlags.RequiresSerializableOutput))
                 return mapped;
 
             // Normalize only generated scaffolding and small placeholders. Keep mapped syntax out of
@@ -111,7 +112,7 @@ namespace Pug.ASTLowerer
         /// </summary>
         public CompilationUnitSyntax FinalizeUnit(CompilationUnitSyntax unit)
         {
-            if (!Request.RequiresSerializableOutput)
+            if (!Request.Flags.HasFlag(LoweringFlags.RequiresSerializableOutput))
                 return unit;
 
             if (_mappedSyntax.Count is 0)
@@ -239,6 +240,11 @@ namespace Pug.ASTLowerer
         /// Gets the immutable inputs for this lowering operation.
         /// </summary>
         public LoweringRequest Request { get; } = request;
+
+        /// <summary>
+        /// Gets the caller's bag for reporting lowering diagnostics.
+        /// </summary>
+        public DiagnosticBag Diagnostics { get; } = diagnostics;
 
         /// <summary>
         /// Gets the optional runtime dependency collector.

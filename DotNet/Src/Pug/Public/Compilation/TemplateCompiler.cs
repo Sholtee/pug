@@ -102,31 +102,33 @@ namespace Pug.Compilation
                 }
             );
 
+            compilation = null;
+            dependencyCollector = null;
+            generatedTypeName = null;
+
             if (composition.Tokens is null || !Parser.TryParse(composition, diagnostics, out Document? parsed, cancellationToken))
-            {
-                compilation = null;
-                dependencyCollector = null;
-                generatedTypeName = null;
-
                 return false;
-            }
 
-            dependencyCollector = new DependencyCollector(_assemblyReferenceProvider);
+            DependencyCollector dependencies = new(_assemblyReferenceProvider);
 
             foreach (Assembly reference in Options.References)
-                dependencyCollector.AddAssembly(reference);
+                dependencies.AddAssembly(reference);
 
             LoweringRequest request = LoweringRequest.CreateForRuntime
             (
                 typeof(TModel),
                 document?.Name,
-                dependencyCollector,
-                codeGenerationOptions: Options.CodeGeneration,
-                ignoreAccessibility: Options.IgnoreAccessibility,
-                languageVersion: Options.ParsedLanguageVersion
+                dependencies,
+                requiresSerializableOutput: false,
+                Options.CodeGeneration,
+                Options.IgnoreAccessibility, 
+                Options.ParsedLanguageVersion
             );
 
-            CompilationUnitSyntax unit = DocumentLowerer.Default.Lower(parsed, request, dependencyCollector, cancellationToken);
+            if (!DocumentLowerer.Default.TryLower(parsed, request, diagnostics, dependencies, out CompilationUnitSyntax? unit, cancellationToken))
+                return false;
+
+            dependencyCollector = dependencies;
 
             compilation = Compiler.CreateCompilation
             (

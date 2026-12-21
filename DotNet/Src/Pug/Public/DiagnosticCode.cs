@@ -170,6 +170,12 @@ namespace Pug
         InvalidComment = 25,
 
         /// <summary>
+        /// A property exposed to the template has a ref-like type or returns by reference.
+        /// </summary>
+        /// <example>The <c>Span</c> property of <c>ReadOnlyMemory&lt;char&gt;</c> returns <c>ReadOnlySpan&lt;char&gt;</c>.</example>
+        UnsupportedModelProperty = 26,
+
+        /// <summary>
         /// A source-generator declaration or its resolved template path is invalid.
         /// </summary>
         /// <example>An export name of <c>class</c> is a C# keyword.</example>

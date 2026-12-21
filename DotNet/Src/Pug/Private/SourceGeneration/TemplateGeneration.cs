@@ -213,28 +213,23 @@ namespace Pug.SourceGeneration
             // Waiting for the parser's first check would copy all diagnostics even for a canceled parse.
             cancellationToken.ThrowIfCancellationRequested();
 
-            // Template.Diagnostics is the published, read-only composition result; the parser needs a mutable bag to append its diagnostics.
-            // A fresh bag keeps parsing from changing that result.
+            // Parsing and lowering share a fresh bag so the cached composition diagnostics stay unchanged.
             DiagnosticBag diagnostics = [.. Template.Diagnostics];
 
             return this with
             {
-                Implementation = Parser.TryParse(Template, diagnostics, out Document? document, cancellationToken)
-                    ? DocumentLowerer.Default.Lower
-                    (
-                        document,
-                        Request,
-                        dependencyCollector: null,
-                        cancellationToken
-                    )
-                    : null,
+                Implementation =
+                    Parser.TryParse(Template, diagnostics, out Document? document, cancellationToken) &&
+                    DocumentLowerer.Default.TryLower(document, Request, diagnostics, null, out CompilationUnitSyntax? unit, cancellationToken)
+                        ? unit
+                        : null,
                 Diagnostics = MapDiagnostics(diagnostics)
             };
         }
         #endregion
 
         /// <summary>
-        /// Gets the composition and parsing diagnostics, if any. Diagnostics without a source
+        /// Gets the composition, parsing and lowering diagnostics, if any. Diagnostics without a source
         /// location are attached to each export declaration during source output.
         /// </summary>
         public IReadOnlyCollection<RoslynDiagnostic>? Diagnostics { get; init; }
