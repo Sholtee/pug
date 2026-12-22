@@ -107,6 +107,40 @@ namespace Pug.Compilation.Tests
             Assert.That(html, Is.EqualTo("<div></div><p>After</p>"));
         }
 
+        // Each append contributes six tokens per target and doubles the targets for the next one.
+        // At the default limit the first ten fit (6,138 tokens), but the eleventh would reach 12,282.
+        [TestCase(0, 2)]
+        [TestCase(6, 5)]
+        [TestCase(CodeGenerationOptions.DefaultMaxInheritanceExpansionTokens, 32)]
+        public static void GetDiagnosticsFile_ShouldStopRepeatedNestedAppendsAtTheConfiguredLimit(int limit, int line)
+        {
+            Dictionary<string, string> sources = new()
+            {
+                [c_entryFile] = "extends Layout\n" + string.Concat
+                (
+                    Enumerable.Repeat("append content\n  section\n    append content\n", 13)
+                ),
+                ["Layout.pug"] = "block content"
+            };
+            TemplateCompiler compiler = new
+            (
+                CreateOptions(sources, out _) with
+                {
+                    CodeGeneration = CodeGenerationOptions.Default with
+                    {
+                        MaxInheritanceExpansionTokens = limit
+                    }
+                }
+            );
+
+            TemplateDiagnostics result = compiler.GetDiagnosticsFile<EmptyModel>(c_entryFile);
+            Diagnostic error = result.Diagnostics.Single();
+
+            Assert.That(result.IsSuccess, Is.False);
+            Assert.That(error.Code, Is.EqualTo("PUG027"));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(line, 1)));
+        }
+
         [TestCase(": p Body\nelse: p Outside", 3)]
         [TestCase(": each (int item) in new int[0]: p= item\nelse if true: p Outside", 3)]
         [TestCase(": p\n  b Body\nelse: p Outside", 4)]

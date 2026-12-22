@@ -19,6 +19,21 @@ namespace Pug.Tests
         }
 
         [Test]
+        public void Default_ShouldUseDefaultMaxInheritanceExpansionTokens()
+        {
+            Assert.That(CodeGenerationOptions.Default.MaxInheritanceExpansionTokens, Is.EqualTo(CodeGenerationOptions.DefaultMaxInheritanceExpansionTokens));
+        }
+
+        [Test]
+        public void MaxInheritanceExpansionTokens_ShouldRejectNegativeValues() => Assert.Throws<ArgumentOutOfRangeException>
+        (
+            static () => new CodeGenerationOptions
+            {
+                MaxInheritanceExpansionTokens = -1
+            }
+        );
+
+        [Test]
         public void InternalVariableNamePrefix_ShouldAcceptValidPrefix()
         {
             CodeGenerationOptions options = new()

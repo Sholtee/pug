@@ -384,7 +384,7 @@ namespace Pug.SourceGeneration.Tests
             TemplateDeclaration
                 invalid = CreateInvalidDeclaration(),
                 valid = CreateDeclaration(s_sourcePath, "../Page.pug");
-            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory, InternalVariableNamePrefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix };
+            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory };
 
             ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([invalid, valid], options, CancellationToken.None);
 
@@ -407,7 +407,7 @@ namespace Pug.SourceGeneration.Tests
             TemplateDeclaration
                 invalid = CreateDeclaration(s_sourcePath, "/invalid.pug", "Page"),
                 valid = CreateDeclaration(s_sourcePath, "Entry.pug", memberName);
-            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory, InternalVariableNamePrefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix };
+            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory };
 
             ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([invalid, valid], options, CancellationToken.None);
 
@@ -423,7 +423,7 @@ namespace Pug.SourceGeneration.Tests
             TemplateDeclaration
                 first = CreateDeclaration(s_sourcePath, "../First.pug", firstName),
                 duplicate = CreateDeclaration(s_sourcePath, "../Second.pug", secondName);
-            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory, InternalVariableNamePrefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix };
+            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory };
 
             ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([first, duplicate], options, CancellationToken.None);
             RoslynDiagnostic diagnostic = AssertDiagnostic
@@ -449,7 +449,7 @@ namespace Pug.SourceGeneration.Tests
             TemplateDeclaration
                 first = CreateDeclaration(s_sourcePath, "../Page.pug"),
                 distinct = CreateDeclaration(s_sourcePath, "../Page.pug", "page");
-            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory, InternalVariableNamePrefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix };
+            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory };
 
             ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([first, distinct], options, CancellationToken.None);
 
@@ -469,7 +469,10 @@ namespace Pug.SourceGeneration.Tests
             () => TemplateDeclaration.ResolveAll
             (
                 [CreateDeclaration(s_sourcePath, "Page.pug")],
-                new GeneratorOptions { ProjectDirectory = s_projectDirectory, InternalVariableNamePrefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix },
+                new GeneratorOptions
+                {
+                    ProjectDirectory = s_projectDirectory
+                },
                 new CancellationToken(true)
             )
         );
