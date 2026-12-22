@@ -167,6 +167,7 @@ jobs:
 
   publish:
     needs: test-and-pack
+    environment: nuget
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -193,7 +194,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          if (-not $env:NUGET_API_KEY) { throw 'Configure the NUGET_API_KEY Actions secret.' }
+          if (-not $env:NUGET_API_KEY) { throw 'Set the NUGET_API_KEY secret in the nuget environment.' }
 
           # A previous attempt may have published the package before the symbol upload or tagging failed.
           $id = $env:PACKAGE_ID.ToLowerInvariant()
