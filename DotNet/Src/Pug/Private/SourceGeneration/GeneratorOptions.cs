@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 
 using Microsoft.CodeAnalysis;
@@ -18,6 +19,9 @@ namespace Pug.SourceGeneration
 {
     using Properties;
 
+    /// <summary>
+    /// Holds the generator settings supplied by MSBuild and their configuration diagnostics.
+    /// </summary>
     internal sealed record GeneratorOptions : CodeGenerationOptions, IHasDiagnostics
     {
         /// <summary>
@@ -42,8 +46,7 @@ namespace Pug.SourceGeneration
         /// Indicates whether the generator options are valid.
         /// </summary>
         [MemberNotNullWhen(true, nameof(ProjectDirectory))]
-        [MemberNotNullWhen(false, nameof(Diagnostics))]
-        public override bool IsValid => base.IsValid && Diagnostics is null;
+        public bool IsValid => Diagnostics is null && ProjectDirectory is not null;
 
         /// <summary>
         /// Creates options from the global analyzer configuration populated by MSBuild
@@ -51,29 +54,57 @@ namespace Pug.SourceGeneration
         /// </summary>
         public static GeneratorOptions FromAnalyzerConfigOptions(AnalyzerConfigOptions options)
         {
-            try
-            {
-                return new GeneratorOptions
-                {
+            GeneratorOptions result = new();
+            List<RoslynDiagnostic>? diagnostics = null;
 
-                    InternalVariableNamePrefix = GetString("PugInternalVariableNamePrefix", DefaultInternalVariableNamePrefix),
-                    ProjectDirectory = GetString("MSBuildProjectDirectory", string.Empty)
-                };
-            }
-            catch (ArgumentException exception)
-            {
-                return new GeneratorOptions
+            SetOption
+            (
+                "PugMaxInheritanceExpansionTokens",
+                static (current, value) => current with
                 {
-                    Diagnostics =
-                    [
+                    MaxInheritanceExpansionTokens = int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int limit)
+                        ? limit
+                        : throw new ArgumentException(Resources.SourceGenerator_InvalidMaxInheritanceExpansionTokens, nameof(options))
+                }
+            );
+            SetOption
+            (
+                "PugInternalVariableNamePrefix",
+                static (current, value) => current with
+                {
+                    InternalVariableNamePrefix = value
+                }
+            );
+            SetOption
+            (
+                "MSBuildProjectDirectory",
+                static (current, value) => current with
+                {
+                    ProjectDirectory = value
+                },
+                defaultValue: string.Empty
+            );
+
+            return diagnostics is null ? result : result with { Diagnostics = diagnostics };
+
+            void SetOption(string propertyName, Func<GeneratorOptions, string, GeneratorOptions> setter, string? defaultValue = null)
+            {
+                try
+                {
+                    if (!options.TryGetValue($"build_property.{propertyName}", out string? value) || value is not { Length: > 0 })
+                        value = defaultValue;
+
+                    if (value is not null)
+                        result = setter(result, value);
+                }
+                catch (ArgumentException exception)
+                {
+                    (diagnostics ??= []).Add
+                    (
                         RoslynDiagnostic.Create(GeneratorDiagnostics.InvalidConfiguration, null, RoslynDiagnosticSeverity.Error, null, null, exception.Message)
-                    ]
-                };
+                    );
+                }
             }
-
-            string GetString(string propertyName, string defaultValue) => options.TryGetValue($"build_property.{propertyName}", out string? value) && value?.Length > 0
-                ? value
-                : defaultValue;
         }
 
         /// <summary>
@@ -81,8 +112,8 @@ namespace Pug.SourceGeneration
         /// </summary>
         /// <param name="context">The generator initialization context.</param>
         /// <returns>
-        /// Options for the current compilation, including a stored diagnostic for invalid
-        /// configuration that is reported during source output.
+        /// Options for the current compilation, including one diagnostic per invalid setting
+        /// to report during source output.
         /// </returns>
         public static IncrementalValueProvider<GeneratorOptions> CreateProvider(IncrementalGeneratorInitializationContext context) => context.AnalyzerConfigOptionsProvider.Select
         (

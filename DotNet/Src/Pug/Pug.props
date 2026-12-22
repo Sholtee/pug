@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <CompilerVisibleProperty Include="PugInternalVariableNamePrefix" />
+    <CompilerVisibleProperty Include="PugMaxInheritanceExpansionTokens" />
     <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
   </ItemGroup>
 

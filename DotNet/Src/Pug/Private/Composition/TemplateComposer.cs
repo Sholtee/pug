@@ -250,7 +250,7 @@ namespace Pug.Composition
                 return true;
             }
 
-            InheritanceComposer inheritance = new(_request.Diagnostics);
+            InheritanceComposer inheritance = new(_request.Diagnostics, _context.MaxInheritanceExpansionTokens);
             while (template.Extends is { } extends)
             {
                 _request.CancellationToken.ThrowIfCancellationRequested();

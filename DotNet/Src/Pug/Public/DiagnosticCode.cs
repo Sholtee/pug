@@ -176,6 +176,12 @@ namespace Pug
         UnsupportedModelProperty = 26,
 
         /// <summary>
+        /// A block operation would exceed the token limit for the inheritance chain.
+        /// </summary>
+        /// <example>Repeated <c>append content</c> operations each introduce another <c>block content</c>.</example>
+        InheritanceExpansionLimitExceeded = 27,
+
+        /// <summary>
         /// A source-generator declaration or its resolved template path is invalid.
         /// </summary>
         /// <example>An export name of <c>class</c> is a C# keyword.</example>

@@ -21,6 +21,7 @@ static Pug.JsonModelOptions.Default.get -> Pug.JsonModelOptions!
 static Pug.JsonModelOptions.operator !=(Pug.JsonModelOptions? left, Pug.JsonModelOptions? right) -> bool
 static Pug.JsonModelOptions.operator ==(Pug.JsonModelOptions? left, Pug.JsonModelOptions? right) -> bool
 const Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix = "__pug_" -> string!
+const Pug.CodeGenerationOptions.DefaultMaxInheritanceExpansionTokens = 10000 -> int
 override Pug.CodeGenerationOptions.Equals(object? obj) -> bool
 override Pug.CodeGenerationOptions.GetHashCode() -> int
 override Pug.CodeGenerationOptions.ToString() -> string!
@@ -42,8 +43,10 @@ Pug.AsyncRenderDelegateExtensions.extension<TModel>(Pug.AsyncRenderDelegate<TMod
 Pug.CodeGenerationOptions
 Pug.CodeGenerationOptions.CodeGenerationOptions() -> void
 Pug.CodeGenerationOptions.CodeGenerationOptions(Pug.CodeGenerationOptions! original) -> void
-Pug.CodeGenerationOptions.InternalVariableNamePrefix.get -> string?
+Pug.CodeGenerationOptions.InternalVariableNamePrefix.get -> string!
 Pug.CodeGenerationOptions.InternalVariableNamePrefix.init -> void
+Pug.CodeGenerationOptions.MaxInheritanceExpansionTokens.get -> int
+Pug.CodeGenerationOptions.MaxInheritanceExpansionTokens.init -> void
 Pug.Compilation.CompilationOptions
 Pug.Compilation.CompilationOptions.<Clone>$() -> Pug.Compilation.CompilationOptions!
 Pug.Compilation.CompilationOptions.AssemblyLoader.get -> Pug.Compilation.IAssemblyLoader!
@@ -117,6 +120,7 @@ Pug.DiagnosticCode.ExtendsMustBeTopLevel = 6 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.ExtendsSourceResolutionFailed = 17 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.IncludeSourceResolutionFailed = 18 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InconsistentIndentation = 3 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.InheritanceExpansionLimitExceeded = 27 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidComment = 25 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidConfiguration = 903 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidDeclaration = 901 -> Pug.DiagnosticCode
@@ -211,7 +215,6 @@ static Pug.SourceLocation.operator ==(Pug.SourceLocation left, Pug.SourceLocatio
 virtual Pug.CodeGenerationOptions.<Clone>$() -> Pug.CodeGenerationOptions!
 virtual Pug.CodeGenerationOptions.EqualityContract.get -> System.Type!
 virtual Pug.CodeGenerationOptions.Equals(Pug.CodeGenerationOptions? other) -> bool
-virtual Pug.CodeGenerationOptions.IsValid.get -> bool
 virtual Pug.CodeGenerationOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual Pug.AsyncFilterDelegate.Invoke(Pug.FilterRequest request) -> System.Threading.Tasks.ValueTask<string!>
 virtual Pug.AsyncRenderDelegate<TModel>.Invoke(Pug.RenderRequest<TModel> request, Pug.RenderOptions! options) -> System.Threading.Tasks.ValueTask

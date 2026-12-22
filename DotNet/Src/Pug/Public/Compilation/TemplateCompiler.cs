@@ -74,7 +74,8 @@ namespace Pug.Compilation
         private readonly TemplateCompositionContext _compositionContext = new
         (
             options.SourceFactory,
-            new CSharpParseOptions(options.ParsedLanguageVersion)
+            new CSharpParseOptions(options.ParsedLanguageVersion),
+            options.CodeGeneration.MaxInheritanceExpansionTokens
         );
 
         private bool TryPrepare<TModel>
@@ -121,7 +122,7 @@ namespace Pug.Compilation
                 dependencies,
                 requiresSerializableOutput: false,
                 Options.CodeGeneration,
-                Options.IgnoreAccessibility, 
+                Options.IgnoreAccessibility,
                 Options.ParsedLanguageVersion
             );
 

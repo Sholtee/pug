@@ -141,6 +141,9 @@
   <data name="TemplateComposer_SourceResolutionFailed" xml:space="preserve">
     <value>Failed to resolve template "{0}".</value>
   </data>
+  <data name="InheritanceComposer_ExpansionLimitExceeded" xml:space="preserve">
+    <value>Expanding block "{0}" would exceed the inheritance limit of {1} tokens.</value>
+  </data>
   <data name="TemplateTokenReader_UnknownBlock" xml:space="preserve">
     <value>Unknown block "{0}".</value>
   </data>
@@ -266,6 +269,9 @@
   </data>
   <data name="SourceGenerator_MissingInput" xml:space="preserve">
     <value>Template '{0}' must match exactly one readable AdditionalFiles input.</value>
+  </data>
+  <data name="SourceGenerator_InvalidMaxInheritanceExpansionTokens" xml:space="preserve">
+    <value>PugMaxInheritanceExpansionTokens must be a non-negative 32-bit integer.</value>
   </data>
   <data name="SourceGenerator_InvalidProjectDirectory" xml:space="preserve">
     <value>MSBuildProjectDirectory must be exposed as an absolute CompilerVisibleProperty.</value>
