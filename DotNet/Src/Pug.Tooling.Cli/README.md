@@ -1,5 +1,7 @@
 # Pug.NET.Cli
 
+**Preview** — For experimental use. Command-line options may change between previews.
+
 `pugc` renders Pug templates to files from the command line. It requires the .NET 11 runtime.
 
 Install the tool for your account.

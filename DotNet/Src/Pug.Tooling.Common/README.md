@@ -1,5 +1,7 @@
 # Pug.Tooling.Common
 
+**Preview** — For experimental use. The filter provider API may change between previews.
+
 Use this package to author a filter provider for the Pug.NET command-line tool or IPC host. Reference the package version matching the host, then implement `Pug.Tooling.Common.IFilterProvider` in a public, non-generic class with a public parameterless constructor.
 
 ```csharp
