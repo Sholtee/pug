@@ -85,6 +85,12 @@ references:
   commentId: F:Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix
   fullName: Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix
   nameWithType: CodeGenerationOptions.DefaultInternalVariableNamePrefix
+- uid: Pug.CodeGenerationOptions.DefaultMaxInheritanceExpansionTokens
+  name: DefaultMaxInheritanceExpansionTokens
+  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_DefaultMaxInheritanceExpansionTokens
+  commentId: F:Pug.CodeGenerationOptions.DefaultMaxInheritanceExpansionTokens
+  fullName: Pug.CodeGenerationOptions.DefaultMaxInheritanceExpansionTokens
+  nameWithType: CodeGenerationOptions.DefaultMaxInheritanceExpansionTokens
 - uid: Pug.CodeGenerationOptions.InternalVariableNamePrefix
   name: InternalVariableNamePrefix
   href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_InternalVariableNamePrefix
@@ -97,18 +103,18 @@ references:
   commentId: Overload:Pug.CodeGenerationOptions.InternalVariableNamePrefix
   fullName: Pug.CodeGenerationOptions.InternalVariableNamePrefix
   nameWithType: CodeGenerationOptions.InternalVariableNamePrefix
-- uid: Pug.CodeGenerationOptions.IsValid
-  name: IsValid
-  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_IsValid
-  commentId: P:Pug.CodeGenerationOptions.IsValid
-  fullName: Pug.CodeGenerationOptions.IsValid
-  nameWithType: CodeGenerationOptions.IsValid
-- uid: Pug.CodeGenerationOptions.IsValid*
-  name: IsValid
-  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_IsValid_
-  commentId: Overload:Pug.CodeGenerationOptions.IsValid
-  fullName: Pug.CodeGenerationOptions.IsValid
-  nameWithType: CodeGenerationOptions.IsValid
+- uid: Pug.CodeGenerationOptions.MaxInheritanceExpansionTokens
+  name: MaxInheritanceExpansionTokens
+  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_MaxInheritanceExpansionTokens
+  commentId: P:Pug.CodeGenerationOptions.MaxInheritanceExpansionTokens
+  fullName: Pug.CodeGenerationOptions.MaxInheritanceExpansionTokens
+  nameWithType: CodeGenerationOptions.MaxInheritanceExpansionTokens
+- uid: Pug.CodeGenerationOptions.MaxInheritanceExpansionTokens*
+  name: MaxInheritanceExpansionTokens
+  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_MaxInheritanceExpansionTokens_
+  commentId: Overload:Pug.CodeGenerationOptions.MaxInheritanceExpansionTokens
+  fullName: Pug.CodeGenerationOptions.MaxInheritanceExpansionTokens
+  nameWithType: CodeGenerationOptions.MaxInheritanceExpansionTokens
 - uid: Pug.Compilation
   name: Pug.Compilation
   href: api/Pug.Compilation.html
@@ -765,6 +771,12 @@ references:
   commentId: F:Pug.DiagnosticCode.InconsistentIndentation
   fullName: Pug.DiagnosticCode.InconsistentIndentation
   nameWithType: DiagnosticCode.InconsistentIndentation
+- uid: Pug.DiagnosticCode.InheritanceExpansionLimitExceeded
+  name: InheritanceExpansionLimitExceeded
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InheritanceExpansionLimitExceeded
+  commentId: F:Pug.DiagnosticCode.InheritanceExpansionLimitExceeded
+  fullName: Pug.DiagnosticCode.InheritanceExpansionLimitExceeded
+  nameWithType: DiagnosticCode.InheritanceExpansionLimitExceeded
 - uid: Pug.DiagnosticCode.InvalidComment
   name: InvalidComment
   href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidComment

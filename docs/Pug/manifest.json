@@ -57,7 +57,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.CodeGenerationOptions",
-      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.CodeGenerationOptions.yml\" sourcestartlinenumber=\"1\">Configures the C# emitted for templates.</p>\n"
+      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.CodeGenerationOptions.yml\" sourcestartlinenumber=\"1\">Configures template expansion and the C# emitted for templates.</p>\n"
     },
     {
       "type": "ManagedReference",
