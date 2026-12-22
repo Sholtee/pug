@@ -1,0 +1,257 @@
+#############################################################################
+# release.yml                                                               #
+#                                                                           #
+# License: MIT (see LICENSE)                                                #
+# Description: Tests, publishes, and tags selected NuGet packages.          #
+#############################################################################
+name: Release NuGet packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit hash (defaults to the tip of the selected branch)
+        type: string
+        required: false
+      publish_library:
+        description: Publish the main library (Pug.NET)
+        type: boolean
+        default: true
+      publish_common:
+        description: Publish the shared tooling package (Pug.Tooling.Common)
+        type: boolean
+        default: true
+      publish_cli:
+        description: Publish the CLI (Pug.NET.Cli)
+        type: boolean
+        default: true
+
+concurrency:
+  group: release-nuget
+  queue: max
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  POWERSHELL_TELEMETRY_OPTOUT: true
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  test-and-pack:
+    runs-on: windows-latest
+    outputs:
+      commit: ${{ steps.revision.outputs.commit }}
+      sdk: ${{ steps.dotnet.outputs.dotnet-version }}
+      version: ${{ steps.release.outputs.version }}
+      tags: ${{ steps.release.outputs.tags }}
+      packages: ${{ steps.packages.outputs.ids }}
+    steps:
+      - name: Require a package to release
+        if: ${{ !inputs.publish_library && !inputs.publish_common && !inputs.publish_cli }}
+        run: throw 'Select at least one package to publish.'
+
+      - name: Checkout repository history
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select release commit
+        id: revision
+        env:
+          REQUESTED_COMMIT: ${{ inputs.commit || github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:REQUESTED_COMMIT -notmatch '\A[0-9a-f]{4,40}\z') { throw 'Enter a Git commit hash.' }
+          $commit = git rev-parse --verify "$($env:REQUESTED_COMMIT)^{commit}"
+          if (-not $commit.StartsWith($env:REQUESTED_COMMIT, [StringComparison]::OrdinalIgnoreCase)) {
+            throw 'The supplied hash does not identify a commit.'
+          }
+          git checkout --detach $commit
+          "commit=$commit" >> $env:GITHUB_OUTPUT
+
+      - name: Setup .NET
+        id: dotnet
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+          # The test suite also targets these older runtimes.
+          dotnet-version: |
+            3.1.x
+            10.0.x
+
+      - name: Select packages and check release tags
+        id: release
+        env:
+          DOTNET_NOLOGO: true
+          RELEASE_COMMIT: ${{ steps.revision.outputs.commit }}
+          PUBLISH_LIBRARY: ${{ inputs.publish_library }}
+          PUBLISH_COMMON: ${{ inputs.publish_common }}
+          PUBLISH_CLI: ${{ inputs.publish_cli }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $version = dotnet msbuild DotNet/Src/Pug/Pug.csproj -nologo -getProperty:Version
+          if (-not $version) { throw 'Could not determine the package version for the release commit.' }
+
+          $projects = [ordered]@{}
+          if ($env:PUBLISH_LIBRARY -eq 'true') { $projects['Pug'] = 'Pug.NET' }
+          if ($env:PUBLISH_COMMON -eq 'true') { $projects['Pug.Tooling.Common'] = 'Pug.Tooling.Common' }
+          if ($env:PUBLISH_CLI -eq 'true') { $projects['Pug.Tooling.Cli'] = 'Pug.NET.Cli' }
+
+          $tags = @()
+          foreach ($id in $projects.Values) {
+            $tag = "$id-v$version"
+            git check-ref-format "refs/tags/$tag"
+            $existing = (git for-each-ref '--format=%(objecttype) %(*objectname) %(contents)' "refs/tags/$tag") -join "`n"
+            if (-not $existing) {
+              $tags += $tag
+            } elseif ($existing.TrimEnd() -cne "tag $env:RELEASE_COMMIT $tag") {
+              throw "Tag $tag already exists with a different target or annotation."
+            }
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "projects=$(ConvertTo-Json -InputObject $projects -Compress)" >> $env:GITHUB_OUTPUT
+          "tags=$(ConvertTo-Json -InputObject $tags -Compress)" >> $env:GITHUB_OUTPUT
+
+      - name: Setup NuGet
+        uses: ./.github/actions/setup-nuget
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: 'Node/**/package-lock.json'
+
+      - name: Run unit tests
+        run: ./Scripts/Run-Tests.ps1
+
+      - name: Run package integration tests
+        run: ./Scripts/Run-IntegrationTests.ps1
+
+      - name: Run Native AOT tests
+        run: ./Scripts/Run-NativeAotTests.ps1
+
+      - name: Pack selected projects
+        id: packages
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          PROJECTS: ${{ steps.release.outputs.projects }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $projects = ConvertFrom-Json -InputObject $env:PROJECTS -AsHashtable
+          foreach ($project in $projects.Keys) {
+            ./Scripts/Create-NuGetPackages.ps1 $project
+            $file = "$($projects[$project]).$env:VERSION.nupkg"
+            if (-not (Test-Path -LiteralPath "Artifacts/NuGet/$file" -PathType Leaf)) { throw "Expected release package $file." }
+          }
+          "ids=$(ConvertTo-Json -InputObject @($projects.Values) -Compress)" >> $env:GITHUB_OUTPUT
+
+      - name: Upload release packages and symbols
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release-packages
+          path: |
+            Artifacts/NuGet/*.nupkg
+            Artifacts/NuGet/*.snupkg
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    needs: test-and-pack
+    environment: nuget
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.test-and-pack.outputs.packages) }}
+    steps:
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: ${{ needs.test-and-pack.outputs.sdk }}
+
+      - name: Download release packages
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: release-packages
+          path: packages
+
+      - name: Log in to NuGet.org with Trusted Publishing
+        id: login
+        uses: NuGet/login@v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Publish to NuGet.org
+        env:
+          PACKAGE_ID: ${{ matrix.package }}
+          VERSION: ${{ needs.test-and-pack.outputs.version }}
+          RELEASE_COMMIT: ${{ needs.test-and-pack.outputs.commit }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          # A previous attempt may have published the package before the symbol upload or tagging failed.
+          $id = $env:PACKAGE_ID.ToLowerInvariant()
+          $version = $env:VERSION.ToLowerInvariant()
+          $response = Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/$id/$version/$id.nuspec" -SkipHttpErrorCheck
+          $package = "packages/$env:PACKAGE_ID.$env:VERSION"
+          $pushOptions = @('--source', 'https://api.nuget.org/v3/index.json', '--api-key', $env:NUGET_API_KEY)
+          if ($response.StatusCode -eq 404) {
+            dotnet nuget push "$package.nupkg" @pushOptions --no-symbols
+          } elseif ($response.StatusCode -eq 200) {
+            $manifest = [xml]::new()
+            $response.RawContentStream.Position = 0
+            $manifest.Load($response.RawContentStream)
+            if ($manifest.package.metadata.repository.commit -ne $env:RELEASE_COMMIT) {
+              throw "Cannot verify $id $version was published from $env:RELEASE_COMMIT."
+            }
+            Write-Host "$id $version is already published from the release commit."
+          } else {
+            throw "Could not check $id $version on NuGet.org (HTTP $($response.StatusCode))."
+          }
+
+          if (Test-Path -LiteralPath "$package.snupkg" -PathType Leaf) {
+            dotnet nuget push "$package.snupkg" @pushOptions --skip-duplicate
+          }
+
+  tag:
+    needs:
+      - test-and-pack
+      - publish
+    if: needs.test-and-pack.outputs.tags != '[]'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout the deployed commit
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ needs.test-and-pack.outputs.commit }}
+
+      - name: Push annotated package tags
+        env:
+          RELEASE_TAGS: ${{ needs.test-and-pack.outputs.tags }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $tags = ConvertFrom-Json -InputObject $env:RELEASE_TAGS -NoEnumerate
+          foreach ($tag in $tags) {
+            # GitHub uses the bot's user ID (41898282) and login for its noreply address.
+            # https://github.com/actions/checkout#push-a-commit-using-the-built-in-token
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' tag -a $tag -m $tag HEAD
+          }
+          git push --atomic origin ($tags -replace '^', 'refs/tags/')
