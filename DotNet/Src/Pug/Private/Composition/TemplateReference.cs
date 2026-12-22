@@ -11,10 +11,10 @@ namespace Pug.Composition
     /// Associates a resolved template identity with its diagnostic document and composition usage.
     /// </summary>
     /// <param name="document">The diagnostic document associated with the source, if any.</param>
-    /// <param name="isLiteral">Whether the source is included as literal text rather than parsed as PUG.</param>
+    /// <param name="isLiteral">Whether the source is included as literal text rather than parsed as Pug.</param>
     /// <remarks>
     /// <see cref="IsLiteral"/> describes how the source is referenced, rather than its file type.
-    /// The same physical source can be used as both literal text and PUG. Equality therefore combines
+    /// The same physical source can be used as both literal text and Pug. Equality therefore combines
     /// the normalized source identity with this flag so dependency tracking retains both usage kinds.
     /// References without physical paths compare equal when their usage flags match, but do not
     /// identify anonymous source content and are excluded from physical dependency tracking and caching.

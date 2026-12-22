@@ -18,7 +18,7 @@ namespace Pug.Parser
     using Properties;
 
     /// <summary>
-    /// Parses a composed token stream into the PUG document representation.
+    /// Parses a composed token stream into the Pug document representation.
     /// </summary>
     internal sealed class Parser
     {

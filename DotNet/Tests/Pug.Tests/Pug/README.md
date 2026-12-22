@@ -1,4 +1,4 @@
-# Pug rendering tests
+# Pug.NET rendering tests
 
 [`PugTests`](PugTests.cs) compiles templates, renders them asynchronously and checks the output or diagnostics. It covers both Pug.NET features and [cases adapted from PugJS](#pugjs-compatibility-tests).
 
@@ -45,31 +45,31 @@ The tests translate JavaScript expressions and data to C# and .NET models. Deriv
 | `cases/blockquote.pug` | migrated | `PugFiles/Blockquote.pug` | Entity remains literal within nested blockquote plus figcaption. |
 | `cases/case-blocks.pug` | migrated | `PugFiles/Case/Case.pug` | Existing numeric and string indented case branches, fallthrough and default; equivalent numeric match retained. |
 | `cases/case.pug` | partial | `PugFiles/Case/ExpandedCases.pug`; `PugFiles/Case/Case.pug` | Expanded numeric branches, empty branch fallthrough and string literal containing colon retained. JavaScript object-expression case label has no constant C# case equivalent; unmatched object-label branch excluded. |
-| `cases/code.conditionals.pug` | partial | `PugFiles/Conditionals/Conditionals.pug`; `PugFiles/Conditionals/EmptyBranches.pug`; `PugFiles/Conditionals/UnlessElse.pug` | Multi-child branch, unless/else, nested conditionals, else-if chain. Empty branches use silent-comment bodies because .NET requires an indented body. JS string truthiness becomes explicit Boolean length checks. Raw unbuffered statements owning PUG blocks are intentionally unsupported. |
+| `cases/code.conditionals.pug` | partial | `PugFiles/Conditionals/Conditionals.pug`; `PugFiles/Conditionals/EmptyBranches.pug`; `PugFiles/Conditionals/UnlessElse.pug` | Multi-child branch, unless/else, nested conditionals, else-if chain. Empty branches use silent-comment bodies because Pug.NET requires an indented body. JS string truthiness becomes explicit Boolean length checks. Raw unbuffered statements owning Pug blocks are intentionally unsupported. |
 | `cases/code.escape.pug` | migrated | `PugFiles/Code/TrustedOutput.pug`; `PugFiles/Escaping/Escaping.pug` | Existing same string rendered through escaped and trusted expressions, including angle brackets and ampersand. |
 | `cases/code.iteration.pug` | partial | `PugFiles/Iteration/ForAlias.pug`, `PugFiles/Iteration/NestedLoops.pug`, `PugFiles/Iteration/EvaluatedSequence.pug`, `PugFiles/Iteration/Iteration.pug` | Covers `for` and `each`, indices, an escaped C# identifier and nested loops. The rendered counter checks that the sequence expression runs once. JavaScript `forEach` callbacks cannot enclose Pug statements. |
 | `cases/code.pug` | partial | `PugFiles/Code/FalseyValues.pug`; `PugFiles/Code/BufferedValues.pug` | Null, empty string, zero and false for buffered values and attributes; .NET Boolean text is `False`. JavaScript undefined has no C# value and is excluded. |
 | `cases/comments-in-case.pug` | migrated | `PugFiles/Case/SilentComment.pug` | Silent comment between case selector and first branch. |
-| `cases/comments.pug` | migrated | `PugFiles/Comments.pug`; `PugFiles/RenderedComments.pug` | Inline comments, pipeless comment blocks containing PUG-looking lines, conditional-looking comment, trailing sibling and literal inline double slash. Expected whitespace follows .NET preservation. |
+| `cases/comments.pug` | migrated | `PugFiles/Comments.pug`; `PugFiles/RenderedComments.pug` | Inline comments, pipeless comment blocks containing lines that resemble Pug syntax, conditional-looking comment, trailing sibling and literal inline double slash. The expected output reflects how Pug.NET preserves whitespace. |
 | `cases/comments.source.pug` | migrated | `PugFiles/SilentComments.pug` | Empty rendered result for multiline silent comments containing slashes, keywords and parentheses. |
 | `cases/doctype.custom.pug` | migrated | `PugFiles/DoctypeCustom.pug` | Existing verbatim custom doctype. |
 | `cases/doctype.default.pug` | migrated | `PugFiles/DoctypeDefault.pug` | Existing bare doctype and full document. |
 | `cases/doctype.keyword.pug` | migrated | `PugFiles/DoctypeKeyword.pug` | Existing HTML shortcut. |
 | `cases/each.else.pug` | migrated | `PugFiles/Iteration/Iteration.pug`; `PugFiles/Iteration/NonemptyElse.pug`; `PugFiles/Iteration/DictionaryElse.pug` | Empty/nonempty sequence else branches and populated/empty/single-entry dictionaries. JS property bags and Object.create(null) adapted to ordered .NET dictionaries; no JavaScript prototype semantics are claimed. |
 | `cases/escape-chars.pug` | migrated | `PugFiles/Escaping/ScriptBackslash.pug` | Literal regex backslash preserved in script pipeless text. |
-| `cases/escape-test.pug` | migrated | `PugFiles/Escaping/TextareaEntities.pug` | Escaped textarea expression with quotes, markup and already encoded entities. .NET text escaping leaves quotation marks literal while escaping ampersands. |
+| `cases/escape-test.pug` | migrated | `PugFiles/Escaping/TextareaEntities.pug` | Escaped textarea expression with quotes, markup and already encoded entities. Pug.NET leaves quotation marks literal in text and escapes ampersands. |
 | `cases/html.pug` | partial | `PugFiles/InlineHtml.pug` | Literal inline HTML and block expansion retained via piped trusted text. Unprefixed HTML/comment lines and interpolation in those lines are intentionally unsupported. |
 | `cases/html5.pug` | migrated | `PugFiles/Html5BooleanAttributes.pug` | HTML document mode with valueless, true and false checked attributes. |
 | `cases/inline-tag.pug` | partial | `PugFiles/Interpolation/InlineTagContexts.pug` | Inline/pipeless/piped tag interpolation, bracket inside C# string, escaped opening marker and adjacent valid tag retained. Buffered `#[strong= expression]` syntax becomes `#[strong #{expression}]`; statement interpolation and rendered-expression bodies inside tag interpolation are intentionally unsupported. |
 | `cases/intepolated-elements.pug` | migrated | `PugFiles/Interpolation/InlineElements.pug` | All three text positions, empty link, shorthand plus explicit class and href. |
 | `cases/interpolated-mixin.pug` | excluded | — | Mixin calls inside tag interpolation are explicitly unsupported; no equivalent inline-mixin test is claimed. |
-| `cases/interpolation.escape.pug` | migrated | `PugFiles/Interpolation/EscapedMarkers.pug` | Escaped expression marker and expression containing braces; piped lines concatenate under .NET contract. |
+| `cases/interpolation.escape.pug` | migrated | `PugFiles/Interpolation/EscapedMarkers.pug` | Escaped expression marker and expression containing braces. Pug.NET concatenates piped lines. |
 | `cases/namespaces.pug` | partial | `PugFiles/Namespaces.pug` | Qualified element and attribute names retained as fb:user and fb:foo. Original fb:user:role has two colons and is not a valid qualified XML name, required by .NET. |
 | `cases/nesting.pug` | migrated | `PugFiles/Nesting.pug` | Existing nested lists and sibling after nested content. |
 | `cases/pipeless-comments.pug` | partial | `PugFiles/PipelessCommentIndentation.pug` | Irregular space indentation in rendered comment body retained. Original mixed spaces/tab indentation is intentionally rejected by the lexer and normalized to spaces; that mixed-indentation behavior is excluded. |
 | `cases/pipeless-filters.pug` | partial | `PugFiles/Filters/PipelessIndentation.pug` | Pipeless filter irregular indentation and blank line retained through registered uppercase filter. External markdown-it integration/output is not available and is excluded. |
 | `cases/pipeless-tag.pug` | partial | `PugFiles/PipelessTagIndentation.pug` | Irregular pipeless indentation and value interpolation retained. Piped statement inside tag interpolation (`#[\| ...]`) is unsupported and translated to text interpolation. |
-| `cases/pre.pug` | migrated | `PugFiles/Preformatted.pug` | Direct preformatted block and nested code block; raw source whitespace preserved under .NET contract. |
+| `cases/pre.pug` | migrated | `PugFiles/Preformatted.pug` | Direct preformatted block and nested code block. Pug.NET preserves the source whitespace. |
 | `cases/quotes.pug` | migrated | `PugFiles/Quotes.pug` | Literal single and double quotes. |
 | `cases/regression.1794.pug` | migrated | `PugFiles/Composition/IncludedMixin.pug` | Layout override includes a partial defining/calling a parameterless mixin; unused empty implicit attribute bag omitted. Auxiliary dependencies retained. |
 | `cases/regression.784.pug` | migrated | `PugFiles/Interpolation/RegexExpression.pug` | Chained URL replacement and anchored regex in interpolation translated to .NET Regex.Replace. |
@@ -78,13 +78,13 @@ The tests translate JavaScript expressions and data to C# and .NET models. Deriv
 | `cases/scripts.pug` | migrated | `PugFiles/ScriptContents.pug` | Pipeless, trusted expression, inline script, empty script and trailing sibling. |
 | `cases/self-closing-html.pug` | migrated | `PugFiles/ExplicitHtmlVoid.pug` | Explicit slash overrides terse HTML void closing. |
 | `cases/single-period.pug` | migrated | `PugFiles/SinglePeriod.pug` | Literal period as inline text. |
-| `cases/source.pug` | migrated | `PugFiles/AudioSources.pug` | Audio Boolean attributes and source void children; .NET root-html inference selects terse mode. |
+| `cases/source.pug` | migrated | `PugFiles/AudioSources.pug` | Audio Boolean attributes and source void children. Pug.NET infers terse mode from the root HTML element. |
 | `cases/styles.pug` | migrated | `PugFiles/Attributes/Styles.pug` | Literal CSS, direct style string/dictionary, trusted spreads, mixin forwarding and computed dictionary value. Typed explicit dictionary parameter replaces PugJS implicit mixin attributes; all nine style output scenarios retained. |
 | `cases/tag.interpolation.pug` | partial | `PugFiles/Interpolation/DynamicTags.pug`; `PugFiles/Mixins/TagSelection.pug` | Dynamic names, attributes, ternary selection and caller content under conditional link/span retained. Decorated mixin calls and implicit attributes translated to typed named parameters; those PugJS syntaxes remain unsupported. |
 | `cases/tags.self-closing.pug` | migrated | `PugFiles/SelfClosingTags.pug` | Static/dynamic elements, attributes, attached slash versus literal spaced slash, trailing whitespace after void tags and multiline dynamic expression. Explicit continuation markers required. |
 | `cases/template.pug` | migrated | `PugFiles/LiteralTemplates.pug` | Parsed subtree versus literal pipeless text under script, preserving double-brace template placeholders. |
 | `cases/text-block.pug` | partial | `PugFiles/TextBlocks.pug` | Label text and child inputs retained by moving text into piped child. PugJS inline text followed by an indented body is intentionally unsupported. |
-| `cases/text.pug` | partial | `PugFiles/Text.pug`; `PugFiles/TextWhitespace.pug`; `PugFiles/PipelessText.pug` | Empty tags, empty pipeless body, repeated blank lines, piped text spaces, preformatted nesting and literal period retained. Standalone bare-period pipeless blocks are not supported; .NET piped text does not synthesize newlines. |
+| `cases/text.pug` | partial | `PugFiles/Text.pug`; `PugFiles/TextWhitespace.pug`; `PugFiles/PipelessText.pug` | Empty tags, empty pipeless body, repeated blank lines, piped text spaces, preformatted nesting and literal period retained. Standalone bare-period pipeless blocks are unsupported. Pug.NET does not add newlines to piped text. |
 | `cases/utf8bom.pug` | migrated | `PugFiles/Utf8Bom.pug` | Input is physically UTF-8 BOM encoded and renders without BOM. |
 | `cases/vars.pug` | migrated | `PugFiles/Attributes/NumericClassValues.pug` | Local variables feeding numeric enumerable class and ID. |
 | `cases/while.pug` | migrated | `PugFiles/Iteration/While.pug` | State mutation occurs before each rendered item, yielding 2 through 10. |
@@ -96,11 +96,11 @@ The tests translate JavaScript expressions and data to C# and .NET models. Deriv
 | --- | --- | --- | --- |
 | `cases/blocks-in-blocks.pug` | migrated | `PugFiles/Inheritance/BlocksInBlocks.pug` | Replacing an outer inherited block removes its nested default block. |
 | `cases/blocks-in-if.pug` | partial | `PugFiles/Inheritance/BlocksInIf.pug` | An empty child extends a layout with the same block name in both branches. The fixture sets `ajax` to `true`. A standalone named block requires inheritance (`PUG021`), and the conditional doctype is omitted because it falls outside the preamble. |
-| `cases/filter-in-include.pug` | partial | `PugFiles/Filters/FilterInInclude.pug` | Preserves included PUG containing a filter inside style. Uses uppercase on the original LESS source; third-party LESS compilation excluded. |
+| `cases/filter-in-include.pug` | partial | `PugFiles/Filters/FilterInInclude.pug` | Preserves an included Pug template with a filter inside a style tag. Uses uppercase on the original LESS source; third-party LESS compilation excluded. |
 | `cases/filters-empty.pug` | migrated | `PugFiles/Filters/EmptyWithinIteration.pug` | Typed user iteration preserves age=2 and empty CDATA filter inside a namespaced tag. |
 | `cases/filters.coffeescript.pug` | partial | `PugFiles/Filters/PluginOptions.pug` | Preserves two filter calls in script, original source text, and minify=true option. Arguments filter makes options observable; CoffeeScript transformation excluded. |
-| `cases/filters.custom.pug` | migrated | `PugFiles/Filters/Custom.pug` | Multiline/blank-line content, BEGIN/END output, and opt=val/num=2 assertions retained; expected output follows PUG retained pipeless indentation/newline (upstream ignores all whitespace for filter comparisons). |
-| `cases/filters.include.custom.pug` | migrated | `PugFiles/FilteredIncludes/Custom.pug` | Self filtered-include passes literal PUG source, checks opt/num, and retains BEGIN/END output. |
+| `cases/filters.custom.pug` | migrated | `PugFiles/Filters/Custom.pug` | Multiline/blank-line content, BEGIN/END output, and opt=val/num=2 assertions retained. The expected output includes the indentation and newlines that Pug.NET preserves in pipeless text. Upstream filter comparisons ignore all whitespace. |
+| `cases/filters.include.custom.pug` | migrated | `PugFiles/FilteredIncludes/Custom.pug` | Self filtered-include passes literal Pug source, checks opt/num, and retains BEGIN/END output. |
 | `cases/filters.include.pug` | partial | `PugFiles/FilteredIncludes/PluginOptions.pug` | Original Markdown/CoffeeScript include sources retained; literal source and both minify true/false arguments asserted. Markdown and CoffeeScript transformation excluded. |
 | `cases/filters.inline.pug` | excluded | `PugFiles/Filters/TagInterpolation.pug` | A filter cannot appear inside `#[...]` (`PUG001`). The local fixture covers the reverse direction, a tag interpolated inside a filter body. |
 | `cases/filters.less.pug` | partial | `PugFiles/Filters/FilterInInclude.pug`; `PugFiles/Filters/NestedElement.pug` | Generic style/filter nesting exercised with original LESS source through include. LESS compiler output excluded. |
@@ -112,9 +112,9 @@ The tests translate JavaScript expressions and data to C# and .NET models. Deriv
 | `cases/include-extends-relative.pug` | migrated | `PugFiles/Inheritance/RelativeExtends.pug` | Included extending template and its extensionless relative extends/include dependencies retained. |
 | `cases/include-only-text-body.pug` | excluded | — | Include-body yield placeholder unsupported; text-only include-body result cannot be preserved without replacing the tested mechanism. |
 | `cases/include-only-text.pug` | excluded | — | Passing caller content to an include and consuming yield unsupported. |
-| `cases/include-with-text-head.pug` | migrated | `PugFiles/Includes/ScriptText.pug` | Standalone head with JavaScript pipeless text retained, adapting only the C# attribute string and preserving PUG pipeless indentation/newline. |
+| `cases/include-with-text-head.pug` | migrated | `PugFiles/Includes/ScriptText.pug` | The standalone head uses a C# attribute string. Pug.NET preserves the indentation and newline in the pipeless JavaScript text. |
 | `cases/include-with-text.pug` | excluded | — | Implicit insertion of caller content at included template's last tag unsupported. |
-| `cases/include.script.pug` | migrated | `PugFiles/Includes/ScriptTemplate.pug` | PUG inclusion inside a script template preserves nested tags and literal double-curly placeholders. |
+| `cases/include.script.pug` | migrated | `PugFiles/Includes/ScriptTemplate.pug` | Including a Pug file inside a script template preserves nested tags and literal double-curly placeholders. |
 | `cases/include.yield.nested.pug` | excluded | — | Include caller-body yield insertion through multiple nested wrappers unsupported. |
 | `cases/includes-with-ext-js.pug` | migrated | `PugFiles/Includes/RawScript.pug` | Raw JavaScript include preserves literal backslash-n strings and trailing file newline. |
 | `cases/includes.pug` | migrated | `PugFiles/Includes/RawIncludes.pug` | The template calls an included mixin, includes raw HTML without escaping it and passes JavaScript through the `verbatim` filter. |
@@ -125,7 +125,7 @@ The tests translate JavaScript expressions and data to C# and .NET models. Deriv
 | `cases/inheritance.extend.mixins.pug` | partial | `PugFiles/Inheritance/ChildMixin.pug` | Typed child mixin and its caller block retained; JS truthiness uses explicit null check and extend uses extends. |
 | `cases/inheritance.extend.pug` | partial | `PugFiles/Inheritance/Extends.pug` | Identical inheritance.pug template covers block replacement; only distinct feature is unsupported extend alias. |
 | `cases/inheritance.extend.recursive.pug` | partial | `PugFiles/Inheritance/Recursive.pug` | Four-level nested inherited blocks preserved; PugJS basedir-rooted path translated to relative path. |
-| `cases/inheritance.extend.whitespace.pug` | partial | `PugFiles/Inheritance/Whitespace.pug`; `PugFiles/Inheritance/Whitespace.pretty` | Blank lines and indentation retained; compact and pretty snapshots protect override bodies across blank lines. Pretty empty-script closing tag uses PUG block indentation; extend spelling translated to extends. |
+| `cases/inheritance.extend.whitespace.pug` | partial | `PugFiles/Inheritance/Whitespace.pug`; `PugFiles/Inheritance/Whitespace.pretty` | Blank lines and indentation retained; compact and pretty snapshots protect override bodies across blank lines. Pretty empty-script closing tag uses Pug block indentation; extend spelling translated to extends. |
 | `cases/inheritance.pug` | migrated | `PugFiles/Inheritance/Extends.pug` | Head and content overrides preserve layout scaffolding. |
 | `cases/layout.append.pug` | migrated | `PugFiles/Inheritance/Append.pug` | Explicit block append across two inheritance levels; extensionless base path retained. |
 | `cases/layout.append.without-block.pug` | migrated | `PugFiles/Inheritance/AppendShort.pug` | Short append syntax across two inheritance levels. |
@@ -216,7 +216,7 @@ The 202 inline render assertions in `pug.test.js` are numbered 000–201 in sour
 
 | Upstream | Status | Local equivalent or reference | Scope or reason |
 | --- | --- | --- | --- |
-| pug.test.js:1093 should display error line number correctly up to token level | migrated | `PugTests.CompileText_ShouldLocateSyntaxErrors` | Malformed final attribute on line 13 retains its source-line location; .NET structured diagnostics replace JS formatted exception text. |
+| pug.test.js:1093 should display error line number correctly up to token level | migrated | `PugTests.CompileText_ShouldLocateSyntaxErrors` | Malformed final attribute on line 13 retains its source-line location. Pug.NET reports structured diagnostics. |
 | pug.test.js:1121 does not produce warnings for issue-1593 | partial | `PugFiles/Composition/IncludedInheritedLayout.pug` | The fixture checks successful compilation and the rendered layout. Warnings alone do not fail the test. |
 | pug.test.js:1124 should support caching (pass 1) | excluded | [`TemplateCompilerTests.CompileFile_RepeatedCompilationShouldLoadDistinctAssemblies`](../Compilation/TemplateCompilerTests.AssemblyLoading.cs) | Compiling the same entry twice loads distinct assemblies. Pug.NET does not maintain a global cache of compiled renderers. |
 | pug.test.js:1132 should support caching (pass 2) | excluded | [`TemplateCompilerTests.CompileFile_ReusedCompilerShouldReadEntryAgainAndReuseIncludedSource`](../Compilation/TemplateCompilerTests.CompositionCache.cs) | A reused compiler reads the entry again and reuses the unchanged include. The PugJS cache poisoning scenario does not apply. |
@@ -232,8 +232,8 @@ The 202 inline render assertions in `pug.test.js` are numbered 000–201 in sour
 | pug.test.js:1210 allows trailing space (see #1586) | excluded | [Inline tag content](../../../../Docs/tags.md#inline-content-completes-the-body) | A trailing space completes the inline body. An indented `li` cannot follow. |
 | pug.test.js:1217 should support pug.compileClient(str) | excluded | [Source generation tests](../SourceGeneration/) | JavaScript source/client function API is not offered. |
 | pug.test.js:1227 should support pug.compileClient(str, options) | excluded | [Source generation tests](../SourceGeneration/) | JS client source and self hash API not offered. |
-| pug.test.js:1234 should support module syntax in pug.compileClient(str, options) when inlineRuntimeFunctions it true | excluded | [Source generation tests](../SourceGeneration/) | CommonJS exports/inline JS runtime output is not a .NET contract. |
-| pug.test.js:1249 should support module syntax in pug.compileClient(str, options) when inlineRuntimeFunctions it false | excluded | [Source generation tests](../SourceGeneration/) | CommonJS exports/external JS runtime output is not a .NET contract. |
+| pug.test.js:1234 should support module syntax in pug.compileClient(str, options) when inlineRuntimeFunctions it true | excluded | [Source generation tests](../SourceGeneration/) | CommonJS exports/inline JS runtime output is outside the scope of Pug.NET. |
+| pug.test.js:1249 should support module syntax in pug.compileClient(str, options) when inlineRuntimeFunctions it false | excluded | [Source generation tests](../SourceGeneration/) | CommonJS exports/external JS runtime output is outside the scope of Pug.NET. |
 | pug.test.js:1267 will synchronously return a string | partial | `PugTests.CompileFile_ShouldRenderExpectedHtml` with `PugFiles/Basic.pug` | The test checks the HTML returned by asynchronous rendering. |
 | pug.test.js:1276 when given a callback, it calls that rather than returning | partial | `PugTests.CompileFile_ShouldRenderExpectedHtml` with `PugFiles/Basic.pug` | The test checks the HTML. Node callback completion is unsupported. |
 | pug.test.js:1289 when given a callback, it calls that rather than returning even if there are no options | partial | `PugTests.CompileFile_ShouldRenderExpectedHtml` with `PugFiles/Basic.pug` | This case uses `EmptyModel`. Node callback completion is unsupported. |
@@ -251,13 +251,13 @@ The 202 inline render assertions in `pug.test.js` are numbered 000–201 in sour
 | pug.test.js:1470 should list the filename of the template referenced by an include | excluded | [Composition dependency tests](../Composition/TemplateComposerTests.Dependencies.cs) | `CompilationResult` does not expose a list of included files. |
 | pug.test.js:1479 should list the dependencies of extends dependencies | excluded | [Composition dependency tests](../Composition/TemplateComposerTests.Dependencies.cs) | Transitive layout dependencies are internal to compilation. |
 | pug.test.js:1491 should list the dependencies of include dependencies | excluded | [`TemplateGenerationTests.Create_ShouldTrackEachRepeatedNestedDependencyOnce`](../SourceGeneration/TemplateGenerationTests.Dependencies.cs) | Source generation tracks nested include fingerprints internally. `CompilationResult` exposes no public dependency list. |
-| pug.test.js:1506 should have a name attribute | excluded | No corresponding .NET API | PugJS module name export is not a renderer contract. |
+| pug.test.js:1506 should have a name attribute | excluded | No corresponding Pug.NET API | PugJS module name export is not a renderer contract. |
 
 ### Invalid inputs
 
 [`PugTests.Compatibility.cs`](PugTests.Compatibility.cs) covers 20 of the 22 upstream anti-cases. For 18 of them, `PugTests.CompileText_ShouldReportPugJsInvalidSyntax` gives the translated source the upstream filename.
 
-The test checks that compilation fails, returns no renderer and reports an error with a line number in that document. The expected prefix distinguishes Pug diagnostics (`PUG`) from Roslyn diagnostics (`CS`).
+The test checks that compilation fails, returns no renderer and reports an error with a line number in that document. The expected prefix distinguishes Pug.NET diagnostics (`PUG`) from Roslyn diagnostics (`CS`).
 
 | Upstream | Status | Local test or reference | Expected result or exclusion |
 | --- | --- | --- | --- |
@@ -338,7 +338,7 @@ The test checks that compilation fails, returns no renderer and reports an error
 | examples.test.js / ../examples/each.js | migrated | `PugFiles/CrossFeature/ExampleEach.pug` | Typed dictionary iteration preserves keys and rendered values. |
 | examples.test.js / ../examples/extend.js | migrated | `PugFiles/CrossFeature/ExampleExtend.pug` | Inheritance, script replacement, default footer and per-item include retained. |
 | examples.test.js / ../examples/form.js | partial | `PugFiles/Attributes/AttributeSyntax.pug` and `PugFiles/TextBlocks.pug` | The fixtures check form attributes and label content. Piped text allows a label and its input to share an indented body. |
-| examples.test.js / ../examples/includes.js | migrated | `PugFiles/CrossFeature/ExampleIncludes.pug` | Nested PUG includes plus trusted literal CSS include retained. |
+| examples.test.js / ../examples/includes.js | migrated | `PugFiles/CrossFeature/ExampleIncludes.pug` | Nested Pug includes plus trusted literal CSS include retained. |
 | examples.test.js / ../examples/layout-debug.js | excluded | [Filter cases](PugFiles/Filters/) | The npm `markdown-it` filter and debug console dump are unavailable. |
 | examples.test.js / ../examples/layout.js | excluded | [Filter cases](PugFiles/Filters/) | The library does not provide the npm `markdown-it` runtime. |
 | examples.test.js / ../examples/mixins.js | migrated | `PugFiles/CrossFeature/ExampleMixins.pug` | Typed mixin signatures, included declarations and nested mixin calls retained. |
@@ -350,7 +350,7 @@ The test checks that compilation fails, returns no renderer and reports an error
 
 | Upstream | Status | Local equivalent or reference | Scope or reason |
 | --- | --- | --- | --- |
-| run.test.js; run-utils.js cases runner | migrated | `PugTests.CompileFile_ShouldRenderExpectedHtml` | [File-based tests](#file-based-tests) check compact or pretty output. The PugJS runtime and client modes share one .NET rendering path. |
+| run.test.js; run-utils.js cases runner | migrated | `PugTests.CompileFile_ShouldRenderExpectedHtml` | [File-based tests](#file-based-tests) check compact or pretty output. The PugJS runtime and client modes share one Pug.NET rendering path. |
 | run-es2015.test.js | migrated | `PugFiles/Attributes/TemplateLiteral.pug` | The single ES2015 case has a matching HTML snapshot. |
 | run-syntax-errors.test.js | migrated | [Invalid inputs](#invalid-inputs) | The fixture checks 18 syntax cases, a block outside a mixin and an unknown filter. Two upstream cases are excluded. |
 | browser/index.html; browser/index.pug | excluded | — | Manual browser harness for the JavaScript bundle. |

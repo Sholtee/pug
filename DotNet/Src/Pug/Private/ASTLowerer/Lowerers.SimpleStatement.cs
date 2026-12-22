@@ -25,7 +25,7 @@ namespace Pug.ASTLowerer
         /// </summary>
         private void Lower(DoctypeNode node, LoweringContext context, IList<StatementSyntax> output)
         {
-            // PUG's "doctype xml" requests an XML declaration, not a DOCTYPE named "xml".
+            // Pug's "doctype xml" requests an XML declaration, not a DOCTYPE named "xml".
             if (node.Type.Mode is DocumentMode.Xml)
             {
                 output.Add

@@ -2,7 +2,7 @@
 
 ## Module purpose
 
-Runtime compilation lets an application check a PUG template against a model
+Runtime compilation lets an application check a Pug template against a model
 type or compile it into a reusable render delegate.
 
 ## Key types

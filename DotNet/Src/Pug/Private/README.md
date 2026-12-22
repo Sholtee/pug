@@ -1,10 +1,10 @@
-# PUG template pipeline
+# Pug.NET template pipeline
 
 ## Module purpose
 
-PUG turns a template and a model type into a reusable render delegate. Runtime
+Pug.NET turns a template and a model type into a reusable render delegate. Runtime
 compilation and build-time source generation share the same steps for turning
-PUG into C#. Each render supplies its own model and output stream.
+Pug into C#. Each render supplies its own model and output stream.
 
 ## Key types
 

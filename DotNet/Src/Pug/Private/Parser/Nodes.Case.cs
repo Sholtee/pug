@@ -18,7 +18,7 @@ namespace Pug.Parser
     internal sealed record CaseSection(SourceSpan Source, CSharpSyntax<ExpressionSyntax>? Value, Block? Body);
 
     /// <summary>
-    /// Represents a PUG case statement.
+    /// Represents a Pug case statement.
     /// </summary>
     internal sealed record CaseNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Value, IReadOnlyList<CaseSection> Sections) : Node(Source)
     {

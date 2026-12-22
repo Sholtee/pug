@@ -11,7 +11,7 @@ namespace Pug
     using Properties;
 
     /// <summary>
-    /// Requests source generation for a PUG template.
+    /// Requests source generation for a Pug template.
     /// </summary>
     /// <remarks>
     /// Embedded C# in the template and its dependencies uses the consuming project's
@@ -33,7 +33,7 @@ namespace Pug
     public sealed class PugTemplateAttribute(string path, Type modelType, string memberName) : Attribute
     {
         /// <summary>
-        /// Requests source generation for a PUG template using <see cref="EmptyModel"/>.
+        /// Requests source generation for a Pug template using <see cref="EmptyModel"/>.
         /// </summary>
         /// <example>
         /// <code>

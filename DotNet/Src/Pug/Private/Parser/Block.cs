@@ -13,7 +13,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Pug.Parser
 {
     /// <summary>
-    /// Represents an ordered block of PUG nodes.
+    /// Represents an ordered block of Pug nodes.
     /// </summary>
     internal sealed record Block(params IReadOnlyList<Node> Nodes)
     {

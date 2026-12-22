@@ -42,7 +42,7 @@ namespace Pug.Compilation
         /// </summary>
         /// <param name="contextAssembly">The model assembly that identifies the loading scope.</param>
         /// <param name="assemblyImage">
-        /// A seekable stream containing the complete assembly image. Pug leaves the stream open.
+        /// A seekable stream containing the complete assembly image. Pug.NET leaves the stream open.
         /// </param>
         /// <returns>The loaded assembly.</returns>
         Assembly Load(Assembly contextAssembly, Stream assemblyImage);

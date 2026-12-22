@@ -147,8 +147,8 @@ namespace Pug.Compilation
         /// This also applies to filtered includes. Extension detection follows .NET path rules.
         /// Explicit extensions and entry-file paths are preserved.
         /// Ordinary includes with an extension other than <c>.pug</c> insert literal, unescaped text;
-        /// for example, <c>include styles.css</c> preserves the CSS without evaluating PUG interpolation.
-        /// The extension check is case-sensitive. Entry files and extends targets are parsed as PUG
+        /// for example, <c>include styles.css</c> preserves the CSS without evaluating Pug interpolation.
+        /// The extension check is case-sensitive. Entry files and extends targets are parsed as Pug
         /// regardless of their extension.
         /// The factory must return a fresh reader for each call. The compiler owns and disposes that reader.
         /// Filtered includes also use this factory; their complete text is captured during compilation

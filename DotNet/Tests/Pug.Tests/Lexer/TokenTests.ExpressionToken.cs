@@ -174,7 +174,7 @@ namespace Pug.Lexer.Tests
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
         }
 
-        // Colons inside C# remain part of the expression; only the PUG expansion colon ends it.
+        // Colons inside C# remain part of the expression; only the Pug expansion colon ends it.
         [TestCase("ready")]
         [TestCase("enabled ? first : second")]
         [TestCase("Select(\"a:b\")")]

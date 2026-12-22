@@ -8,7 +8,7 @@ namespace Pug.Parser
     using Lexer;
 
     /// <summary>
-    /// Base type for PUG document nodes.
+    /// Base type for Pug document nodes.
     /// </summary>
     internal abstract record Node(SourceSpan Source);
 

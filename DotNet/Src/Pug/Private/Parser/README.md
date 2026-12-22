@@ -3,7 +3,7 @@
 ## Module purpose
 
 The parser turns the tokens from [composition](../Composition/README.md) into
-a PUG syntax tree. It checks template structure and preserves embedded C# and
+a Pug syntax tree. It checks template structure and preserves embedded C# and
 source locations for the [AST lowerer](../ASTLowerer/README.md).
 
 ## Key types

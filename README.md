@@ -1,4 +1,4 @@
-# PUG [![NuGet Version](https://img.shields.io/nuget/v/Pug.NET)](https://www.nuget.org/packages/Pug.NET) ![Tests](https://sholtee.github.io/pug/badges/tests-badge.svg) [![Coverage](https://sholtee.github.io/pug/badges/coverage-badge.svg)](https://sholtee.github.io/pug/CoverageReport/)
+# Pug.NET [![NuGet Version](https://img.shields.io/nuget/v/Pug.NET)](https://www.nuget.org/packages/Pug.NET) ![Tests](https://sholtee.github.io/pug/badges/tests-badge.svg) [![Coverage](https://sholtee.github.io/pug/badges/coverage-badge.svg)](https://sholtee.github.io/pug/CoverageReport/)
 
 ## Directory Structure
 
@@ -23,10 +23,10 @@ pug/
 |-- Docker/                                    Container configurations
 |   `-- Codex/                                 Browser-accessible Codex desktop container
 |       `-- Image/                             Image build, startup, and diagnostic helpers
-|-- Docs/                                      Shared DocFX site for Pug and pugc
-|   `-- templates/                             DocFX themes and PUG-specific customization
+|-- Docs/                                      Shared DocFX site for Pug.NET and pugc
+|   `-- templates/                             DocFX themes and Pug.NET-specific customization
 |       |-- docfx-material/                    Upstream Material theme (Git submodule)
-|       `-- pug/                               PUG styles and navbar configuration
+|       `-- pug/                               Pug.NET styles and navbar configuration
 |-- DotNet/                                    .NET projects and shared build settings
 |   |-- PACKAGES/                              Restored NuGet packages
 |   |-- Src/                                   Main source code
@@ -140,10 +140,6 @@ See the [container setup instructions](Docker/Codex/README.md) to use the Codex 
 Run `dotnet build Pug.slnx --configuration Debug` to build the solution in Debug, or use `--configuration Release` for Release. The [Node.js SDK build instructions](Node/Src/Pug.NodeSdk/README.md#build-and-run) list the supported Node.js versions and npm requirement.
 
 Both ecosystems share `BIN` and `OBJ` at the repository root. .NET projects restore NuGet packages to `DotNet/PACKAGES`. Node.js projects share the build tools in `Node/node_modules` and install project-specific dependencies locally.
-
-GitHub Actions caches `DotNet/PACKAGES` and the local tools' NuGet packages by operating system, architecture, and dependency inputs. Concrete external dependency versions allow unchanged inputs to reuse the same cache across days. Each job restores the solution and tool manifest before saving the cache, so later build or test failures do not discard downloaded dependencies. Older caches supply unchanged packages when inputs change; restore still resolves declared dependencies and runs NuGet audits on cache hits. The `master` workflow seeds Linux as well as Windows caches for pull requests. The integration runner builds and restores its own fresh Pug package after cache setup.
-
-Run helpers sequentially within a checkout. Results use stable paths under `Artifacts` and may be replaced by later invocations; copy results you need to preserve before rerunning a helper.
 
 ## NuGet packages
 

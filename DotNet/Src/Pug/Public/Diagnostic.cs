@@ -9,7 +9,7 @@ namespace Pug
     /// Describes a diagnostic produced while processing or compiling a template.
     /// </summary>
     /// <param name="Code">
-    /// The diagnostic identifier. Use <see cref="DiagnosticCode"/> and <c>ToCode()</c> to compare Pug identifiers.
+    /// The diagnostic identifier. Use <see cref="DiagnosticCode"/> and <c>ToCode()</c> to compare Pug.NET diagnostic identifiers.
     /// Embedded C# diagnostics retain their Roslyn codes across compilation, diagnostic queries, and source generation.
     /// </param>
     /// <param name="Message">The message describing the diagnostic.</param>
