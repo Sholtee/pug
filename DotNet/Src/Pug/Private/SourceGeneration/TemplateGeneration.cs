@@ -117,7 +117,7 @@ namespace Pug.SourceGeneration
             TemplateDeclaration declaration,
             AdditionalTemplateFiles templateFiles,
             GeneratorOptions options,
-            TemplateCompositionContext compositionContext,
+            CompositionContext compositionContext,
             CancellationToken cancellationToken
         )
         {
@@ -360,7 +360,7 @@ namespace Pug.SourceGeneration
                 if (sources is null)
                     yield break;
 
-                TemplateCompositionContext compositionContext = new(sources.Open, parseOptions, options.MaxInheritanceExpansionTokens);
+                CompositionContext compositionContext = new(sources.Open, parseOptions, options.MaxInheritanceExpansionTokens);
 
                 foreach (TemplateDeclaration declaration in declarations)
                 {

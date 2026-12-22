@@ -32,7 +32,7 @@ namespace Pug.Parser.Tests
             using StringReader source = new(input);
             return TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference(s_document),
@@ -159,7 +159,7 @@ namespace Pug.Parser.Tests
             sourceFactory.Setup(factory => factory(childDocument)).Returns(() => new StringReader("\n\nimg Body"));
             ComposedTemplate source = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference(entryDocument),
@@ -691,7 +691,7 @@ namespace Pug.Parser.Tests
             sourceFactory.Setup(factory => factory(childDocument)).Returns(child);
             ComposedTemplate source = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference(entryDocument),
@@ -744,7 +744,7 @@ namespace Pug.Parser.Tests
                 );
             ComposedTemplate source = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference(entryDocument),

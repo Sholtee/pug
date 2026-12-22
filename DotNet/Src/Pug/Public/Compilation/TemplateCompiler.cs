@@ -71,7 +71,7 @@ namespace Pug.Compilation
 
         private readonly CSharpCompilationOptions _compilationOptions = Compiler.CreateOptions(options.IgnoreAccessibility);
 
-        private readonly TemplateCompositionContext _compositionContext = new
+        private readonly CompositionContext _compositionContext = new
         (
             options.SourceFactory,
             new CSharpParseOptions(options.ParsedLanguageVersion),

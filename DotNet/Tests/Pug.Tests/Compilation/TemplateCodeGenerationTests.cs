@@ -32,7 +32,7 @@ namespace Pug.Compilation.Tests
             DiagnosticBag diagnostics = new();
             ComposedTemplate composition = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference

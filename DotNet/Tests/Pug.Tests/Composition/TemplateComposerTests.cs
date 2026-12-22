@@ -30,7 +30,7 @@ namespace Pug.Composition.Tests
             using StringReader reader = new(text);
             return TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference(document),
@@ -66,7 +66,7 @@ namespace Pug.Composition.Tests
         {
             ComposedTemplate template = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     Source
@@ -101,7 +101,7 @@ namespace Pug.Composition.Tests
             string entryFilePath = FixtureFile("Includes", "EntryEnd", "Entry.pug");
             ComposedTemplate template = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     Source(entryFilePath),
@@ -140,7 +140,7 @@ namespace Pug.Composition.Tests
             };
             ComposedTemplate result = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 request
             );
 

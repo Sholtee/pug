@@ -21,7 +21,7 @@ namespace Pug.Perf
     [MemoryDiagnoser]
     public class DocumentLowererBenchmarks
     {
-        private readonly TemplateCompositionContext _compositionContext = new(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest);
+        private readonly CompositionContext _compositionContext = new(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest);
 
         private readonly DiagnosticBag _diagnostics = [];
 

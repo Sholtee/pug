@@ -1,5 +1,5 @@
 /********************************************************************************
-* TemplateCompositionCacheTests.cs                                              *
+* CompositionCacheTests.cs                                                      *
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
@@ -13,7 +13,7 @@ namespace Pug.Composition.Tests
     using TestUtilities;
 
     [TestFixture]
-    internal sealed class TemplateCompositionCacheTests
+    internal sealed class CompositionCacheTests
     {
         private static TemplateReference Reference(string name = "Shared", string filePath = "Shared.pug") => new
         (
@@ -39,7 +39,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void TryFindSource_ShouldReturnNullForMissingSource()
         {
-            TemplateCompositionCache cache = new();
+            CompositionCache cache = new();
 
             Assert.That(cache.TryFindSource(Reference(), out TokenizedTemplate? cached), Is.False);
             Assert.That(cached, Is.Null);
@@ -48,7 +48,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void TryFindFragment_ShouldReturnNullForMissingFragment()
         {
-            TemplateCompositionCache cache = new();
+            CompositionCache cache = new();
 
             Assert.That(cache.TryFindFragment(Reference(), out ComposedTemplate? cached), Is.False);
             Assert.That(cached, Is.Null);
@@ -60,7 +60,7 @@ namespace Pug.Composition.Tests
         {
             TemplateReference reference = Reference();
             TokenizedTemplate template = Tokenize(reference.Document);
-            TemplateCompositionCache cache = new();
+            CompositionCache cache = new();
 
             cache.StoreSource(reference, template);
 
@@ -74,7 +74,7 @@ namespace Pug.Composition.Tests
         {
             TemplateReference reference = Reference();
             ComposedTemplate fragment = new([], [], [], []);
-            TemplateCompositionCache cache = new();
+            CompositionCache cache = new();
 
             cache.StoreFragment(reference, fragment);
 
@@ -89,7 +89,7 @@ namespace Pug.Composition.Tests
         {
             TemplateReference first = Reference(), second = Reference(name, filePath);
             TokenizedTemplate firstTemplate = Tokenize(first.Document), secondTemplate = Tokenize(second.Document);
-            TemplateCompositionCache cache = new();
+            CompositionCache cache = new();
 
             cache.StoreSource(first, firstTemplate);
             cache.StoreSource(second, secondTemplate);
@@ -113,7 +113,7 @@ namespace Pug.Composition.Tests
         {
             TemplateReference first = Reference(), second = Reference(name, filePath);
             ComposedTemplate firstFragment = new([], [], [], []), secondFragment = new([], [], [], []);
-            TemplateCompositionCache cache = new();
+            CompositionCache cache = new();
 
             cache.StoreFragment(first, firstFragment);
             cache.StoreFragment(second, secondFragment);
@@ -135,7 +135,7 @@ namespace Pug.Composition.Tests
         {
             TemplateReference reference = Reference();
             TokenizedTemplate first = Tokenize(reference.Document), second = Tokenize(reference.Document);
-            TemplateCompositionCache cache = new();
+            CompositionCache cache = new();
 
             cache.StoreSource(reference, first);
             cache.StoreSource(reference, second);
@@ -149,7 +149,7 @@ namespace Pug.Composition.Tests
         {
             TemplateReference reference = Reference();
             ComposedTemplate first = new([], [], [], []), second = new([], [], [], []);
-            TemplateCompositionCache cache = new();
+            CompositionCache cache = new();
 
             cache.StoreFragment(reference, first);
             cache.StoreFragment(reference, second);
@@ -165,7 +165,7 @@ namespace Pug.Composition.Tests
         {
             SourceDocument? document = hasDocument ? new("Inline", filePath) : null;
             TemplateReference reference = new(document);
-            TemplateCompositionCache cache = new();
+            CompositionCache cache = new();
             TokenizedTemplate template = Tokenize(document);
 
             cache.StoreSource(reference, template);
@@ -181,7 +181,7 @@ namespace Pug.Composition.Tests
         {
             SourceDocument? document = hasDocument ? new("Inline", filePath) : null;
             TemplateReference reference = new(document);
-            TemplateCompositionCache cache = new();
+            CompositionCache cache = new();
             ComposedTemplate fragment = new([], [], [], []);
 
             cache.StoreFragment(reference, fragment);

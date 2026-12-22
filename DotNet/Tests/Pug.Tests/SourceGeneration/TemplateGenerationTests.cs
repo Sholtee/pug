@@ -47,7 +47,7 @@ namespace Pug.SourceGeneration.Tests
                     ProjectDirectory = projectDirectory,
                     InternalVariableNamePrefix = prefix
                 },
-                new TemplateCompositionContext(templateFiles.Open, CSharpParseOptions.Default),
+                new CompositionContext(templateFiles.Open, CSharpParseOptions.Default),
                 CancellationToken.None
             );
         }

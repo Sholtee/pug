@@ -41,7 +41,7 @@ namespace Pug.Composition.Tests
         {
             CancellationToken cancellationToken = new(canceled: true);
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
-            TemplateCompositionContext context = new(sourceFactory.Object, CSharpParseOptions.Latest);
+            CompositionContext context = new(sourceFactory.Object, CSharpParseOptions.Latest);
             CompositionRequest request = new
             (
                 Source("Entry.pug"),
@@ -138,7 +138,7 @@ namespace Pug.Composition.Tests
 
             ComposedTemplate result = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference(document),
@@ -215,7 +215,7 @@ namespace Pug.Composition.Tests
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => _ = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     Source(entryFilePath),
@@ -255,7 +255,7 @@ namespace Pug.Composition.Tests
             SourceDocument? document = included ? new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")) : null;
             ComposedTemplate template = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference(document),
@@ -305,7 +305,7 @@ namespace Pug.Composition.Tests
 
             ComposedTemplate template = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference
@@ -347,7 +347,7 @@ namespace Pug.Composition.Tests
 
             IReadOnlyList<Token> tokens = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference(null),
@@ -394,7 +394,7 @@ namespace Pug.Composition.Tests
 
             ComposedTemplate result = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     Source
@@ -427,7 +427,7 @@ namespace Pug.Composition.Tests
 
             ComposedTemplate result = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference(null),
@@ -461,7 +461,7 @@ namespace Pug.Composition.Tests
 
             ComposedTemplate result = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference
@@ -490,7 +490,7 @@ namespace Pug.Composition.Tests
             string entryFilePath = FixtureFile("Includes", "EntryEnd", "Entry.pug");
             IReadOnlyList<Token> tokens = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     Source(entryFilePath),

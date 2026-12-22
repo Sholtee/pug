@@ -29,7 +29,7 @@ namespace Pug.Parser.Tests
             using StringReader source = new(template);
             return TryParse(TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference(null),
@@ -101,7 +101,7 @@ namespace Pug.Parser.Tests
             using StringReader source = new("else");
             ComposedTemplate tokens = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference(null),
@@ -221,7 +221,7 @@ namespace Pug.Parser.Tests
             sourceFactory.Setup(factory => factory(layoutDocument)).Returns(() => new StringReader("doctype xml\nhtml"));
             ComposedTemplate template = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference(entryDocument),

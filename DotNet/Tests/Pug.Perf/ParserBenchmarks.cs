@@ -18,7 +18,7 @@ namespace Pug.Perf
     [MemoryDiagnoser]
     public class ParserBenchmarks
     {
-        private readonly TemplateCompositionContext _compositionContext = new(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest);
+        private readonly CompositionContext _compositionContext = new(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest);
 
         private string _source = null!;
 

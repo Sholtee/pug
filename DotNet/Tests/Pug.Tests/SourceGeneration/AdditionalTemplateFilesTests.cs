@@ -257,7 +257,7 @@ namespace Pug.SourceGeneration.Tests
             using TextReader reader = new SourceTextReader(entry.Text!);
             ComposedTemplate template = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sources.Open, CSharpParseOptions.Latest),
+                new CompositionContext(sources.Open, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     new TemplateReference
