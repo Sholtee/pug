@@ -169,6 +169,9 @@ jobs:
     needs: test-and-pack
     environment: nuget
     runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -185,16 +188,21 @@ jobs:
           name: release-packages
           path: packages
 
+      - name: Log in to NuGet.org with Trusted Publishing
+        id: login
+        uses: NuGet/login@v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+
       - name: Publish to NuGet.org
         env:
           PACKAGE_ID: ${{ matrix.package }}
           VERSION: ${{ needs.test-and-pack.outputs.version }}
           RELEASE_COMMIT: ${{ needs.test-and-pack.outputs.commit }}
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          if (-not $env:NUGET_API_KEY) { throw 'Set the NUGET_API_KEY secret in the nuget environment.' }
 
           # A previous attempt may have published the package before the symbol upload or tagging failed.
           $id = $env:PACKAGE_ID.ToLowerInvariant()
