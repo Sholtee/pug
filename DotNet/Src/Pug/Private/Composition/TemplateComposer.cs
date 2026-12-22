@@ -131,7 +131,7 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Replaces an ordinary PUG include with a composed or reusable cached fragment.
+        /// Replaces an ordinary Pug include with a composed or reusable cached fragment.
         /// </summary>
         private TokenizedTemplate ComposeTemplateInclude(CompositionRequest includeRequest, IncludeSlot include)
         {

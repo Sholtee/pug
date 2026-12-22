@@ -320,7 +320,7 @@ namespace Pug.Tests
             });
         }
 
-        // PUG retains the indentation supplied to runtime filters; PugJS subtracts the first line's indent.
+        // Pug.NET retains the indentation supplied to runtime filters; PugJS subtracts the first line's indent.
         [Test]
         public static async Task RenderStringAsync_ShouldPreservePugJsFilterRelativeIndentation()
         {

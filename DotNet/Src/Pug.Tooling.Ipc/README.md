@@ -1,6 +1,6 @@
-# Pug IPC host
+# Pug.NET IPC host
 
-The IPC host is designed for local tools, such as editor extensions, that want to compile Pug templates and render HTML without loading the Pug .NET library into their own process.
+The IPC host is designed for local tools, such as editor extensions, that want to compile Pug templates and render HTML without loading the Pug.NET library into their own process.
 
 The host serves one local client over a duplex named pipe using JSON-RPC 2.0. On Unix, the endpoint is a Unix domain socket.
 

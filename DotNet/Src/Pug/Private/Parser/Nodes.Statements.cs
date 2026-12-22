@@ -29,7 +29,7 @@ namespace Pug.Parser
     }
 
     /// <summary>
-    /// Represents a rendered or silent PUG comment.
+    /// Represents a rendered or silent Pug comment.
     /// </summary>
     internal sealed record CommentNode(SourceSpan Source, string Value, bool IsRendered) : Node(Source)
     {
@@ -87,7 +87,7 @@ namespace Pug.Parser
                     continue;
 
                 SourceSpan source = statement.SourceSpan!.Value;
-                
+
                 parser.Diagnostics.AddParserError
                 (
                     DiagnosticCode.EscapingJump,
@@ -111,7 +111,7 @@ namespace Pug.Parser
     }
 
     /// <summary>
-    /// Represents a PUG while loop.
+    /// Represents a Pug while loop.
     /// </summary>
     internal sealed record WhileNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Condition, Block Body) : Node(Source)
     {

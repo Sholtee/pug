@@ -1,6 +1,8 @@
 # Pug.NET
 
-[![NuGet Version](https://img.shields.io/nuget/v/Pug.NET)](https://www.nuget.org/packages/Pug.NET)
+[![Pug.NET on NuGet](https://img.shields.io/nuget/v/Pug.NET?label=Pug.NET)](https://www.nuget.org/packages/Pug.NET)
+[![Pug.NET.Cli on NuGet](https://img.shields.io/nuget/v/Pug.NET.Cli?label=Pug.NET.Cli)](https://www.nuget.org/packages/Pug.NET.Cli)
+[![Pug.Tooling.Common on NuGet](https://img.shields.io/nuget/v/Pug.Tooling.Common?label=Pug.Tooling.Common)](https://www.nuget.org/packages/Pug.Tooling.Common)
 
 Pug.NET is a .NET implementation of the Pug template language. It uses C# for template
 expressions and supports both runtime compilation and source-generated templates.

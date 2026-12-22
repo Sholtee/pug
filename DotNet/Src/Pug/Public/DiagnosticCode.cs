@@ -43,7 +43,7 @@ namespace Pug
         UnsupportedAndAttributes = 4,
 
         /// <summary>
-        /// An embedded expression is missing its PUG delimiter or has an invalid template boundary.
+        /// An embedded expression is missing its Pug delimiter or has an invalid template boundary.
         /// </summary>
         /// <example><c>p #{value</c> is missing its closing brace.</example>
         InvalidExpression = 5,

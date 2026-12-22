@@ -4,7 +4,7 @@
 
 The lexer, [parser](../Parser/README.md), [lowerer](../ASTLowerer/README.md)
 and compilers share these helpers to work with Roslyn syntax, inspect model
-types and report errors at their PUG source locations.
+types and report errors at their Pug source locations.
 
 ## Key types
 

@@ -1,10 +1,11 @@
-# PUG
+# Pug.NET
 
 **Preview** — For experimental use. The public API may change between previews.
 
-PUG is a .NET implementation of the Pug template language.
+Pug.NET is a .NET implementation of the Pug template language.
 
-PUG is inspired by Pug syntax, but it is not a PugJS compatibility layer. See the [PUG documentation](https://sholtee.github.io/pug/docs/Pug/) for more information.
+Pug.NET uses C# for template expressions and does not provide a PugJS compatibility layer.
+See the [Pug.NET documentation](https://sholtee.github.io/pug/docs/Pug/) for details.
 
 ## Installation
 

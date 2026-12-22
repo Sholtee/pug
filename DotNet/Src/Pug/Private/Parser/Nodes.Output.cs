@@ -36,7 +36,7 @@ namespace Pug.Parser
     }
 
     /// <summary>
-    /// Represents a PUG output statement such as piped text.
+    /// Represents a Pug output statement such as piped text.
     /// </summary>
     internal sealed record OutputNode(SourceSpan Source, Block Content) : Node(Source)
     {

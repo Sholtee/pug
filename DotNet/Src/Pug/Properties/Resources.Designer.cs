@@ -330,7 +330,7 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to PUG source generation.
+        ///   Looks up a localized string similar to Pug.NET source generation.
         /// </summary>
         internal static string SourceGenerator_DiagnosticTitle {
             get {

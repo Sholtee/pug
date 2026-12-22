@@ -43,6 +43,8 @@ same comparer and apply supplied entries in order.
 
 ## Filter providers
 
+[![Pug.Tooling.Common on NuGet](https://img.shields.io/nuget/v/Pug.Tooling.Common?label=Pug.Tooling.Common)](https://www.nuget.org/packages/Pug.Tooling.Common)
+
 To share filters with the CLI or IPC host, add the `Pug.Tooling.Common` NuGet
 package and import `Pug.Tooling.Common`. Implement `IFilterProvider` to group
 filters in a reusable registry. Call `WithFilterProvider(provider)` to register

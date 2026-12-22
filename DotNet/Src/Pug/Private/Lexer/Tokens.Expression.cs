@@ -68,7 +68,7 @@ namespace Pug.Lexer
                     normalized ??= state.StringBuilderPool.Rent();
                     source.AppendTo(normalized, lineStart, line.Length - 1);
 
-                    // Roslyn does not recognize PUG's continuation marker. Replace it with a
+                    // Roslyn does not recognize Pug's continuation marker. Replace it with a
                     // same-width whitespace placeholder instead of removing it so syntax spans,
                     // token boundaries, and diagnostic offsets stay aligned with the source.
                     source.AppendTo
@@ -328,7 +328,7 @@ namespace Pug.Lexer
             if (source.Peek(expressionEnd) != terminator)
             {
                 // TODO: Recover malformed expressions whose closer became skipped C# trivia
-                // without treating nested C# delimiters as PUG boundaries.
+                // without treating nested C# delimiters as Pug boundaries.
                 if (valid)
                     state.Diagnostics.AddLexerError
                     (

@@ -12,7 +12,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Pug.Parser
 {
     /// <summary>
-    /// Represents a parsed, composed PUG document.
+    /// Represents a parsed, composed Pug document.
     /// </summary>
     internal sealed record Document
     {

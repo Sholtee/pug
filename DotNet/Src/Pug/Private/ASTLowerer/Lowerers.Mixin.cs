@@ -27,11 +27,11 @@ namespace Pug.ASTLowerer
         private const string c_block = "block";
 
         /// <summary>
-        /// Preserves C# identifiers and encodes other PUG names within the reserved generated-name prefix.
+        /// Preserves C# identifiers and encodes other Pug names within the reserved generated-name prefix.
         /// </summary>
         private static string GetIdentifier(string name, LoweringContext context)
         {
-            // PUG permits hyphens and C# keywords in mixin names, which cannot be emitted as C# function names.
+            // Pug permits hyphens and C# keywords in mixin names, which cannot be emitted as C# function names.
             if
             (
                 SyntaxFacts.IsValidIdentifier(name) &&

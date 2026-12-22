@@ -250,7 +250,7 @@
     <value>Member name must be an unescaped C# identifier other than a reserved keyword.</value>
   </data>
   <data name="SourceGenerator_DiagnosticTitle" xml:space="preserve">
-    <value>PUG source generation</value>
+    <value>Pug.NET source generation</value>
   </data>
   <data name="SourceGenerator_DiagnosticMessage" xml:space="preserve">
     <value>{0}</value>

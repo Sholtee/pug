@@ -2,5 +2,5 @@
 
 ## Module purpose
 
-PUG targets .NET Standard 2.0. This module supplies internal types that let PUG
-use newer C# features and analysis annotations on that target.
+Pug.NET targets .NET Standard 2.0. This module provides internal types so the
+library can use newer C# features and analysis annotations on that target.

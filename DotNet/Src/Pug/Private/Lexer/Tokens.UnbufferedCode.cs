@@ -42,7 +42,7 @@ namespace Pug.Lexer
             SourceReader source = state.Source;
             int sourceOffset = valueStart - c_blockPrefix.Length;
 
-            // A PUG line terminates inline unbuffered code. Put the synthetic
+            // A Pug line terminates inline unbuffered code. Put the synthetic
             // terminator on its own line so a trailing C# comment cannot consume it.
             BlockSyntax body = (BlockSyntax) SyntaxFactory.ParseStatement
             (
