@@ -84,7 +84,7 @@ namespace Pug.Composition.Tests
 
             ComposedTemplate template = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     Source
@@ -157,7 +157,7 @@ namespace Pug.Composition.Tests
 
             ComposedTemplate result = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
+                new CompositionContext(sourceFactory.Object, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     Source
@@ -229,7 +229,7 @@ namespace Pug.Composition.Tests
         {
             ComposedTemplate result = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     Source

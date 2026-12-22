@@ -1,5 +1,5 @@
 /********************************************************************************
-* TemplateCompositionContext.cs                                                 *
+* CompositionContext.cs                                                         *
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
@@ -21,7 +21,7 @@ namespace Pug.Composition
     /// Independent compositions may share the context with separate requests, diagnostic bags, and readers.
     /// The source factory must support concurrent calls and return independently owned readers.
     /// </remarks>
-    internal sealed class TemplateCompositionContext(Func<SourceDocument, TextReader> sourceFactory, CSharpParseOptions parseOptions)
+    internal sealed class CompositionContext(Func<SourceDocument, TextReader> sourceFactory, CSharpParseOptions parseOptions, int maxInheritanceExpansionTokens = CodeGenerationOptions.DefaultMaxInheritanceExpansionTokens)
     {
         /// <summary>
         /// Gets the factory used to open sources that must be read.
@@ -34,6 +34,11 @@ namespace Pug.Composition
         public CSharpParseOptions ParseOptions { get; } = parseOptions;
 
         /// <summary>
+        /// Gets the token budget for block operations in each inheritance chain.
+        /// </summary>
+        public int MaxInheritanceExpansionTokens { get; } = maxInheritanceExpansionTokens;
+
+        /// <summary>
         /// Gets the configured lexer shared by independent composition workers.
         /// </summary>
         public Lexer Lexer { get; } = new(parseOptions);
@@ -41,6 +46,6 @@ namespace Pug.Composition
         /// <summary>
         /// Gets the source and fragment cache shared for this context's lifetime.
         /// </summary>
-        public TemplateCompositionCache Cache { get; } = new();
+        public CompositionCache Cache { get; } = new();
     }
 }

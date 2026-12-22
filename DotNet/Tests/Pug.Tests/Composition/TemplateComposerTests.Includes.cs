@@ -31,7 +31,7 @@ namespace Pug.Composition.Tests
 
             IReadOnlyList<Token> tokens = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     Source(entryFilePath),
@@ -56,7 +56,7 @@ namespace Pug.Composition.Tests
 
             IReadOnlyList<Token> tokens = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     Source(entryFilePath),
@@ -80,7 +80,7 @@ namespace Pug.Composition.Tests
 
             IReadOnlyList<Token> tokens = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     Source(entryFilePath),
@@ -116,7 +116,7 @@ namespace Pug.Composition.Tests
 
             IReadOnlyList<Token> tokens = TemplateComposer.Compose
             (
-                new TemplateCompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
+                new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
                 (
                     Source(entryFilePath),

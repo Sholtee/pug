@@ -21,7 +21,7 @@ namespace Pug.Composition
     internal sealed class TemplateComposer
     {
         #region Private
-        private readonly TemplateCompositionContext _context;
+        private readonly CompositionContext _context;
 
         private readonly CompositionRequest _request;
 
@@ -34,7 +34,7 @@ namespace Pug.Composition
         private DoctypeToken? _declaredDoctype;
 
         // Private so each composition starts with fresh mutable state and the instance cannot escape.
-        private TemplateComposer(TemplateCompositionContext context, CompositionRequest request)
+        private TemplateComposer(CompositionContext context, CompositionRequest request)
         {
             _context = context;
             _request = request;
@@ -250,7 +250,7 @@ namespace Pug.Composition
                 return true;
             }
 
-            InheritanceComposer inheritance = new(_request.Diagnostics);
+            InheritanceComposer inheritance = new(_request.Diagnostics, _context.MaxInheritanceExpansionTokens);
             while (template.Extends is { } extends)
             {
                 _request.CancellationToken.ThrowIfCancellationRequested();
@@ -287,7 +287,7 @@ namespace Pug.Composition
         /// Composes one source's subtree using fresh, single-use composition state.
         /// </summary>
         /// <remarks>Factory-opened readers are closed and caller-supplied readers remain open, including on failure.</remarks>
-        public static ComposedTemplate Compose(TemplateCompositionContext context, CompositionRequest request) =>
+        public static ComposedTemplate Compose(CompositionContext context, CompositionRequest request) =>
             new TemplateComposer(context, request).Compose();
     }
 }

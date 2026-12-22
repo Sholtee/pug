@@ -49,7 +49,7 @@ namespace Pug.Composition.Tests
                     () => new StringReader("using System . Text\np Shared")
                 );
 
-            TemplateCompositionContext context = new(sourceFactory.Object, CSharpParseOptions.Latest);
+            CompositionContext context = new(sourceFactory.Object, CSharpParseOptions.Latest);
             ComposedTemplate
                 first = ComposeEntry("First.pug", $"using system.text\n{directive} Shared.pug"),
                 second = ComposeEntry("Second.pug", $"{directive} Shared.pug");

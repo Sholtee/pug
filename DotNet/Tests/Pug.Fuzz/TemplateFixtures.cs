@@ -53,7 +53,7 @@ namespace Pug.Fuzz
                 );
         }
 
-        public TemplateCompositionContext CreateContext() => new
+        public CompositionContext CreateContext() => new
         (
             document => _sources.TryGetValue(document.FilePath!, out string? text)
                 ? new StringReader(text)
@@ -61,7 +61,7 @@ namespace Pug.Fuzz
             CSharpParseOptions.Latest
         );
 
-        public ComposedTemplate Compose(string input, TemplateCompositionContext context, DiagnosticBag diagnostics)
+        public ComposedTemplate Compose(string input, CompositionContext context, DiagnosticBag diagnostics)
         {
             // Instrumented Pug code can run only after SharpFuzz enters its input callback.
             TemplateReference entry = new

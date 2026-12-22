@@ -28,7 +28,7 @@ namespace Pug.Fuzz
 
         private static void CheckCacheConsistency(string input)
         {
-            TemplateCompositionContext context = s_fixtures.CreateContext();
+            CompositionContext context = s_fixtures.CreateContext();
             ComposedTemplate
                 first = s_fixtures.Compose(input, context, []),
                 cached = s_fixtures.Compose(input, context, []);

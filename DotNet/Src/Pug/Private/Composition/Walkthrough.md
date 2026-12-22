@@ -10,7 +10,7 @@ Blank lines and individual layout tokens are omitted from these views.
 
 ## 1. The input files
 
-Assume a fresh `TemplateCompositionContext`, an empty diagnostic bag, physical paths, and a
+Assume a fresh `CompositionContext`, an empty diagnostic bag, physical paths, and a
 source factory that opens the requested file. Use two spaces per indentation level.
 For the exact token offsets below, preserve the shown blank lines and end each
 file with one LF newline. Offsets are zero-based; ranges `[start, end)` exclude `end`.
@@ -100,7 +100,7 @@ physical paths. `{...}` denotes a set; its display order is not significant.
 
 | Type | Lifetime | State to watch |
 | --- | --- | --- |
-| [TemplateCompositionContext](TemplateCompositionContext.cs) | Reusable across calls | `SourceFactory`, `ParseOptions`, `Lexer`, `Cache` |
+| [CompositionContext](CompositionContext.cs) | Reusable across calls | `SourceFactory`, `ParseOptions`, `Lexer`, `Cache` |
 | [CompositionRequest](CompositionRequest.cs) | One source request; cloned for references | `Source`, `Directive`, optional `SourceReader`; shared `Diagnostics` and `ReferenceValidator` |
 | [TemplateReference](TemplateReference.cs) (struct) | One source description | Diagnostic document, physical identity, `IsLiteral` |
 | [TemplateComposer](TemplateComposer.cs) | One composition of an entry or included Pug fragment | `_declaredDoctype`, `_imports`, `_dependencies`, `_diagnosticCheckpoint` |
@@ -109,7 +109,7 @@ physical paths. `{...}` denotes a set; its display order is not significant.
 | [InheritanceComposer](InheritanceComposer.cs) | One inheritance chain | `_layers`, a stack of descendant snapshots |
 | [BlockSlot](BlockSlot.cs), [MixinSlot](MixinSlot.cs), [IncludeSlot](IncludeSlot.cs) (structs) | Belong to a particular snapshot | Owner, token positions, declaration, placement information |
 | [ReferenceValidator](ReferenceValidator.cs) | Shared by a top-level request and its child requests | `_references`, the active template chain |
-| [TemplateCompositionCache](TemplateCompositionCache.cs) | Owned by `TemplateCompositionContext` | `_sources`: tokenized sources; `_fragments`: finished includes |
+| [CompositionCache](CompositionCache.cs) | Owned by `CompositionContext` | `_sources`: tokenized sources; `_fragments`: finished includes |
 | [ComposedTemplate](ComposedTemplate.cs) | Returned result | Effective tokens, imports, diagnostics, dependencies, doctype, validity |
 
 The three collections that are easy to confuse:
@@ -640,4 +640,4 @@ file has no separate entry in `_sources` or `_fragments`.
 
 With the unmodified files, there are three `TemplateComposer` workers: entry, first
 card, and badge. There is one shared `ReferenceValidator` and one reusable
-`TemplateCompositionContext` throughout the call.
+`CompositionContext` throughout the call.

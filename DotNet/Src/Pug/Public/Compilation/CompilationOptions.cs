@@ -103,7 +103,7 @@ namespace Pug.Compilation
         public IAssemblyLoader AssemblyLoader { get; init; } = DefaultAssemblyLoader.Instance;
 
         /// <summary>
-        /// Gets the settings that control generated C# identifiers and scaffolding.
+        /// Gets the settings that control template expansion and generated C# identifiers.
         /// </summary>
         /// <remarks>A <see cref="TemplateCompiler"/> snapshots these settings when it is constructed.</remarks>
         public CodeGenerationOptions CodeGeneration { get; init; } = CodeGenerationOptions.Default;

@@ -92,8 +92,8 @@ namespace Pug.SourceGeneration
             GenerationKey,
             // CSharpParseOptions implements the IEquatable interface
             ParseOptions,
-            // Changing the internal variable prefix invalidates cached template generation.
-            Request.CodeGeneration.InternalVariableNamePrefix,
+            // Generator options affect both composition diagnostics and the emitted C#.
+            Request.CodeGeneration,
             // Structural comparison needs an array; adapt other lists once when this key is created.
             FileFingerprints as string[] ?? [.. FileFingerprints]
         );
@@ -117,7 +117,7 @@ namespace Pug.SourceGeneration
             TemplateDeclaration declaration,
             AdditionalTemplateFiles templateFiles,
             GeneratorOptions options,
-            TemplateCompositionContext compositionContext,
+            CompositionContext compositionContext,
             CancellationToken cancellationToken
         )
         {
@@ -320,7 +320,7 @@ namespace Pug.SourceGeneration
                 .WithTrackingName("TemplateComposition");
 
             // Roslyn compares the composed records through TemplateGeneration.Equals before this Select.
-            // Equal generation keys, parse options, variable prefixes, and dependency fingerprints reuse the
+            // Equal generation keys, parse options, generator options, and dependency fingerprints reuse the
             // previous Lower result (including failures); new or changed inputs are parsed and lowered.
             IncrementalValuesProvider<TemplateGeneration> generations = templates
                 .Select(static (template, cancellationToken) => template.Lower(cancellationToken))
@@ -360,7 +360,7 @@ namespace Pug.SourceGeneration
                 if (sources is null)
                     yield break;
 
-                TemplateCompositionContext compositionContext = new(sources.Open, parseOptions);
+                CompositionContext compositionContext = new(sources.Open, parseOptions, options.MaxInheritanceExpansionTokens);
 
                 foreach (TemplateDeclaration declaration in declarations)
                 {

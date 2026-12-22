@@ -48,7 +48,7 @@ namespace Pug.SourceGeneration.Tests
                 context.RegisterSourceOutput(createProvider(context), (_, value) => Results.Add(value));
         }
 
-        protected static AnalyzerConfigOptions CreateAnalyzerConfigOptions(string? projectDirectory, string? prefix = null)
+        protected static AnalyzerConfigOptions CreateAnalyzerConfigOptions(string? projectDirectory, string? prefix = null, string? maxExpansionTokens = null)
         {
             Dictionary<string, string> values = [];
 
@@ -56,6 +56,8 @@ namespace Pug.SourceGeneration.Tests
                 values["build_property.MSBuildProjectDirectory"] = projectDirectory;
             if (prefix is not null)
                 values["build_property.PugInternalVariableNamePrefix"] = prefix;
+            if (maxExpansionTokens is not null)
+                values["build_property.PugMaxInheritanceExpansionTokens"] = maxExpansionTokens;
 
             return new TestAnalyzerConfigOptions(values);
         }

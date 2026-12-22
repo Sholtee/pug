@@ -417,6 +417,54 @@ namespace Pug.Composition.Tests
             Assert.That(diagnostics.Single(), Is.SameAs(previous));
         }
 
+        // Each copy of "p" costs three tokens (indent, tag, outdent). The parent uses
+        // all six on two targets. Clearing both bodies in the child cannot refund them.
+        [Test]
+        public static void TryCompose_ShouldStopAtTheFirstOverBudgetOperationAcrossLayers()
+        {
+            DiagnosticBag diagnostics = [];
+            InheritanceComposer composer = new(diagnostics, maxExpansionTokens: 6);
+            composer.AddLayer
+            (
+                Tokenize("block content\nappend content\n  p\nappend missing", "Child.pug")
+            );
+            composer.AddLayer
+            (
+                Tokenize("prepend content\n  p", "Parent.pug")
+            );
+
+            Assert.That(composer.TryCompose(Tokenize("block content\nblock content"), out TokenizedTemplate? layout), Is.False);
+            Diagnostic error = diagnostics.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(layout, Is.Null);
+                    Assert.That(error.Code, Is.EqualTo("PUG027"));
+                    Assert.That(error.Origin, Is.EqualTo(DiagnosticOrigin.Composition));
+                    Assert.That(error.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(error.Document!.Name, Is.EqualTo("Child.pug"));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 1)));
+                    Assert.That(error.Message, Does.Contain("content").And.Contain("6"));
+                }
+            );
+        }
+
+        [Test]
+        public static void TryCompose_ShouldChargeOnlySurvivingReplacementTargets()
+        {
+            DiagnosticBag diagnostics = [];
+            InheritanceComposer composer = new(diagnostics, maxExpansionTokens: 3);
+            composer.AddLayer
+            (
+                Tokenize("block content\n  p")
+            );
+
+            Assert.That(composer.TryCompose(Tokenize("block content\n  block content"), out TokenizedTemplate? layout), Is.True);
+            Assert.That(TokenWriter.Stringify(layout!.GetBody()), Is.EqualTo("p\n"));
+        }
+
         // Even after the parent's error, its valid replacement introduces a target for the child.
         [Test]
         public static void TryCompose_ShouldReportOnlyMissingTargetsAcrossLayers()

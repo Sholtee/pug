@@ -177,6 +177,15 @@ namespace Pug.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Expanding block &quot;{0}&quot; would exceed the inheritance limit of {1} tokens..
+        /// </summary>
+        internal static string InheritanceComposer_ExpansionLimitExceeded {
+            get {
+                return ResourceManager.GetString("InheritanceComposer_ExpansionLimitExceeded", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The &quot;{0}&quot; keyword requires a value..
         /// </summary>
         internal static string KeywordValueToken_MissingValue {
@@ -356,6 +365,15 @@ namespace Pug.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to PugMaxInheritanceExpansionTokens must be a non-negative 32-bit integer..
+        /// </summary>
+        internal static string SourceGenerator_InvalidMaxInheritanceExpansionTokens {
+            get {
+                return ResourceManager.GetString("SourceGenerator_InvalidMaxInheritanceExpansionTokens", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Export name must be a non-keyword C# identifier other than &apos;Templates&apos;..
         /// </summary>

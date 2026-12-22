@@ -85,6 +85,32 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
+        public static void PugSourceGenerator_ShouldReportEachInvalidSettingOnceAcrossExports()
+        {
+            GeneratorDriverRunResult result = CreateDriver
+            (
+                new PugSourceGenerator(),
+                options: CreateAnalyzerConfigOptions("relative/path", "invalid-", "-1")
+            )
+            .RunGenerators
+            (
+                CreateCompilation(c_entryAndOtherDeclarations)
+            )
+            .GetRunResult();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.Diagnostics, Has.Length.EqualTo(3));
+                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Id), Is.All.EqualTo("PUG903"));
+                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.GetMessage(Resources.Culture)), Is.Unique);
+                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Location), Is.All.EqualTo(Location.None));
+                }
+            );
+        }
+
+        [Test]
         public static void PugSourceGenerator_DuplicateExportShouldReportDiagnosticAndKeepFirstExport()
         {
             const string c_source = """

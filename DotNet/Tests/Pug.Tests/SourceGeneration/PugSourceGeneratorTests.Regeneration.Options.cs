@@ -16,9 +16,12 @@ namespace Pug.SourceGeneration.Tests
     internal sealed partial class PugSourceGeneratorTests
     {
         #region Private
-        private static GeneratorDriver UpdateGeneratorOptions(GeneratorDriver driver, string projectDirectory, string? prefix = null) => driver.WithUpdatedAnalyzerConfigOptions
+        private static GeneratorDriver UpdateGeneratorOptions(GeneratorDriver driver, string projectDirectory, string? prefix = null, string? maxExpansionTokens = null) => driver.WithUpdatedAnalyzerConfigOptions
         (
-            CreateAnalyzerConfigOptionsProvider(CreateAnalyzerConfigOptions(projectDirectory, prefix))
+            CreateAnalyzerConfigOptionsProvider
+            (
+                CreateAnalyzerConfigOptions(projectDirectory, prefix, maxExpansionTokens)
+            )
         );
         #endregion
 
@@ -56,6 +59,34 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(sources["Pug.Templates.Export.Other.g.cs"], Is.EqualTo(original["Pug.Templates.Export.Other.g.cs"]));
                 }
             );
+        }
+
+        [Test]
+        public static void PugSourceGenerator_ChangedExpansionLimitShouldInvalidateCachedResults()
+        {
+            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
+            GeneratorDriver driver = Run
+            (
+                CreateTrackedDriver
+                (
+                    [
+                        Template("Entry.pug", "extends Layout\nblock content\n  p"),
+                        Template("Layout.pug", "block content")
+                    ]
+                ),
+                compilation
+            );
+
+            driver = UpdateGeneratorOptions(driver, s_projectDirectory, maxExpansionTokens: "2")
+                .RunGenerators(compilation);
+            Assert.That(driver.GetRunResult().Diagnostics.Single().Id, Is.EqualTo("PUG027"));
+
+            driver = Run
+            (
+                UpdateGeneratorOptions(driver, s_projectDirectory, maxExpansionTokens: "3"),
+                compilation
+            );
+            Assert.That(GeneratedSources(driver).Keys, Does.Contain("Pug.Templates.Export.Page.g.cs"));
         }
 
         [Test]

@@ -1,5 +1,5 @@
 /********************************************************************************
-* TemplateCompositionCache.cs                                                   *
+* CompositionCache.cs                                                           *
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
@@ -18,7 +18,7 @@ namespace Pug.Composition
     /// Concurrent access is supported, but simultaneous misses may duplicate work. Callers must publish
     /// only successful tokenizations and completed fragments; this cache does not validate their contents.
     /// </remarks>
-    internal sealed class TemplateCompositionCache
+    internal sealed class CompositionCache
     {
         #region Private
         private readonly record struct TemplateCacheKey(SourcePathIdentity Identity, string? Name)

@@ -16,11 +16,12 @@ namespace Pug.Composition
     /// Preserves top-level mixins and applies block operations from an inheritance chain to its root template.
     /// </summary>
     /// <param name="diagnostics">The shared pipeline bag receiving composition errors.</param>
+    /// <param name="maxExpansionTokens">The cumulative token budget for block operations across all layers.</param>
     /// <remarks>
     /// The root and layers are tokenized at zero indentation with directive placement already validated.
     /// Recoverable lexer errors do not prevent inheritance.
     /// </remarks>
-    internal sealed class InheritanceComposer(DiagnosticBag diagnostics)
+    internal sealed class InheritanceComposer(DiagnosticBag diagnostics, int maxExpansionTokens = CodeGenerationOptions.DefaultMaxInheritanceExpansionTokens)
     {
         private readonly Stack<TokenizedTemplate> _layers = [];
 
@@ -31,16 +32,17 @@ namespace Pug.Composition
         public void AddLayer(TokenizedTemplate template) => _layers.Push(template);
 
         /// <summary>
-        /// Applies ancestor layers before their descendants and reports all operations with no active target.
+        /// Applies ancestor layers before their descendants, stopping if a block operation exceeds the expansion limit.
         /// </summary>
         /// <param name="template">The root layout snapshot.</param>
         /// <param name="layout">The effective layout on success, or <see langword="null"/> on failure.</param>
         /// <param name="cancellationToken">Cancellation for slot edits.</param>
-        /// <returns>Whether every block operation found a target, regardless of earlier diagnostics.</returns>
+        /// <returns>Whether all block operations found targets and fit the budget, regardless of earlier diagnostics.</returns>
         public bool TryCompose(TokenizedTemplate template, [NotNullWhen(true)] out TokenizedTemplate? layout, CancellationToken cancellationToken = default)
         {
             // Targets are collected in declaration order but must be applied in reverse order
             Stack<int> targets = [];
+            long remainingTokens = maxExpansionTokens;
             bool success = true;
 
             foreach (TokenizedTemplate layer in _layers)
@@ -104,6 +106,44 @@ namespace Pug.Composition
                         success = false;
                         continue;
                     }
+
+                    // Suppose the layout has one "block content" and the child repeats this directive.
+                    //
+                    //   append content
+                    //     section
+                    //       append content
+                    //
+                    // EndIndex is exclusive. Subtract one for the outer declaration because each
+                    // target keeps its own. That leaves six tokens per copy (indent, section,
+                    // indent, nested append, outdent, outdent).
+                    //
+                    // Each copy adds another "content" target for the next directive. The first
+                    // three directives match 1, 2 and 4 blocks, costing 6, 12 and 24 tokens.
+                    // With a budget of 30, only 12 remain after the first two. Reject the third
+                    // before editing any of its four targets.
+                    //
+                    // Replacement copies the entire range after the declaration. Append and prepend
+                    // can reuse the target's indents and add up to two separating newlines instead,
+                    // so counting both indentation tokens gives a safe upper bound without inspecting
+                    // each target. An empty body costs zero.
+                    //
+                    // Widen before multiplying to avoid overflow. A later replacement cannot undo
+                    // the work of copying earlier bodies, so it never refunds their cost.
+                    long cost = (long) targets.Count * (operation.EndIndex - operation.StartIndex - 1);
+                    if (cost > remainingTokens)
+                    {
+                        diagnostics.AddCompositionError
+                        (
+                            DiagnosticCode.InheritanceExpansionLimitExceeded,
+                            string.Format(Resources.Culture, Resources.InheritanceComposer_ExpansionLimitExceeded, declaration.Value, maxExpansionTokens),
+                            declaration.SourceSpan.Start,
+                            declaration.SourceSpan.Document
+                        );
+                        layout = null;
+                        return false;
+                    }
+
+                    remainingTokens -= cost;
 
                     // Editing right to left preserves earlier slot indexes. Reacquire each slot
                     // from the latest snapshot so enclosing blocks retain edits to their children.
