@@ -75,6 +75,7 @@
         <article data-uid="">
 <h1 id="render-templates-with-pugc">Render templates with pugc</h1>
 
+<p><a href="https://www.nuget.org/packages/Pug.NET.Cli"><img src="https://img.shields.io/nuget/v/Pug.NET.Cli?label=Pug.NET.Cli" alt="Pug.NET.Cli on NuGet"></a></p>
 <p>Use the <code>pugc</code> command from the <code>Pug.NET.Cli</code> .NET tool to render templates directly to files. A single command can render several templates or produce several pages from one template by giving it different JSON models.</p>
 <h2 id="install-and-render-your-first-page">Install and render your first page</h2>
 <p>With the .NET 11 SDK installed, run the following command to make <code>pugc</code> available from any directory.</p>
@@ -147,6 +148,7 @@ p= PageTitle.Format(JsonData.title)
 </code></pre>
 <p>Quote assembly paths that contain spaces. If a referenced assembly depends on DLLs the compiler cannot already load, supply them with additional <code>--reference</code> options.</p>
 <h2 id="load-a-filter-provider">Load a filter provider</h2>
+<p><a href="https://www.nuget.org/packages/Pug.Tooling.Common"><img src="https://img.shields.io/nuget/v/Pug.Tooling.Common?label=Pug.Tooling.Common" alt="Pug.Tooling.Common on NuGet"></a></p>
 <p>In a .NET class library, reference the <code>Pug.Tooling.Common</code> NuGet package matching the tool version and implement <code>Pug.Tooling.Common.IFilterProvider</code>. Set <code>&lt;EnableDynamicLoading&gt;true&lt;/EnableDynamicLoading&gt;</code> in the provider project. This provider registers a filter named <code>upper</code>.</p>
 <pre><code class="lang-csharp">using System.Collections.Generic;
 using System.Threading.Tasks;

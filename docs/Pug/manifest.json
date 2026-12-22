@@ -309,7 +309,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.PugTemplateAttribute",
-      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.PugTemplateAttribute.yml\" sourcestartlinenumber=\"1\">Requests source generation for a PUG template.</p>\n"
+      "Summary": "<p sourcefile=\"../OBJ/Documentation/Metadata/Pug/api/Pug.PugTemplateAttribute.yml\" sourcestartlinenumber=\"1\">Requests source generation for a Pug template.</p>\n"
     },
     {
       "type": "ManagedReference",

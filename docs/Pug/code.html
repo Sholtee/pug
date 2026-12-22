@@ -110,7 +110,7 @@ type declarations are not statements and are also rejected.</p>
 <p>If you use <code>- break</code> or <code>- continue</code> to control a Pug loop, or <code>- return</code> to exit
 a mixin or stop rendering the template, compilation fails with
 <a href="diagnostics.html">PUG024</a>.</p>
-<p>Pug also reports <code>PUG024</code> for <code>goto</code>, <code>goto case</code>, and <code>goto default</code> in
+<p>Pug.NET also reports <code>PUG024</code> for <code>goto</code>, <code>goto case</code>, and <code>goto default</code> in
 unbuffered code, even when the target is in the same snippet. Local functions
 and lambdas follow C# control flow rules within their own bodies.</p>
 <p>Use the <code>while</code> condition to decide when to stop a loop. To skip items, use

@@ -493,8 +493,8 @@ for example, <code>include Partials/Header</code> opens <code>Partials/Header.pu
 This also applies to filtered includes. Extension detection follows .NET path rules.
 Explicit extensions and entry-file paths are preserved.
 Ordinary includes with an extension other than <code>.pug</code> insert literal, unescaped text;
-for example, <code>include styles.css</code> preserves the CSS without evaluating PUG interpolation.
-The extension check is case-sensitive. Entry files and extends targets are parsed as PUG
+for example, <code>include styles.css</code> preserves the CSS without evaluating Pug interpolation.
+The extension check is case-sensitive. Entry files and extends targets are parsed as Pug
 regardless of their extension.
 The factory must return a fresh reader for each call. The compiler owns and disposes that reader.
 Filtered includes also use this factory; their complete text is captured during compilation
