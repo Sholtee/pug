@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.LexerBenchmarks-20261219-063546</title>
+<title>Pug.Perf.LexerBenchmarks-20261222-110241</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -14,10 +14,10 @@
 <body>
 <pre><code>
 BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.34034/24H2/2024Update/HudsonValley) (Hyper-V)
-AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
+AMD EPYC 7763 2.44GHz, 1 CPU, 4 logical and 2 physical cores
 .NET SDK 11.0.101
-  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
-  Job-YIJHXA : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+  Job-YIJHXA : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
 </code></pre>
 <pre><code>PowerPlanMode=67b4a053-3646-4532-affd-0535c9ea82a7  
 </code></pre>
@@ -25,9 +25,9 @@ AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
 <table>
 <thead><tr><th>Method</th><th>Input</th><th>Mean </th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Gen2</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>Tokenize</td><td>Large.pug</td><td>28,365.9 &mu;s</td><td>696.37 &mu;s</td><td>1,986.77 &mu;s</td><td>1000.0000</td><td>333.3333</td><td>-</td><td>17646.52 KB</td>
-</tr><tr><td>Tokenize</td><td>Medium.pug</td><td>3,757.6 &mu;s</td><td>73.06 &mu;s</td><td>75.02 &mu;s</td><td>140.6250</td><td>39.0625</td><td>7.8125</td><td>2218.1 KB</td>
-</tr><tr><td>Tokenize</td><td>Small.pug</td><td>238.0 &mu;s</td><td>4.73 &mu;s</td><td>10.48 &mu;s</td><td>8.7891</td><td>1.9531</td><td>-</td><td>151.14 KB</td>
+</thead><tbody><tr><td>Tokenize</td><td>Large.pug</td><td>43,071.7 &mu;s</td><td>830.61 &mu;s</td><td>2,356.32 &mu;s</td><td>1076.9231</td><td>230.7692</td><td>-</td><td>17753.3 KB</td>
+</tr><tr><td>Tokenize</td><td>Medium.pug</td><td>5,410.6 &mu;s</td><td>108.19 &mu;s</td><td>95.91 &mu;s</td><td>140.6250</td><td>39.0625</td><td>7.8125</td><td>2231.62 KB</td>
+</tr><tr><td>Tokenize</td><td>Small.pug</td><td>317.0 &mu;s</td><td>6.33 &mu;s</td><td>5.92 &mu;s</td><td>8.7891</td><td>1.9531</td><td>-</td><td>152.34 KB</td>
 </tr></tbody></table>
 </body>
 </html>

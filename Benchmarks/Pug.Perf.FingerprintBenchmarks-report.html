@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.FingerprintBenchmarks-20261219-063218</title>
+<title>Pug.Perf.FingerprintBenchmarks-20261222-105932</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -14,10 +14,10 @@
 <body>
 <pre><code>
 BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.34034/24H2/2024Update/HudsonValley) (Hyper-V)
-AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
+AMD EPYC 7763 2.44GHz, 1 CPU, 4 logical and 2 physical cores
 .NET SDK 11.0.101
-  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
-  Job-XKLIUR : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+  Job-XKLIUR : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
 </code></pre>
 <pre><code>PowerPlanMode=67b4a053-3646-4532-affd-0535c9ea82a7  IterationCount=3  WarmupCount=3  
 </code></pre>
@@ -25,10 +25,10 @@ AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
 <table>
 <thead><tr><th>Method</th><th>Scenario  </th><th>Mean</th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>Create</td><td>Empty</td><td>320.4 ns</td><td>56.69 ns</td><td>3.11 ns</td><td>0.0224</td><td>376 B</td>
-</tr><tr><td>Create</td><td>EmptyComponents</td><td>499.4 ns</td><td>108.24 ns</td><td>5.93 ns</td><td>0.0238</td><td>408 B</td>
-</tr><tr><td>Create</td><td>MixedComponents</td><td>615.6 ns</td><td>44.50 ns</td><td>2.44 ns</td><td>0.0305</td><td>520 B</td>
-</tr><tr><td>Create</td><td>TemplateIdentity</td><td>533.2 ns</td><td>272.16 ns</td><td>14.92 ns</td><td>0.0305</td><td>520 B</td>
+</thead><tbody><tr><td>Create</td><td>Empty</td><td>450.4 ns</td><td>56.37 ns</td><td>3.09 ns</td><td>0.0224</td><td>376 B</td>
+</tr><tr><td>Create</td><td>EmptyComponents</td><td>622.9 ns</td><td>198.27 ns</td><td>10.87 ns</td><td>0.0238</td><td>408 B</td>
+</tr><tr><td>Create</td><td>MixedComponents</td><td>817.4 ns</td><td>34.72 ns</td><td>1.90 ns</td><td>0.0305</td><td>520 B</td>
+</tr><tr><td>Create</td><td>TemplateIdentity</td><td>722.1 ns</td><td>102.18 ns</td><td>5.60 ns</td><td>0.0305</td><td>520 B</td>
 </tr></tbody></table>
 </body>
 </html>

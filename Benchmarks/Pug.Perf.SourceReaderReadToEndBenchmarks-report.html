@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.SourceReaderReadToEndBenchmarks-20261219-064904</title>
+<title>Pug.Perf.SourceReaderReadToEndBenchmarks-20261222-111410</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -14,22 +14,22 @@
 <body>
 <pre><code>
 BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.34034/24H2/2024Update/HudsonValley) (Hyper-V)
-AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
+AMD EPYC 7763 2.44GHz, 1 CPU, 4 logical and 2 physical cores
 .NET SDK 11.0.101
-  [Host]   : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
-  ShortRun : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  [Host]   : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+  ShortRun : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
 </code></pre>
 <pre><code>Job=ShortRun  PowerPlanMode=67b4a053-3646-4532-affd-0535c9ea82a7  IterationCount=3  
 LaunchCount=1  WarmupCount=3  
 </code></pre>
 
 <table>
-<thead><tr><th>Method       </th><th>SourceLength</th><th>Mean   </th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Gen1</th><th>Gen2</th><th>Allocated</th><th>Alloc Ratio</th>
+<thead><tr><th>Method       </th><th>SourceLength</th><th>Mean  </th><th>Error </th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Gen1</th><th>Gen2</th><th>Allocated</th><th>Alloc Ratio</th>
 </tr>
-</thead><tbody><tr><td>ReadUntilAndConsume</td><td>4096</td><td>1,413.07 ns</td><td>1,496.71 ns</td><td>82.040 ns</td><td>1.00</td><td>0.07</td><td>1.9684</td><td>0.1221</td><td>-</td><td>32936 B</td><td>1.000</td>
-</tr><tr><td>ReadToEnd</td><td>4096</td><td>84.52 ns</td><td>17.10 ns</td><td>0.937 ns</td><td>0.06</td><td>0.00</td><td>0.0057</td><td>-</td><td>-</td><td>96 B</td><td>0.003</td>
-</tr><tr><td>ReadUntilAndConsume</td><td>65536</td><td>189,498.40 ns</td><td>2,909.48 ns</td><td>159.479 ns</td><td>1.000</td><td>0.00</td><td>166.5039</td><td>166.5039</td><td>166.5039</td><td>647488 B</td><td>1.000</td>
-</tr><tr><td>ReadToEnd</td><td>65536</td><td>1,334.51 ns</td><td>240.46 ns</td><td>13.180 ns</td><td>0.007</td><td>0.00</td><td>0.0057</td><td>-</td><td>-</td><td>96 B</td><td>0.000</td>
+</thead><tbody><tr><td>ReadUntilAndConsume</td><td>4096</td><td>1,433.6 ns</td><td>329.28 ns</td><td>18.05 ns</td><td>1.00</td><td>0.02</td><td>1.9684</td><td>0.1221</td><td>-</td><td>32936 B</td><td>1.000</td>
+</tr><tr><td>ReadToEnd</td><td>4096</td><td>107.2 ns</td><td>22.75 ns</td><td>1.25 ns</td><td>0.07</td><td>0.00</td><td>0.0057</td><td>-</td><td>-</td><td>96 B</td><td>0.003</td>
+</tr><tr><td>ReadUntilAndConsume</td><td>65536</td><td>209,471.8 ns</td><td>41,504.86 ns</td><td>2,275.02 ns</td><td>1.000</td><td>0.01</td><td>166.5039</td><td>166.5039</td><td>166.5039</td><td>647488 B</td><td>1.000</td>
+</tr><tr><td>ReadToEnd</td><td>65536</td><td>1,538.1 ns</td><td>73.56 ns</td><td>4.03 ns</td><td>0.007</td><td>0.00</td><td>0.0057</td><td>-</td><td>-</td><td>96 B</td><td>0.000</td>
 </tr></tbody></table>
 </body>
 </html>

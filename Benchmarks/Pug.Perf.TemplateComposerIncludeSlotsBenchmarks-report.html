@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.TemplateComposerIncludeSlotsBenchmarks-20261219-065041</title>
+<title>Pug.Perf.TemplateComposerIncludeSlotsBenchmarks-20261222-111546</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -14,10 +14,10 @@
 <body>
 <pre><code>
 BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.34034/24H2/2024Update/HudsonValley) (Hyper-V)
-AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
+AMD EPYC 7763 2.44GHz, 1 CPU, 4 logical and 2 physical cores
 .NET SDK 11.0.101
-  [Host]   : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
-  ShortRun : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  [Host]   : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+  ShortRun : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
 </code></pre>
 <pre><code>Job=ShortRun  PowerPlanMode=67b4a053-3646-4532-affd-0535c9ea82a7  IterationCount=3  
 LaunchCount=1  WarmupCount=3  
@@ -26,10 +26,10 @@ LaunchCount=1  WarmupCount=3
 <table>
 <thead><tr><th>Method     </th><th>IncludeCount</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Gen1</th><th>Allocated</th><th>Alloc Ratio</th>
 </tr>
-</thead><tbody><tr><td>PlainTemplate</td><td>1</td><td>4.351 &mu;s</td><td>2.435 &mu;s</td><td>0.1335 &mu;s</td><td>1.00</td><td>0.04</td><td>0.8545</td><td>0.0305</td><td>14.04 KB</td><td>1.00</td>
-</tr><tr><td>InheritedTemplate</td><td>1</td><td>6.768 &mu;s</td><td>1.202 &mu;s</td><td>0.0659 &mu;s</td><td>1.56</td><td>0.04</td><td>1.0529</td><td>0.0076</td><td>17.27 KB</td><td>1.23</td>
-</tr><tr><td>PlainTemplate</td><td>32</td><td>103.668 &mu;s</td><td>23.396 &mu;s</td><td>1.2824 &mu;s</td><td>1.00</td><td>0.02</td><td>10.0098</td><td>0.4883</td><td>163.51 KB</td><td>1.00</td>
-</tr><tr><td>InheritedTemplate</td><td>32</td><td>119.703 &mu;s</td><td>56.649 &mu;s</td><td>3.1051 &mu;s</td><td>1.15</td><td>0.03</td><td>10.9863</td><td>0.6104</td><td>179.45 KB</td><td>1.10</td>
+</thead><tbody><tr><td>PlainTemplate</td><td>1</td><td>5.022 &mu;s</td><td>0.4124 &mu;s</td><td>0.0226 &mu;s</td><td>1.00</td><td>0.01</td><td>0.8545</td><td>0.0305</td><td>14.04 KB</td><td>1.00</td>
+</tr><tr><td>InheritedTemplate</td><td>1</td><td>7.971 &mu;s</td><td>1.5465 &mu;s</td><td>0.0848 &mu;s</td><td>1.59</td><td>0.02</td><td>1.0529</td><td>0.0305</td><td>17.28 KB</td><td>1.23</td>
+</tr><tr><td>PlainTemplate</td><td>32</td><td>129.062 &mu;s</td><td>15.6192 &mu;s</td><td>0.8561 &mu;s</td><td>1.00</td><td>0.01</td><td>10.0098</td><td>0.4883</td><td>163.51 KB</td><td>1.00</td>
+</tr><tr><td>InheritedTemplate</td><td>32</td><td>143.043 &mu;s</td><td>8.9999 &mu;s</td><td>0.4933 &mu;s</td><td>1.11</td><td>0.01</td><td>10.9863</td><td>0.4883</td><td>179.46 KB</td><td>1.10</td>
 </tr></tbody></table>
 </body>
 </html>

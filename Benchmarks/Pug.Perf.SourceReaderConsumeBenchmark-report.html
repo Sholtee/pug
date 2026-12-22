@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.SourceReaderConsumeBenchmark-20261219-064448</title>
+<title>Pug.Perf.SourceReaderConsumeBenchmark-20261222-111138</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -14,10 +14,10 @@
 <body>
 <pre><code>
 BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.34034/24H2/2024Update/HudsonValley) (Hyper-V)
-AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
+AMD EPYC 7763 2.44GHz, 1 CPU, 4 logical and 2 physical cores
 .NET SDK 11.0.101
-  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
-  Job-YIJHXA : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+  Job-YIJHXA : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
 </code></pre>
 <pre><code>PowerPlanMode=67b4a053-3646-4532-affd-0535c9ea82a7  
 </code></pre>
@@ -25,10 +25,10 @@ AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
 <table>
 <thead><tr><th>Method              </th><th>SourceLength</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>ConsumeOneCharacterAtATime</td><td>4095</td><td>15.93 &mu;s</td><td>0.087 &mu;s</td><td>0.073 &mu;s</td><td>0.4883</td><td>8.12 KB</td>
-</tr><tr><td>ConsumeOneCharacterAtATime</td><td>4096</td><td>15.95 &mu;s</td><td>0.086 &mu;s</td><td>0.067 &mu;s</td><td>0.4883</td><td>8.12 KB</td>
-</tr><tr><td>ConsumeOneCharacterAtATime</td><td>4097</td><td>15.97 &mu;s</td><td>0.101 &mu;s</td><td>0.089 &mu;s</td><td>0.4883</td><td>8.12 KB</td>
-</tr><tr><td>ConsumeOneCharacterAtATime</td><td>65536</td><td>246.20 &mu;s</td><td>3.097 &mu;s</td><td>2.418 &mu;s</td><td>0.4883</td><td>8.12 KB</td>
+</thead><tbody><tr><td>ConsumeOneCharacterAtATime</td><td>4095</td><td>17.54 &mu;s</td><td>0.266 &mu;s</td><td>0.235 &mu;s</td><td>0.4883</td><td>8.12 KB</td>
+</tr><tr><td>ConsumeOneCharacterAtATime</td><td>4096</td><td>17.36 &mu;s</td><td>0.097 &mu;s</td><td>0.086 &mu;s</td><td>0.4883</td><td>8.12 KB</td>
+</tr><tr><td>ConsumeOneCharacterAtATime</td><td>4097</td><td>17.40 &mu;s</td><td>0.130 &mu;s</td><td>0.122 &mu;s</td><td>0.4883</td><td>8.12 KB</td>
+</tr><tr><td>ConsumeOneCharacterAtATime</td><td>65536</td><td>284.53 &mu;s</td><td>5.332 &mu;s</td><td>5.237 &mu;s</td><td>0.4883</td><td>8.12 KB</td>
 </tr></tbody></table>
 </body>
 </html>
