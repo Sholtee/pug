@@ -59,6 +59,11 @@ namespace Pug.Runtime
                         break;
                     }
 
+                    case IEnumerable<KeyValuePair<TKey, TValue>> pairs:
+                        foreach (KeyValuePair<TKey, TValue> pair in pairs)
+                            yield return pair;
+                        break;
+
                     case IEnumerable when typeof(TKey) == typeof(int):
                     {
                         int i = 0;

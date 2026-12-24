@@ -110,6 +110,18 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
+        public static void EachWithKey_ShouldPreserveMatchingPairsInOrder()
+        {
+            KeyValuePair<string, int>[] pairs =
+            [
+                new KeyValuePair<string, int>("b", 2),
+                new KeyValuePair<string, int>("a", 1)
+            ];
+
+            Assert.That(pairs.Each<string, int>(), Is.EqualTo(pairs));
+        }
+
+        [Test]
         public static void EachWithKey_ShouldAddIndexesToTypedSequence()
         {
             IEnumerable source = new[] { "first", "second" };

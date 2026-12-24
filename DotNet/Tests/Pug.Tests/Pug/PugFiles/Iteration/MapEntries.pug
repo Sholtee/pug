@@ -7,4 +7,12 @@ each (string val, string key) in users
 each (KeyValuePair<string, string> data) in users.Select(pair => pair)
   li= data.Key
   li= data.Value
+each (string value, string key) in new[] { new KeyValuePair<string, string>("k", "v") }
+  p #{key}=#{value}
+each (int value, int key) in new[] { new KeyValuePair<int, int>(8, 9) }
+  p #{key}=#{value}
+each (string value, string key) in users.Take(0)
+  p #{key}=#{value}
+else
+  p empty
 
