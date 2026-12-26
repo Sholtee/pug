@@ -22,10 +22,41 @@ namespace Pug.Parser
     /// </summary>
     internal sealed record DoctypeNode(SourceSpan Source, DocType Type) : Node(Source)
     {
+        private sealed class State(DoctypeToken token)
+        {
+            public DoctypeToken? Pending { get; set; } = token;
+
+            public DocType Type { get; } = DocType.Parse(token.Value);
+        }
+
         /// <summary>
-        /// Parses a document type declaration.
+        /// Makes the layout's declared type available to mixins that precede its declaration.
         /// </summary>
-        public static DoctypeNode Parse(Parser parser, DoctypeToken token) => new(token.SourceSpan, parser.AcceptDoctype(token));
+        public static void Initialize(Parser parser, DoctypeToken? declared)
+        {
+            if (declared is not null)
+                parser.AddState
+                (
+                    new State(declared)
+                );
+        }
+
+        /// <summary>
+        /// Gets the type selected by composition, even after its token has been consumed.
+        /// </summary>
+        public static DocType? GetDeclaredType(Parser parser) => parser.TryGetState(out State? state) ? state.Type : null;
+
+        /// <summary>
+        /// Accepts the exact declaration selected by composition once.
+        /// </summary>
+        public static DoctypeNode Parse(Parser parser, DoctypeToken token)
+        {
+            if (!parser.TryGetState(out State? state) || !ReferenceEquals(token, state.Pending))
+                parser.Unexpected(token);
+
+            state.Pending = null;
+            return new DoctypeNode(token.SourceSpan, state.Type);
+        }
     }
 
     /// <summary>
@@ -33,15 +64,25 @@ namespace Pug.Parser
     /// </summary>
     internal sealed record CommentNode(SourceSpan Source, string Value, bool IsRendered) : Node(Source)
     {
-        /// <summary>
-        /// Parses a comment and records whether it should be rendered.
-        /// </summary>
-        public static CommentNode Parse(CommentToken token) => new(token.SourceSpan, token.Value, token.IsRendered);
+        #region Private
+        // A comment in a leading mixin can precede the html root that makes "--" valid.
+        private sealed class State : IParserCompletion
+        {
+            public List<CommentNode> Rendered { get; } = [];
+
+            public void Complete(DocumentMode mode, DiagnosticBag diagnostics)
+            {
+                bool html = mode is DocumentMode.Html;
+
+                foreach (CommentNode comment in Rendered)
+                    comment.Validate(html, diagnostics);
+            }
+        }
 
         /// <summary>
         /// Reports comment text that cannot be represented in the effective document mode.
         /// </summary>
-        public void Validate(bool html, DiagnosticBag diagnostics)
+        private void Validate(bool html, DiagnosticBag diagnostics)
         {
             // Pug source             HTML       XML and non-terse
             //   // menu - desktop    valid      valid
@@ -68,6 +109,23 @@ namespace Pug.Parser
                     Source.Start,
                     Source.Document
                 );
+        }
+        #endregion
+
+        /// <summary>
+        /// Parses a comment and defers validation of rendered text until the document mode is known.
+        /// </summary>
+        public static CommentNode Parse(Parser parser, CommentToken token)
+        {
+            CommentNode node = new(token.SourceSpan, token.Value, token.IsRendered);
+
+            if (node.IsRendered)
+                parser
+                    .GetOrCreateState<State>()
+                    .Rendered
+                    .Add(node);
+
+            return node;
         }
     }
 
@@ -134,6 +192,12 @@ namespace Pug.Parser
         /// <summary>
         /// Parses a mixin caller-block output statement.
         /// </summary>
-        public static MixinBlockNode Parse(MixinBlockToken token) => new(token.SourceSpan);
+        public static MixinBlockNode Parse(Parser parser, MixinBlockToken token)
+        {
+            if (!parser.TryGetState(out MixinState? state) || state.Depth == 0)
+                parser.Unexpected(token);
+
+            return new MixinBlockNode(token.SourceSpan);
+        }
     }
 }

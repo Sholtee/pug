@@ -112,6 +112,23 @@ namespace Pug.Parser
         public static DocType Xml { get; } = new("xml", null, null, DocumentMode.Xml);
 
         /// <summary>
+        /// Infers terse HTML from a static html root, or returns null for an untyped document.
+        /// </summary>
+        public static DocType? Infer(Block body)
+        {
+            foreach (Node node in body.Nodes)
+            {
+                // Inheritance can prepend mixin declarations to the layout's root element.
+                if (node is MixinDeclarationNode)
+                    continue;
+
+                return node is ElementNode { StaticName: "html" } ? Html : null;
+            }
+
+            return null;
+        }
+
+        /// <summary>
         /// Resolves a document type shortcut, creating a custom type when the value is not well known.
         /// </summary>
         public static DocType Parse(string value) => value.ToUpperInvariant() switch

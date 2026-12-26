@@ -117,12 +117,12 @@ namespace Pug.Parser
 
                 case StartTextToken:
                     parser.Consume<StartTextToken>();
-                    inlineBody = parser.ParseTextBody(interpolated ? TextMode.InterpolatedTag : TextMode.Inline);
+                    inlineBody = TextBodyNode.ParseBlock(parser, interpolated ? TextMode.InterpolatedTag : TextMode.Inline);
                     break;
 
                 case DotToken when !interpolated:
                     parser.Consume<DotToken>();
-                    inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextBody(TextMode.Pipeless) : Block.Empty;
+                    inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? TextBodyNode.ParseBlock(parser, TextMode.Pipeless) : Block.Empty;
                     break;
 
                 // Tag interpolation only allows element-to-element nesting.
@@ -245,12 +245,7 @@ namespace Pug.Parser
                 IsSelfClosing: selfClosing
             );
 
-            if
-            (
-                parser.DocumentType?.Mode is not DocumentMode.Xml &&
-                result.IsHtmlVoidElement &&
-                result.Body.HasMeaningfulContent
-            )
+            if (result.IsHtmlVoidElement && result.Body.HasMeaningfulContent && DoctypeNode.GetDeclaredType(parser)?.Mode is not DocumentMode.Xml)
                 parser.Diagnostics.AddParserError
                 (
                     DiagnosticCode.VoidElementContent,
@@ -258,7 +253,7 @@ namespace Pug.Parser
                     (
                         CultureInfo.InvariantCulture,
                         Resources.Parser_VoidElementContent,
-                        ((LiteralExpressionSyntax) result.Name.Syntax).Token.ValueText
+                        result.StaticName
                     ),
                     result.Source.Start,
                     result.Source.Document
@@ -277,15 +272,21 @@ namespace Pug.Parser
         #endregion
 
         /// <summary>
+        /// Gets the tag name, or null for a dynamic tag.
+        /// </summary>
+        public string? StaticName =>
+            // A static input tag has a synthesized name without a source span.
+            // In #{"input"}, the span points to the "input" expression in the template.
+            Name is { SourceSpan: null, Syntax: LiteralExpressionSyntax literal } &&
+            literal.Kind() is SyntaxKind.StringLiteralExpression
+                ? literal.Token.ValueText
+                : null;
+
+        /// <summary>
         /// Gets whether this element has a static HTML void tag name, independently of document mode or body content.
         /// </summary>
         public bool IsHtmlVoidElement =>
-            // HTML void element rules do not apply to dynamic tags.
-            // For a static input tag, the parser creates "input" without a source span.
-            // In #{"input"}, the span points to the "input" expression in the template.
-            Name is { SourceSpan: null, Syntax: LiteralExpressionSyntax literal } &&
-            literal.Kind() is SyntaxKind.StringLiteralExpression &&
-            literal.Token.ValueText is
+            StaticName is
                 "area" or
                 "base" or
                 "br" or

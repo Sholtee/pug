@@ -274,7 +274,7 @@ The test checks that compilation fails, returns no renderer and reports an error
 | `anti-cases/mixins-blocks-with-bodies.pug` | migrated | `CompileText_ShouldReportPugJsInvalidSyntax` | A body on a mixin block placeholder (`PUG`). |
 | `anti-cases/multiple-non-nested-tags-on-a-line.pug` | migrated | `CompileText_ShouldReportPugJsInvalidSyntax` | Adjacent tags without block expansion (`PUG`). |
 | `anti-cases/non-existant-filter.pug` | migrated | `PugTests.RenderStringAsync_ShouldRejectPugJsUnknownFilter` | Rendering throws `KeyNotFoundException` naming the missing filter. |
-| `anti-cases/non-mixin-block.pug` | migrated | `PugTests.CompileText_ShouldRejectPugJsBlockOutsideMixin` | Compilation fails with an error and returns no renderer. The test allows any diagnostic code. |
+| `anti-cases/non-mixin-block.pug` | migrated | `PugTests.CompileText_ShouldRejectPugJsBlockOutsideMixin` | Compilation reports `PUG014` at `block` even when a C# local has the same name. |
 | `anti-cases/open-brace-in-attributes.pug` | migrated | `CompileText_ShouldReportPugJsInvalidSyntax` | An unclosed bracket in an attribute expression (`CS`). |
 | `anti-cases/self-closing-tag-with-block.pug` | migrated | `CompileText_ShouldReportPugJsInvalidSyntax` | An indented body on `input` (`PUG`). |
 | `anti-cases/self-closing-tag-with-body.pug` | migrated | `CompileText_ShouldReportPugJsInvalidSyntax` | Inline text on `input` (`PUG`). |

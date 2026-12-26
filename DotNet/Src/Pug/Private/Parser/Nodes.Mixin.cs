@@ -12,6 +12,14 @@ namespace Pug.Parser
     using Lexer;
 
     /// <summary>
+    /// Tracks enclosing mixin declarations that can supply a caller block.
+    /// </summary>
+    internal sealed class MixinState
+    {
+        public int Depth { get; set; }
+    }
+
+    /// <summary>
     /// Represents a mixin declaration.
     /// </summary>
     internal sealed record MixinDeclarationNode(SourceSpan Source, string Name, ParameterListSyntax? Parameters, Block Body) : Node(Source)
@@ -24,16 +32,27 @@ namespace Pug.Parser
         /// <summary>
         /// Parses a mixin declaration after its introducing token has been consumed.
         /// </summary>
-        public static MixinDeclarationNode Parse(Parser parser, MixinToken token) => new
-        (
-            token.SourceSpan,
-            token.Name,
-            token.InputList,
-            parser.ParseRequiredBody(token)
-        )
+        public static MixinDeclarationNode Parse(Parser parser, MixinToken token)
         {
-            SourceParameters = token.SourceParameters
-        };
+            MixinState state = parser.GetOrCreateState<MixinState>();
+            Block body;
+
+            state.Depth++;
+            try
+            {
+                body = parser.ParseRequiredBody(token);
+            }
+            finally
+            {
+                // Recovery can resume in an enclosing declaration or outside all mixins.
+                state.Depth--;
+            }
+
+            return new MixinDeclarationNode(token.SourceSpan, token.Name, token.InputList, body)
+            {
+                SourceParameters = token.SourceParameters
+            };
+        }
     }
 
     /// <summary>

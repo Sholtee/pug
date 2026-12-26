@@ -4,11 +4,15 @@
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Linq;
 
 using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
+    using Composition;
+    using Lexer;
+
     [TestFixture]
     internal sealed class DocTypeTests
     {
@@ -58,6 +62,30 @@ namespace Pug.Parser.Tests
     [TestFixture]
     internal sealed class DoctypeNodeTests : NodeTest
     {
+        private static IEnumerable<TestCaseData> UnexpectedDoctypes()
+        {
+            DoctypeToken token = new()
+            {
+                SourceSpan = Source(1, 1, 13),
+                Value = "html"
+            };
+            EosToken end = new()
+            {
+                SourceSpan = Source(1, 13, 13)
+            };
+
+            yield return Create("undeclared", null, [token, end]);
+            yield return Create("equal but distinct", token, [token with { }, end]);
+            yield return Create("repeated", token, [token, token, end]);
+
+            static TestCaseData Create(string scenario, DoctypeToken? declared, Token[] tokens)
+            {
+                ComposedTemplate template = new(tokens, [], [], [], declared);
+                return new TestCaseData(template)
+                    .SetName($"{nameof(Parse_ShouldRejectUnexpectedDoctype)}({scenario})");
+            }
+        }
+
         [TestCase("doctype html", "html", DocumentMode.Html)]
         [TestCase("doctype", "html", DocumentMode.Html)]
         [TestCase("doctype xml", "xml", DocumentMode.Xml)]
@@ -79,6 +107,15 @@ namespace Pug.Parser.Tests
             );
         }
 
+        [TestCaseSource(nameof(UnexpectedDoctypes))]
+        public static void Parse_ShouldRejectUnexpectedDoctype(ComposedTemplate template)
+        {
+            DiagnosticBag diagnostics = new();
+
+            Assert.That(Parser.TryParse(template, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+            Assert.That(diagnostics.Single().Code, Is.EqualTo("PUG014"));
+        }
     }
 }
 
