@@ -332,6 +332,20 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
+        public static async Task CompileFile_ShouldRenderInheritedMixinInXmlMode()
+        {
+            Dictionary<string, string> sources = new()
+            {
+                [c_entryFile] = "extends Layout\nmixin image()\n  img Body",
+                ["Layout.pug"] = "doctype xml\n+image()"
+            };
+
+            string xml = await RenderEntryAsync(sources).ConfigureAwait(false);
+
+            Assert.That(xml, Is.EqualTo("<?xml version=\"1.0\" encoding=\"utf-8\" ?><img>Body</img>"));
+        }
+
+        [Test]
         public static async Task CompileFile_ShouldInferHtmlModeWhenChildDeclaresMixin()
         {
             Dictionary<string, string> sources = new()

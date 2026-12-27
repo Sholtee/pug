@@ -32,8 +32,6 @@ namespace Pug.Parser
             _source = source;
             _tokens = new TokenCursor(source.Tokens!, cancellationToken);
             Diagnostics = diagnostics;
-
-            DoctypeNode.Initialize(this, source.DeclaredDoctype);
         }
 
         private Block ParseBlock()
@@ -229,6 +227,11 @@ namespace Pug.Parser
         /// Gets a value indicating whether the parser is positioned on a token.
         /// </summary>
         public bool HasCurrent => _tokens.HasCurrent;
+
+        /// <summary>
+        /// Gets the doctype token selected by composition, if any.
+        /// </summary>
+        public DoctypeToken? DeclaredDoctype => _source.DeclaredDoctype;
 
         /// <summary>
         /// Registers a single instance of a state type for this parse.

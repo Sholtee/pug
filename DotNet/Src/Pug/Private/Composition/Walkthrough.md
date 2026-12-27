@@ -104,7 +104,7 @@ physical paths. `{...}` denotes a set; its display order is not significant.
 | [CompositionRequest](CompositionRequest.cs) | One source request; cloned for references | `Source`, `Directive`, optional `SourceReader`; shared `Diagnostics` and `ReferenceValidator` |
 | [TemplateReference](TemplateReference.cs) (struct) | One source description | Diagnostic document, physical identity, `IsLiteral` |
 | [TemplateComposer](TemplateComposer.cs) | One composition of an entry or included Pug fragment | `_declaredDoctype`, `_imports`, `_dependencies`, `_diagnosticCheckpoint` |
-| [TokenizedTemplate](TokenizedTemplate.cs) | Immutable source/intermediate snapshot | `Tokens`, `Extends`, `Usings`, `DeclaredDoctype`, `Includes`, `Blocks`, `TopLevelMixins`, `IndexBoundaries` |
+| [TokenizedTemplate](TokenizedTemplate.cs) | Immutable source/intermediate snapshot | `Tokens`, `Extends`, `Usings`, `DeclaredDoctypeIndex`, `DeclaredDoctype`, `Includes`, `Blocks`, `TopLevelMixins`, `IndexBoundaries` |
 | [BodyIndexer](BodyIndexer.cs) | One indexing operation | Pending/open blocks, current indentation, growing slot lists, `_boundaries`, `IsStable` |
 | [InheritanceComposer](InheritanceComposer.cs) | One inheritance chain | `_layers`, a stack of descendant snapshots |
 | [BlockSlot](BlockSlot.cs), [MixinSlot](MixinSlot.cs), [IncludeSlot](IncludeSlot.cs) (structs) | Belong to a particular snapshot | Owner, token positions, declaration, placement information |
@@ -247,11 +247,13 @@ validator. They replace `Source` and `Directive` and clear `SourceReader`.
 
 The layer stack yields **article first, page second**. Within each layer, top-level
 mixins are retained first, then top-level block operations run in source order.
+The layout's doctype stays ahead of the mixins so the parser knows the document
+mode when it checks their bodies. Without a doctype, insertion starts at index zero.
 
 | Operation | Content of the root layout's `block content`, in order |
 | --- | --- |
 | Starting base body | `include ../partials/unused` |
-| Article: retain `mixin note` | Body unchanged; mixin declaration is prepended before the layout |
+| Article: retain `mixin note` | The mixin follows the doctype and leaves the block body unchanged |
 | Article: replace `content` | `+note("Article")`; `include ../partials/card` |
 | Page: prepend `content` | `h1 Hello`; `+note("Article")`; `include ../partials/card` |
 | Page: append `content` | `h1 Hello`; `+note("Article")`; `include ../partials/card`; `aside { include partials/card }` |
@@ -259,10 +261,10 @@ mixins are retained first, then top-level block operations run in source order.
 The current snapshot now looks like this:
 
 ```pug
+doctype html
 mixin note(string text)
   p.note= text
 
-doctype html
 html
   body
     main
@@ -283,7 +285,7 @@ Both identify the same `partials/card.pug`.
 | `template.Blocks` | One target declaration: base's `content` |
 | `template.Includes` | Two surviving card includes, in token order |
 | `template.TopLevelMixins` | `note` |
-| `template.Tokens.Count`, `template.IndexBoundaries` | `36`, `[0, 9, 35]` |
+| `template.Tokens.Count`, `template.IndexBoundaries` | `36`, `[0, 2, 35]` |
 | `template.Usings` | Empty. The base layout declares no imports. |
 | Entry worker `_imports` | `{System.Text}` |
 | Active references | Still `[page, article, base]` |
@@ -322,21 +324,21 @@ so the page's later prepend and append can find it.
 | Current snapshot | `Tokens.Count` | `IndexBoundaries` |
 | --- | --- | --- |
 | Base | `17` | `[0, 2, 16]` |
-| After prepending `mixin note` | `24` | `[0, 9, 23]` |
-| After article replaces `content` | `26` | `[0, 9, 25]` |
-| After page prepends `h1 Hello` | `30` | `[0, 9, 29]` |
-| After page appends `aside` | `36` | `[0, 9, 35]` |
+| After prepending `mixin note` | `24` | `[0, 2, 23]` |
+| After article replaces `content` | `26` | `[0, 2, 25]` |
+| After page prepends `h1 Hello` | `30` | `[0, 2, 29]` |
+| After page appends `aside` | `36` | `[0, 2, 35]` |
 
-Prepending the seven mixin tokens leaves the indexer waiting for a possible
-branch. It scans through the doctype's newline, rebuilding boundary `2` at `9`,
-then shifts the remaining boundary from `16` to `23`. Later body edits keep
-`[0, 9]` and rebuild the closing boundary of `html`.
+The seven mixin tokens start at boundary `2`, just after the doctype's newline.
+The indexer keeps the mixin open for a possible branch until it sees `html` at
+index `9`. The next stable boundary is at offset `23`, just after the closing
+outdent of `html`. Later body edits keep `[0, 2]` and rebuild that closing boundary.
 
 In the last row, those offsets mean:
 
 ```text
-0                                   9                               35
-| mixin note ...    doctype html NL | html ... final Outdent(0)     | EOS
+0                 2                                                 35
+| doctype html NL | mixin note ...    html ... final Outdent(0)     | EOS
 ```
 
 There are **no reusable boundaries inside `html`**, even between sibling elements.
@@ -421,23 +423,23 @@ a doctype or has no available tokens contributes none.
 
 ### Exact rescan for the first card insertion
 
-The receiving snapshot has `36` tokens and boundaries `[0, 9, 35]`.
+The receiving snapshot has `36` tokens and boundaries `[0, 2, 35]`.
 Its first include is token `23`. Card supplies `10` tokens after excluding its EOS.
 
 | Calculation / action | Value |
 | --- | --- |
 | Replace include range | `[23, 24)` |
 | `delta` | `10 - 1 = +9` |
-| `windowStart` | `9`: last old boundary `<= 23` |
+| `windowStart` | `2`, the last old boundary `<= 23` |
 | `sourceWindowEnd` | `35`: first old boundary `>= 24` |
-| Copied prefix boundaries | `[0, 9]` |
-| New tokens to reindex | `[9, 44)` because `35 + 9 = 44` |
+| Copied prefix boundaries | `[0, 2]` |
+| New tokens to reindex | `[2, 44)` because `35 + 9 = 44` |
 | Boundary produced at the closing `Outdent(0)` | `44` |
 | Old suffix | EOS at `35` moves to `44`; there are no later boundaries to copy |
-| New snapshot | `45` tokens, `IndexBoundaries = [0, 9, 44]` |
+| New snapshot | `45` tokens, `IndexBoundaries = [0, 2, 44]` |
 
-This edit rescans the **whole `html` subtree**, not just the inserted card. It
-reuses the mixin and doctype prefix. The original snapshot keeps `[0, 9, 35]`.
+This edit reuses the doctype prefix and rescans the mixin and the **whole
+`html` subtree**. The original snapshot keeps `[0, 2, 35]`.
 
 The loop takes the first include slot from the **new** snapshot. This time:
 
@@ -461,8 +463,8 @@ ComposeFragment(card)
 | Remaining `template.Includes` | Empty |
 
 The second include has moved from token `27` to `36`. Replacing `[36, 37)` with
-the same ten card tokens adds another nine tokens: rescan `[9, 53)`, resulting
-in `54` tokens and `IndexBoundaries = [0, 9, 53]`. Fragment reuse still requires
+the same ten card tokens adds another nine tokens. The indexer rescans `[2, 53)`,
+resulting in `54` tokens and `IndexBoundaries = [0, 2, 53]`. Fragment reuse still requires
 updating the receiving snapshot's indexes.
 
 The two insertions use the same fragment at different indentation widths:
@@ -485,10 +487,10 @@ and its extra indentation level, moving its contents from width `8` to width
 The final token stream has this readable Pug equivalent:
 
 ```pug
+doctype html
 mixin note(string text)
   p.note= text
 
-doctype html
 html
   body
     main
@@ -513,9 +515,9 @@ html
 The entry's reference scope is disposed before the result reaches the caller:
 `[page, article, base] → []`. `GetBody` does not erase slots from the immutable
 snapshot; the returned effective token list is separate from that structure.
-Here the snapshot retains `54` tokens and `IndexBoundaries = [0, 9, 53]`;
-the effective body has `51` tokens. `ComposedTemplate` exposes no `IndexBoundaries`:
-the parser consumes tokens and does not perform snapshot edits.
+Here the snapshot retains `54` tokens and `IndexBoundaries = [0, 2, 53]`.
+The effective body has `51` tokens. `ComposedTemplate` exposes no `IndexBoundaries`.
+The parser consumes tokens and does not perform snapshot edits.
 
 **Composition stops here.** The parser still needs to build the AST. The mixin
 declaration and call remain tokens; composition does not execute `note`, evaluate

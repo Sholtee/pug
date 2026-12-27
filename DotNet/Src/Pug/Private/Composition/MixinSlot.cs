@@ -23,7 +23,7 @@ namespace Pug.Composition
     internal readonly record struct MixinSlot(TokenizedTemplate Owner, MixinToken Declaration, int StartIndex, int EndIndex)
     {
         /// <summary>
-        /// Prepends this top-level declaration and its complete body to another template.
+        /// Prepends this declaration and its body after the target's optional doctype.
         /// </summary>
         /// <remarks>
         /// The indexed range retains nested mixin declarations, caller-block
@@ -32,20 +32,49 @@ namespace Pug.Composition
         /// </remarks>
         /// <param name="target">The template receiving the declaration.</param>
         /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
-        public TokenizedTemplate Prepend(TokenizedTemplate target, CancellationToken cancellationToken = default) => target.ReplaceRange
-        (
-            0,
-            0,
-            new TokenSlice
+        public TokenizedTemplate Prepend(TokenizedTemplate target, CancellationToken cancellationToken = default)
+        {
+            int index = 0;
+            TokenSlice separator = default;
+
+            if (target.DeclaredDoctypeIndex is int doctypeIndex)
+            {
+                index = doctypeIndex + 1;
+                if (target.Tokens[index] is NewlineToken)
+                    index++;
+                else
+                    // If the template contains only "doctype xml" with no trailing newline, the lexer
+                    // emits DoctypeToken followed by EosToken. Insert a NewlineToken so the indexer
+                    // recognizes the child's mixin as a separate top-level declaration.
+                    //
+                    //   doctype xml
+                    //   mixin image()
+                    //     img Body
+                    separator = new TokenSlice
+                    (
+                        target.Tokens,
+                        index,
+                        index,
+                        trailingNewlineSource: target.Tokens[doctypeIndex]
+                    );
+            }
+
+            return target.ReplaceRange
             (
-                Owner.Tokens,
-                StartIndex,
-                EndIndex,
-                trailingNewlineSource: Owner.Tokens[EndIndex - 1] is { } boundary and not LayoutToken
-                    ? boundary
-                    : null
-            ),
-            cancellationToken
-        );
+                index,
+                index,
+                separator,
+                new TokenSlice
+                (
+                    Owner.Tokens,
+                    StartIndex,
+                    EndIndex,
+                    trailingNewlineSource: Owner.Tokens[EndIndex - 1] is { } boundary and not LayoutToken
+                        ? boundary
+                        : null
+                ),
+                cancellationToken
+            );
+        }
     }
 }

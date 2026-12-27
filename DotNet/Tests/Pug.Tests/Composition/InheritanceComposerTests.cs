@@ -197,6 +197,16 @@ namespace Pug.Composition.Tests
             );
         }
 
+        [Test]
+        public static void TryCompose_ShouldKeepLayoutPreambleBeforeInheritedMixins()
+        {
+            const string c_preamble = "\n//- Layout\ndoctype xml\n";
+
+            string result = Compose(c_preamble + "main", "mixin child()\n  img Child", "mixin parent()\n  img Parent");
+
+            Assert.That(result, Is.EqualTo(c_preamble + "mixin child()\n  img Child\nmixin parent()\n  img Parent\nmain\n"));
+        }
+
         // A retained mixin is part of the editable result before later operations in that layer chain run.
         [TestCase(false)]
         [TestCase(true)]

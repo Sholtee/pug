@@ -82,7 +82,7 @@ namespace Pug.Composition
 
             Usings = previousSnapshot.Usings;
             Extends = previousSnapshot.Extends;
-            DeclaredDoctype = previousSnapshot.DeclaredDoctype;
+            DeclaredDoctypeIndex = previousSnapshot.DeclaredDoctypeIndex;
             Diagnostics = previousSnapshot.Diagnostics;
             IsValid = previousSnapshot.IsValid;
 
@@ -143,8 +143,8 @@ namespace Pug.Composition
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                if (token is DoctypeToken doctype)
-                    DeclaredDoctype ??= doctype;
+                if (token is DoctypeToken)
+                    DeclaredDoctypeIndex ??= tokens.Count;
 
                 if (inPreamble)
                 {
@@ -298,10 +298,15 @@ namespace Pug.Composition
         public ExtendsToken? Extends { get; }
 
         /// <summary>
+        /// Gets the position of the explicit doctype, if present. All slot edits follow the declaration.
+        /// </summary>
+        public int? DeclaredDoctypeIndex { get; }
+
+        /// <summary>
         /// Gets the first explicit doctype from this source, or the root layout after inheritance.
         /// </summary>
         /// <remarks>Snapshot edits preserve the declaration without inferring a document mode from body content.</remarks>
-        public DoctypeToken? DeclaredDoctype { get; }
+        public DoctypeToken? DeclaredDoctype => DeclaredDoctypeIndex is int index ? (DoctypeToken) _tokens[index] : null;
 
         /// <summary>
         /// Gets a read-only snapshot of the lexing and directive-placement diagnostics belonging only to this source.

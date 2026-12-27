@@ -22,40 +22,22 @@ namespace Pug.Parser
     /// </summary>
     internal sealed record DoctypeNode(SourceSpan Source, DocType Type) : Node(Source)
     {
-        private sealed class State(DoctypeToken token)
-        {
-            public DoctypeToken? Pending { get; set; } = token;
-
-            public DocType Type { get; } = DocType.Parse(token.Value);
-        }
-
         /// <summary>
-        /// Makes the layout's declared type available to mixins that precede its declaration.
+        /// Gets the document type once its declaration has been parsed.
         /// </summary>
-        public static void Initialize(Parser parser, DoctypeToken? declared)
-        {
-            if (declared is not null)
-                parser.AddState
-                (
-                    new State(declared)
-                );
-        }
+        public static DocType? GetDeclaredType(Parser parser) => parser.TryGetState(out DocType? type) ? type : null;
 
         /// <summary>
-        /// Gets the type selected by composition, even after its token has been consumed.
-        /// </summary>
-        public static DocType? GetDeclaredType(Parser parser) => parser.TryGetState(out State? state) ? state.Type : null;
-
-        /// <summary>
-        /// Accepts the exact declaration selected by composition once.
+        /// Registers the document type from the single declaration selected by composition.
         /// </summary>
         public static DoctypeNode Parse(Parser parser, DoctypeToken token)
         {
-            if (!parser.TryGetState(out State? state) || !ReferenceEquals(token, state.Pending))
+            if (!ReferenceEquals(token, parser.DeclaredDoctype))
                 parser.Unexpected(token);
 
-            state.Pending = null;
-            return new DoctypeNode(token.SourceSpan, state.Type);
+            DocType type = DocType.Parse(token.Value);
+            parser.AddState(type);
+            return new DoctypeNode(token.SourceSpan, type);
         }
     }
 

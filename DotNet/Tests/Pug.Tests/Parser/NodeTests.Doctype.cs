@@ -76,7 +76,6 @@ namespace Pug.Parser.Tests
 
             yield return Create("undeclared", null, [token, end]);
             yield return Create("equal but distinct", token, [token with { }, end]);
-            yield return Create("repeated", token, [token, token, end]);
 
             static TestCaseData Create(string scenario, DoctypeToken? declared, Token[] tokens)
             {
