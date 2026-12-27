@@ -82,51 +82,32 @@ namespace Pug.Parser
                 case ErrorToken:
                     return TryParseWithRecovery
                     (
-                        static parser =>
-                        {
-                            parser.Unexpected
-                            (
-                                parser.Consume<Token>()
-                            );
-                            return null!;
-                        },
+                        static parser => ParseUnexpected
+                        (
+                            parser,
+                            parser.Consume<Token>()
+                        ),
                         static token => ConditionalNode.IsDependentBranch(token) || CaseNode.IsDependentSection(token),
                         out result
                     );
                 default:
                     return TryParseWithRecovery
                     (
-                        static parser =>
+                        static parser => parser.Consume<Token>() switch
                         {
-                            switch (parser.Consume<Token>())
-                            {
-                                case (TagToken or DynamicTagToken or ClassToken or IdToken) and Token element:
-                                    return ElementNode.Parse(parser, element);
-                                case PipeToken pipe:
-                                    return OutputNode.Parse(parser, pipe);
-                                // Standalone = and != expressions have no tag or pipe node to parse them.
-                                case RenderedExpressionToken expression:
-                                    return TextNode.Parse(expression);
-                                case DoctypeToken doctype:
-                                    return DoctypeNode.Parse(parser, doctype);
-                                case CommentToken comment:
-                                    return CommentNode.Parse(parser, comment);
-                                case UnbufferedCodeToken code:
-                                    return CodeNode.Parse(parser, code);
-                                case WhileToken @while:
-                                    return WhileNode.Parse(parser, @while);
-                                case MixinToken mixin:
-                                    return MixinDeclarationNode.Parse(parser, mixin);
-                                case CallToken call:
-                                    return MixinCallNode.Parse(parser, call);
-                                case MixinBlockToken block:
-                                    return MixinBlockNode.Parse(parser, block);
-                                case FilterToken filter:
-                                    return FilterNode.Parse(parser, filter);
-                                case var token:
-                                    parser.Unexpected(token);
-                                    return null!;
-                            }
+                            (TagToken or DynamicTagToken or ClassToken or IdToken) and Token element => ElementNode.Parse(parser, element),
+                            PipeToken pipe => OutputNode.Parse(parser, pipe),
+                            // Standalone = and != expressions have no tag or pipe node to parse them.
+                            RenderedExpressionToken expression => TextNode.Parse(expression),
+                            DoctypeToken doctype => DoctypeNode.Parse(parser, doctype),
+                            CommentToken comment => CommentNode.Parse(parser, comment),
+                            UnbufferedCodeToken code => CodeNode.Parse(parser, code),
+                            WhileToken @while => WhileNode.Parse(parser, @while),
+                            MixinToken mixin => MixinDeclarationNode.Parse(parser, mixin),
+                            CallToken call => MixinCallNode.Parse(parser, call),
+                            MixinBlockToken block => MixinBlockNode.Parse(parser, block),
+                            FilterToken filter => FilterNode.Parse(parser, filter),
+                            Token token => ParseUnexpected(parser, token)
                         },
                         null,
                         out result
@@ -135,6 +116,12 @@ namespace Pug.Parser
 
             result = null;
             return false;
+
+            static Node ParseUnexpected(Parser parser, Token token)
+            {
+                parser.Unexpected(token);
+                return null!;
+            }
         }
 
         private bool TryParseBlockExpansion([NotNullWhen(true)] out Block? result)
