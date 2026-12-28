@@ -82,6 +82,22 @@ namespace Pug.Compilation.Tests
             loader.VerifyNoOtherCalls();
         }
 
+        [TestCase("123 Hello", 1)]
+        [TestCase("svg:1path", 1)]
+        [TestCase("p #[123 Hello]", 5)]
+        public static void CompileText_ShouldRejectInvalidStaticTagName(string source, int column)
+        {
+            SourceDocument document = new("Test.pug");
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>(source, document);
+            Diagnostic error = result.Diagnostics.Single();
+
+            Assert.That(result.RenderDelegate, Is.Null);
+            Assert.That(error.Code, Is.EqualTo("PUG028"));
+            Assert.That(error.Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
+            Assert.That(error.Document, Is.EqualTo(document));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
+        }
+
         [TestCase("while true\n  div\n    - break\np After")]
         [TestCase("div\n  - goto Done\n- Done: ;\np After")]
         [TestCase("case 1\n  when 1\n    div\n      - goto case 2\n  when 2: p Second")]

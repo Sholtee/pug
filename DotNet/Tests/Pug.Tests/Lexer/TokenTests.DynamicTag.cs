@@ -13,6 +13,7 @@ namespace Pug.Lexer.Tests
     internal sealed class DynamicTagTokenTests : ExpressionTokenTest
     {
         [TestCase("#{tagName}", "tagName")]
+        [TestCase("#{\"123\"}", "\"123\"")]
         [TestCase("#{tagFactory(\"section\")}", "tagFactory(\"section\")")]
         [TestCase("#{ \t tagName \t }", "tagName")]
         [TestCase("#{new { Name = \"section\" }.Name}", "new { Name = \"section\" }.Name")]

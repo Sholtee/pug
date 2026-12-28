@@ -182,6 +182,12 @@ namespace Pug
         InheritanceExpansionLimitExceeded = 27,
 
         /// <summary>
+        /// A static tag name has an invalid first character in its prefix or local name.
+        /// </summary>
+        /// <example>The local name in <c>svg:1path</c> starts with a digit.</example>
+        InvalidTagName = 28,
+
+        /// <summary>
         /// A source-generator declaration or its resolved template path is invalid.
         /// </summary>
         /// <example>An export name of <c>class</c> is a C# keyword.</example>

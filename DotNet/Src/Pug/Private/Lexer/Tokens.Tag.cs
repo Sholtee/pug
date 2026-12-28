@@ -3,6 +3,8 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
+using System.Xml;
+
 namespace Pug.Lexer
 {
     using Properties;
@@ -48,6 +50,20 @@ namespace Pug.Lexer
                     DiagnosticCode.MultipleTagNamespaceSeparators,
                     Resources.TagToken_MultipleNamespaceSeparators,
                     source.GetLocation(additionalNamespaceSeparator),
+                    source.Document
+                );
+                return TokenizationResult.Error;
+            }
+
+            // The first word character survives trimming, and any remaining ':' has a character after it.
+            // Both parts are nonempty, and only their first characters need validation.
+            if (!XmlConvert.IsStartNCNameChar(tagName[0]) || (namespaceSeparator >= 0 && !XmlConvert.IsStartNCNameChar(tagName[namespaceSeparator + 1])))
+            {
+                state.Diagnostics.AddLexerError
+                (
+                    DiagnosticCode.InvalidTagName,
+                    Resources.TagToken_InvalidTagName,
+                    source.Location,
                     source.Document
                 );
                 return TokenizationResult.Error;

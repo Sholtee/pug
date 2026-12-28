@@ -18,13 +18,13 @@ namespace Pug.Lexer.Tests
         [TestCase("div")]
         [TestCase("DIV")]
         [TestCase("h1")]
-        [TestCase("123")]
         [TestCase("_component")]
         [TestCase("my-tag")]
         [TestCase("my--tag")]
         [TestCase("my-tag_1")]
         [TestCase("svg:path")]
         [TestCase("my-tag:part_1")]
+        [TestCase("_svg2:_path-1")]
         public static void TryTokenize_ShouldReturnTagToken(string input)
         {
             using SourceReader source = new(new StringReader(input));
@@ -133,6 +133,34 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<TagToken>(CreateStateFor(source));
+        }
+
+        [TestCase("123")]
+        [TestCase("1svg:path")]
+        [TestCase("svg:1path")]
+        [TestCase("svg:-path")]
+        public static void TryTokenize_ShouldReportInvalidTagName(string input)
+        {
+            using SourceReader source = new
+            (
+                new StringReader(input)
+            );
+
+            Diagnostic error = AssertReportsError<TagToken>
+            (
+                CreateStateFor(source)
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.TagToken_InvalidTagName));
+                    Assert.That(error.Code, Is.EqualTo("PUG028"));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
 
         [TestCase("svg:path:segment", 9)]
