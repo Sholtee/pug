@@ -43,10 +43,12 @@
                   "Source": "NestedAndExpandedElements.pug@2:19-2:23"
                 }
               ],
+              "StaticName": "a",
               "IsHtmlVoidElement": false,
               "Source": "NestedAndExpandedElements.pug@2:7-2:8"
             }
           ],
+          "StaticName": "li",
           "IsHtmlVoidElement": false,
           "Source": "NestedAndExpandedElements.pug@2:3-2:5"
         },
@@ -92,10 +94,12 @@
                   "Source": "NestedAndExpandedElements.pug@3:38-3:42"
                 }
               ],
+              "StaticName": "a",
               "IsHtmlVoidElement": false,
               "Source": "NestedAndExpandedElements.pug@3:14-3:15"
             }
           ],
+          "StaticName": "li",
           "IsHtmlVoidElement": false,
           "Source": "NestedAndExpandedElements.pug@3:3-3:5"
         },
@@ -118,14 +122,17 @@
                   "Source": "NestedAndExpandedElements.pug@5:10-5:16"
                 }
               ],
+              "StaticName": "span",
               "IsHtmlVoidElement": false,
               "Source": "NestedAndExpandedElements.pug@5:5-5:9"
             }
           ],
+          "StaticName": "li",
           "IsHtmlVoidElement": false,
           "Source": "NestedAndExpandedElements.pug@4:3-4:5"
         }
       ],
+      "StaticName": "ul",
       "IsHtmlVoidElement": false,
       "Source": "NestedAndExpandedElements.pug@1:1-1:3"
     }

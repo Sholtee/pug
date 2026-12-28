@@ -57,6 +57,7 @@
                   "Source": "BlockExpansion.pug@3:9-3:15"
                 }
               ],
+              "StaticName": "p",
               "IsHtmlVoidElement": false,
               "Source": "BlockExpansion.pug@3:7-3:8"
             }
@@ -93,6 +94,7 @@
               "Source": "BlockExpansion.pug@5:9-5:14"
             }
           ],
+          "StaticName": "p",
           "IsHtmlVoidElement": false,
           "Source": "BlockExpansion.pug@5:7-5:8"
         }
@@ -116,6 +118,7 @@
               "Source": "BlockExpansion.pug@6:31-6:51"
             }
           ],
+          "StaticName": "p",
           "IsHtmlVoidElement": false,
           "Source": "BlockExpansion.pug@6:30-6:31"
         }
@@ -141,6 +144,7 @@
           ],
           "IsSelfClosing": false,
           "Body": [],
+          "StaticName": "section",
           "IsHtmlVoidElement": false,
           "Source": "BlockExpansion.pug@7:28-7:35"
         }
@@ -168,6 +172,7 @@
               "Source": "BlockExpansion.pug@8:27-8:38"
             }
           ],
+          "StaticName": "strong",
           "IsHtmlVoidElement": false,
           "Source": "BlockExpansion.pug@8:20-8:26"
         }
@@ -204,6 +209,7 @@
                       "Source": "BlockExpansion.pug@9:28-9:34"
                     }
                   ],
+                  "StaticName": "span",
                   "IsHtmlVoidElement": false,
                   "Source": "BlockExpansion.pug@9:23-9:27"
                 }
@@ -213,6 +219,7 @@
           "Source": "BlockExpansion.pug@9:4-9:21"
         }
       ],
+      "StaticName": "p",
       "IsHtmlVoidElement": false,
       "Source": "BlockExpansion.pug@9:1-9:2"
     },
