@@ -32,6 +32,8 @@ namespace Pug.Parser
         /// </summary>
         public static DoctypeNode Parse(Parser parser, DoctypeToken token)
         {
+            // Composition preserves the selected token instance. Record equality would also accept
+            // a copy with the same value and source span.
             if (!ReferenceEquals(token, parser.DeclaredDoctype))
                 parser.Unexpected(token);
 
