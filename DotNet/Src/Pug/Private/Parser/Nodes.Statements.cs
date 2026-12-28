@@ -178,7 +178,7 @@ namespace Pug.Parser
         /// </summary>
         public static MixinBlockNode Parse(Parser parser, MixinBlockToken token)
         {
-            if (!parser.TryGetState(out MixinState? state) || state.Depth == 0)
+            if (!parser.TryGetState(out MixinState? state) || state.Depth is 0)
                 parser.Unexpected(token);
 
             return new MixinBlockNode(token.SourceSpan);
