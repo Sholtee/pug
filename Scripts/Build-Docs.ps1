@@ -2,7 +2,7 @@
 # Build-Docs.ps1                                                            #
 #                                                                           #
 # License: MIT (see LICENSE)                                                #
-# Description: Builds the DocFX documentation and optionally serves it.     #
+# Description: Builds the Pages redirect and the DocFX documentation.       #
 #############################################################################
 
 #Requires -Version 7.4
@@ -18,9 +18,8 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 & ([System.IO.Path]::Combine($root, "Scripts", "Install-Tools.ps1"))
 
 $runDirectory = [System.IO.Path]::Combine($root, 'OBJ', 'Documentation')
-$docsDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'docs')
-$properties = @('-p:UseSharedCompilation=false')
-$project = [System.IO.Path]::Combine($root, 'DotNet', 'Src', 'Pug', 'Pug.csproj')
+$artifactsDirectory = Join-Path $root 'Artifacts'
+$docsDirectory = Join-Path $artifactsDirectory 'docs'
 $docfxJson = [System.IO.Path]::Combine($root, 'Docs', 'docfx.json')
 $siteName = (Get-Content -LiteralPath $docfxJson -Raw | ConvertFrom-Json).build.dest
 $siteDirectory = Join-Path $docsDirectory $siteName
@@ -41,17 +40,11 @@ try {
   # DocFX content mappings outside the config directory must use relative paths.
   $env:DOCFX_METADATA_DIR = [System.IO.Path]::GetRelativePath((Split-Path $docfxJson), $metadataDirectory)
 
-  $frameworks = dotnet msbuild $project -nologo "-getProperty:TargetFrameworks,TargetFramework" @properties
+  # Publishing pugc also provides Pug.dll and its XML documentation for DocFX.
+  dotnet publish DotNet/Src/Pug.Tooling.Cli/Pug.Tooling.Cli.csproj -c Release -o $env:PUBLISH_DIR --disable-build-servers -p:UseSharedCompilation=false
 
-  $frameworks = ($frameworks | ConvertFrom-Json).Properties
-  $tfm = ($(if ([string]::IsNullOrWhiteSpace($frameworks.TargetFrameworks)) {
-    $frameworks.TargetFramework
-  } else {
-    $frameworks.TargetFrameworks
-  }).Trim() -split ';')[-1]
-  Write-Host "TFM: $tfm"
-
-  dotnet publish $project -c Release -f $tfm -o $env:PUBLISH_DIR --disable-build-servers @properties
+  $pugc = Join-Path $env:PUBLISH_DIR 'Pug.Tooling.Cli.dll'
+  dotnet $pugc --output-directory $artifactsDirectory --root Docs --template Docs/index.pug --model-file $docfxJson
 
   # DocFX prepends --output to each configured destination.
   dotnet tool run docfx -- metadata $docfxJson --output $metadataDirectory

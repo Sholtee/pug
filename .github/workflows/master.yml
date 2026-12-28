@@ -141,7 +141,7 @@ jobs:
       - name: Setup NuGet
         uses: ./.github/actions/setup-nuget
 
-      - name: Generate API docs
+      - name: Build documentation and site redirect
         shell: pwsh
         run: ./Scripts/Build-Docs.ps1
 
@@ -149,7 +149,9 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: docs
-          path: ./Artifacts/docs
+          path: |
+            ./Artifacts/index.html
+            ./Artifacts/docs
 
   upload-artifacts:
     needs:
@@ -187,6 +189,8 @@ jobs:
             Remove-Item -Path (Join-Path $GH_PAGES "CoverageReport") -Recurse -Force -ErrorAction SilentlyContinue
             Move-Item ([System.IO.Path]::Combine($ROOT, "Artifacts", "test-results", "Tests", "CoverageReport")) $GH_PAGES
 
-            Remove-Item -Path (Join-Path $GH_PAGES "docs") -Recurse -Force -ErrorAction SilentlyContinue
-            Move-Item ([System.IO.Path]::Combine($ROOT, "Artifacts", "docs")) $GH_PAGES
+            $docsArtifact = Join-Path $ROOT "Artifacts/docs"
+            Move-Item -LiteralPath (Join-Path $docsArtifact "index.html") -Destination $GH_PAGES -Force
+            Remove-Item -LiteralPath (Join-Path $GH_PAGES "docs") -Recurse -Force -ErrorAction SilentlyContinue
+            Move-Item -LiteralPath (Join-Path $docsArtifact "docs") -Destination $GH_PAGES
           } "${{ secrets.GITHUB_TOKEN }}"
