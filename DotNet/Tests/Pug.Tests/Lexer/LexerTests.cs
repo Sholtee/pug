@@ -38,6 +38,58 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [TestCase("  \n")]
+        [TestCase("\t\n")]
+        [TestCase(" \t\r\n")]
+        public static void Tokenize_ShouldKeepPreambleOpenAfterWhitespaceOnlyFirstLine(string prefix)
+        {
+            using SourceReader source = new(new StringReader($"{prefix}doctype html"));
+            DiagnosticBag diagnostics = new();
+
+            Token[] tokens = [.. TestLexer.Default.Tokenize(source, diagnostics)];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Is.Empty);
+                    Assert.That(tokens[0], Is.TypeOf<NewlineToken>());
+                    Assert.That(tokens[1], Is.TypeOf<DoctypeToken>());
+                    Assert.That(tokens[1].SourceSpan.Start, Is.EqualTo(new SourceLocation(2, 1)));
+                }
+            );
+        }
+
+        [Test]
+        public static void Tokenize_ShouldEmitOnlyEosForWhitespaceOnlySource()
+        {
+            using SourceReader source = new(new StringReader(" \t"));
+            DiagnosticBag diagnostics = new();
+
+            Token token = TestLexer.Default
+                .Tokenize(source, diagnostics)
+                .Single();
+
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(token, Is.TypeOf<EosToken>());
+            Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 3)));
+        }
+
+        [TestCase("  p", 0)]
+        [TestCase("p  \n", 1)]
+        [TestCase("\n  \n", 1)]
+        public static void Tokenize_ShouldPreserveLeadingSpacesOutsideBlankFirstLine(string input, int offset)
+        {
+            using SourceReader source = new(new StringReader(input));
+            source.Consume(offset);
+
+            Token first = TestLexer.Default
+                .Tokenize(source, new DiagnosticBag())
+                .First();
+
+            Assert.That(first, Is.TypeOf<StartTextToken>());
+        }
+
         [TestCase("=", true)]
         [TestCase("!=", false)]
         public static void Tokenize_ShouldAcceptRenderedExpressionAfterBlockExpansion(string marker, bool mustEscape)
