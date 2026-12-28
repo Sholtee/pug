@@ -34,6 +34,7 @@
                   "Source": "Mixins.pug@3:7-3:14"
                 }
               ],
+              "StaticName": "h2",
               "IsHtmlVoidElement": false,
               "Source": "Mixins.pug@3:5-3:7"
             },
@@ -42,6 +43,7 @@
               "Source": "Mixins.pug@4:5-4:10"
             }
           ],
+          "StaticName": "section",
           "IsHtmlVoidElement": false,
           "Source": "Mixins.pug@2:3-2:10"
         }
@@ -69,6 +71,7 @@
               "Source": "Mixins.pug@6:5-6:16"
             }
           ],
+          "StaticName": "p",
           "IsHtmlVoidElement": false,
           "Source": "Mixins.pug@6:3-6:4"
         }

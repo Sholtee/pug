@@ -9,8 +9,6 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Parser
 {
     using Composition;
@@ -27,28 +25,13 @@ namespace Pug.Parser
 
         private readonly TokenCursor _tokens;
 
-        private DoctypeToken? _declaredDoctype;
+        private Dictionary<Type, object>? _states;
 
-        // Defer comment validation until the document mode is known. Here the parser
-        // sees the comment before the html root tells it that "--" is allowed.
-        //
-        //     mixin menu()
-        //       // menu -- desktop
-        //     html
-        //       +menu()
-        private List<CommentNode>? _renderedComments;
-
-        // Private so each operation starts with fresh mutable state and the instance cannot escape.
         private Parser(ComposedTemplate source, DiagnosticBag diagnostics, CancellationToken cancellationToken = default)
         {
             _source = source;
             _tokens = new TokenCursor(source.Tokens!, cancellationToken);
-            _declaredDoctype = source.DeclaredDoctype;
-
             Diagnostics = diagnostics;
-
-            if (_declaredDoctype is not null)
-                DocumentType = DocType.Parse(_declaredDoctype.Value);
         }
 
         private Block ParseBlock()
@@ -97,57 +80,32 @@ namespace Pug.Parser
                 case ErrorToken:
                     return TryParseWithRecovery
                     (
-                        static parser =>
-                        {
-                            parser.Unexpected
-                            (
-                                parser.Consume<Token>()
-                            );
-                            return null!;
-                        },
+                        static parser => ParseUnexpected
+                        (
+                            parser,
+                            parser.Consume<Token>()
+                        ),
                         static token => ConditionalNode.IsDependentBranch(token) || CaseNode.IsDependentSection(token),
                         out result
                     );
                 default:
                     return TryParseWithRecovery
                     (
-                        static parser =>
+                        static parser => parser.Consume<Token>() switch
                         {
-                            switch (parser.Consume<Token>())
-                            {
-                                case (TagToken or DynamicTagToken or ClassToken or IdToken) and Token element:
-                                    return ElementNode.Parse(parser, element);
-                                case PipeToken pipe:
-                                    return OutputNode.Parse(parser, pipe);
-                                // Standalone = and != expressions have no tag or pipe node to parse them.
-                                case RenderedExpressionToken expression:
-                                    return TextNode.Parse(expression);
-                                case DoctypeToken doctype:
-                                    return DoctypeNode.Parse(parser, doctype);
-                                case CommentToken comment:
-                                {
-                                    CommentNode node = CommentNode.Parse(comment);
-                                    if (node.IsRendered)
-                                        (parser._renderedComments ??= []).Add(node);
-
-                                    return node;
-                                }
-                                case UnbufferedCodeToken code:
-                                    return CodeNode.Parse(parser, code);
-                                case WhileToken @while:
-                                    return WhileNode.Parse(parser, @while);
-                                case MixinToken mixin:
-                                    return MixinDeclarationNode.Parse(parser, mixin);
-                                case CallToken call:
-                                    return MixinCallNode.Parse(parser, call);
-                                case MixinBlockToken block:
-                                    return MixinBlockNode.Parse(block);
-                                case FilterToken filter:
-                                    return FilterNode.Parse(parser, filter);
-                                case var token:
-                                    parser.Unexpected(token);
-                                    return null!;
-                            }
+                            (TagToken or DynamicTagToken or ClassToken or IdToken) and Token element => ElementNode.Parse(parser, element),
+                            PipeToken pipe => OutputNode.Parse(parser, pipe),
+                            // Standalone = and != expressions have no tag or pipe node to parse them.
+                            RenderedExpressionToken expression => TextNode.Parse(expression),
+                            DoctypeToken doctype => DoctypeNode.Parse(parser, doctype),
+                            CommentToken comment => CommentNode.Parse(parser, comment),
+                            UnbufferedCodeToken code => CodeNode.Parse(parser, code),
+                            WhileToken @while => WhileNode.Parse(parser, @while),
+                            MixinToken mixin => MixinDeclarationNode.Parse(parser, mixin),
+                            CallToken call => MixinCallNode.Parse(parser, call),
+                            MixinBlockToken block => MixinBlockNode.Parse(parser, block),
+                            FilterToken filter => FilterNode.Parse(parser, filter),
+                            Token token => ParseUnexpected(parser, token)
                         },
                         null,
                         out result
@@ -156,6 +114,12 @@ namespace Pug.Parser
 
             result = null;
             return false;
+
+            static Node ParseUnexpected(Parser parser, Token token)
+            {
+                parser.Unexpected(token);
+                return null!;
+            }
         }
 
         private bool TryParseBlockExpansion([NotNullWhen(true)] out Block? result)
@@ -265,20 +229,41 @@ namespace Pug.Parser
         public bool HasCurrent => _tokens.HasCurrent;
 
         /// <summary>
-        /// Gets the declared or inferred effective document type.
+        /// Gets the doctype token selected by composition, if any.
         /// </summary>
-        public DocType? DocumentType { get; private set; }
+        public DoctypeToken? DeclaredDoctype => _source.DeclaredDoctype;
 
         /// <summary>
-        /// Accepts the declared token without changing the document mode selected before parsing.
+        /// Registers a single instance of a state type for this parse.
         /// </summary>
-        public DocType AcceptDoctype(DoctypeToken token)
-        {
-            if (!ReferenceEquals(token, _declaredDoctype))
-                Unexpected(token);
+        public void AddState<TState>(TState state) where TState : class => (_states ??= []).Add(typeof(TState), state);
 
-            _declaredDoctype = null;
-            return DocumentType!;
+        /// <summary>
+        /// Gets the state shared by all nodes of a construct, creating it on first use.
+        /// </summary>
+        public TState GetOrCreateState<TState>() where TState : class, new()
+        {
+            if (TryGetState(out TState? state))
+                return state;
+
+            state = new TState();
+            AddState(state);
+            return state;
+        }
+
+        /// <summary>
+        /// Tries to read a node parser's state without creating it.
+        /// </summary>
+        public bool TryGetState<TState>([NotNullWhen(true)] out TState? state) where TState : class
+        {
+            if (_states is not null && _states.TryGetValue(typeof(TState), out object? value))
+            {
+                state = (TState) value;
+                return true;
+            }
+
+            state = null;
+            return false;
         }
 
         /// <summary>
@@ -318,81 +303,6 @@ namespace Pug.Parser
             if (!TryConsumeIndent())
                 Expected<IndentationToken>(owner);
         }
-
-        /// <summary>
-        /// Parses a sequence of text values and interpolated elements in source order.
-        /// </summary>
-        public IReadOnlyList<TextBodyNode> ParseTextNodes(TextMode mode)
-        {
-            List<TextBodyNode> content = [];
-
-            textBody: while (HasCurrent)
-            {
-                switch (Current)
-                {
-                    // Abort the statement instead of returning a partial text body.
-                    // Unexpected throws into statement recovery, which discards the
-                    // partial node and resumes at a safe boundary.
-                    case ErrorToken error:
-                        Unexpected(error);
-                        break;
-
-                    case PipelessTextToken text when mode is TextMode.Pipeless:
-                        Consume<PipelessTextToken>();
-                        content.Add
-                        (
-                            TextNode.Parse(text)
-                        );
-                        break;
-
-                    case TagInterpolationTextToken text when mode is TextMode.InterpolatedTag:
-                        Consume<TagInterpolationTextToken>();
-                        content.Add
-                        (
-                            TextNode.Parse(text)
-                        );
-                        break;
-
-                    // Mode-specific text tokens derive from TextToken. Exclude them so a
-                    // failed mode guard above cannot consume them as inline text.
-                    case TextToken text when mode is TextMode.Inline && text is not (PipelessTextToken or TagInterpolationTextToken):
-                        Consume<TextToken>();
-                        content.Add
-                        (
-                            TextNode.Parse(text)
-                        );
-                        break;
-
-                    case TextInterpolationToken expression:
-                        Consume<TextInterpolationToken>();
-                        content.Add
-                        (
-                            TextNode.Parse(expression)
-                        );
-                        break;
-
-                    case StartTagInterpolationToken start when mode is not TextMode.InterpolatedTag:
-                        Consume<StartTagInterpolationToken>();
-                        content.Add
-                        (
-                            ElementNode.ParseInterpolated(this, start)
-                        );
-                        break;
-
-                    default:
-                        break textBody;
-                }
-            }
-
-            return content;
-        }
-
-        /// <summary>
-        /// Groups the parsed text nodes into a block for an element or output statement.
-        /// </summary>
-        public Block ParseTextBody(TextMode mode) => ParseTextNodes(mode) is { Count: > 0 } content
-            ? new Block(content)
-            : Block.Empty;
 
         /// <summary>
         /// Tries to parse an inline block expansion or an indented body.
@@ -449,38 +359,25 @@ namespace Pug.Parser
             try
             {
                 Consume<EosToken>();
-                if (Current is Token token)
-                    Unexpected(token);
+                if (Current is not null)
+                    Unexpected(Current);
             }
             catch (RecoveryException)
             {
                 Debug.Assert(Diagnostics.HasErrors, "No error has been recorded");
             }
 
-            if (DocumentType is null)
-                foreach (Node node in body.Nodes)
-                {
-                    // Inheritance can prepend mixin declarations to the layout's root element.
-                    if (node is MixinDeclarationNode)
-                        continue;
+            Document document = new
+            (
+                _source.Usings,
+                body,
+                DoctypeNode.GetDeclaredType(this) ?? DocType.Infer(body)
+            );
 
-                    // Only a static html root implies terse HTML. The parser synthesizes its name,
-                    // so Name.SourceSpan is null. A dynamic tag like #{"html"} also produces a
-                    // string literal but retains the source span of the C# expression.
-                    if (node is ElementNode { Name.SourceSpan: null, Name.Syntax: LiteralExpressionSyntax { Token.ValueText: "html" } })
-                        DocumentType = DocType.Html;
-
-                    break;
-                }
-
-            // Comments in leading mixins also use the mode inferred from the root element.
-            if (_renderedComments is not null)
-            {
-                bool html = DocumentType?.Mode is DocumentMode.Html;
-
-                foreach (CommentNode comment in _renderedComments)
-                    comment.Validate(html, Diagnostics);
-            }
+            if (_states?.Values is { Count: > 0 } states)
+                foreach (object entry in states)
+                    if (entry is IParserCompletion completion)
+                        completion.Complete(document, Diagnostics);
 
             if (Diagnostics.HasErrors)
             {
@@ -488,7 +385,7 @@ namespace Pug.Parser
                 return false;
             }
 
-            result = new Document(_source.Usings, body, DocumentType);
+            result = document;
             return true;
         }
 

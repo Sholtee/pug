@@ -37,7 +37,7 @@ namespace Pug.Parser
                 token.SourceSpan,
                 token.Value,
                 arguments,
-                parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextNodes(TextMode.Pipeless) : []
+                parser.TryConsume<StartPipelessTextToken>(out _) ? TextBodyNode.ParseNodes(parser, TextMode.Pipeless) : []
             );
         }
     }

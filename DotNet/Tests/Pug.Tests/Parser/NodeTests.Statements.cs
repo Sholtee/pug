@@ -57,6 +57,28 @@ namespace Pug.Parser.Tests
                 }
             );
         }
+
+        [Test]
+        public static void Parse_ShouldValidateLeadingMixinCommentsInInferredHtmlMode()
+        {
+            Diagnostic[] diagnostics = AssertParseDiagnostics("mixin menu\n  // menu -- desktop\n  //> first\nhtml\n  //> second");
+
+            Assert.That(diagnostics, Has.Length.EqualTo(2));
+            Assert.That(diagnostics[0].Code, Is.EqualTo("PUG025"));
+            Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(3, 3)));
+            Assert.That(diagnostics[1].Code, Is.EqualTo("PUG025"));
+            Assert.That(diagnostics[1].Location, Is.EqualTo(new SourceLocation(5, 3)));
+        }
+
+        [Test]
+        public static void Parse_ShouldReportDeferredCommentErrorsAfterStatementRecovery()
+        {
+            Diagnostic[] diagnostics = AssertParseDiagnostics("// invalid -- comment\nblock");
+
+            Assert.That(diagnostics, Has.Length.EqualTo(2));
+            Assert.That(diagnostics[0].Code, Is.EqualTo("PUG014"));
+            Assert.That(diagnostics[1].Code, Is.EqualTo("PUG025"));
+        }
     }
 
     [TestFixture]
@@ -166,18 +188,6 @@ namespace Pug.Parser.Tests
             Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
             Assert.That(diagnostics[0].Code, Is.EqualTo("PUG001"));
             Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
-        }
-    }
-
-    [TestFixture]
-    internal sealed class MixinBlockNodeTests : NodeTest
-    {
-        [Test]
-        public static void Parse_ShouldCreateMixinBlockNode()
-        {
-            MixinBlockNode node = AssertParses<MixinBlockNode>("block");
-
-            Assert.That(node.Source, Is.EqualTo(Source(1, 1, 6)));
         }
     }
 }

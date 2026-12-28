@@ -46,7 +46,7 @@ namespace Pug.Parser
         public static OutputNode Parse(Parser parser, PipeToken token) => new
         (
             token.SourceSpan,
-            parser.ParseTextBody(TextMode.Inline)
+            TextBodyNode.ParseBlock(parser, TextMode.Inline)
         );
     }
 }

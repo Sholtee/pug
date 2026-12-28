@@ -23,9 +23,24 @@ namespace Pug.Parser
     internal sealed record DoctypeNode(SourceSpan Source, DocType Type) : Node(Source)
     {
         /// <summary>
-        /// Parses a document type declaration.
+        /// Gets the document type once its declaration has been parsed.
         /// </summary>
-        public static DoctypeNode Parse(Parser parser, DoctypeToken token) => new(token.SourceSpan, parser.AcceptDoctype(token));
+        public static DocType? GetDeclaredType(Parser parser) => parser.TryGetState(out DocType? type) ? type : null;
+
+        /// <summary>
+        /// Registers the document type from the single declaration selected by composition.
+        /// </summary>
+        public static DoctypeNode Parse(Parser parser, DoctypeToken token)
+        {
+            // Composition preserves the selected token instance. Record equality would also accept
+            // a copy with the same value and source span.
+            if (!ReferenceEquals(token, parser.DeclaredDoctype))
+                parser.Unexpected(token);
+
+            DocType type = DocType.Parse(token.Value);
+            parser.AddState(type);
+            return new DoctypeNode(token.SourceSpan, type);
+        }
     }
 
     /// <summary>
@@ -33,15 +48,25 @@ namespace Pug.Parser
     /// </summary>
     internal sealed record CommentNode(SourceSpan Source, string Value, bool IsRendered) : Node(Source)
     {
-        /// <summary>
-        /// Parses a comment and records whether it should be rendered.
-        /// </summary>
-        public static CommentNode Parse(CommentToken token) => new(token.SourceSpan, token.Value, token.IsRendered);
+        #region Private
+        // A comment in a leading mixin can precede the html root that makes "--" valid.
+        private sealed class State : IParserCompletion
+        {
+            public List<CommentNode> Rendered { get; } = [];
+
+            public void Complete(Document document, DiagnosticBag diagnostics)
+            {
+                bool html = document.DocType?.Mode is DocumentMode.Html;
+
+                foreach (CommentNode comment in Rendered)
+                    comment.Validate(html, diagnostics);
+            }
+        }
 
         /// <summary>
         /// Reports comment text that cannot be represented in the effective document mode.
         /// </summary>
-        public void Validate(bool html, DiagnosticBag diagnostics)
+        private void Validate(bool html, DiagnosticBag diagnostics)
         {
             // Pug source             HTML       XML and non-terse
             //   // menu - desktop    valid      valid
@@ -68,6 +93,23 @@ namespace Pug.Parser
                     Source.Start,
                     Source.Document
                 );
+        }
+        #endregion
+
+        /// <summary>
+        /// Parses a comment and defers validation of rendered text until the document mode is known.
+        /// </summary>
+        public static CommentNode Parse(Parser parser, CommentToken token)
+        {
+            CommentNode node = new(token.SourceSpan, token.Value, token.IsRendered);
+
+            if (node.IsRendered)
+                parser
+                    .GetOrCreateState<State>()
+                    .Rendered
+                    .Add(node);
+
+            return node;
         }
     }
 
@@ -124,16 +166,5 @@ namespace Pug.Parser
             token.Expression,
             parser.ParseRequiredBody(token)
         );
-    }
-
-    /// <summary>
-    /// Represents the special mixin caller-block output statement.
-    /// </summary>
-    internal sealed record MixinBlockNode(SourceSpan Source) : Node(Source)
-    {
-        /// <summary>
-        /// Parses a mixin caller-block output statement.
-        /// </summary>
-        public static MixinBlockNode Parse(MixinBlockToken token) => new(token.SourceSpan);
     }
 }

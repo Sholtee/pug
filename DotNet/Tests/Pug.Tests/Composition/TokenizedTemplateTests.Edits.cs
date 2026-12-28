@@ -424,20 +424,42 @@ namespace Pug.Composition.Tests
             AssertIndexesMatchFreshScan(updated);
         }
 
-        // Prefix insertion shifts every existing range; the optimized indexes must still match a full scan.
-        [TestCase("mixin retained()")]
-        [TestCase("mixin retained()\n\n  include Retained.pug")]
-        [TestCase("mixin retained(): if active\n  include Retained.pug")]
-        [TestCase("mixin retained()\n  include Retained.pug\n  block nested\n    p Nested")]
-        public static void Prepend_ShouldMatchFreshIndexes(string declaration)
+        // Insertion shifts the layout's slots. Incremental indexes must still match a full scan.
+        [TestCase("", "mixin retained()")]
+        [TestCase("", "mixin retained()\n\n  include Retained.pug")]
+        [TestCase("", "mixin retained(): if active\n  include Retained.pug")]
+        [TestCase("", "mixin retained()\n  include Retained.pug\n  block nested\n    p Nested")]
+        [TestCase("doctype xml\n", "mixin retained()\n  include Retained.pug\n  block nested\n    p Nested")]
+        public static void Prepend_ShouldMatchFreshIndexes(string preamble, string declaration)
         {
             TokenizedTemplate
-                template = Create("include Before.pug\nblock content\n  include Content.pug\nmixin after()\n  p After"),
+                template = Create(preamble + "include Before.pug\nblock content\n  include Content.pug\nmixin after()\n  p After"),
                 source = Create(declaration);
 
             TokenizedTemplate updated = source.TopLevelMixins.Single().Prepend(template);
 
             AssertIndexesMatchFreshScan(updated);
+        }
+
+        [Test]
+        public static void Prepend_ShouldSeparateMixinFromDoctypeAtEndOfSource()
+        {
+            TokenizedTemplate
+                template = Create("doctype xml"),
+                source = Create("mixin image()\n  img Body");
+
+            TokenizedTemplate updated = source.TopLevelMixins.Single().Prepend(template);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(updated.Tokens[0], Is.SameAs(template.DeclaredDoctype));
+                    Assert.That(updated.Tokens[1], Is.TypeOf<NewlineToken>());
+                    Assert.That(updated.Tokens[1].SourceSpan, Is.EqualTo(template.DeclaredDoctype!.SourceSpan));
+                    Assert.That(updated.Tokens[2], Is.SameAs(source.TopLevelMixins.Single().Declaration));
+                }
+            );
         }
 
         // A bodyless declaration contributes no trailing layout token, so insertion must synthesize a sourced separator.

@@ -250,18 +250,27 @@ namespace Pug.Tests
             });
         }
 
-        // A caller block outside a mixin has no binding; .NET reports the binding failure at compilation.
-        [Test]
-        public static void CompileText_ShouldRejectPugJsBlockOutsideMixin()
+        [TestCase("div\n  block", 2)]
+        [TestCase("- var block = System.Threading.Tasks.Task.CompletedTask\ndiv\n  block", 3)]
+        public static void CompileText_ShouldRejectPugJsBlockOutsideMixin(string source, int line)
         {
-            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>("div\n  block");
+            SourceDocument document = new("block-nested.pug");
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>(source, document);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(result.IsSuccess, Is.False);
-                Assert.That(result.RenderDelegate, Is.Null);
-                Assert.That(result.Diagnostics.Any(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error), Is.True);
-            });
+            Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+            Diagnostic error = result.Diagnostics[0];
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsSuccess, Is.False);
+                    Assert.That(result.RenderDelegate, Is.Null);
+                    Assert.That(error.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(error.Code, Is.EqualTo("PUG014"));
+                    Assert.That(error.Document, Is.EqualTo(document));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(line, 3)));
+                }
+            );
         }
 
         [TestCase("div(class=\"bar\")#foo", 1, TestName = "CompileText_ShouldLocateSyntaxErrors(031 tags)")]

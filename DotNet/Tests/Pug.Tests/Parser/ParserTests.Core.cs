@@ -139,6 +139,7 @@ namespace Pug.Parser.Tests
 
         [TestCase("\nusing System\n\nhtml", 1)]
         [TestCase("mixin first()\n  p First\nmixin second()\n  p Second\nhtml", 3)]
+        [TestCase("mixin menu()\n  // menu -- desktop\nhtml", 2)]
         public static void TryParse_ShouldInferHtmlDocTypeFromStaticHtmlFirstContentNode(string template, int nodeCount)
         {
             Assert.That(TryParse(template, out DiagnosticBag diagnostics, out Document? document), Is.True);
@@ -208,10 +209,8 @@ namespace Pug.Parser.Tests
             Assert.That(document!.DocType, Is.SameAs(DocType.Xml));
         }
 
-        // Inheritance prepends descendant mixins ahead of the root declaration token. XML mode
-        // must already apply when their bodies are parsed, including HTML void names with content.
         [Test]
-        public static void TryParse_ShouldAllowHtmlVoidElementContentInMixinBeforeXmlDoctype()
+        public static void TryParse_ShouldApplyLayoutXmlDoctypeToInheritedMixin()
         {
             SourceDocument
                 entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
@@ -242,8 +241,8 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(document!.DocType, Is.SameAs(DocType.Xml));
-                    Assert.That(document.Body.Nodes[0], Is.TypeOf<MixinDeclarationNode>());
-                    Assert.That(document.Body.Nodes[1], Is.TypeOf<DoctypeNode>());
+                    Assert.That(document.Body.Nodes[0], Is.TypeOf<DoctypeNode>());
+                    Assert.That(document.Body.Nodes[1], Is.TypeOf<MixinDeclarationNode>());
                 }
             );
             sourceFactory.Verify(factory => factory(layoutDocument), Times.Once);
