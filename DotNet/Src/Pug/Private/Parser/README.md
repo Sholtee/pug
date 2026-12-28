@@ -3,21 +3,26 @@
 ## Module purpose
 
 The parser turns the tokens from [composition](../Composition/README.md) into
-a Pug syntax tree. It checks template structure and preserves embedded C# and
-source locations for the [AST lowerer](../ASTLowerer/README.md).
+a Pug syntax tree. It checks template structure and preserves
+[C# syntax](../CodeAnalysis/README.md) and source locations for the
+[AST lowerer](../ASTLowerer/README.md).
 
 ## Key types
 
 | Type | Role |
 | --- | --- |
-| [Parser](Parser.cs) | Dispatches tokens, parses blocks, manages recovery and shares typed state between node parsers for a single parse. |
-| [TokenCursor](TokenCursor.cs) | Tracks the current token and its source location. |
-| [Node](Nodes.cs) and [Block](Block.cs) | Represent a single construct and an ordered group of constructs. |
-| [TextBodyNode](Nodes.cs) | Parses text, C# expressions and interpolated elements in inline, pipeless and interpolated tag bodies. |
-| [DoctypeNode](Nodes.Statements.cs) and [DocType](DocType.cs) | Accept the declaration selected by composition or infer HTML mode from the first content node after leading mixin declarations. |
-| [ElementNode](Nodes.Element.cs) | Stores the tag name, attributes, self-closing flag and body. Reports content inside HTML void elements. |
-| [CodeNode](Nodes.Statements.cs) | Reports `goto` and jumps into the surrounding template at the keyword identified by [CodeAnalysis](../CodeAnalysis/README.md). |
-| [MixinDeclarationNode](Nodes.Mixin.cs) and [MixinBlockNode](Nodes.Statements.cs) | Track declaration scope so a bare `block` can only refer to a caller's content inside a mixin declaration. |
-| [CommentNode](Nodes.Statements.cs) | Checks rendered comments in source order once the document mode is known. |
-| [FilterNode](Nodes.Filter.cs) | Stores a filter name and its arguments, keeping the text nodes in source order. |
+| [Parser](Parser.cs) | Builds a document from composed tokens. |
+| [TokenCursor](TokenCursor.cs) | Tracks the parser's position in the token stream. |
 | [Document](Document.cs) | Combines the root block, namespace imports and effective doctype. |
+| [IParserCompletion](IParserCompletion.cs) | Lets node parsers validate the assembled document. |
+| [Node](Nodes.cs) | Represents a Pug construct and its source span. |
+| [Block](Block.cs) | Groups nodes in document order. |
+| [TextBodyNode](Nodes.cs) | Represents literal text, a C# expression or an interpolated element. |
+| [DoctypeNode](Nodes.Statements.cs) | Represents an explicit `doctype` declaration. |
+| [DocType](DocType.cs) | Describes the declared or inferred doctype and its rendering mode. |
+| [ElementNode](Nodes.Element.cs) | Represents a tag with its attributes and content. |
+| [CodeNode](Nodes.Statements.cs) | Represents unbuffered C# statements. |
+| [MixinDeclarationNode](Nodes.Mixin.cs) | Defines a mixin's parameters and body. |
+| [MixinBlockNode](Nodes.Statements.cs) | Marks where a mixin inserts content supplied by its caller. |
+| [CommentNode](Nodes.Statements.cs) | Represents a rendered or silent comment. |
+| [FilterNode](Nodes.Filter.cs) | Represents a filter invocation with its arguments and input. |
