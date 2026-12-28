@@ -139,6 +139,7 @@ namespace Pug.Parser.Tests
 
         [TestCase("\nusing System\n\nhtml", 1)]
         [TestCase("mixin first()\n  p First\nmixin second()\n  p Second\nhtml", 3)]
+        [TestCase("mixin menu()\n  // menu -- desktop\nhtml", 2)]
         public static void TryParse_ShouldInferHtmlDocTypeFromStaticHtmlFirstContentNode(string template, int nodeCount)
         {
             Assert.That(TryParse(template, out DiagnosticBag diagnostics, out Document? document), Is.True);

@@ -367,16 +367,17 @@ namespace Pug.Parser
                 Debug.Assert(Diagnostics.HasErrors, "No error has been recorded");
             }
 
-            DocType? documentType = DoctypeNode.GetDeclaredType(this) ?? DocType.Infer(body);
+            Document document = new
+            (
+                _source.Usings,
+                body,
+                DoctypeNode.GetDeclaredType(this) ?? DocType.Infer(body)
+            );
 
-            if (_states is not null)
-            {
-                DocumentMode mode = documentType?.Mode ?? DocumentMode.NonTerse;
-
-                foreach (object entry in _states.Values)
+            if (_states?.Values is { Count: > 0 } states)
+                foreach (object entry in states)
                     if (entry is IParserCompletion completion)
-                        completion.Complete(mode, Diagnostics);
-            }
+                        completion.Complete(document, Diagnostics);
 
             if (Diagnostics.HasErrors)
             {
@@ -384,7 +385,7 @@ namespace Pug.Parser
                 return false;
             }
 
-            result = new Document(_source.Usings, body, documentType);
+            result = document;
             return true;
         }
 

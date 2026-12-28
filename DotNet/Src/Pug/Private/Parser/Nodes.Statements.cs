@@ -54,9 +54,9 @@ namespace Pug.Parser
         {
             public List<CommentNode> Rendered { get; } = [];
 
-            public void Complete(DocumentMode mode, DiagnosticBag diagnostics)
+            public void Complete(Document document, DiagnosticBag diagnostics)
             {
-                bool html = mode is DocumentMode.Html;
+                bool html = document.DocType?.Mode is DocumentMode.Html;
 
                 foreach (CommentNode comment in Rendered)
                     comment.Validate(html, diagnostics);

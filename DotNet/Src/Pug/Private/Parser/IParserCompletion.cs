@@ -6,10 +6,14 @@
 namespace Pug.Parser
 {
     /// <summary>
-    /// A node parser's state that needs to finish validation after document mode resolution.
+    /// Lets a node parser's state validate the assembled document before the parser returns it.
     /// </summary>
+    /// <remarks>
+    /// Completion runs even after error recovery. Errors added to the shared diagnostics
+    /// prevent the parser from returning the document.
+    /// </remarks>
     internal interface IParserCompletion
     {
-        void Complete(DocumentMode mode, DiagnosticBag diagnostics);
+        void Complete(Document document, DiagnosticBag diagnostics);
     }
 }
