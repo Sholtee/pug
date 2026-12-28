@@ -16,6 +16,25 @@ namespace Pug.Lexer
     /// </remarks>
     internal abstract record LayoutToken : Token
     {
+        /// <summary>
+        /// Skips whitespace on a blank first line, leaving the line break or end of source for its usual rule.
+        /// </summary>
+        public static TokenizationResult TrySkipBlankFirstLine(LexerState state, IList<Token> _)
+        {
+            SourceReader source = state.Source;
+
+            if (source.Location is not (1, 1))
+                return TokenizationResult.NoMatch;
+
+            int whitespace = source.Skip(0, LineIndentation.InlineWhitespaceCharacters);
+
+            if (whitespace is 0 || !source.IsEndOfLine(whitespace))
+                return TokenizationResult.NoMatch;
+
+            source.Consume(whitespace);
+            return TokenizationResult.Matched;
+        }
+
         public static TokenizationResult TryTokenize(LexerState state, IList<Token> tokens)
         {
             TokenizationResult result = LineIndentation.TryRead(state, out LineIndentation lineIndentation);

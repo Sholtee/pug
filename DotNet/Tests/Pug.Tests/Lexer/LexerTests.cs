@@ -75,19 +75,29 @@ namespace Pug.Lexer.Tests
             Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 3)));
         }
 
-        [TestCase("  p", 0)]
-        [TestCase("p  \n", 1)]
-        [TestCase("\n  \n", 1)]
-        public static void Tokenize_ShouldPreserveLeadingSpacesOutsideBlankFirstLine(string input, int offset)
+        public static IEnumerable<TestCaseData> LeadingSpaceCases()
+        {
+            LexerMode includedPreamble = new LexerMode()
+                .Include(LexerMode.Preamble);
+
+            yield return new TestCaseData(" \n", 0, includedPreamble, typeof(NewlineToken));
+            yield return new TestCaseData(" \n", 0, LexerMode.Statement, typeof(StartTextToken));
+            yield return new TestCaseData("  p", 0, LexerMode.Preamble, typeof(StartTextToken));
+            yield return new TestCaseData("p  \n", 1, LexerMode.Preamble, typeof(StartTextToken));
+            yield return new TestCaseData("\n  \n", 1, LexerMode.Preamble, typeof(StartTextToken));
+        }
+
+        [TestCaseSource(nameof(LeadingSpaceCases))]
+        public static void Tokenize_ShouldHandleLeadingSpacesByModeAndPosition(string input, int offset, LexerMode mode, Type expectedTokenType)
         {
             using SourceReader source = new(new StringReader(input));
             source.Consume(offset);
 
             Token first = TestLexer.Default
-                .Tokenize(source, new DiagnosticBag())
+                .Tokenize(source, mode, new DiagnosticBag())
                 .First();
 
-            Assert.That(first, Is.TypeOf<StartTextToken>());
+            Assert.That(first, Is.TypeOf(expectedTokenType));
         }
 
         [TestCase("=", true)]

@@ -87,18 +87,6 @@ namespace Pug.Lexer
             LexerState state = new(source, diagnostics, StringBuilderPool, indentationOffset, parseOptions);
             List<Token> tokens = [];
 
-            // Layout rules need a preceding line break to recognize a blank line.
-            // Without one, spaces on the first line would start text and tabs would cause an error.
-            if (mode == LexerMode.Preamble && source.Location is (1, 1))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                int whitespace = source.Skip(0, LineIndentation.InlineWhitespaceCharacters);
-
-                if (whitespace > 0 && source.IsEndOfLine(whitespace))
-                    source.Consume(whitespace);
-            }
-
             while (true)
             {
                 cancellationToken.ThrowIfCancellationRequested();

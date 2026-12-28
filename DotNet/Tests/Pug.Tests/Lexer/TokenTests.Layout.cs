@@ -3,6 +3,7 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -15,6 +16,55 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class LayoutTokenTests : TokenTest
     {
+        [TestCase("  \n", "\n")]
+        [TestCase("\t\r\n", "\r\n")]
+        [TestCase(" \t", "")]
+        public static void TrySkipBlankFirstLine_ShouldConsumeOnlyInlineWhitespace(string input, string expectedRemaining)
+        {
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+            List<Token> tokens = [];
+
+            TokenizationResult result = LayoutToken.TrySkipBlankFirstLine(state, tokens);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
+                    Assert.That(source.ReadToEnd(), Is.EqualTo(expectedRemaining));
+                    Assert.That(tokens, Is.Empty);
+                    Assert.That(state.Diagnostics, Is.Empty);
+                }
+            );
+        }
+
+        [TestCase("", 0)]
+        [TestCase("\n", 0)]
+        [TestCase("  p", 0)]
+        [TestCase("p \n", 1)]
+        [TestCase("\n \n", 1)]
+        public static void TrySkipBlankFirstLine_ShouldLeaveUnmatchedInputUntouched(string input, int offset)
+        {
+            using SourceReader source = new(new StringReader(input));
+            SourceLocation start = source.Consume(offset);
+            LexerState state = CreateStateFor(source);
+            List<Token> tokens = [];
+
+            TokenizationResult result = LayoutToken.TrySkipBlankFirstLine(state, tokens);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result, Is.EqualTo(TokenizationResult.NoMatch));
+                    Assert.That(source.Location, Is.EqualTo(start));
+                    Assert.That(tokens, Is.Empty);
+                    Assert.That(state.Diagnostics, Is.Empty);
+                }
+            );
+        }
+
         [TestCase("")]
         [TestCase("span")]
         [TestCase("  span")]
