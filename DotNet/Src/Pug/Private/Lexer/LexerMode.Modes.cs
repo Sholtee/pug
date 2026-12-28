@@ -16,6 +16,7 @@ namespace Pug.Lexer
         /// Preamble:
         ///   Newline | SilentComment | Using     -&gt; Preamble
         ///   Doctype                             -&gt; LineEnd
+        ///   Blank first line whitespace         -&gt; Preamble
         ///   otherwise                           -&gt; Statement rules
         ///
         /// Statement:
@@ -196,6 +197,7 @@ namespace Pug.Lexer
                 .Register<CommentToken>(CommentToken.TryTokenizeSilent)
                 .Register<UsingToken>(UsingToken.TryTokenize)
                 .Register<DoctypeToken>(DoctypeToken.TryTokenize, lineEnd)
+                .RegisterComposite(LayoutToken.TrySkipBlankFirstLine, preambleMode)
                 .Include(statementMode);
 
             tagMode

@@ -38,6 +38,68 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [TestCase("  \n")]
+        [TestCase("\t\n")]
+        [TestCase(" \t\r\n")]
+        public static void Tokenize_ShouldKeepPreambleOpenAfterWhitespaceOnlyFirstLine(string prefix)
+        {
+            using SourceReader source = new(new StringReader($"{prefix}doctype html"));
+            DiagnosticBag diagnostics = new();
+
+            Token[] tokens = [.. TestLexer.Default.Tokenize(source, diagnostics)];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Is.Empty);
+                    Assert.That(tokens[0], Is.TypeOf<NewlineToken>());
+                    Assert.That(tokens[1], Is.TypeOf<DoctypeToken>());
+                    Assert.That(tokens[1].SourceSpan.Start, Is.EqualTo(new SourceLocation(2, 1)));
+                }
+            );
+        }
+
+        [Test]
+        public static void Tokenize_ShouldEmitOnlyEosForWhitespaceOnlySource()
+        {
+            using SourceReader source = new(new StringReader(" \t"));
+            DiagnosticBag diagnostics = new();
+
+            Token token = TestLexer.Default
+                .Tokenize(source, diagnostics)
+                .Single();
+
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(token, Is.TypeOf<EosToken>());
+            Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 3)));
+        }
+
+        public static IEnumerable<TestCaseData> LeadingSpaceCases()
+        {
+            LexerMode includedPreamble = new LexerMode()
+                .Include(LexerMode.Preamble);
+
+            yield return new TestCaseData(" \n", 0, includedPreamble, typeof(NewlineToken));
+            yield return new TestCaseData(" \n", 0, LexerMode.Statement, typeof(StartTextToken));
+            yield return new TestCaseData("  p", 0, LexerMode.Preamble, typeof(StartTextToken));
+            yield return new TestCaseData("p  \n", 1, LexerMode.Preamble, typeof(StartTextToken));
+            yield return new TestCaseData("\n  \n", 1, LexerMode.Preamble, typeof(StartTextToken));
+        }
+
+        [TestCaseSource(nameof(LeadingSpaceCases))]
+        public static void Tokenize_ShouldHandleLeadingSpacesByModeAndPosition(string input, int offset, LexerMode mode, Type expectedTokenType)
+        {
+            using SourceReader source = new(new StringReader(input));
+            source.Consume(offset);
+
+            Token first = TestLexer.Default
+                .Tokenize(source, mode, new DiagnosticBag())
+                .First();
+
+            Assert.That(first, Is.TypeOf(expectedTokenType));
+        }
+
         [TestCase("=", true)]
         [TestCase("!=", false)]
         public static void Tokenize_ShouldAcceptRenderedExpressionAfterBlockExpansion(string marker, bool mustEscape)
