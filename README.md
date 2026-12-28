@@ -185,6 +185,4 @@ Benchmark logs and reports are written to `Artifacts/BenchmarkDotNet`.
 
 ## Documentation
 
-Run `./Scripts/Build-Docs.ps1` to build the documentation. Run `./Scripts/Build-Docs.ps1 -Serve` to also open the site in your browser. Press Ctrl+C to stop the preview server.
-
-Published assemblies and DocFX API metadata are refreshed under `OBJ/Documentation`. The generated site is written to `Artifacts/docs/Pug`, which CI publishes at the existing URL.
+Run `./Scripts/Build-Docs.ps1` to build the documentation in `Artifacts/docs/Pug`. To preview it in your browser, run `./Scripts/Build-Docs.ps1 -Serve`. Press Ctrl+C to stop the preview server.
