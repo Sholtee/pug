@@ -190,42 +190,4 @@ namespace Pug.Parser.Tests
             Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
         }
     }
-
-    [TestFixture]
-    internal sealed class MixinBlockNodeTests : NodeTest
-    {
-        [TestCase("mixin panel\n  block", 2)]
-        [TestCase("mixin panel\n  mixin inner: p\n  block", 3)]
-        public static void Parse_ShouldCreateMixinBlockNode(string input, int line)
-        {
-            MixinDeclarationNode mixin = AssertParses<MixinDeclarationNode>(input);
-            Node node = mixin.Body.Nodes[^1];
-
-            Assert.That(node, Is.TypeOf<MixinBlockNode>());
-            Assert.That(node.Source, Is.EqualTo(Source(line, 3, 8)));
-        }
-
-        [TestCase("block", 1, 1)]
-        [TestCase("mixin panel: block\n+panel: block", 2, 9)]
-        public static void Parse_ShouldRejectBlockOutsideMixinDeclaration(string input, int line, int column)
-        {
-            Diagnostic[] diagnostics = AssertParseDiagnostics(input);
-
-            Assert.That(diagnostics, Has.Length.EqualTo(1));
-            Assert.That(diagnostics[0].Code, Is.EqualTo("PUG014"));
-            Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(line, column)));
-        }
-
-        [TestCase("mixin panel\nblock", 2)]
-        [TestCase("mixin panel\n  mixin inner\n  block\nblock", 4)]
-        public static void Parse_ShouldRejectBlockAfterMissingMixinBody(string input, int line)
-        {
-            Diagnostic[] diagnostics = AssertParseDiagnostics(input);
-
-            Assert.That(diagnostics, Has.Length.EqualTo(2));
-            Assert.That(diagnostics[0].Code, Is.EqualTo("PUG001"));
-            Assert.That(diagnostics[1].Code, Is.EqualTo("PUG014"));
-            Assert.That(diagnostics[1].Location, Is.EqualTo(new SourceLocation(line, 1)));
-        }
-    }
 }

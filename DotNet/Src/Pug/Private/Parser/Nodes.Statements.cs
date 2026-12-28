@@ -167,21 +167,4 @@ namespace Pug.Parser
             parser.ParseRequiredBody(token)
         );
     }
-
-    /// <summary>
-    /// Represents the special mixin caller-block output statement.
-    /// </summary>
-    internal sealed record MixinBlockNode(SourceSpan Source) : Node(Source)
-    {
-        /// <summary>
-        /// Parses a mixin caller-block output statement.
-        /// </summary>
-        public static MixinBlockNode Parse(Parser parser, MixinBlockToken token)
-        {
-            if (!parser.TryGetState(out MixinState? state) || state.Depth is 0)
-                parser.Unexpected(token);
-
-            return new MixinBlockNode(token.SourceSpan);
-        }
-    }
 }

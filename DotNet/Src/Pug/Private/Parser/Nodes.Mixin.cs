@@ -12,17 +12,23 @@ namespace Pug.Parser
     using Lexer;
 
     /// <summary>
-    /// Tracks enclosing mixin declarations that can supply a caller block.
+    /// Base type for mixin declarations, calls and caller-block placeholders.
     /// </summary>
-    internal sealed class MixinState
+    internal abstract record MixinNode(SourceSpan Source) : Node(Source)
     {
-        public int Depth { get; set; }
+        /// <summary>
+        /// Tracks enclosing mixin declarations that can supply a caller block.
+        /// </summary>
+        protected sealed class State
+        {
+            public int Depth { get; set; }
+        }
     }
 
     /// <summary>
     /// Represents a mixin declaration.
     /// </summary>
-    internal sealed record MixinDeclarationNode(SourceSpan Source, string Name, ParameterListSyntax? Parameters, Block Body) : Node(Source)
+    internal sealed record MixinDeclarationNode(SourceSpan Source, string Name, ParameterListSyntax? Parameters, Block Body) : MixinNode(Source)
     {
         /// <summary>
         /// Gets parameters together with their original source spans.
@@ -34,7 +40,7 @@ namespace Pug.Parser
         /// </summary>
         public static MixinDeclarationNode Parse(Parser parser, MixinToken token)
         {
-            MixinState state = parser.GetOrCreateState<MixinState>();
+            State state = parser.GetOrCreateState<State>();
             Block body;
 
             state.Depth++;
@@ -58,7 +64,7 @@ namespace Pug.Parser
     /// <summary>
     /// Represents a mixin invocation and its optional caller block.
     /// </summary>
-    internal sealed record MixinCallNode(SourceSpan Source, string Name, ArgumentListSyntax? Arguments, Block Body) : Node(Source)
+    internal sealed record MixinCallNode(SourceSpan Source, string Name, ArgumentListSyntax? Arguments, Block Body) : MixinNode(Source)
     {
         /// <summary>
         /// Gets call arguments together with their original source spans.
@@ -78,5 +84,22 @@ namespace Pug.Parser
         {
             SourceArguments = token.SourceArguments
         };
+    }
+
+    /// <summary>
+    /// Represents the special mixin caller-block output statement.
+    /// </summary>
+    internal sealed record MixinBlockNode(SourceSpan Source) : MixinNode(Source)
+    {
+        /// <summary>
+        /// Parses a mixin caller-block output statement.
+        /// </summary>
+        public static MixinBlockNode Parse(Parser parser, MixinBlockToken token)
+        {
+            if (!parser.TryGetState(out State? state) || state.Depth is 0)
+                parser.Unexpected(token);
+
+            return new MixinBlockNode(token.SourceSpan);
+        }
     }
 }

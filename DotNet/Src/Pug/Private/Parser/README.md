@@ -22,7 +22,9 @@ a Pug syntax tree. It checks template structure and preserves
 | [DocType](DocType.cs) | Describes the declared or inferred doctype and its rendering mode. |
 | [ElementNode](Nodes.Element.cs) | Represents a tag with its attributes and content. |
 | [CodeNode](Nodes.Statements.cs) | Represents unbuffered C# statements. |
+| [MixinNode](Nodes.Mixin.cs) | Groups the nodes that share mixin parsing state. |
 | [MixinDeclarationNode](Nodes.Mixin.cs) | Defines a mixin's parameters and body. |
-| [MixinBlockNode](Nodes.Statements.cs) | Marks where a mixin inserts content supplied by its caller. |
+| [MixinCallNode](Nodes.Mixin.cs) | Invokes a mixin with optional arguments and caller content. |
+| [MixinBlockNode](Nodes.Mixin.cs) | Marks where a mixin inserts content supplied by its caller. |
 | [CommentNode](Nodes.Statements.cs) | Represents a rendered or silent comment. |
 | [FilterNode](Nodes.Filter.cs) | Represents a filter invocation with its arguments and input. |
