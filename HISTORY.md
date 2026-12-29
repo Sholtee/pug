@@ -5,6 +5,7 @@
 - ([#136](https://github.com/Sholtee/pug/issues/136)) Fixed `each` loops over `KeyValuePair<TKey, TValue>` sequences.
 - ([#137](https://github.com/Sholtee/pug/issues/137)) Reject caller blocks outside mixin declarations during parsing.
 - ([#138](https://github.com/Sholtee/pug/issues/138)) Ignore leading silent comments when inferring HTML mode from a static `html` root.
+- ([#139](https://github.com/Sholtee/pug/issues/139)) Report errors in later `case` sections after a malformed inline `when` body.
 - ([#146](https://github.com/Sholtee/pug/issues/146)) Report invalid static tag names during lexing.
 - ([#147](https://github.com/Sholtee/pug/issues/147)) Ignore whitespace-only first lines in the template preamble.
 - ([#157](https://github.com/Sholtee/pug/issues/157)) Treat both `/` and `\` as directory separators in `include` and `extends` paths on all supported platforms.

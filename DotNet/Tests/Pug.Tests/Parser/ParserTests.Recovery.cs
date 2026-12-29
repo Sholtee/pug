@@ -471,6 +471,26 @@ namespace Pug.Parser.Tests
             );
         }
 
+        [TestCase("when 1: ?", 2, 11)]
+        [TestCase("when 1\n    ?", 3, 5)]
+        public static void TryParse_ShouldReportErrorsInLaterSectionsAfterDamagedWhenBody(string section, int line, int column)
+        {
+            ComposedTemplate source = Compose($"case 0\n  {section}\n  when 2: div#a#b\n  default: br Text");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+            Assert.That
+            (
+                diagnostics.Select(static diagnostic => (diagnostic.Code, diagnostic.Location!.Value)),
+                Is.EqualTo(new[]
+                {
+                    ("PUG001", new SourceLocation(line, column)),
+                    ("PUG014", new SourceLocation(line + 1, 16)),
+                    ("PUG015", new SourceLocation(line + 2, 12))
+                })
+            );
+        }
 
         // ?
         // else
@@ -539,17 +559,18 @@ namespace Pug.Parser.Tests
             );
         }
 
-        // An unfinished element ID still leaves the enclosing branch or loop trustworthy. Diagnose
-        // the alternative's extra ID for inline bodies just as for their indented equivalents.
+        // The following else still belongs to the if or each even when its body is damaged.
+        [TestCase("if ready: ?", 3)]
         [TestCase("if ready: p#", 3)]
         [TestCase("if ready\n  p#", 4)]
         [TestCase("if ready: p/#", 3)]
         [TestCase("if ready\n  p/#", 4)]
+        [TestCase("each (Item item) in items: ?", 3)]
         [TestCase("each (Item item) in items: p#", 3)]
         [TestCase("each (Item item) in items\n  p#", 4)]
         [TestCase("if ready: p Valid\nelse if pending: p#", 4)]
         [TestCase("if ready: p Valid\nelse if pending\n  p#", 5)]
-        public static void TryParse_ShouldDiagnoseAlternativeAfterLexicallyDamagedElementBody(string prefix, int diagnosticLine)
+        public static void TryParse_ShouldDiagnoseAlternativeAfterLexicallyDamagedBody(string prefix, int diagnosticLine)
         {
             ComposedTemplate source = Compose(prefix + "\nelse\n  div#first#second");
             Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
