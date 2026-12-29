@@ -128,6 +128,7 @@ Pug.DiagnosticCode.InvalidEachVariableDeclarations = 9 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidExpression = 5 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidExtends = 23 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidMixinParameters = 8 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.InvalidTagName = 28 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidUnbufferedCode = 13 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.MissingEachInKeyword = 10 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.MissingInput = 902 -> Pug.DiagnosticCode

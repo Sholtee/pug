@@ -14,9 +14,9 @@ namespace Pug.Lexer
             c_inlineWhitespaceCharacters = LineIndentation.InlineWhitespaceCharacters,
             c_lineBreakCharacters = "\r\n",
             c_whitespaceCharacters = c_inlineWhitespaceCharacters + c_lineBreakCharacters,
+            c_digits = "0123456789",
             c_significantNameCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_",
-            c_insignificantNameCharacters = "0123456789-",
-            c_wordCharacters = c_significantNameCharacters + "0123456789",
+            c_insignificantNameCharacters = c_digits + "-",
             c_nameCharacters = c_significantNameCharacters + c_insignificantNameCharacters;
 
         /// <summary>

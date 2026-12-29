@@ -177,6 +177,9 @@
   <data name="MixinToken_InvalidParameters" xml:space="preserve">
     <value>Mixin parameters cannot have attributes, modifiers, or the reserved name "block".</value>
   </data>
+  <data name="TagToken_InvalidTagName" xml:space="preserve">
+    <value>Each part of a tag name must start with a letter or underscore.</value>
+  </data>
   <data name="TagToken_MultipleNamespaceSeparators" xml:space="preserve">
     <value>Tag name can contain at most one namespace separator (":").</value>
   </data>

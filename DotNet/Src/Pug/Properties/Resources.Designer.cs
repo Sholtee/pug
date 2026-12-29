@@ -420,6 +420,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Each part of a tag name must start with a letter or underscore..
+        /// </summary>
+        internal static string TagToken_InvalidTagName {
+            get {
+                return ResourceManager.GetString("TagToken_InvalidTagName", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Tag name can contain at most one namespace separator (&quot;:&quot;)..
         /// </summary>
         internal static string TagToken_MultipleNamespaceSeparators {
