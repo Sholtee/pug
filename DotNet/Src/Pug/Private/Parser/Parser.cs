@@ -224,6 +224,11 @@ namespace Pug.Parser
         public Token? Current => _tokens.Current;
 
         /// <summary>
+        /// Gets the current indentation depth in the composed token stream.
+        /// </summary>
+        public int Depth => _tokens.Depth;
+
+        /// <summary>
         /// Gets a value indicating whether the parser is positioned on a token.
         /// </summary>
         public bool HasCurrent => _tokens.HasCurrent;

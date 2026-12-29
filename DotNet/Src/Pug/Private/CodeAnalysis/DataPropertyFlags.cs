@@ -18,7 +18,7 @@ namespace Pug.CodeAnalysis
     internal enum DataPropertyFlags : byte
     {
         None = 0,
-        ByRefOrRefLike = 1
+        ByRefOrRefLike = 1 << 0
     }
 
     /// <summary>

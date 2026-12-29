@@ -354,6 +354,71 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // The inner construct may have consumed its else or skipped it during recovery.
+        // Only the outer alternative and the independent paragraph should report duplicate IDs.
+        [TestCase("if true: if false: p Inner\nelse\nelse: div#one#two", 3, 3, 14)]
+        [TestCase("if true: each (int item) in items: p Inner\nelse\nelse: div#one#two", 3, 3, 14)]
+        [TestCase("if false: each (int item) in new int[0]\nelse if true: div#a#b", 2, 2, 20)]
+        [TestCase("each (int item) in items: if false\nelse: div#a#b\nelse: div#one#two", 2, 3, 14)]
+        [TestCase("if true: if false\nelse if true: div#a#b\nelse: div#a#b\nelse if true: div#a#b", 2, 4, 20)]
+        [TestCase("if false: p First\nelse if true: each (int i) in xs: each (int j) in ys\nelse if true: div#a#b", 3, 3, 20)]
+        public static void TryParse_ShouldPreserveOuterAlternativeAfterMissingExpandedBody(string input, int missingLine, int outerLine, int column)
+        {
+            ComposedTemplate source = Compose(input + "\np#a#b");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+            Assert.That
+            (
+                diagnostics.Select(static diagnostic => (diagnostic.Code, diagnostic.Location!.Value)),
+                Is.EqualTo(new[]
+                {
+                    ("PUG001", new SourceLocation(missingLine, 1)),
+                    ("PUG014", new SourceLocation(outerLine, column)),
+                    ("PUG014", new SourceLocation(outerLine + 1, 4))
+                })
+            );
+        }
+
+        // The lexer normally inserts an error token after an empty expansion. Exercise the
+        // parser boundary directly by leaving the newline immediately after the inner colon.
+        [Test]
+        public static void TryParse_ShouldPreserveOuterElseAfterEmptyElseExpansion()
+        {
+            Token[] tokens = Compose("if true: if false: p\nelse: \nelse: div#a#b")
+                .Tokens!
+                .Where(static token => token is not ErrorToken)
+                .ToArray();
+            ComposedTemplate source = new(tokens, [], [], []);
+            DiagnosticBag diagnostics = new();
+
+            Assert.That(Parser.TryParse(source, diagnostics, out _), Is.False);
+            Assert.That
+            (
+                diagnostics.Select(static diagnostic => (diagnostic.Code, diagnostic.Location!.Value)),
+                Is.EqualTo(new[]
+                {
+                    ("PUG001", new SourceLocation(3, 1)),
+                    ("PUG014", new SourceLocation(3, 12))
+                })
+            );
+        }
+
+        // The enclosing if is at a different depth or already in its terminal else.
+        [TestCase("if true: div\n  each (int item) in items\n  else if true: div#a#b", 3)]
+        [TestCase("if true: p Valid\nelse: each (int item) in items\nelse if true: div#a#b", 1)]
+        public static void TryParse_ShouldSkipLoopAlternativeWithoutAnOpenConditional(string input, int column)
+        {
+            ComposedTemplate source = Compose(input);
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out _), Is.False);
+            Assert.That(diagnostics.Count, Is.EqualTo(1));
+            Assert.That(diagnostics.Single().Code, Is.EqualTo("PUG001"));
+            Assert.That(diagnostics.Single().Location, Is.EqualTo(new SourceLocation(3, column)));
+        }
+
         // case value
         //   p Invalid
         //   when 1: p One

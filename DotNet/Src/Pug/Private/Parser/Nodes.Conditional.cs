@@ -64,7 +64,7 @@ namespace Pug.Parser
                         @else.SourceSpan,
                         null,
                         false,
-                        parser.ParseRequiredBody(@else)
+                        BranchRecovery.ParseElseBody(parser, @else)
                     )
                 );
             }
@@ -84,6 +84,6 @@ namespace Pug.Parser
         /// <param name="parser">The parser positioned at the conditional construct.</param>
         /// <param name="result">The parsed conditional on success, or null after recovery.</param>
         /// <returns>Whether the conditional was parsed successfully.</returns>
-        public static bool TryParse(Parser parser, [NotNullWhen(true)] out ConditionalNode? result) => parser.TryParseWithRecovery(ParseCore, IsDependentBranch, out result);
+        public static bool TryParse(Parser parser, [NotNullWhen(true)] out ConditionalNode? result) => BranchRecovery.TryParse(parser, ParseCore, out result);
     }
 }
