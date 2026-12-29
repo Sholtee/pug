@@ -23,7 +23,7 @@ a Pug syntax tree. It checks template structure and preserves
 | [ElementNode](Nodes.Element.cs) | Represents a tag with its attributes and content. |
 | [ConditionalNode](Nodes.Conditional.cs) | Parses an `if` or `unless` and its alternatives. |
 | [EachNode](Nodes.Each.cs) | Parses an `each` loop and its optional `else` body. |
-| [BranchRecovery](Nodes.Conditional.cs) | Preserves alternatives that belong to an enclosing conditional or loop after a parse error. |
+| [BranchRecovery](BranchRecovery.cs) | Preserves alternatives that belong to an enclosing conditional or loop after a parse error. |
 | [CodeNode](Nodes.Statements.cs) | Represents unbuffered C# statements. |
 | [MixinNode](Nodes.Mixin.cs) | Groups the nodes that share mixin parsing state. |
 | [MixinDeclarationNode](Nodes.Mixin.cs) | Defines a mixin's parameters and body. |
