@@ -3,8 +3,6 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
-using System.Xml;
-
 namespace Pug.Lexer
 {
     using Properties;
@@ -27,7 +25,7 @@ namespace Pug.Lexer
             token = null!;
             SourceReader source = state.Source;
 
-            int tokenEnd = source.Skip(0, c_significantNameCharacters + "0123456789");
+            int tokenEnd = source.Skip(0, c_significantNameCharacters + c_numbers);
             if (tokenEnd is 0)
                 return TokenizationResult.NoMatch;
 
@@ -57,7 +55,11 @@ namespace Pug.Lexer
 
             // The first word character survives trimming, and any remaining ':' has a character after it.
             // Both parts are nonempty, and only their first characters need validation.
-            if (!XmlConvert.IsStartNCNameChar(tagName[0]) || (namespaceSeparator >= 0 && !XmlConvert.IsStartNCNameChar(tagName[namespaceSeparator + 1])))
+            if
+            (
+                c_significantNameCharacters.IndexOf(tagName[0]) < 0 ||
+                (namespaceSeparator >= 0 && c_significantNameCharacters.IndexOf(tagName[namespaceSeparator + 1]) < 0)
+            )
             {
                 state.Diagnostics.AddLexerError
                 (
