@@ -819,6 +819,12 @@ references:
   commentId: F:Pug.DiagnosticCode.InvalidMixinParameters
   fullName: Pug.DiagnosticCode.InvalidMixinParameters
   nameWithType: DiagnosticCode.InvalidMixinParameters
+- uid: Pug.DiagnosticCode.InvalidTagName
+  name: InvalidTagName
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidTagName
+  commentId: F:Pug.DiagnosticCode.InvalidTagName
+  fullName: Pug.DiagnosticCode.InvalidTagName
+  nameWithType: DiagnosticCode.InvalidTagName
 - uid: Pug.DiagnosticCode.InvalidUnbufferedCode
   name: InvalidUnbufferedCode
   href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidUnbufferedCode
