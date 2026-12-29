@@ -241,13 +241,15 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(files.GetLocation(diagnostic, Location.None), Is.SameAs(Location.None));
         }
 
-        [Test]
-        public static void RelativeAdditionalTextPaths_ShouldResolveNestedIncludesFromProjectDirectory()
+        [TestCase("Shared/Child.pug")]
+        [TestCase(@"Shared\Child.pug")]
+        public static void RelativeAdditionalTextPaths_ShouldResolveNestedIncludesFromProjectDirectory(string childPath)
         {
             ImmutableArray<AdditionalText> files =
             [
-                new MemoryAdditionalText("Views/Entry.pug", "include Shared/Child.pug\n"),
+                new MemoryAdditionalText("Views/Entry.pug", $"include {childPath}\n"),
                 new MemoryAdditionalText("Views/Shared/Child.pug", "include Nested/Leaf.pug\n"),
+                new MemoryAdditionalText("Views/Nested/Leaf.pug", "p wrong\n"),
                 new MemoryAdditionalText("Views/Shared/Nested/Leaf.pug", "p done\n")
             ];
 

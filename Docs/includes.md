@@ -9,9 +9,10 @@ main
 ```
 
 Relative paths resolve against the physical path of the source containing the
-include. If the file name has no extension, Pug.NET appends `.pug`, so
+include. Both `/` and `\` work as directory separators on all platforms.
+If the file name has no extension, Pug.NET appends `.pug`, so
 `include Partials/Article` opens `Partials/Article.pug`. Explicit extensions are
-preserved. This rule also applies to `extends` and filtered includes, in both
+preserved. These rules also apply to `extends` and filtered includes, in both
 runtime compilation and source generation.
 
 An entry passed through `Compile` or `CompileText` needs a `SourceDocument` with a

@@ -265,6 +265,7 @@ namespace Pug.Composition.Tests
         [TestCase("include", ".Child", ".Child", false, true)]
         [TestCase("include", "Child.", "Child..pug", false, false)]
         [TestCase("extends", "Child", "Child.pug", false, false)]
+        [TestCase("extends", @"Shared.v1\Child", "Shared.v1/Child.pug", false, false)]
         [TestCase("extends", "Child", "Child.pug", true, false)]
         [TestCase("include:plain", "Child", "Child.pug", false, true)]
         [TestCase("include:plain", "Child.txt", "Child.txt", false, true)]

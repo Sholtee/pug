@@ -82,7 +82,7 @@ namespace Pug.Composition
 
             try
             {
-                string filePath = directive.Token.Value;
+                string filePath = directive.Token.Value.Replace('\\', Path.DirectorySeparatorChar);
                 if (!Path.HasExtension(filePath))
                     filePath += ".pug";
 

@@ -141,9 +141,10 @@ namespace Pug.Compilation
         /// </summary>
         /// <remarks>
         /// By default, sources are opened from the filesystem. The supplied document has an absolute
-        /// <see cref="SourceDocument.FilePath"/>; relative references remain resolved against the referring file.
-        /// Include and extends references without a file extension receive <c>.pug</c> before this factory is called;
-        /// for example, <c>include Partials/Header</c> opens <c>Partials/Header.pug</c>.
+        /// <see cref="SourceDocument.FilePath"/>. Relative references resolve against the referring file.
+        /// Include and extends paths accept both <c>/</c> and <c>\</c> as directory separators on all platforms.
+        /// Pug.NET appends <c>.pug</c> to extensionless references before calling this factory.
+        /// For example, <c>include Partials\Header</c> opens <c>Partials/Header.pug</c>.
         /// This also applies to filtered includes. Extension detection follows .NET path rules.
         /// Explicit extensions and entry-file paths are preserved.
         /// Ordinary includes with an extension other than <c>.pug</c> insert literal, unescaped text;
