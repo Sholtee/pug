@@ -81,9 +81,10 @@ template during compilation:</p>
   include Partials/Article
 </code></pre>
 <p>Relative paths resolve against the physical path of the source containing the
-include. If the file name has no extension, Pug.NET appends <code>.pug</code>, so
+include. Both <code>/</code> and <code>\</code> work as directory separators on all platforms.
+If the file name has no extension, Pug.NET appends <code>.pug</code>, so
 <code>include Partials/Article</code> opens <code>Partials/Article.pug</code>. Explicit extensions are
-preserved. This rule also applies to <code>extends</code> and filtered includes, in both
+preserved. These rules also apply to <code>extends</code> and filtered includes, in both
 runtime compilation and source generation.</p>
 <p>An entry passed through <code>Compile</code> or <code>CompileText</code> needs a <code>SourceDocument</code> with a
 physical path before it can use relative includes.</p>
