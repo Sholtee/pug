@@ -16,7 +16,6 @@ namespace Pug.Lexer
             c_whitespaceCharacters = c_inlineWhitespaceCharacters + c_lineBreakCharacters,
             c_significantNameCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_",
             c_insignificantNameCharacters = "0123456789-",
-            c_wordCharacters = c_significantNameCharacters + "0123456789",
             c_nameCharacters = c_significantNameCharacters + c_insignificantNameCharacters;
 
         /// <summary>
