@@ -76,8 +76,8 @@ namespace Pug.Parser
                         return true;
                     }
                     break;
-                // Opaque statement damage may have hidden an owner of dependent branches.
-                case ErrorToken:
+                // A damaged statement may hide a branch owner. After ':', leave siblings to the enclosing parser.
+                case ErrorToken when _tokens.AtStatementStart:
                     return TryParseWithRecovery
                     (
                         static parser => ParseUnexpected
