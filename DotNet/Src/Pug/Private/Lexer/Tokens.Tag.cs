@@ -25,7 +25,7 @@ namespace Pug.Lexer
             token = null!;
             SourceReader source = state.Source;
 
-            int tokenEnd = source.Skip(0, c_significantNameCharacters + c_numbers);
+            int tokenEnd = source.Skip(0, c_significantNameCharacters + c_digits);
             if (tokenEnd is 0)
                 return TokenizationResult.NoMatch;
 
