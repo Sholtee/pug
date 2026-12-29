@@ -47,7 +47,6 @@ namespace Pug.Lexer
             indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
 
             for (int outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line; indentation.CurrentIndent > lineIndentation.Indents; indentation.PopIndent())
-            {
                 // Emit before popping so the span marks the indentation column being closed.
                 tokens.Add
                 (
@@ -62,7 +61,6 @@ namespace Pug.Lexer
                         Width = state.IndentationOffset + indentation.NextIndent
                     }
                 );
-            }
 
             return TokenizationResult.Matched;
         }

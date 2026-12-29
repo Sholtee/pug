@@ -138,8 +138,10 @@ namespace Pug.Parser.Tests
         }
 
         [TestCase("\nusing System\n\nhtml", 1)]
+        [TestCase("//- Silent\nhtml", 2)]
         [TestCase("mixin first()\n  p First\nmixin second()\n  p Second\nhtml", 3)]
         [TestCase("mixin menu()\n  // menu -- desktop\nhtml", 2)]
+        [TestCase("mixin heading()\n  h1 Title\n//- Silent\nhtml", 3)]
         public static void TryParse_ShouldInferHtmlDocTypeFromStaticHtmlFirstContentNode(string template, int nodeCount)
         {
             Assert.That(TryParse(template, out DiagnosticBag diagnostics, out Document? document), Is.True);
@@ -160,11 +162,9 @@ namespace Pug.Parser.Tests
 
         [TestCase("div")]
         [TestCase("// Visible")]
-        [TestCase("//- Silent")]
         [TestCase("| text")]
         [TestCase("- var value = 1;")]
         [TestCase("mixin heading()\n  h1 Title\n+heading()")]
-        [TestCase("mixin heading()\n  h1 Title\n//- Silent")]
         public static void TryParse_ShouldNotInferDocTypeFromNonHtmlFirstContentNode(string first)
         {
             Assert.That(TryParse(first + "\nhtml", out DiagnosticBag diagnostics, out Document? document), Is.True);

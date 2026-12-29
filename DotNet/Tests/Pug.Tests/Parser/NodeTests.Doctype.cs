@@ -54,7 +54,8 @@ namespace Pug.Parser.Tests
             yield return Create("leading mixins", DocType.Html, header, page, html);
             yield return Create("html only inside a mixin", null, page);
             yield return Create("non-html element before html", null, Element("div"), html);
-            yield return Create("silent comment before html", null, new CommentNode(default, "hidden", false), html);
+            yield return Create("silent comment before html", DocType.Html, new CommentNode(default, "hidden", false), html);
+            yield return Create("rendered comment before html", null, new CommentNode(default, "visible", true), html);
 
             // The literal in #{"html"} has a source span, unlike a static tag name.
             ElementNode dynamicHtml = html with

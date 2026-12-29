@@ -119,7 +119,7 @@ namespace Pug.Parser
             foreach (Node node in body.Nodes)
             {
                 // Inheritance can prepend mixin declarations to the layout's root element.
-                if (node is MixinDeclarationNode)
+                if (node is MixinDeclarationNode or CommentNode { IsRendered: false })
                     continue;
 
                 return node is ElementNode { StaticName: "html" } ? Html : null;

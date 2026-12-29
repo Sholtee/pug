@@ -345,6 +345,20 @@ namespace Pug.Compilation.Tests
             Assert.That(xml, Is.EqualTo("<?xml version=\"1.0\" encoding=\"utf-8\" ?><img>Body</img>"));
         }
 
+        [TestCase("//- license")]
+        [TestCase("//- license\nusing System")]
+        public static async Task CompileFile_ShouldInferHtmlModeAfterSilentComment(string preamble)
+        {
+            Dictionary<string, string> sources = new()
+            {
+                [c_entryFile] = $"{preamble}\nhtml\n  input(disabled)"
+            };
+
+            string html = await RenderEntryAsync(sources).ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<html><input disabled></html>"));
+        }
+
         [Test]
         public static async Task CompileFile_ShouldInferHtmlModeWhenChildDeclaresMixin()
         {
