@@ -3,6 +3,7 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;
@@ -171,38 +172,52 @@ namespace Pug.Composition
             _mixins.Capacity = source.TopLevelMixins.Count;
             _boundaries.Capacity = source.IndexBoundaries.Count;
 
-            foreach (IncludeSlot include in source.Includes)
+            for (int index = 0; index < source.Includes.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                IncludeSlot include = source.Includes[index];
 
-                if (include.Index < endIndex)
-                    _includes.Add(include with { Owner = owner });
+                if (include.Index >= endIndex)
+                    break;
+
+                _includes.Add(include with { Owner = owner });
             }
 
-            foreach (BlockSlot block in source.Blocks)
+            for (int index = 0; index < source.Blocks.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                BlockSlot block = source.Blocks[index];
+
+                // A nested block can end before its parent. Only starts are ordered.
+                if (block.StartIndex >= endIndex)
+                    break;
 
                 if (block.EndIndex <= endIndex)
                     _blocks.Add(block with { Owner = owner });
             }
 
-            foreach (MixinSlot mixin in source.TopLevelMixins)
+            for (int index = 0; index < source.TopLevelMixins.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                MixinSlot mixin = source.TopLevelMixins[index];
 
-                if (mixin.EndIndex <= endIndex)
-                    _mixins.Add(mixin with { Owner = owner });
+                if (mixin.EndIndex > endIndex)
+                    break;
+
+                _mixins.Add(mixin with { Owner = owner });
             }
 
             // The prefix supplies the scan's starting boundary exactly once.
             _boundaries.Clear();
-            foreach (int boundary in source.IndexBoundaries)
+            for (int index = 0; index < source.IndexBoundaries.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                int boundary = source.IndexBoundaries[index];
 
-                if (boundary <= endIndex)
-                    _boundaries.Add(boundary);
+                if (boundary > endIndex)
+                    break;
+
+                _boundaries.Add(boundary);
             }
         }
 
@@ -214,60 +229,79 @@ namespace Pug.Composition
         /// </remarks>
         public void CopySuffix(TokenizedTemplate source, int startIndex, int delta, CancellationToken cancellationToken)
         {
-            foreach (IncludeSlot include in source.Includes)
+            cancellationToken.ThrowIfCancellationRequested();
+
+            for (int index = LowerBound(source.Includes, startIndex, static slot => slot.Index); index < source.Includes.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                IncludeSlot include = source.Includes[index];
 
-                if (include.Index >= startIndex)
-                    _includes.Add
-                    (
-                        include with
-                        {
-                            Owner = owner,
-                            StartIndex = include.StartIndex + delta,
-                            Index = include.Index + delta
-                        }
-                    );
+                _includes.Add
+                (
+                    include with
+                    {
+                        Owner = owner,
+                        StartIndex = include.StartIndex + delta,
+                        Index = include.Index + delta
+                    }
+                );
             }
 
-            foreach (BlockSlot block in source.Blocks)
+            for (int index = LowerBound(source.Blocks, startIndex, static slot => slot.StartIndex); index < source.Blocks.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                BlockSlot block = source.Blocks[index];
 
-                if (block.StartIndex >= startIndex)
-                    _blocks.Add
-                    (
-                        block with
-                        {
-                            Owner = owner,
-                            StartIndex = block.StartIndex + delta,
-                            EndIndex = block.EndIndex + delta
-                        }
-                    );
+                _blocks.Add
+                (
+                    block with
+                    {
+                        Owner = owner,
+                        StartIndex = block.StartIndex + delta,
+                        EndIndex = block.EndIndex + delta
+                    }
+                );
             }
 
-            foreach (MixinSlot mixin in source.TopLevelMixins)
+            for (int index = LowerBound(source.TopLevelMixins, startIndex, static slot => slot.StartIndex); index < source.TopLevelMixins.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                MixinSlot mixin = source.TopLevelMixins[index];
 
-                if (mixin.StartIndex >= startIndex)
-                    _mixins.Add
-                    (
-                        mixin with
-                        {
-                            Owner = owner,
-                            StartIndex = mixin.StartIndex + delta,
-                            EndIndex = mixin.EndIndex + delta
-                        }
-                    );
+                _mixins.Add
+                (
+                    mixin with
+                    {
+                        Owner = owner,
+                        StartIndex = mixin.StartIndex + delta,
+                        EndIndex = mixin.EndIndex + delta
+                    }
+                );
             }
 
-            foreach (int boundary in source.IndexBoundaries)
+            // The rescan already supplied the boundary at the join.
+            for (int index = LowerBound(source.IndexBoundaries, startIndex + 1, static offset => offset); index < source.IndexBoundaries.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                _boundaries.Add(source.IndexBoundaries[index] + delta);
+            }
 
-                if (boundary > startIndex)
-                    _boundaries.Add(boundary + delta);
+            static int LowerBound<T>(IReadOnlyList<T> entries, int start, Func<T, int> position)
+            {
+                int
+                    low = 0,
+                    high = entries.Count;
+
+                while (low < high)
+                {
+                    int middle = low + (high - low) / 2;
+                    if (position(entries[middle]) < start)
+                        low = middle + 1;
+                    else
+                        high = middle;
+                }
+
+                return low;
             }
         }
 

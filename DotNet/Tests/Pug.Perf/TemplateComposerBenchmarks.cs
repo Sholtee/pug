@@ -198,30 +198,44 @@ namespace Pug.Perf
         new()
         {
             ["Layout.pug"] = "main\n  block content\n    p Default",
-            ["Card.pug"] = "article\n  p Card"
+            ["Card.pug"] = "article\n  p Card",
+            ["List.pug"] = "ul\n" + RepeatLines("  li Item", 64)
         }
     )
     {
         private readonly SourceDocument
             _plain = new("Plain.pug", Path.GetFullPath("Plain.pug")),
-            _inherited = new("Inherited.pug", Path.GetFullPath("Inherited.pug"));
+            _inherited = new("Inherited.pug", Path.GetFullPath("Inherited.pug")),
+            _topLevel = new
+            (
+                "TopLevel.pug",
+                Path.GetFullPath("TopLevel.pug")
+            );
 
         private CompositionContext _context = null!;
 
-        [Params(1, 32)]
+        private static string RepeatLines(string line, int count) => string.Join
+        (
+            "\n",
+            Enumerable.Repeat(line, count)
+        );
+
+        [Params(1, 2, 4, 32)]
         public int IncludeCount { get; set; }
 
         [GlobalSetup]
         public void Setup()
         {
-            string includes = string.Join("\n", Enumerable.Repeat("  include Card.pug", IncludeCount));
+            string includes = RepeatLines("  include Card.pug", IncludeCount);
 
             Sources[_plain.FilePath!] = $"main\n{includes}";
             Sources[_inherited.FilePath!] = $"extends Layout.pug\nblock content\n{includes}";
+            Sources[_topLevel.FilePath!] = RepeatLines("include List.pug", IncludeCount);
 
             _context = CreateContext();
             _ = Compose(_plain, _context);
             _ = Compose(_inherited, _context);
+            _ = Compose(_topLevel, _context);
         }
 
         [Benchmark(Baseline = true)]
@@ -229,5 +243,8 @@ namespace Pug.Perf
 
         [Benchmark]
         public int InheritedTemplate() => Compose(_inherited, _context);
+
+        [Benchmark]
+        public int TopLevelLargeFragment() => Compose(_topLevel, _context);
     }
 }
