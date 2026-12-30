@@ -232,6 +232,16 @@ namespace Pug.Compilation.Tests
             );
         }
 
+        // A dynamically bound loop variable would defer the missing member error until rendering.
+        [TestCase("int item", "item")]
+        [TestCase("string value, int index", "index")]
+        public static void GetDiagnostics_ShouldCheckDeclaredLoopTypesOnDynamicCollections(string declarations, string variable)
+        {
+            TemplateDiagnostics result = s_compiler.GetDiagnosticsText<JsonModel>($"each ({declarations}) in JsonData.items\n  p= {variable}.Missing");
+
+            Assert.That(result.Diagnostics.Single().Code, Is.EqualTo("CS1061"));
+        }
+
         [Test]
         public static void GetDiagnostics_ShouldEnableOnlyNullableAnnotationsByDefault()
         {

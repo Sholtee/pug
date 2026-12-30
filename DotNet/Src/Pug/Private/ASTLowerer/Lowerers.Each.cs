@@ -25,46 +25,49 @@ namespace Pug.ASTLowerer
     {
         #region Private
         /// <summary>
-        /// Maps only the type at the variable declaration, leaving repeated helper types suppressed.
+        /// Maps the type on the generic call and the name on the inferred variable declaration.
         /// </summary>
-        private static TypeSyntax MapIterationType(CSharpSyntax<ParameterSyntax> variable, LoweringContext context)
+        private static (TypeSyntax Type, SyntaxToken Identifier) MapIterationVariable(CSharpSyntax<ParameterSyntax> variable, LoweringContext context)
         {
             TypeSyntax type = variable.Syntax.Type!;
+            SyntaxToken identifier = variable.Syntax.Identifier;
+            if (variable.SourceSpan is not { } span)
+                return (type, identifier);
 
-            return variable.SourceSpan is not { } span ? type : context.SetSourceMapping
+            // The lexer requires a single line starting with the type and ending with the identifier.
+            // Measure from both ends so whitespace and comments between them do not affect either span.
+            return
             (
-                type.WithoutTrailingTrivia(),
-                // The lexer requires a single-line declaration beginning with the type.
-                span with
-                {
-                    End = new SourceLocation
-                    (
-                        span.Start.Line,
-                        span.Start.Column + type.Span.Length
-                    )
-                }
+                context.SetSourceMapping
+                (
+                    type.WithoutTrailingTrivia(),
+                    span with { End = new SourceLocation(span.Start.Line, span.Start.Column + type.Span.Length) }
+                ),
+                context.SetSourceMapping
+                (
+                    identifier,
+                    span with { Start = new SourceLocation(span.End.Line, span.End.Column - identifier.Span.Length) }
+                )
             );
         }
 
         private static InvocationExpressionSyntax CreateEachCall(EachNode node, LoweringContext context, params TypeSyntax[] typeArguments) => InvocationExpression
         (
-            CreateType(context, typeof(IEnumerableExtensions))
-                .AccessMember
-                (
-                    GenericName
-                    (
-                        Identifier(nameof(IEnumerableExtensions.Each)),
-                        TypeArgumentList
-                        (
-                            SeparatedList(typeArguments)
-                        )
-                    )
-                ),
-            ArgumentList
+            CreateObject
             (
-                SingletonSeparatedList
+                context,
+                typeof(EachSource),
+                [context.SetSourceMapping(node.Items)]
+            )
+            .AccessMember
+            (
+                GenericName
                 (
-                    Argument(context.SetSourceMapping(node.Items))
+                    Identifier(nameof(EachSource.Each)),
+                    TypeArgumentList
+                    (
+                        SeparatedList(typeArguments)
+                    )
                 )
             )
         );
@@ -100,58 +103,58 @@ namespace Pug.ASTLowerer
                 );
             }
 
-            TypeSyntax valueType = node.Value.Syntax.Type!;
-            ForEachStatementSyntax loop;
+            (TypeSyntax valueType, SyntaxToken valueName) = MapIterationVariable(node.Value, context);
+            IdentifierNameSyntax varType = IdentifierName("var");
+            SyntaxToken loopVariable;
+            InvocationExpressionSyntax items;
 
             if (node.Key is { } key)
             {
-                string entryName = context.Names.Allocate("entry");
-                TypeSyntax keyType = key.Syntax.Type!;
+                (TypeSyntax keyType, SyntaxToken keyName) = MapIterationVariable(key, context);
+                loopVariable = Identifier
+                (
+                    context.Names.Allocate("entry")
+                );
+                items = CreateEachCall(node, context, keyType, valueType);
 
                 AddBinding
                 (
-                    node.Value,
-                    nameof(KeyValuePair<int, int>.Value)
+                    valueName,
+                    nameof(KeyValuePair<,>.Value)
                 );
                 AddBinding
                 (
-                    key,
-                    nameof(KeyValuePair<int, int>.Key)
-                );
-                context.Lower(node.Body, body);
-
-                loop = ForEachStatement
-                (
-                    CreateType(context, typeof(KeyValuePair<,>), keyType, valueType),
-                    Identifier(entryName),
-                    CreateEachCall(node, context, keyType, valueType),
-                    Block(body)
+                    keyName,
+                    nameof(KeyValuePair<,>.Key)
                 );
 
-                void AddBinding(CSharpSyntax<ParameterSyntax> variable, string property) => body.Add
+                void AddBinding(SyntaxToken name, string property) => body.Add
                 (
                     CreateLocal
                     (
-                        MapIterationType(variable, context),
-                        variable.Syntax.Identifier,
-                        IdentifierName(entryName).AccessMember(property)
+                        varType,
+                        name,
+                        IdentifierName(loopVariable).AccessMember(property)
                     )
                 );
             }
             else
             {
-                context.Lower(node.Body, body);
-
-                loop = ForEachStatement
-                (
-                    MapIterationType(node.Value, context),
-                    node.Value.Syntax.Identifier,
-                    CreateEachCall(node, context, valueType),
-                    Block(body)
-                );
+                loopVariable = valueName;
+                items = CreateEachCall(node, context, valueType);
             }
 
-            output.Add(loop);
+            context.Lower(node.Body, body);
+            output.Add
+            (
+                ForEachStatement
+                (
+                    varType,
+                    loopVariable,
+                    items,
+                    Block(body)
+                )
+            );
 
             if (node.ElseBody is { } elseBody)
                 output.Add

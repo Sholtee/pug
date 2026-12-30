@@ -124,16 +124,16 @@ Title
                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "products", false) });
                             {
                                 global::System.Boolean __pug_hasValues_0 = false;
-                                foreach (
+                                foreach (var
 #pragma warning restore
 
-#line (4, 8) - (4, 15) "ProductList.pug"
-Product
+#line (4, 16) - (4, 23) "ProductList.pug"
+product
 #line default
 #line hidden
 
 #pragma warning disable
-product in global::Pug.Runtime.IEnumerableExtensions.Each<Product>(
+in new global::Pug.Runtime.EachSource(
 #pragma warning restore
 
 #line (4, 28) - (4, 36) "ProductList.pug"
@@ -142,7 +142,16 @@ Products
 #line hidden
 
 #pragma warning disable
-                                ))
+                                ).Each<
+#pragma warning restore
+
+#line (4, 8) - (4, 15) "ProductList.pug"
+Product
+#line default
+#line hidden
+
+#pragma warning disable
+                                >())
                                 {
                                     __pug_hasValues_0 = true;
                                     __pug_htmlWriter.WriteStartElement("li");

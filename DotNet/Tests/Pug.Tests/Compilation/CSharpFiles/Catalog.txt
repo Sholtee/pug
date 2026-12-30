@@ -236,7 +236,7 @@ new[] { "grid", "responsive" }
                         , false) });
                         {
                             global::System.Boolean __pug_hasValues_0 = false;
-                            foreach (global::System.Collections.Generic.KeyValuePair<int, Product> __pug_entry_0 in global::Pug.Runtime.IEnumerableExtensions.Each<int, Product>(
+                            foreach (var __pug_entry_0 in new global::Pug.Runtime.EachSource(
 #pragma warning restore
 
 #line (20, 44) - (20, 89) "Catalog.pug"
@@ -245,20 +245,7 @@ Products.Where(product => product.Stock >= 0)
 #line hidden
 
 #pragma warning disable
-                            ))
-                            {
-                                __pug_hasValues_0 = true;
-
-#pragma warning restore
-
-#line (20, 13) - (20, 20) "Catalog.pug"
-Product
-#line default
-#line hidden
-
-#pragma warning disable
-product = __pug_entry_0.Value;
-
+                            ).Each<
 #pragma warning restore
 
 #line (20, 30) - (20, 33) "Catalog.pug"
@@ -267,7 +254,38 @@ int
 #line hidden
 
 #pragma warning disable
-index = __pug_entry_0.Key;
+                            ,
+#pragma warning restore
+
+#line (20, 13) - (20, 20) "Catalog.pug"
+Product
+#line default
+#line hidden
+
+#pragma warning disable
+                            >())
+                            {
+                                __pug_hasValues_0 = true;
+                                var
+#pragma warning restore
+
+#line (20, 21) - (20, 28) "Catalog.pug"
+product
+#line default
+#line hidden
+
+#pragma warning disable
+= __pug_entry_0.Value;
+                                var
+#pragma warning restore
+
+#line (20, 34) - (20, 39) "Catalog.pug"
+index
+#line default
+#line hidden
+
+#pragma warning disable
+= __pug_entry_0.Key;
                                 __pug_htmlWriter.WriteStartElement("article");
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "product", false), global::Pug.Runtime.Attribute.Item("data-index",
 #pragma warning restore
@@ -443,16 +461,16 @@ status
                                     global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "tags", false) });
                                     {
                                         global::System.Boolean __pug_hasValues_1 = false;
-                                        foreach (
+                                        foreach (var
 #pragma warning restore
 
-#line (35, 19) - (35, 25) "Catalog.pug"
-string
+#line (35, 26) - (35, 29) "Catalog.pug"
+tag
 #line default
 #line hidden
 
 #pragma warning disable
-tag in global::Pug.Runtime.IEnumerableExtensions.Each<string>(
+in new global::Pug.Runtime.EachSource(
 #pragma warning restore
 
 #line (35, 34) - (35, 46) "Catalog.pug"
@@ -461,7 +479,16 @@ product.Tags
 #line hidden
 
 #pragma warning disable
-                                        ))
+                                        ).Each<
+#pragma warning restore
+
+#line (35, 19) - (35, 25) "Catalog.pug"
+string
+#line default
+#line hidden
+
+#pragma warning disable
+                                        >())
                                         {
                                             __pug_hasValues_1 = true;
                                             __pug_htmlWriter.WriteStartElement("li");

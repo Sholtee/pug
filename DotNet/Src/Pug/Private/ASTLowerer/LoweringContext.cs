@@ -35,7 +35,7 @@ namespace Pug.ASTLowerer
     {
         #region Private
         /// <summary>
-        /// Identifies source-mapping placeholders when <see cref="FinalizeUnit"/> restores the mapped nodes.
+        /// Identifies source-mapping placeholders when <see cref="FinalizeUnit"/> restores the mapped syntax.
         /// </summary>
         private const string c_sourceMapping = "Pug.SourceMapping";
 
@@ -63,10 +63,12 @@ namespace Pug.ASTLowerer
         private static readonly ArgumentSyntax s_argumentPlaceholder = Argument(s_expressionPlaceholder);
 
         /// <summary>
-        /// Stores the mapped nodes by placeholder annotation so <see cref="FinalizeUnit"/> can restore
+        /// Stores mapped nodes and tokens by placeholder annotation so <see cref="FinalizeUnit"/> can restore
         /// each occurrence with its original whitespace, comments, and source directives.
         /// </summary>
-        private readonly Dictionary<SyntaxAnnotation, CSharpSyntaxNode> _mappedSyntax = [];
+        private readonly Dictionary<SyntaxAnnotation, SyntaxNodeOrToken> _mappedSyntax = [];
+
+        private bool RequiresSerializableOutput => Request.Flags.HasFlag(LoweringFlags.RequiresSerializableOutput);
 
         /// <summary>
         /// Maps embedded C# to its template span when available and saves it behind a placeholder
@@ -91,19 +93,28 @@ namespace Pug.ASTLowerer
         {
             // Roslyn can consume the mapped node directly when compiling the syntax tree.
             // Placeholders protect its original trivia during whitespace normalization for generated C# text.
-            if (!Request.Flags.HasFlag(LoweringFlags.RequiresSerializableOutput))
+            if (!RequiresSerializableOutput)
                 return mapped;
 
             // Normalize only generated scaffolding and small placeholders. Keep mapped syntax out of
             // normalization so its comments, spacing, and multiline diagnostic columns remain intact.
             //
             // For example, `p= 1+   missing` becomes `1 + missing`, shifting `missing` from template column 9 to 8.
+            // Retain the directive boundaries so generated tokens after the placeholder keep their indentation.
+            return placeholder
+                .WithTriviaFrom(mapped)
+                .WithAdditionalAnnotations
+                (
+                    SaveMapping(mapped)
+                );
+        }
+
+        private SyntaxAnnotation SaveMapping(SyntaxNodeOrToken mapped)
+        {
             // Each occurrence needs its own annotation, even when the same syntax is mapped more than once.
             SyntaxAnnotation annotation = new(c_sourceMapping);
             _mappedSyntax.Add(annotation, mapped);
-
-            // Retain the directive boundaries so generated tokens after the placeholder keep their indentation.
-            return placeholder.WithTriviaFrom(mapped).WithAdditionalAnnotations(annotation);
+            return annotation;
         }
         #endregion
 
@@ -112,7 +123,7 @@ namespace Pug.ASTLowerer
         /// </summary>
         public CompilationUnitSyntax FinalizeUnit(CompilationUnitSyntax unit)
         {
-            if (!Request.Flags.HasFlag(LoweringFlags.RequiresSerializableOutput))
+            if (!RequiresSerializableOutput)
                 return unit;
 
             if (_mappedSyntax.Count is 0)
@@ -122,12 +133,17 @@ namespace Pug.ASTLowerer
                 .WithHiddenSourceMapping()
                 .NormalizeWhitespace(eol: "\n");
 
-            return unit
-                .ReplaceNodes
-                (
-                    unit.GetAnnotatedNodes(c_sourceMapping),
-                    (original, _) => _mappedSyntax[original.GetAnnotations(c_sourceMapping).Single()]
-                );
+            return unit.ReplaceSyntax
+            (
+                unit.GetAnnotatedNodes(c_sourceMapping),
+                (original, _) => GetMapping(original).AsNode()!,
+                unit.GetAnnotatedTokens(c_sourceMapping),
+                (original, _) => GetMapping(original).AsToken(),
+                trivia: null,
+                computeReplacementTrivia: null
+            );
+
+            SyntaxNodeOrToken GetMapping(SyntaxNodeOrToken original) => _mappedSyntax[original.GetAnnotations(c_sourceMapping).Single()];
         }
 
         /// <summary>
@@ -150,6 +166,24 @@ namespace Pug.ASTLowerer
             type.WithSourceMapping(span),
             s_expressionPlaceholder
         );
+
+        /// <summary>
+        /// Maps a variable name independently of its generated type.
+        /// </summary>
+        public SyntaxToken SetSourceMapping(SyntaxToken identifier, SourceSpan span)
+        {
+            SyntaxToken mapped = IdentifierName(identifier)
+                .WithSourceMapping(span)
+                .Identifier;
+
+            // Formatting would indent the identifier after #line and shift its mapped column.
+            return RequiresSerializableOutput
+                ? mapped.WithAdditionalAnnotations
+                (
+                    SaveMapping(mapped)
+                )
+                : mapped;
+        }
 
         /// <summary>
         /// Sets the source mapping for an authored mixin parameter.
