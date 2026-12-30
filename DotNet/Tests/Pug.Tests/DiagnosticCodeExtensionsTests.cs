@@ -44,6 +44,7 @@ namespace Pug.Tests
         [TestCase(DiagnosticCode.InvalidComment, "PUG025")]
         [TestCase(DiagnosticCode.InheritanceExpansionLimitExceeded, "PUG027")]
         [TestCase(DiagnosticCode.InvalidTagName, "PUG028")]
+        [TestCase(DiagnosticCode.InvalidAttributeName, "PUG029")]
         [SetCulture("ar-SA")]
         public static void ToCode_ShouldReturnStableIdentifier(DiagnosticCode code, string expected)
         {

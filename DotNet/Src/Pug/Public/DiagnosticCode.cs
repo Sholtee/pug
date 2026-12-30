@@ -188,6 +188,12 @@ namespace Pug
         InvalidTagName = 28,
 
         /// <summary>
+        /// A static attribute name contains a character that HTML forbids in attribute names.
+        /// </summary>
+        /// <example>The attribute name in <c>p("data key"="x")</c> contains a space.</example>
+        InvalidAttributeName = 29,
+
+        /// <summary>
         /// A source-generator declaration or its resolved template path is invalid.
         /// </summary>
         /// <example>An export name of <c>class</c> is a C# keyword.</example>

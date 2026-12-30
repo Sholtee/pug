@@ -9,6 +9,7 @@
 - ([#140](https://github.com/Sholtee/pug/issues/140)) Preserve diagnostics in outer branches after a malformed inline `if`, `each`, or `case`.
 - ([#141](https://github.com/Sholtee/pug/issues/141)) Avoid extra errors on `when` and `default` after silent comments in an unindented `case` body.
 - ([#142](https://github.com/Sholtee/pug/issues/142)) Report `each` binding errors at the original declaration and avoid duplicate type diagnostics.
+- ([#143](https://github.com/Sholtee/pug/issues/143)) Report invalid static attribute names during parsing.
 - ([#146](https://github.com/Sholtee/pug/issues/146)) Report invalid static tag names during lexing.
 - ([#147](https://github.com/Sholtee/pug/issues/147)) Ignore whitespace-only first lines in the template preamble.
 - ([#157](https://github.com/Sholtee/pug/issues/157)) Treat both `/` and `\` as directory separators in `include` and `extends` paths on all supported platforms.

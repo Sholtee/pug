@@ -13,6 +13,7 @@ namespace Pug.Parser.Tests
         [TestCase(":markdown(flavor=\"commonmark\")", "flavor", "\"commonmark\"")]
         [TestCase(":markdown(sanitize=true)", "sanitize", "true")]
         [TestCase(":markdown(linkify)", "linkify", "true")]
+        [TestCase(":markdown('data key'=true)", "data key", "true")]
         public static void Parse_ShouldPreserveArgumentValue(string input, string name, string expression)
         {
             FilterNode node = AssertParses<FilterNode>(input);

@@ -13,6 +13,7 @@ namespace Pug.Parser
 {
     using Lexer;
     using Properties;
+    using Runtime;
 
     /// <summary>
     /// Base type for an item in an element attribute list.
@@ -31,10 +32,27 @@ namespace Pug.Parser
         );
 
         /// <summary>
-        /// Parses a lexer attribute.
+        /// Parses an element attribute and reports an invalid name at its source token.
         /// </summary>
-        public static ElementAttribute Parse(AttributeToken token)
-            => new(token.SourceSpan, token.Name, token.Expression == CSharpSyntax.Empty ? null : token.Expression, token.MustEscape);
+        public static ElementAttribute Parse(AttributeToken token, DiagnosticBag diagnostics)
+        {
+            if (!HtmlWriter.IsValidAttributeName(token.Name))
+                diagnostics.AddParserError
+                (
+                    DiagnosticCode.InvalidAttributeName,
+                    Resources.HtmlWriter_InvalidAttributeName,
+                    token.SourceSpan.Start,
+                    token.SourceSpan.Document
+                );
+
+            return new ElementAttribute
+            (
+                token.SourceSpan,
+                token.Name,
+                token.Expression == CSharpSyntax.Empty ? null : token.Expression,
+                token.MustEscape
+            );
+        }
 
         /// <summary>
         /// Parses a lexer attribute as a filter argument, treating a missing value as <see langword="true"/>.
@@ -217,7 +235,7 @@ namespace Pug.Parser
                     (
                         item switch
                         {
-                            AttributeToken attribute => ElementAttribute.Parse(attribute),
+                            AttributeToken attribute => ElementAttribute.Parse(attribute, parser.Diagnostics),
                             AttributeSpreadToken spread => ElementAttributeSpread.Parse(spread)
                         }
                     );

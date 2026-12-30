@@ -124,3 +124,4 @@ These codes appear in `Diagnostic.Code` from runtime compilation, diagnostic que
 | `PUG026` | A property in the [template data scope](data-and-csharp.md#data-scope) has a ref-like type or returns by reference. | `ReadOnlyMemory<char>.Span` returns `ReadOnlySpan<char>`, or a getter returns `ref int`. |
 | `PUG027` | A block operation would exceed the [inheritance expansion limit](inheritance.md#inheritance-expansion-limit). | Repeated `append content` operations each introduce another `block content`. |
 | `PUG028` | Each part of a static tag name must start with a letter or underscore. | The local name in `svg:1path` starts with a digit. |
+| `PUG029` | A literal [attribute name](attributes.md#framework-style-names) is invalid in HTML. | The name in `p("data key"="x")` contains a space. |
