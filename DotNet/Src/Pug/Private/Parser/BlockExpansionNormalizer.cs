@@ -23,7 +23,9 @@ namespace Pug.Parser
             Else = 1 << 0,
             ElseIf = 1 << 1,
             CaseSection = 1 << 2,
-            Conditional = Else | ElseIf
+            SilentComment = 1 << 3,
+            Conditional = Else | ElseIf,
+            CaseBody = CaseSection | SilentComment
         }
 
         /// <summary>
@@ -194,7 +196,9 @@ namespace Pug.Parser
                         ElseIfToken => BranchKind.ElseIf,
                         // If "p: case 1" and "when 2: b" are both indented under "case 0",
                         // the label belongs to case 0 despite the broken case 1.
-                        _ when CaseNode.IsDependentSection(token) && (caseDepths is not { Count: > 0 } || caseDepths.Peek() != depth) => BranchKind.CaseSection,
+                        _ when caseDepths is { Count: > 0 } && caseDepths.Peek() == depth => BranchKind.None,
+                        _ when CaseNode.IsDependentSection(token) => BranchKind.CaseSection,
+                        CommentToken { IsRendered: false } => BranchKind.SilentComment,
                         _ => BranchKind.None
                     };
 
@@ -204,10 +208,10 @@ namespace Pug.Parser
                     {
                         Expansion expansion = expansions.Pop();
 
-                        // After "if a: case 0" with no indent, keep this "when" and later
-                        // labels together so recovery can skip them without losing the outer else.
-                        if (afterCase && branch is BranchKind.CaseSection)
-                            expansion = expansion with { Accepted = branch };
+                        // After "if a: case 0" with no indent, keep the labels and silent
+                        // comments together so recovery stops before the outer else.
+                        if (afterCase && (branch & BranchKind.CaseBody) is not BranchKind.None)
+                            expansion = expansion with { Accepted = BranchKind.CaseBody };
 
                         if (expansion.TryContinue(branch, out Expansion continuation))
                         {

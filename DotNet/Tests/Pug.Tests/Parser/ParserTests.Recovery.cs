@@ -364,6 +364,7 @@ namespace Pug.Parser.Tests
         [TestCase("if true: if false\nelse if true: div#a#b\nelse: div#a#b\nelse if true: div#a#b", 2, 4, 20)]
         [TestCase("if false: p First\nelse if true: each (int i) in xs: each (int j) in ys\nelse if true: div#a#b", 3, 3, 20)]
         [TestCase("if true: case 0\nwhen 1: p\nelse: div#a#b", 2, 3, 12)]
+        [TestCase("if true: case 0\nwhen 1: p\n//- note\nwhen 2: p\ndefault: p\nelse: div#a#b", 2, 6, 12)]
         [TestCase("each (int i) in xs: case i\n\ndefault: br Text\nwhen 1\n  div#a#b\nelse: div#a#b", 3, 6, 12)]
         // A skipped inline body can introduce more branches before the outer alternative.
         [TestCase("if true: case 0\nwhen 1: if ok: p\nelse: div#a#b\nelse if true: div#a#b", 2, 4, 20)]
@@ -516,18 +517,14 @@ namespace Pug.Parser.Tests
             );
         }
 
-        // case value
-        // when 1: div#first#second
-        // default: div#third#fourth
-        // p Valid
-        // else
-        //
-        // An author forgets to indent the case sections. Report the missing case body and skip those
-        // sections, including their duplicate IDs; resume at p Valid and report the final orphaned else.
-        [Test]
-        public static void TryParse_ShouldSkipDependentSectionsAfterMissingCaseBody()
+        // A missing case body owns the unindented labels and silent comments up to the next independent statement.
+        [TestCase("case value\nwhen 1: div#first#second\ndefault: div#third#fourth\np Valid\nelse", 5, 1, nameof(ElseToken))]
+        [TestCase("case 1\nwhen 1: p A\n//- note\nwhen 2: p B\ndefault: p C\np#a#b", 6, 4, nameof(IdToken))]
+        [TestCase("case 1\nwhen 1: p A\n// note\nwhen 2: p B", 4, 1, nameof(WhenToken))]
+        [TestCase("case 1\nwhen 1: p A\n//- note\np Valid\ndefault: p C", 5, 1, nameof(DefaultToken))]
+        public static void TryParse_ShouldSkipDependentSectionsAfterMissingCaseBody(string input, int line, int column, string tokenName)
         {
-            ComposedTemplate source = Compose("case value\nwhen 1: div#first#second\ndefault: div#third#fourth\np Valid\nelse");
+            ComposedTemplate source = Compose(input);
             DiagnosticBag diagnostics = CreateDiagnostics(source);
 
             Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
@@ -537,9 +534,11 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 2, 5 }));
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(diagnostics.First().Location, Is.EqualTo(new SourceLocation(2, 1)));
                     Assert.That(diagnostics.First().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
-                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(line, column)));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, tokenName)));
                 }
             );
         }
