@@ -4,8 +4,10 @@
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Threading;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Parser.Tests
@@ -42,7 +44,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void MoveNext_ShouldTrackCurrentAndPrevious()
         {
-            TokenCursor cursor = CreateCursor(s_first, s_second);
+            using TokenCursor cursor = CreateCursor(s_first, s_second);
 
             Assert.That(cursor.HasCurrent, Is.False);
             Assert.That(cursor.Current, Is.Null);
@@ -70,7 +72,7 @@ namespace Pug.Parser.Tests
         public static void MoveNext_ShouldLeaveCursorUntouchedWhenCanceled()
         {
             CancellationToken cancellationToken = new(canceled: true);
-            TokenCursor cursor = new([s_first], cancellationToken);
+            using TokenCursor cursor = new([s_first], cancellationToken);
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => cursor.MoveNext())!;
 
@@ -85,7 +87,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Consume_ShouldReturnCurrentAndAdvance()
         {
-            TokenCursor cursor = CreateCursor(s_first, s_second);
+            using TokenCursor cursor = CreateCursor(s_first, s_second);
             cursor.MoveNext();
 
             Token consumed = cursor.Consume();
@@ -98,7 +100,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Consume_ShouldReturnTypedCurrentAndAdvance()
         {
-            TokenCursor cursor = CreateCursor(s_first);
+            using TokenCursor cursor = CreateCursor(s_first);
             cursor.MoveNext();
 
             StartTextToken consumed = cursor.Consume<StartTextToken>();
@@ -111,7 +113,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Consume_ShouldThrowAndLeaveCursorUntouchedWhenCurrentIsUnavailable()
         {
-            TokenCursor cursor = CreateCursor(s_first);
+            using TokenCursor cursor = CreateCursor(s_first);
 
             Assert.Throws<InvalidOperationException>(() => cursor.Consume());
 
@@ -124,7 +126,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Consume_ShouldThrowAndLeaveCursorUntouchedWhenTypeDoesNotMatch()
         {
-            TokenCursor cursor = CreateCursor(s_first, s_second);
+            using TokenCursor cursor = CreateCursor(s_first, s_second);
             cursor.MoveNext();
 
             Assert.Throws<InvalidOperationException>(() => cursor.Consume<EosToken>());
@@ -136,7 +138,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void TryConsume_ShouldLeaveCursorUntouchedWhenTypeDoesNotMatch()
         {
-            TokenCursor cursor = CreateCursor(s_first, s_second);
+            using TokenCursor cursor = CreateCursor(s_first, s_second);
             cursor.MoveNext();
 
             bool consumed = cursor.TryConsume<EosToken>(out EosToken? token);
@@ -150,7 +152,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void TryConsume_ShouldReturnTokenAndAdvanceWhenTypeMatches()
         {
-            TokenCursor cursor = CreateCursor(s_first, s_second);
+            using TokenCursor cursor = CreateCursor(s_first, s_second);
             cursor.MoveNext();
 
             bool consumed = cursor.TryConsume<StartTextToken>(out StartTextToken? token);
@@ -159,6 +161,22 @@ namespace Pug.Parser.Tests
             Assert.That(token, Is.SameAs(s_first));
             Assert.That(cursor.Current, Is.SameAs(s_second));
             Assert.That(cursor.Previous, Is.SameAs(s_first));
+        }
+
+        [Test]
+        public static void Dispose_ShouldReleaseTheEnumeratorBeforeEndOfInput()
+        {
+            Mock<IEnumerator<Token>> enumerator = new(MockBehavior.Strict);
+            enumerator.Setup(value => value.Dispose());
+            Mock<IEnumerable<Token>> source = new(MockBehavior.Strict);
+            source
+                .Setup(value => value.GetEnumerator())
+                .Returns(enumerator.Object);
+
+            TokenCursor cursor = new(source.Object);
+            cursor.Dispose();
+
+            enumerator.Verify(value => value.Dispose(), Times.Once);
         }
     }
 }

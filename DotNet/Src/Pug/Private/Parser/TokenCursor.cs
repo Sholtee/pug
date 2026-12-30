@@ -16,18 +16,18 @@ namespace Pug.Parser
     /// <summary>
     /// Provides single-token lookahead over a composed template token stream.
     /// </summary>
-    internal sealed class TokenCursor(IReadOnlyList<Token> source, CancellationToken cancellationToken = default)
+    internal sealed class TokenCursor(IEnumerable<Token> source, CancellationToken cancellationToken = default) : IDisposable
     {
-        private int _nextIndex;
+        private readonly IEnumerator<Token> _tokens = source.GetEnumerator();
 
         /// <summary>Gets the current token index for recovery checkpoints.</summary>
-        public int Position => _nextIndex - 1;
+        public int Position { get; private set; } = -1;
 
         /// <summary>Gets the structural depth before the current token.</summary>
         public int Depth { get; private set; }
 
         /// <summary>Gets whether the previous token established a statement boundary.</summary>
-        public bool AtStatementStart => Previous is null or NewlineToken or IndentToken or OutdentToken;
+        public bool AtStatementStart => Previous is null or LayoutToken;
 
         /// <summary>
         /// Gets the token at the current position, or <see langword="null"/> when the cursor is not positioned on a token.
@@ -79,13 +79,14 @@ namespace Pug.Parser
                     Depth--;
             }
 
-            if (_nextIndex == source.Count)
+            if (!_tokens.MoveNext())
             {
                 Current = null;
                 return false;
             }
 
-            Current = source[_nextIndex++];
+            Current = _tokens.Current;
+            Position++;
             return true;
         }
 
@@ -104,5 +105,8 @@ namespace Pug.Parser
             MoveNext();
             return true;
         }
+
+        /// <inheritdoc/>
+        public void Dispose() => _tokens.Dispose();
     }
 }

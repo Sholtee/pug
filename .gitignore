@@ -1,6 +1,5 @@
 *.user
 .nuget
-.serena
 .vs
 Artifacts/
 BIN/

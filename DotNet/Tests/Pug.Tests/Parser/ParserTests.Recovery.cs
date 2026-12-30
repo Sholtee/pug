@@ -243,6 +243,7 @@ namespace Pug.Parser.Tests
         [TestCase("div#first#second\ndiv#third#fourth")]
         [TestCase("p: div#first#second\np: div#third#fourth")]
         [TestCase("p #[div#first#second]\ndiv#third#fourth")]
+        [TestCase("p #[div#first#second: em] tail\ndiv#third#fourth")]
         public static void TryParse_ShouldRecoverAfterPartiallyConsumedElement(string input)
         {
             ComposedTemplate source = Compose(input);
@@ -352,6 +353,140 @@ namespace Pug.Parser.Tests
                     Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
                 }
             );
+        }
+
+        // Recovery skips dependent branches and sections of the damaged inline child.
+        // Only the outer alternative and the independent paragraph should report duplicate IDs.
+        [TestCase("if true: if false: p Inner\nelse\nelse: div#one#two", 3, 3, 14)]
+        [TestCase("if true: each (int item) in items: p Inner\nelse\nelse: div#one#two", 3, 3, 14)]
+        [TestCase("if false: each (int item) in new int[0]\nelse if true: div#a#b", 2, 2, 20)]
+        [TestCase("each (int item) in items: if false\nelse: div#a#b\nelse: div#one#two", 2, 3, 14)]
+        [TestCase("if true: if false\nelse if true: div#a#b\nelse: div#a#b\nelse if true: div#a#b", 2, 4, 20)]
+        [TestCase("if false: p First\nelse if true: each (int i) in xs: each (int j) in ys\nelse if true: div#a#b", 3, 3, 20)]
+        [TestCase("if true: case 0\nwhen 1: p\nelse: div#a#b", 2, 3, 12)]
+        [TestCase("each (int i) in xs: case i\n\ndefault: br Text\nwhen 1\n  div#a#b\nelse: div#a#b", 3, 6, 12)]
+        // A skipped inline body can introduce more branches before the outer alternative.
+        [TestCase("if true: case 0\nwhen 1: if ok: p\nelse: div#a#b\nelse if true: div#a#b", 2, 4, 20)]
+        [TestCase("if true: if false\nelse: if true: p Nested\nelse: p NestedFallback\nelse: div#one#two", 2, 4, 14)]
+        [TestCase("if true: if false\nelse: each (int i) in xs: p Item\nelse if true: div#a#b", 2, 3, 20)]
+        [TestCase("if true: if false\nelse: if true: each (int i) in xs: p Item\nelse: p Empty\nelse if true: div#a#b\nelse: p Fallback\nelse: div#one#two", 2, 6, 14)]
+        [TestCase("if true: if false\nelse: div\n  p: if true: p Nested\nelse: div#one#two", 2, 4, 14)]
+        public static void TryParse_ShouldPreserveOuterAlternativeAfterMissingExpandedBody(string input, int missingLine, int outerLine, int column)
+        {
+            ComposedTemplate source = Compose(input + "\np#a#b");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+            Assert.That
+            (
+                diagnostics.Select(static diagnostic => (diagnostic.Code, diagnostic.Location!.Value)),
+                Is.EqualTo(new[]
+                {
+                    ("PUG001", new SourceLocation(missingLine, 1)),
+                    ("PUG014", new SourceLocation(outerLine, column)),
+                    ("PUG014", new SourceLocation(outerLine + 1, 4))
+                })
+            );
+        }
+
+        // The lexer normally inserts an error token after an empty expansion. Exercise the
+        // parser boundary directly by leaving the newline immediately after the inner colon.
+        [Test]
+        public static void TryParse_ShouldPreserveOuterElseAfterEmptyElseExpansion()
+        {
+            Token[] tokens = Compose("if true: if false: p\nelse: \nelse: div#a#b")
+                .Tokens!
+                .Where(static token => token is not ErrorToken)
+                .ToArray();
+            ComposedTemplate source = new(tokens, [], [], []);
+            DiagnosticBag diagnostics = new();
+
+            Assert.That(Parser.TryParse(source, diagnostics, out _), Is.False);
+            Assert.That
+            (
+                diagnostics.Select(static diagnostic => (diagnostic.Code, diagnostic.Location!.Value)),
+                Is.EqualTo(new[]
+                {
+                    ("PUG001", new SourceLocation(3, 1)),
+                    ("PUG014", new SourceLocation(3, 12))
+                })
+            );
+        }
+
+        // An extra indent after inline text should not detach the enclosing conditional's else.
+        [TestCase("if true: p Inline\n  span Extra", 2)]
+        [TestCase("if true\n  p Inline\n    span Extra", 3)]
+        public static void TryParse_ShouldPreserveElseAfterUnexpectedIndent(string input, int line)
+        {
+            ComposedTemplate source = Compose(input + "\nelse: div#a#b");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out _), Is.False);
+            Assert.That
+            (
+                diagnostics.Select(static diagnostic => (diagnostic.Code, diagnostic.Location!.Value)),
+                Is.EqualTo(new[]
+                {
+                    ("PUG014", new SourceLocation(line, 1)),
+                    ("PUG014", new SourceLocation(line + 1, 12))
+                })
+            );
+        }
+
+        // No enclosing statement can claim the second else after the missing body.
+        [TestCase("if ready")]
+        [TestCase("each (int item) in items")]
+        public static void TryParse_ShouldSkipUnclaimedAlternativesOfFailedExpansion(string owner)
+        {
+            ComposedTemplate source = Compose($"div: {owner}\nelse: p Fallback\nelse: div#a#b\np#a#b");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out _), Is.False);
+            Assert.That
+            (
+                diagnostics.Select(static diagnostic => (diagnostic.Code, diagnostic.Location!.Value)),
+                Is.EqualTo(new[]
+                {
+                    ("PUG001", new SourceLocation(2, 1)),
+                    ("PUG014", new SourceLocation(4, 4))
+                })
+            );
+        }
+
+        // Only the malformed loop and the duplicate ID in the next independent statement
+        // or the outer loop's else should be diagnosed.
+        [TestCase("div: each bad\nelse: p\np#a#b", 11, 4)]
+        [TestCase("each (int x) in items: each bad\nelse if b: p\nelse: div#a#b", 29, 12)]
+        public static void TryParse_ShouldSkipOnlyUnclaimedBranchesAfterMalformedInlineEach(string input, int loopColumn, int idColumn)
+        {
+            ComposedTemplate source = Compose(input);
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out _), Is.False);
+            Assert.That
+            (
+                diagnostics.Select(static diagnostic => (diagnostic.Code, diagnostic.Location!.Value)),
+                Is.EqualTo(new[]
+                {
+                    ("PUG009", new SourceLocation(1, loopColumn)),
+                    ("PUG014", new SourceLocation(3, idColumn))
+                })
+            );
+        }
+
+        // The enclosing if is at a different depth or already in its terminal else.
+        [TestCase("if true: div\n  each (int item) in items\n  else if true: div#a#b", 3)]
+        [TestCase("if true: p Valid\nelse: each (int item) in items\nelse if true: div#a#b", 1)]
+        public static void TryParse_ShouldSkipLoopAlternativeWithoutAnOpenConditional(string input, int column)
+        {
+            ComposedTemplate source = Compose(input);
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out _), Is.False);
+            Assert.That(diagnostics.Count, Is.EqualTo(1));
+            Assert.That(diagnostics.Single().Code, Is.EqualTo("PUG001"));
+            Assert.That(diagnostics.Single().Location, Is.EqualTo(new SourceLocation(3, column)));
         }
 
         // case value
@@ -471,9 +606,12 @@ namespace Pug.Parser.Tests
             );
         }
 
-        [TestCase("when 1: ?", 2, 11)]
-        [TestCase("when 1\n    ?", 3, 5)]
-        public static void TryParse_ShouldReportErrorsInLaterSectionsAfterDamagedWhenBody(string section, int line, int column)
+        [TestCase("when 1: ?", 2, 11, 3)]
+        [TestCase("when 1\n    ?", 3, 5, 4)]
+        [TestCase("when 1: div: case 1", 3, 3, 3)]
+        // After closing a nested case, the next missing body must still leave the outer sections intact.
+        [TestCase("when 0: case 1\n    default: p\n  when 1: case 2", 5, 3, 5)]
+        public static void TryParse_ShouldReportErrorsInLaterSectionsAfterDamagedWhenBody(string section, int line, int column, int nextSectionLine)
         {
             ComposedTemplate source = Compose($"case 0\n  {section}\n  when 2: div#a#b\n  default: br Text");
             DiagnosticBag diagnostics = CreateDiagnostics(source);
@@ -486,8 +624,8 @@ namespace Pug.Parser.Tests
                 Is.EqualTo(new[]
                 {
                     ("PUG001", new SourceLocation(line, column)),
-                    ("PUG014", new SourceLocation(line + 1, 16)),
-                    ("PUG015", new SourceLocation(line + 2, 12))
+                    ("PUG014", new SourceLocation(nextSectionLine, 16)),
+                    ("PUG015", new SourceLocation(nextSectionLine + 1, 12))
                 })
             );
         }
@@ -535,6 +673,9 @@ namespace Pug.Parser.Tests
         [TestCase("p #[]")]
         [TestCase("p #[span")]
         [TestCase("p #[span text")]
+        [TestCase("p #[span: strong: em text")]
+        [TestCase("p #[span: em(title=)]")]
+        [TestCase("p #[span: ")]
         [TestCase("p#")]
         [TestCase("p: ?")]
         public static void TryParse_ShouldSuppressCascadeFromPartialLexicalDamage(string damaged)
@@ -561,7 +702,9 @@ namespace Pug.Parser.Tests
 
         // The following else still belongs to the if or each even when its body is damaged.
         [TestCase("if ready: ?", 3)]
+        [TestCase("if ready: ?\nwhen 1: div#a#b\ndefault: br Text", 5)]
         [TestCase("if ready: p#", 3)]
+        [TestCase("if ready: p #[strong: em", 3)]
         [TestCase("if ready\n  p#", 4)]
         [TestCase("if ready: p/#", 3)]
         [TestCase("if ready\n  p/#", 4)]

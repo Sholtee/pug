@@ -137,6 +137,22 @@ namespace Pug.Tests
             Assert.That(actual.NormalizeLineEndings(), Is.EqualTo(expected));
         }
 
+        [TestCase("if true: if false: p Body", "<p>Inner</p>")]
+        [TestCase("if false: if true: p Body", "<p>Outer</p>")]
+        [TestCase("if true: each (int item) in new int[0]: p Body", "<p>Inner</p>")]
+        [TestCase("if false: each (int item) in new int[0]: p Body", "<p>Outer</p>")]
+        public static async Task CompileText_ShouldBindSuccessiveElseBranchesFromInsideOut(string firstLine, string expected)
+        {
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>($"{firstLine}\nelse: p Inner\nelse: p Outer");
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+
+            string html = await result.RenderDelegate!
+                .RenderStringAsync(EmptyModel.Instance, RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo(expected));
+        }
+
         [Test, Combinatorial]
         public static async Task CompileText_VoidElementShouldUseDocumentModeClosingSyntax([Values("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr")] string name, [Values(false, true)] bool html)
         {

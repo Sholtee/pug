@@ -95,7 +95,7 @@ namespace Pug.Parser
         /// <summary>
         /// Parses the element's closing slash or body and handles trailing lexer errors before optional block parsing.
         /// </summary>
-        private static Block ParseBody(Parser parser, bool interpolated, out bool selfClosing)
+        private static Block ParseBody(Parser parser, out bool selfClosing)
         {
             selfClosing = false;
             Block? inlineBody = null;
@@ -107,7 +107,7 @@ namespace Pug.Parser
                     selfClosing = true;
                     break;
 
-                case RenderedExpressionToken expression when !interpolated:
+                case RenderedExpressionToken expression:
                     parser.Consume<RenderedExpressionToken>();
                     inlineBody = new Block
                     (
@@ -117,21 +117,12 @@ namespace Pug.Parser
 
                 case StartTextToken:
                     parser.Consume<StartTextToken>();
-                    inlineBody = TextBodyNode.ParseBlock(parser, interpolated ? TextMode.InterpolatedTag : TextMode.Inline);
+                    inlineBody = TextBodyNode.ParseBlock(parser);
                     break;
 
-                case DotToken when !interpolated:
+                case DotToken:
                     parser.Consume<DotToken>();
-                    inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? TextBodyNode.ParseBlock(parser, TextMode.Pipeless) : Block.Empty;
-                    break;
-
-                // Tag interpolation only allows element-to-element nesting.
-                case ColonToken when interpolated:
-                    parser.Consume<ColonToken>();
-                    inlineBody = new Block
-                    (
-                        Parse(parser, parser.Consume<Token>(), true)
-                    );
+                    inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? TextBodyNode.ParseBlock(parser) : Block.Empty;
                     break;
             }
 
@@ -142,10 +133,14 @@ namespace Pug.Parser
             // PugJS accepts an indented body after inline content, but the
             // combination is undocumented. Treat inline content as the complete
             // body unless it becomes part of the official language.
-            return inlineBody ?? (interpolated || selfClosing ? Block.Empty : parser.ParseOptionalBody());
+            return inlineBody ?? (selfClosing ? Block.Empty : parser.ParseOptionalBody());
         }
+        #endregion
 
-        private static ElementNode Parse(Parser parser, Token token, bool interpolated)
+        /// <summary>
+        /// Parses an element after its introducing token has been consumed.
+        /// </summary>
+        public static ElementNode Parse(Parser parser, Token token)
         {
             const string
                 c_divTag = "div",
@@ -241,7 +236,7 @@ namespace Pug.Parser
                 name,
                 attributes,
                 // Arguments are evaluated left to right, so ParseBody must assign selfClosing first.
-                Body: ParseBody(parser, interpolated, out bool selfClosing),
+                Body: ParseBody(parser, out bool selfClosing),
                 IsSelfClosing: selfClosing
             );
 
@@ -269,7 +264,6 @@ namespace Pug.Parser
                 hasId = true;
             }
         }
-        #endregion
 
         /// <summary>
         /// Gets the tag name, or null for a dynamic tag.
@@ -303,11 +297,6 @@ namespace Pug.Parser
                 "wbr";
 
         /// <summary>
-        /// Parses a regular element after its introducing token has been consumed.
-        /// </summary>
-        public static ElementNode Parse(Parser parser, Token token) => Parse(parser, token, false);
-
-        /// <summary>
         /// Parses an element embedded in a text interpolation.
         /// </summary>
         public static ElementNode ParseInterpolated(Parser parser, StartTagInterpolationToken start)
@@ -315,9 +304,11 @@ namespace Pug.Parser
             if (!parser.HasCurrent)
                 parser.Expected<TagToken>(start);
 
-            Token token = parser.Consume<Token>();
-
-            ElementNode result = Parse(parser, token, true);
+            ElementNode result = Parse
+            (
+                parser,
+                parser.Consume<Token>()
+            );
             parser.Consume<EndTagInterpolationToken>();
             return result;
         }

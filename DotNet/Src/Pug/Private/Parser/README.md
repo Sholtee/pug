@@ -12,7 +12,8 @@ a Pug syntax tree. It checks template structure and preserves
 | Type | Role |
 | --- | --- |
 | [Parser](Parser.cs) | Builds a document from composed tokens. |
-| [TokenCursor](TokenCursor.cs) | Tracks the parser's position in the token stream. |
+| [BlockExpansionNormalizer](BlockExpansionNormalizer.cs) | Streams colon expansions as indented blocks within statements and tag interpolations. |
+| [TokenCursor](TokenCursor.cs) | Tracks the parser's position and depth in the normalized token stream. |
 | [Document](Document.cs) | Combines the root block, namespace imports and effective doctype. |
 | [IParserCompletion](IParserCompletion.cs) | Lets node parsers validate the assembled document. |
 | [Node](Nodes.cs) | Represents a Pug construct and its source span. |
@@ -21,6 +22,8 @@ a Pug syntax tree. It checks template structure and preserves
 | [DoctypeNode](Nodes.Statements.cs) | Represents an explicit `doctype` declaration. |
 | [DocType](DocType.cs) | Describes the declared or inferred doctype and its rendering mode. |
 | [ElementNode](Nodes.Element.cs) | Represents a tag with its attributes and content. |
+| [ConditionalNode](Nodes.Conditional.cs) | Parses an `if` or `unless` and its alternatives. |
+| [EachNode](Nodes.Each.cs) | Parses an `each` loop and its optional `else` body. |
 | [CodeNode](Nodes.Statements.cs) | Represents unbuffered C# statements. |
 | [MixinNode](Nodes.Mixin.cs) | Groups the nodes that share mixin parsing state. |
 | [MixinDeclarationNode](Nodes.Mixin.cs) | Defines a mixin's parameters and body. |
