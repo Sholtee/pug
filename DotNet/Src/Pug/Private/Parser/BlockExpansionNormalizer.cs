@@ -86,12 +86,6 @@ namespace Pug.Parser
                 return true;
             }
         }
-
-        // A newline alone cannot close a block. The following statement may continue an
-        // inline conditional or loop, or an indent may start its physical body.
-        private static bool IsBoundary(Token? previous, Token token) =>
-            token is OutdentToken or EosToken or EndTagInterpolationToken ||
-            (previous is LayoutToken && token is not LayoutToken);
         #endregion
 
         /// <summary>
@@ -142,8 +136,17 @@ namespace Pug.Parser
                     SourceSpan error = token.SourceSpan;
                     token = new EndTagInterpolationToken { SourceSpan = new(error.Document, error.End, error.End) };
                 }
-
-                if (expansions is { Count: > 0 } && IsBoundary(previous, token))
+                
+                if
+                (
+                    expansions is { Count: > 0 } &&
+                    // A newline alone cannot close a block. The following statement may continue an
+                    // inline conditional or loop, or an indent may start its physical body.
+                    (
+                        token is OutdentToken or EosToken or EndTagInterpolationToken ||
+                        (previous is LayoutToken && token is not LayoutToken)
+                    )
+                )
                 {
                     BranchKind branch = token switch
                     {
