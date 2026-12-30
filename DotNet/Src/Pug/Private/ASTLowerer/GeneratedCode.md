@@ -655,8 +655,10 @@ A silent comment generates no C#.
 
 ### each (with key)
 
-Pug declares the value first. `Each<TKey, TValue>` and `KeyValuePair<TKey, TValue>`
-take the key type first. `for` aliases `each` and generates the same code.
+Pug declares the value first. `Each<TKey, TValue>` takes the key type first.
+The generic arguments carry the type mappings and the local variables carry
+the name mappings. Each declared type appears once, even when the collection
+is dynamic. `for` aliases `each` and generates the same code.
 
 ```pug
 each (string value, int key) in expression
@@ -664,10 +666,10 @@ each (string value, int key) in expression
 ```
 
 ```csharp
-foreach (global::System.Collections.Generic.KeyValuePair<int, string> __pug_entry_0 in global::Pug.Runtime.IEnumerableExtensions.Each<int, string>(expression))
+foreach (var __pug_entry_0 in new global::Pug.Runtime.EachSource(expression).Each<int, string>())
 {
-    string value = __pug_entry_0.Value;
-    int key = __pug_entry_0.Key;
+    var value = __pug_entry_0.Value;
+    var key = __pug_entry_0.Key;
 
     __pug_htmlWriter.WriteStartElement("div");
     __pug_htmlWriter.WriteFullEndElement();
@@ -684,7 +686,7 @@ each (string value) in expression
 ```
 
 ```csharp
-foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(expression))
+foreach (var value in new global::Pug.Runtime.EachSource(expression).Each<string>())
 {
     __pug_htmlWriter.WriteStartElement("div");
     {
@@ -709,7 +711,7 @@ else
 ```csharp
 global::System.Boolean __pug_hasValues_0 = false;
 
-foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(expression))
+foreach (var value in new global::Pug.Runtime.EachSource(expression).Each<string>())
 {
     __pug_hasValues_0 = true;
 

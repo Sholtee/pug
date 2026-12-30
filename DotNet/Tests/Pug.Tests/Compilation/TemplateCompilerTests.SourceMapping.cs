@@ -198,6 +198,36 @@ namespace Pug.Compilation.Tests
             );
         }
 
+        [Test]
+        public static void TemplateChecking_ShouldReportUnknownIterationTypeOnceInIncludedFile([Values] bool diagnosticsOnly)
+        {
+            const string c_partial = "each-type.pug";
+            Dictionary<string, string> sources = new()
+            {
+                [c_entryFile] = $"section\n  include {c_partial}",
+                [c_partial] = "each (UnknownType user) in new int[1]\n  p= user"
+            };
+            TemplateCompiler compiler = new
+            (
+                CreateOptions(sources, out _)
+            );
+
+            TemplateDiagnostics result = diagnosticsOnly
+                ? compiler.GetDiagnosticsFile<EmptyModel>(c_entryFile)
+                : compiler.CompileFile<EmptyModel>(c_entryFile);
+            Diagnostic error = result.Diagnostics.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Code, Is.EqualTo("CS0246"));
+                    Assert.That(error.Document?.Name, Is.EqualTo(c_partial));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
+                }
+            );
+        }
+
         public static IEnumerable<TestCaseData> TemplateChecking_ShouldReportExpectedMappedDiagnostics_Cases
         {
             get

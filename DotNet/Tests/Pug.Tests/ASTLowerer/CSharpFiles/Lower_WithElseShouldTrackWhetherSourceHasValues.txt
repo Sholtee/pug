@@ -1,5 +1,5 @@
 global::System.Boolean __pug_hasValues_0 = false;
-foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(expression))
+foreach (var value in new global::Pug.Runtime.EachSource(expression).Each<string>())
 {
     __pug_hasValues_0 = true;
     __pug_htmlWriter.WriteComment(" body");

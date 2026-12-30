@@ -17,6 +17,36 @@
       "Document": "IterationAndCase.pug",
       "Line": 4,
       "Column": 8
+    },
+    {
+      "Code": "CS0246",
+      "Document": "IterationAndCase.pug",
+      "Line": 6,
+      "Column": 14
+    },
+    {
+      "Code": "CS0246",
+      "Document": "IterationAndCase.pug",
+      "Line": 7,
+      "Column": 6
+    },
+    {
+      "Code": "CS0246",
+      "Document": "IterationAndCase.pug",
+      "Line": 7,
+      "Column": 23
+    },
+    {
+      "Code": "CS0128",
+      "Document": "IterationAndCase.pug",
+      "Line": 8,
+      "Column": 23
+    },
+    {
+      "Code": "CS1503",
+      "Document": "IterationAndCase.pug",
+      "Line": 9,
+      "Column": 20
     }
   ]
 }

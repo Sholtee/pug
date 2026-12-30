@@ -47,5 +47,33 @@
     "File": "SourceGeneration/PugFiles/Invalid/InvalidExpression/Entry.pug",
     "Line": 8,
     "Column": 5
+  },
+  {
+    "Phase": "Compiler",
+    "Id": "CS0246",
+    "File": "SourceGeneration/PugFiles/Invalid/InvalidExpression/Entry.pug",
+    "Line": 9,
+    "Column": 7
+  },
+  {
+    "Phase": "Compiler",
+    "Id": "CS0136",
+    "File": "SourceGeneration/PugFiles/Invalid/InvalidExpression/Entry.pug",
+    "Line": 10,
+    "Column": 14
+  },
+  {
+    "Phase": "Compiler",
+    "Id": "CS0246",
+    "File": "SourceGeneration/PugFiles/Invalid/InvalidExpression/Entry.pug",
+    "Line": 11,
+    "Column": 51
+  },
+  {
+    "Phase": "Compiler",
+    "Id": "CS0128",
+    "File": "SourceGeneration/PugFiles/Invalid/InvalidExpression/Entry.pug",
+    "Line": 11,
+    "Column": 64
   }
 ]

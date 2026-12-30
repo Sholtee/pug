@@ -16,6 +16,7 @@ from the [generated method](../ASTLowerer/GeneratedCode.md).
 | [HtmlWriterExtensions](HtmlWriterExtensions.cs) | Escapes content and combines explicit attributes with attribute spreads. |
 | [AttributeItem](AttributeItem.cs) | Represents one attribute or spread evaluated by the renderer. |
 | [FilterHelpers](FilterHelpers.cs) | Passes content, arguments and the cancellation token to a registered filter. |
+| [EachSource](EachSource.cs) | Preserves declared loop variable types when the collection is dynamic. |
 | [IEnumerableExtensions](IEnumerableExtensions.cs) | Supplies values, keys or indexes for `each` loops. |
 | [MixinBlock](MixinBlock.cs) | Lets a mixin render optional content from its caller. |
 | [JsonObject](JsonObject.cs) | Holds the read-only object data behind [JsonModel](../../Public/JsonModel.cs). |
