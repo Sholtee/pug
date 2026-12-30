@@ -19,18 +19,10 @@ namespace Pug.Parser
     /// </summary>
     internal closed record TextBodyNode(SourceSpan Source) : Node(Source)
     {
-        // The mode-specific tokens derive from TextToken and must never fall back to inline text.
-        private static TextMode GetMode(TextToken token) => token switch
-        {
-            PipelessTextToken => TextMode.Pipeless,
-            TagInterpolationTextToken => TextMode.InterpolatedTag,
-            _ => TextMode.Inline
-        };
-
         /// <summary>
-        /// Parses text values and interpolated elements in source order until the text mode ends.
+        /// Parses text values and interpolated elements up to the next layout token or closing bracket.
         /// </summary>
-        public static IReadOnlyList<TextBodyNode> ParseNodes(Parser parser, TextMode mode)
+        public static IReadOnlyList<TextBodyNode> ParseNodes(Parser parser)
         {
             List<TextBodyNode> content = [];
 
@@ -43,7 +35,7 @@ namespace Pug.Parser
                         parser.Unexpected(error);
                         break;
 
-                    case TextToken text when GetMode(text) == mode:
+                    case TextToken text:
                         parser.Consume<TextToken>();
                         content.Add
                         (
@@ -59,7 +51,7 @@ namespace Pug.Parser
                         );
                         break;
 
-                    case StartTagInterpolationToken start when mode is not TextMode.InterpolatedTag:
+                    case StartTagInterpolationToken start:
                         parser.Consume<StartTagInterpolationToken>();
                         content.Add
                         (
@@ -76,7 +68,7 @@ namespace Pug.Parser
         /// <summary>
         /// Groups the parsed text nodes into a block for an element or output statement.
         /// </summary>
-        public static Block ParseBlock(Parser parser, TextMode mode) => ParseNodes(parser, mode) is { Count: > 0 } content
+        public static Block ParseBlock(Parser parser) => ParseNodes(parser) is { Count: > 0 } content
             ? new Block(content)
             : Block.Empty;
     }

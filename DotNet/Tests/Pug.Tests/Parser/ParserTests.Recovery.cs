@@ -243,6 +243,7 @@ namespace Pug.Parser.Tests
         [TestCase("div#first#second\ndiv#third#fourth")]
         [TestCase("p: div#first#second\np: div#third#fourth")]
         [TestCase("p #[div#first#second]\ndiv#third#fourth")]
+        [TestCase("p #[div#first#second: em] tail\ndiv#third#fourth")]
         public static void TryParse_ShouldRecoverAfterPartiallyConsumedElement(string input)
         {
             ComposedTemplate source = Compose(input);
@@ -362,6 +363,11 @@ namespace Pug.Parser.Tests
         [TestCase("each (int item) in items: if false\nelse: div#a#b\nelse: div#one#two", 2, 3, 14)]
         [TestCase("if true: if false\nelse if true: div#a#b\nelse: div#a#b\nelse if true: div#a#b", 2, 4, 20)]
         [TestCase("if false: p First\nelse if true: each (int i) in xs: each (int j) in ys\nelse if true: div#a#b", 3, 3, 20)]
+        // A skipped inline body can introduce more branches before the outer alternative.
+        [TestCase("if true: if false\nelse: if true: p Nested\nelse: p NestedFallback\nelse: div#one#two", 2, 4, 14)]
+        [TestCase("if true: if false\nelse: each (int i) in xs: p Item\nelse if true: div#a#b", 2, 3, 20)]
+        [TestCase("if true: if false\nelse: if true: each (int i) in xs: p Item\nelse: p Empty\nelse if true: div#a#b\nelse: p Fallback\nelse: div#one#two", 2, 6, 14)]
+        [TestCase("if true: if false\nelse: div\n  p: if true: p Nested\nelse: div#one#two", 2, 4, 14)]
         public static void TryParse_ShouldPreserveOuterAlternativeAfterMissingExpandedBody(string input, int missingLine, int outerLine, int column)
         {
             ComposedTemplate source = Compose(input + "\np#a#b");
@@ -401,6 +407,46 @@ namespace Pug.Parser.Tests
                 {
                     ("PUG001", new SourceLocation(3, 1)),
                     ("PUG014", new SourceLocation(3, 12))
+                })
+            );
+        }
+
+        // An extra indent after inline text should not detach the enclosing conditional's else.
+        [TestCase("if true: p Inline\n  span Extra", 2)]
+        [TestCase("if true\n  p Inline\n    span Extra", 3)]
+        public static void TryParse_ShouldPreserveElseAfterUnexpectedIndent(string input, int line)
+        {
+            ComposedTemplate source = Compose(input + "\nelse: div#a#b");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out _), Is.False);
+            Assert.That
+            (
+                diagnostics.Select(static diagnostic => (diagnostic.Code, diagnostic.Location!.Value)),
+                Is.EqualTo(new[]
+                {
+                    ("PUG014", new SourceLocation(line, 1)),
+                    ("PUG014", new SourceLocation(line + 1, 12))
+                })
+            );
+        }
+
+        // No enclosing statement can claim the second else after the missing body.
+        [TestCase("if ready")]
+        [TestCase("each (int item) in items")]
+        public static void TryParse_ShouldSkipUnclaimedAlternativesOfFailedExpansion(string owner)
+        {
+            ComposedTemplate source = Compose($"div: {owner}\nelse: p Fallback\nelse: div#a#b\np#a#b");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out _), Is.False);
+            Assert.That
+            (
+                diagnostics.Select(static diagnostic => (diagnostic.Code, diagnostic.Location!.Value)),
+                Is.EqualTo(new[]
+                {
+                    ("PUG001", new SourceLocation(2, 1)),
+                    ("PUG014", new SourceLocation(4, 4))
                 })
             );
         }
@@ -600,6 +646,9 @@ namespace Pug.Parser.Tests
         [TestCase("p #[]")]
         [TestCase("p #[span")]
         [TestCase("p #[span text")]
+        [TestCase("p #[span: strong: em text")]
+        [TestCase("p #[span: em(title=)]")]
+        [TestCase("p #[span: ")]
         [TestCase("p#")]
         [TestCase("p: ?")]
         public static void TryParse_ShouldSuppressCascadeFromPartialLexicalDamage(string damaged)
@@ -627,6 +676,7 @@ namespace Pug.Parser.Tests
         // The following else still belongs to the if or each even when its body is damaged.
         [TestCase("if ready: ?", 3)]
         [TestCase("if ready: p#", 3)]
+        [TestCase("if ready: p #[strong: em", 3)]
         [TestCase("if ready\n  p#", 4)]
         [TestCase("if ready: p/#", 3)]
         [TestCase("if ready\n  p/#", 4)]

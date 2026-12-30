@@ -1,17 +1,20 @@
 /********************************************************************************
-* TextMode.cs                                                                   *
+* BranchKind.cs                                                                 *
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
+using System;
+
 namespace Pug.Parser
 {
     /// <summary>
-    /// Identifies the lexer text mode consumed by an output sequence.
+    /// Alternatives that can continue an inline statement.
     /// </summary>
-    internal enum TextMode
+    [Flags]
+    internal enum BranchKind
     {
-        Inline,
-        InterpolatedTag,
-        Pipeless
+        None = 0,
+        Else = 1 << 0,
+        ElseIf = 1 << 1
     }
 }

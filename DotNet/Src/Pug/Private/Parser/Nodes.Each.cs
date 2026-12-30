@@ -35,7 +35,7 @@ namespace Pug.Parser
             parser.SkipNewlines();
 
             if (parser.TryConsume(out ElseToken? @else))
-                elseBody = BranchRecovery.ParseElseBody(parser, @else);
+                elseBody = parser.ParseRequiredBody(@else);
 
             return new EachNode
             (
@@ -49,12 +49,14 @@ namespace Pug.Parser
         }
         #endregion
 
+        public const BranchKind Alternatives = BranchKind.Else;
+
         /// <summary>
         /// Parses an iteration, recovering from failure at its opening token.
         /// </summary>
         /// <param name="parser">The parser positioned at the each construct.</param>
         /// <param name="result">The parsed loop on success, or null after recovery.</param>
         /// <returns>Whether the loop was parsed successfully.</returns>
-        public static bool TryParse(Parser parser, [NotNullWhen(true)] out EachNode? result) => BranchRecovery.TryParse(parser, ParseCore, out result);
+        public static bool TryParse(Parser parser, [NotNullWhen(true)] out EachNode? result) => parser.TryParseWithRecovery(ParseCore, ConditionalNode.IsDependentBranch, out result);
     }
 }

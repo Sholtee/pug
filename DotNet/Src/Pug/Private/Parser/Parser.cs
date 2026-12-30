@@ -27,10 +27,10 @@ namespace Pug.Parser
 
         private Dictionary<Type, object>? _states;
 
-        private Parser(ComposedTemplate source, DiagnosticBag diagnostics, CancellationToken cancellationToken = default)
+        private Parser(ComposedTemplate source, TokenCursor tokens, DiagnosticBag diagnostics)
         {
             _source = source;
-            _tokens = new TokenCursor(source.Tokens!, cancellationToken);
+            _tokens = tokens;
             Diagnostics = diagnostics;
         }
 
@@ -76,7 +76,7 @@ namespace Pug.Parser
                         return true;
                     }
                     break;
-                // A damaged statement may hide a branch owner. After ':', leave siblings to the enclosing parser.
+                // A damaged statement may hide a branch owner.
                 case ErrorToken when _tokens.AtStatementStart:
                     return TryParseWithRecovery
                     (
@@ -122,39 +122,10 @@ namespace Pug.Parser
             }
         }
 
-        private bool TryParseBlockExpansion([NotNullWhen(true)] out Block? result)
-        {
-            if (!_tokens.TryConsume<ColonToken>(out _))
-            {
-                result = null;
-                return false;
-            }
-
-            // A missing expansion must leave an enclosing block's terminator untouched.
-            if (Current is null or NewlineToken or OutdentToken or EosToken)
-                Expected<Token>();
-
-            result = TryParseNode(out Node? node) ? new Block(node) : Block.Empty;
-            return true;
-        }
-
         private bool TryConsumeIndent()
         {
             SkipNewlines();
             return _tokens.TryConsume<IndentToken>(out _);
-        }
-
-        private bool TryParseIndentedBlock([NotNullWhen(true)] out Block? result)
-        {
-            if (!TryConsumeIndent())
-            {
-                result = null;
-                return false;
-            }
-
-            result = ParseBlock();
-            Consume<OutdentToken>();
-            return true;
         }
 
         // Source failures unwind only to grammar-owned boundaries. No cancellation or
@@ -199,13 +170,13 @@ namespace Pug.Parser
                         break;
 
                     // After making progress, resume at an independent statement at the original
-                    // depth. Skip layout, nested content, and branches owned by the failed construct.
+                    // depth. A closing ] after a synthetic outdent still belongs to the failed statement.
                     if
                     (
                         _tokens.Position > position &&
                         _tokens.Depth == depth &&
                         _tokens.AtStatementStart &&
-                        Current is not (NewlineToken or IndentToken) &&
+                        Current is not (NewlineToken or IndentToken or EndTagInterpolationToken) &&
                         skipDependentSibling?.Invoke(Current) is not true
                     )
                         break;
@@ -222,11 +193,6 @@ namespace Pug.Parser
         /// Gets the token at the current parser position, or <see langword="null"/> when the parser is not positioned on a token.
         /// </summary>
         public Token? Current => _tokens.Current;
-
-        /// <summary>
-        /// Gets the current indentation depth in the composed token stream.
-        /// </summary>
-        public int Depth => _tokens.Depth;
 
         /// <summary>
         /// Gets a value indicating whether the parser is positioned on a token.
@@ -312,8 +278,22 @@ namespace Pug.Parser
         /// <summary>
         /// Tries to parse an inline block expansion or an indented body.
         /// </summary>
-        public bool TryParseOptionalBody([NotNullWhen(true)] out Block? body) =>
-            TryParseBlockExpansion(out body) || TryParseIndentedBlock(out body);
+        public bool TryParseOptionalBody([NotNullWhen(true)] out Block? body)
+        {
+            // Only a missing child can leave a bare expansion marker here.
+            if (TryConsume<ColonToken>(out _))
+                Expected<Token>();
+
+            if (!TryConsumeIndent())
+            {
+                body = null;
+                return false;
+            }
+
+            body = ParseBlock();
+            Consume<OutdentToken>();
+            return true;
+        }
 
         /// <summary>
         /// Parses an optional inline block expansion or indented body.
@@ -343,9 +323,18 @@ namespace Pug.Parser
         /// <returns>Whether parsing completed with no errors in the supplied diagnostic bag.</returns>
         /// <exception cref="ArgumentException">The source has no available tokens.</exception>
         /// <exception cref="OperationCanceledException">Parsing was cancelled.</exception>
-        public static bool TryParse(ComposedTemplate source, DiagnosticBag diagnostics, [NotNullWhen(true)] out Document? result, CancellationToken cancellationToken = default) => source.Tokens is null
-            ? throw new ArgumentException(Resources.Parser_TokensUnavailable, nameof(source))
-            : new Parser(source, diagnostics, cancellationToken).TryParse(out result);
+        public static bool TryParse(ComposedTemplate source, DiagnosticBag diagnostics, [NotNullWhen(true)] out Document? result, CancellationToken cancellationToken = default)
+        {
+            if (source.Tokens is null)
+                throw new ArgumentException(Resources.Parser_TokensUnavailable, nameof(source));
+
+            using TokenCursor tokens = new
+            (
+                BlockExpansionNormalizer.Normalize(source.Tokens),
+                cancellationToken
+            );
+            return new Parser(source, tokens, diagnostics).TryParse(out result);
+        }
 
         /// <summary>
         /// Parses the complete composed token stream.

@@ -366,17 +366,20 @@ namespace Pug.Parser.Tests
             );
         }
 
-        [Test]
-        public static void Parse_ShouldParseNestedInterpolatedElement()
+        [TestCase("p Before #[strong: em Text] tail")]
+        [TestCase("p.\n  Before #[strong: em Text] tail")]
+        public static void Parse_ShouldParseNestedInterpolatedElement(string input)
         {
             ElementNode
-                node = AssertParses<ElementNode>("p #[strong: em Text]"),
-                strong = (ElementNode) node.Body.Nodes[0],
+                node = AssertParses<ElementNode>(input),
+                strong = (ElementNode) node.Body.Nodes[1],
                 emphasis = AssertSingle<ElementNode>(strong.Body);
 
+            Assert.That(node.Body.Nodes, Has.Count.EqualTo(3));
             Assert.That(strong.Name.ToFullString(), Is.EqualTo("\"strong\""));
             Assert.That(emphasis.Name.ToFullString(), Is.EqualTo("\"em\""));
             Assert.That(AssertSingle<TextNode>(emphasis.Body).Expression.ToFullString(), Is.EqualTo("\"Text\""));
+            Assert.That(((TextNode) node.Body.Nodes[2]).Expression.ToFullString(), Is.EqualTo("\" tail\""));
         }
     }
 }

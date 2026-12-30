@@ -64,7 +64,7 @@ namespace Pug.Parser
                         @else.SourceSpan,
                         null,
                         false,
-                        BranchRecovery.ParseElseBody(parser, @else)
+                        parser.ParseRequiredBody(@else)
                     )
                 );
             }
@@ -73,10 +73,19 @@ namespace Pug.Parser
         }
         #endregion
 
+        public const BranchKind Alternatives = BranchKind.Else | BranchKind.ElseIf;
+
+        public static BranchKind GetBranchKind(Token token) => token switch
+        {
+            ElseToken => BranchKind.Else,
+            ElseIfToken => BranchKind.ElseIf,
+            _ => BranchKind.None
+        };
+
         /// <summary>
         /// Identifies branches belonging to an abandoned conditional.
         /// </summary>
-        public static bool IsDependentBranch(Token token) => token is ElseToken or ElseIfToken;
+        public static bool IsDependentBranch(Token token) => GetBranchKind(token) is not BranchKind.None;
 
         /// <summary>
         /// Parses a conditional chain, recovering from failure at its opening token.
@@ -84,6 +93,6 @@ namespace Pug.Parser
         /// <param name="parser">The parser positioned at the conditional construct.</param>
         /// <param name="result">The parsed conditional on success, or null after recovery.</param>
         /// <returns>Whether the conditional was parsed successfully.</returns>
-        public static bool TryParse(Parser parser, [NotNullWhen(true)] out ConditionalNode? result) => BranchRecovery.TryParse(parser, ParseCore, out result);
+        public static bool TryParse(Parser parser, [NotNullWhen(true)] out ConditionalNode? result) => parser.TryParseWithRecovery(ParseCore, IsDependentBranch, out result);
     }
 }
