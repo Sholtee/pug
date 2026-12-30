@@ -227,14 +227,14 @@ namespace Pug.Parser
         /// </summary>
         public bool TryGetState<TState>([NotNullWhen(true)] out TState? state) where TState : class
         {
-            if (_states is not null && _states.TryGetValue(typeof(TState), out object? value))
+            if (_states?.TryGetValue(typeof(TState), out object? value) is not true)
             {
-                state = (TState) value;
-                return true;
+                state = null;
+                return false;
             }
 
-            state = null;
-            return false;
+            state = (TState) value;
+            return true;
         }
 
         /// <summary>
