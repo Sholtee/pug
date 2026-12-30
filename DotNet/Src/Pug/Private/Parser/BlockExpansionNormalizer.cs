@@ -35,7 +35,8 @@ namespace Pug.Parser
             None = 0,
             Else = 1 << 0,
             ElseIf = 1 << 1,
-            All = Else | ElseIf
+            CaseSection = 1 << 2,
+            Conditional = Else | ElseIf
         }
 
         /// <summary>
@@ -45,7 +46,7 @@ namespace Pug.Parser
         {
             private static BranchKind Alternatives(Token? owner) => owner switch
             {
-                ConditionToken or ElseIfToken => BranchKind.All,
+                ConditionToken or ElseIfToken => BranchKind.Conditional,
                 EachToken => BranchKind.Else,
                 _ => BranchKind.None
             };
@@ -63,7 +64,9 @@ namespace Pug.Parser
                 // the damaged child so recovery skips them without hiding an outer branch.
                 BranchKind accepted = Alternatives(child);
                 if (accepted is not BranchKind.None || child is ErrorToken)
-                    accepted |= BranchKind.All & ~outer;
+                    accepted |= BranchKind.Conditional & ~outer;
+                if (child is ErrorToken)
+                    accepted |= BranchKind.CaseSection;
 
                 return new Expansion(depth, outer, accepted);
             }
@@ -98,7 +101,9 @@ namespace Pug.Parser
         public static IEnumerable<Token> Normalize(IReadOnlyList<Token> source)
         {
             Stack<Expansion>? expansions = null;
+            Stack<int>? caseDepths = null;
             Token? previous = null;
+            bool afterCase = false;
             int
                 layoutDepth = 0,
                 interpolationDepth = 0,
@@ -152,12 +157,19 @@ namespace Pug.Parser
                     {
                         ElseToken => BranchKind.Else,
                         ElseIfToken => BranchKind.ElseIf,
+                        // A real section list takes precedence over a malformed inline case.
+                        _ when CaseNode.IsDependentSection(token) && (caseDepths is not { Count: > 0 } || caseDepths.Peek() != depth) => BranchKind.CaseSection,
                         _ => BranchKind.None
                     };
 
                     while (expansions.Count > 0 && expansions.Peek().Depth == depth)
                     {
                         Expansion expansion = expansions.Pop();
+
+                        // Only a missing indent lets an inline case keep same-depth sections for recovery.
+                        if (afterCase && branch is BranchKind.CaseSection)
+                            expansion = expansion with { Accepted = branch };
+
                         if (expansion.TryContinue(branch, out Expansion continuation))
                         {
                             expansions.Push(continuation);
@@ -178,9 +190,17 @@ namespace Pug.Parser
                     case IndentToken indent:
                         layoutDepth++;
                         width = indent.Width;
+                        if (afterCase)
+                        {
+                            caseDepths ??= [];
+                            caseDepths.Push(layoutDepth);
+                        }
                         break;
 
                     case OutdentToken outdent:
+                        if (caseDepths is { Count: > 0 } && caseDepths.Peek() == layoutDepth)
+                            caseDepths.Pop();
+
                         layoutDepth--;
                         width = outdent.Width;
                         break;
@@ -194,6 +214,9 @@ namespace Pug.Parser
                         break;
                 }
 
+                // Blank lines may separate a case from the indent opening its section list.
+                if (token is not NewlineToken)
+                    afterCase = token is CaseToken;
                 previous = token;
                 yield return token;
             }

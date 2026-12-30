@@ -79,6 +79,14 @@ namespace Pug.Parser.Tests
         [TestCase("div: each bad\nelse: p", "div\n  each bad\n  else\n    p")]
         [TestCase("each (int x) in xs: each bad\nelse if b: p\nelse: i", "each (int x) in xs\n  each bad\n  else if b\n    p\nelse\n  i")]
         [TestCase("if a: div: each bad\nelse if b: p\nelse: i", "if a\n  div\n    each bad\nelse if b\n  p\nelse\n  i")]
+        // Only a missing section list can claim misplaced labels at the expansion's depth.
+        [TestCase("if a: case 0\nwhen 1: p\ndefault: i\nelse: b", "if a\n  case 0\n  when 1\n    p\n  default\n    i\nelse\n  b")]
+        [TestCase("div: case 0\n  default: p\nwhen 1: i", "div\n  case 0\n    default\n      p\nwhen 1\n  i")]
+        // A real case keeps its own labels, even if the preceding statement is an invalid section.
+        [TestCase("case 0\n  p: case 1\n  when 2: b", "case 0\n  p\n    case 1\n  when 2\n    b")]
+        [TestCase("case 0\n  p: ?\n  default: b", "case 0\n  p\n    ?\n  default\n    b")]
+        // The enclosing case has no claim on a label deeper inside a section body.
+        [TestCase("case 0\n  when 0\n    div: case 1\n    when 1: p", "case 0\n  when 0\n    div\n      case 1\n      when 1\n        p")]
         // The first else introduces another conditional even though the preceding if has no body.
         [TestCase
         (

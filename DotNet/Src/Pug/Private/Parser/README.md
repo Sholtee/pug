@@ -12,7 +12,7 @@ a Pug syntax tree. It checks template structure and preserves
 | Type | Role |
 | --- | --- |
 | [Parser](Parser.cs) | Builds a document from composed tokens. |
-| [BlockExpansionNormalizer](BlockExpansionNormalizer.cs) | Streams colon expansions as indented blocks within statements and tag interpolations, keeping alternatives with their owners. |
+| [BlockExpansionNormalizer](BlockExpansionNormalizer.cs) | Streams colon expansions as indented blocks within statements and tag interpolations. |
 | [TokenCursor](TokenCursor.cs) | Tracks the parser's position and depth in the normalized token stream. |
 | [Document](Document.cs) | Combines the root block, namespace imports and effective doctype. |
 | [IParserCompletion](IParserCompletion.cs) | Lets node parsers validate the assembled document. |

@@ -355,7 +355,7 @@ namespace Pug.Parser.Tests
             );
         }
 
-        // The inner construct may have consumed its else or skipped it during recovery.
+        // Recovery skips dependent branches and sections of the damaged inline child.
         // Only the outer alternative and the independent paragraph should report duplicate IDs.
         [TestCase("if true: if false: p Inner\nelse\nelse: div#one#two", 3, 3, 14)]
         [TestCase("if true: each (int item) in items: p Inner\nelse\nelse: div#one#two", 3, 3, 14)]
@@ -363,7 +363,10 @@ namespace Pug.Parser.Tests
         [TestCase("each (int item) in items: if false\nelse: div#a#b\nelse: div#one#two", 2, 3, 14)]
         [TestCase("if true: if false\nelse if true: div#a#b\nelse: div#a#b\nelse if true: div#a#b", 2, 4, 20)]
         [TestCase("if false: p First\nelse if true: each (int i) in xs: each (int j) in ys\nelse if true: div#a#b", 3, 3, 20)]
+        [TestCase("if true: case 0\nwhen 1: p\nelse: div#a#b", 2, 3, 12)]
+        [TestCase("each (int i) in xs: case i\n\ndefault: br Text\nwhen 1\n  div#a#b\nelse: div#a#b", 3, 6, 12)]
         // A skipped inline body can introduce more branches before the outer alternative.
+        [TestCase("if true: case 0\nwhen 1: if ok: p\nelse: div#a#b\nelse if true: div#a#b", 2, 4, 20)]
         [TestCase("if true: if false\nelse: if true: p Nested\nelse: p NestedFallback\nelse: div#one#two", 2, 4, 14)]
         [TestCase("if true: if false\nelse: each (int i) in xs: p Item\nelse if true: div#a#b", 2, 3, 20)]
         [TestCase("if true: if false\nelse: if true: each (int i) in xs: p Item\nelse: p Empty\nelse if true: div#a#b\nelse: p Fallback\nelse: div#one#two", 2, 6, 14)]
@@ -603,9 +606,12 @@ namespace Pug.Parser.Tests
             );
         }
 
-        [TestCase("when 1: ?", 2, 11)]
-        [TestCase("when 1\n    ?", 3, 5)]
-        public static void TryParse_ShouldReportErrorsInLaterSectionsAfterDamagedWhenBody(string section, int line, int column)
+        [TestCase("when 1: ?", 2, 11, 3)]
+        [TestCase("when 1\n    ?", 3, 5, 4)]
+        [TestCase("when 1: div: case 1", 3, 3, 3)]
+        // After closing a nested case, the next missing body must still leave the outer sections intact.
+        [TestCase("when 0: case 1\n    default: p\n  when 1: case 2", 5, 3, 5)]
+        public static void TryParse_ShouldReportErrorsInLaterSectionsAfterDamagedWhenBody(string section, int line, int column, int nextSectionLine)
         {
             ComposedTemplate source = Compose($"case 0\n  {section}\n  when 2: div#a#b\n  default: br Text");
             DiagnosticBag diagnostics = CreateDiagnostics(source);
@@ -618,8 +624,8 @@ namespace Pug.Parser.Tests
                 Is.EqualTo(new[]
                 {
                     ("PUG001", new SourceLocation(line, column)),
-                    ("PUG014", new SourceLocation(line + 1, 16)),
-                    ("PUG015", new SourceLocation(line + 2, 12))
+                    ("PUG014", new SourceLocation(nextSectionLine, 16)),
+                    ("PUG015", new SourceLocation(nextSectionLine + 1, 12))
                 })
             );
         }
@@ -696,6 +702,7 @@ namespace Pug.Parser.Tests
 
         // The following else still belongs to the if or each even when its body is damaged.
         [TestCase("if ready: ?", 3)]
+        [TestCase("if ready: ?\nwhen 1: div#a#b\ndefault: br Text", 5)]
         [TestCase("if ready: p#", 3)]
         [TestCase("if ready: p #[strong: em", 3)]
         [TestCase("if ready\n  p#", 4)]
