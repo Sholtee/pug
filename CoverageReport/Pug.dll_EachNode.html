@@ -53,7 +53,7 @@
 </tr>
 <tr>
 <th>Total lines:</th>
-<td class="limit-width right" title="62">62</td>
+<td class="limit-width right" title="60">60</td>
 </tr>
 <tr>
 <th>Line coverage:</th>
@@ -107,7 +107,7 @@
 <tbody>
 <tr><td title="EachNode(Pug.Lexer.SourceSpan, Pug.Lexer.CSharpSyntax&lt;Microsoft.CodeAnalysis.CSharp.Syntax.ParameterSyntax&gt;, Pug.Lexer.CSharpSyntax&lt;Microsoft.CodeAnalysis.CSharp.Syntax.ParameterSyntax&gt;, Pug.Lexer.CSharpSyntax&lt;Microsoft.CodeAnalysis.CSharp.Syntax.ExpressionSyntax&gt;, Pug.Parser.Block, Pug.Parser.Block)"><a href="#file0_line25" class="navigatetohash">EachNode(...)</a></td><td>2</td><td>0</td></tr>
 <tr><td title="ParseCore(Pug.Parser.Parser)"><a href="#file0_line29" class="navigatetohash">ParseCore(...)</a></td><td>14</td><td>0</td></tr>
-<tr><td title="TryParse(Pug.Parser.Parser, out Pug.Parser.EachNode)"><a href="#file0_line60" class="navigatetohash">TryParse(...)</a></td><td>8</td><td>0</td></tr>
+<tr><td title="TryParse(Pug.Parser.Parser, out Pug.Parser.EachNode)"><a href="#file0_line58" class="navigatetohash">TryParse(...)</a></td><td>8</td><td>0</td></tr>
 </tbody>
 </table>
 </div>
@@ -174,21 +174,19 @@
 <tr class="" title="Not coverable" data-coverage="{'AllTestMethods': {'VC': '', 'LVS': 'gray'}}"><td class="gray">&nbsp;</td><td class="leftmargin rightmargin right"></td><td class="rightmargin right"><a id="file0_line55"></a><code>55</code></td><td></td><td class="lightgray"><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;///&nbsp;&lt;param&nbsp;name=&quot;parser&quot;&gt;The&nbsp;parser&nbsp;positioned&nbsp;at&nbsp;the&nbsp;each&nbsp;construct.&lt;/param&gt;</code></td></tr>
 <tr class="" title="Not coverable" data-coverage="{'AllTestMethods': {'VC': '', 'LVS': 'gray'}}"><td class="gray">&nbsp;</td><td class="leftmargin rightmargin right"></td><td class="rightmargin right"><a id="file0_line56"></a><code>56</code></td><td></td><td class="lightgray"><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;///&nbsp;&lt;param&nbsp;name=&quot;result&quot;&gt;The&nbsp;parsed&nbsp;loop&nbsp;on&nbsp;success,&nbsp;or&nbsp;null&nbsp;after&nbsp;recovery.&lt;/param&gt;</code></td></tr>
 <tr class="" title="Not coverable" data-coverage="{'AllTestMethods': {'VC': '', 'LVS': 'gray'}}"><td class="gray">&nbsp;</td><td class="leftmargin rightmargin right"></td><td class="rightmargin right"><a id="file0_line57"></a><code>57</code></td><td></td><td class="lightgray"><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;///&nbsp;&lt;returns&gt;Whether&nbsp;the&nbsp;loop&nbsp;was&nbsp;parsed&nbsp;successfully.&lt;/returns&gt;</code></td></tr>
-<tr class="" title="Not coverable" data-coverage="{'AllTestMethods': {'VC': '', 'LVS': 'gray'}}"><td class="gray">&nbsp;</td><td class="leftmargin rightmargin right"></td><td class="rightmargin right"><a id="file0_line58"></a><code>58</code></td><td></td><td class="lightgray"><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;static&nbsp;bool&nbsp;TryParse(Parser&nbsp;parser,&nbsp;[NotNullWhen(true)]&nbsp;out&nbsp;EachNode?&nbsp;result)&nbsp;=&gt;</code></td></tr>
-<tr class="" title="Not coverable" data-coverage="{'AllTestMethods': {'VC': '', 'LVS': 'gray'}}"><td class="gray">&nbsp;</td><td class="leftmargin rightmargin right"></td><td class="rightmargin right"><a id="file0_line59"></a><code>59</code></td><td></td><td class="lightgray"><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;Discard&nbsp;malformed&nbsp;else-if&nbsp;continuations&nbsp;too&nbsp;when&nbsp;abandoning&nbsp;the&nbsp;loop.</code></td></tr>
-<tr class="coverableline" title="Covered (1 visits)" data-coverage="{'AllTestMethods': {'VC': '1', 'LVS': 'green'}}"><td class="green">&nbsp;</td><td class="leftmargin rightmargin right">1</td><td class="rightmargin right"><a id="file0_line60"></a><code>60</code></td><td></td><td class="lightgreen"><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parser.TryParseWithRecovery(ParseCore,&nbsp;static&nbsp;token&nbsp;=&gt;&nbsp;token&nbsp;is&nbsp;ElseToken&nbsp;or&nbsp;ElseIfToken,&nbsp;out&nbsp;result);</code></td></tr>
-<tr class="" title="Not coverable" data-coverage="{'AllTestMethods': {'VC': '', 'LVS': 'gray'}}"><td class="gray">&nbsp;</td><td class="leftmargin rightmargin right"></td><td class="rightmargin right"><a id="file0_line61"></a><code>61</code></td><td></td><td class="lightgray"><code>&nbsp;&nbsp;&nbsp;&nbsp;}</code></td></tr>
-<tr class="" title="Not coverable" data-coverage="{'AllTestMethods': {'VC': '', 'LVS': 'gray'}}"><td class="gray">&nbsp;</td><td class="leftmargin rightmargin right"></td><td class="rightmargin right"><a id="file0_line62"></a><code>62</code></td><td></td><td class="lightgray"><code>}</code></td></tr>
+<tr class="coverableline" title="Covered (1 visits)" data-coverage="{'AllTestMethods': {'VC': '1', 'LVS': 'green'}}"><td class="green">&nbsp;</td><td class="leftmargin rightmargin right">1</td><td class="rightmargin right"><a id="file0_line58"></a><code>58</code></td><td></td><td class="lightgreen"><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;static&nbsp;bool&nbsp;TryParse(Parser&nbsp;parser,&nbsp;[NotNullWhen(true)]&nbsp;out&nbsp;EachNode?&nbsp;result)&nbsp;=&gt;&nbsp;parser.TryParseWithRecov</code></td></tr>
+<tr class="" title="Not coverable" data-coverage="{'AllTestMethods': {'VC': '', 'LVS': 'gray'}}"><td class="gray">&nbsp;</td><td class="leftmargin rightmargin right"></td><td class="rightmargin right"><a id="file0_line59"></a><code>59</code></td><td></td><td class="lightgray"><code>&nbsp;&nbsp;&nbsp;&nbsp;}</code></td></tr>
+<tr class="" title="Not coverable" data-coverage="{'AllTestMethods': {'VC': '', 'LVS': 'gray'}}"><td class="gray">&nbsp;</td><td class="leftmargin rightmargin right"></td><td class="rightmargin right"><a id="file0_line60"></a><code>60</code></td><td></td><td class="lightgray"><code>}</code></td></tr>
 </tbody>
 </table>
 </div>
-<div class="footer">Generated by: ReportGenerator 5.6.4.0<br />12/29/2026 - 11:04:32 AM<br /><a href="https://github.com/danielpalme/ReportGenerator">GitHub</a> | <a href="https://reportgenerator.io">reportgenerator.io</a></div></div>
+<div class="footer">Generated by: ReportGenerator 5.6.4.0<br />12/30/2026 - 9:42:35 AM<br /><a href="https://github.com/danielpalme/ReportGenerator">GitHub</a> | <a href="https://reportgenerator.io">reportgenerator.io</a></div></div>
 <div class="containerright">
 <div class="containerrightfixed">
 <h1>Methods/Properties</h1>
 <a href="#file0_line25" class="navigatetohash percentagebar percentagebar100" title="Line coverage: 100% - EachNode(Pug.Lexer.SourceSpan, Pug.Lexer.CSharpSyntax&lt;Microsoft.CodeAnalysis.CSharp.Syntax.ParameterSyntax&gt;, Pug.Lexer.CSharpSyntax&lt;Microsoft.CodeAnalysis.CSharp.Syntax.ParameterSyntax&gt;, Pug.Lexer.CSharpSyntax&lt;Microsoft.CodeAnalysis.CSharp.Syntax.ExpressionSyntax&gt;, Pug.Parser.Block, Pug.Parser.Block)"><i class="icon-cube"></i>EachNode(Pug.Lexer.SourceSpan, Pug.Lexer.CSharpSyntax&lt;Microsoft.CodeAnalysis.CSharp.Syntax.ParameterSyntax&gt;, Pug.Lexer.CSharpSyntax&lt;Microsoft.CodeAnalysis.CSharp.Syntax.ParameterSyntax&gt;, Pug.Lexer.CSharpSyntax&lt;Microsoft.CodeAnalysis.CSharp.Syntax.ExpressionSyntax&gt;, Pug.Parser.Block, Pug.Parser.Block)</a><br />
 <a href="#file0_line29" class="navigatetohash percentagebar percentagebar100" title="Line coverage: 100% - ParseCore(Pug.Parser.Parser)"><i class="icon-cube"></i>ParseCore(Pug.Parser.Parser)</a><br />
-<a href="#file0_line60" class="navigatetohash percentagebar percentagebar100" title="Line coverage: 100% - TryParse(Pug.Parser.Parser, out Pug.Parser.EachNode)"><i class="icon-cube"></i>TryParse(Pug.Parser.Parser, out Pug.Parser.EachNode)</a><br />
+<a href="#file0_line58" class="navigatetohash percentagebar percentagebar100" title="Line coverage: 100% - TryParse(Pug.Parser.Parser, out Pug.Parser.EachNode)"><i class="icon-cube"></i>TryParse(Pug.Parser.Parser, out Pug.Parser.EachNode)</a><br />
 <br/></div>
 </div></div>
 <script type="text/javascript" src="class.js"></script>
