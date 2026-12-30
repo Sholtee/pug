@@ -164,6 +164,10 @@ would transfer control outside the embedded C# code.</p>
   
   <dd><p>A block operation would exceed the token limit for the inheritance chain.</p>
 </dd>
+    <dt id="Pug_DiagnosticCode_InvalidAttributeName"><code>InvalidAttributeName = 29</code></dt>
+  
+  <dd><p>A static attribute name contains a character that HTML forbids in attribute names.</p>
+</dd>
     <dt id="Pug_DiagnosticCode_InvalidComment"><code>InvalidComment = 25</code></dt>
   
   <dd><p>A rendered comment contains text that the document mode cannot represent.</p>
@@ -194,7 +198,8 @@ would transfer control outside the embedded C# code.</p>
 </dd>
     <dt id="Pug_DiagnosticCode_InvalidTagName"><code>InvalidTagName = 28</code></dt>
   
-  <dd><p>A static tag name has an invalid first character in its prefix or local name.</p>
+  <dd><p>A static tag name is invalid. In <code>name</code> or <code>prefix:name</code>, each part must start
+with an ASCII letter or underscore. Only ASCII letters, digits, underscores, and hyphens may follow.</p>
 </dd>
     <dt id="Pug_DiagnosticCode_InvalidUnbufferedCode"><code>InvalidUnbufferedCode = 13</code></dt>
   

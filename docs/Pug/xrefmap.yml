@@ -777,6 +777,12 @@ references:
   commentId: F:Pug.DiagnosticCode.InheritanceExpansionLimitExceeded
   fullName: Pug.DiagnosticCode.InheritanceExpansionLimitExceeded
   nameWithType: DiagnosticCode.InheritanceExpansionLimitExceeded
+- uid: Pug.DiagnosticCode.InvalidAttributeName
+  name: InvalidAttributeName
+  href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidAttributeName
+  commentId: F:Pug.DiagnosticCode.InvalidAttributeName
+  fullName: Pug.DiagnosticCode.InvalidAttributeName
+  nameWithType: DiagnosticCode.InvalidAttributeName
 - uid: Pug.DiagnosticCode.InvalidComment
   name: InvalidComment
   href: api/Pug.DiagnosticCode.html#Pug_DiagnosticCode_InvalidComment

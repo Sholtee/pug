@@ -83,6 +83,18 @@ its children:</p>
 </code></pre>
 <pre><code class="lang-html">&lt;ul&gt;&lt;li&gt;Item A&lt;/li&gt;&lt;li&gt;Item B&lt;/li&gt;&lt;/ul&gt;
 </code></pre>
+<h2 id="static-tag-names">Static tag names</h2>
+<p>Write a tag name as <code>name</code> or <code>prefix:name</code>, as in <code>h1</code> or <code>svg:path</code>. The local
+name and the optional namespace prefix follow the same rules.</p>
+<ul>
+<li>Start with an ASCII letter (<code>A</code>–<code>Z</code> or <code>a</code>–<code>z</code>) or an underscore (<code>_</code>).</li>
+<li>Continue with any combination of ASCII letters, digits (<code>0</code>–<code>9</code>), underscores
+(<code>_</code>), and hyphens (<code>-</code>).</li>
+</ul>
+<p>For example, <code>my-tag_1</code> and <code>svg:path1</code> are valid. In <code>svg:1path</code>, the digit
+starts the local name, so Pug.NET reports <code>PUG028</code>.</p>
+<p>A trailing <code>-</code> or <code>:</code> is separate from the tag name. For example, the <code>:</code> in
+<code>li: a</code> starts <a href="#block-expansion">block expansion</a>.</p>
 <h2 id="class-and-id-shorthand">Class and ID shorthand</h2>
 <p>Append <code>.class-name</code> and <code>#id</code> to a tag. Multiple classes are allowed, while an
 element can have only one ID:</p>
