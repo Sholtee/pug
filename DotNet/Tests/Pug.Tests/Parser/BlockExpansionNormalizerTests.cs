@@ -75,6 +75,10 @@ namespace Pug.Parser.Tests
         [TestCase("if a: each (int i) in xs: p\nelse: i\nelse: b", "if a\n  each (int i) in xs\n    p\n  else\n    i\nelse\n  b")]
         [TestCase("if a: div: each (int i) in xs\nelse if b: p", "if a\n  div\n    each (int i) in xs\nelse if b\n  p")]
         [TestCase("div: each (int i) in xs\nelse if b: p", "div\n  each (int i) in xs\n  else if b\n    p")]
+        // The malformed each produces only an error token. Outer owners can claim neither, one, or both branch kinds.
+        [TestCase("div: each bad\nelse: p", "div\n  each bad\n  else\n    p")]
+        [TestCase("each (int x) in xs: each bad\nelse if b: p\nelse: i", "each (int x) in xs\n  each bad\n  else if b\n    p\nelse\n  i")]
+        [TestCase("if a: div: each bad\nelse if b: p\nelse: i", "if a\n  div\n    each bad\nelse if b\n  p\nelse\n  i")]
         // The first else introduces another conditional even though the preceding if has no body.
         [TestCase
         (

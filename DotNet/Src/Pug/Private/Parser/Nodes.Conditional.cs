@@ -73,19 +73,10 @@ namespace Pug.Parser
         }
         #endregion
 
-        public const BranchKind Alternatives = BranchKind.Else | BranchKind.ElseIf;
-
-        public static BranchKind GetBranchKind(Token token) => token switch
-        {
-            ElseToken => BranchKind.Else,
-            ElseIfToken => BranchKind.ElseIf,
-            _ => BranchKind.None
-        };
-
         /// <summary>
         /// Identifies branches belonging to an abandoned conditional.
         /// </summary>
-        public static bool IsDependentBranch(Token token) => GetBranchKind(token) is not BranchKind.None;
+        public static bool IsDependentBranch(Token token) => token is ElseToken or ElseIfToken;
 
         /// <summary>
         /// Parses a conditional chain, recovering from failure at its opening token.

@@ -49,8 +49,6 @@ namespace Pug.Parser
         }
         #endregion
 
-        public const BranchKind Alternatives = BranchKind.Else;
-
         /// <summary>
         /// Parses an iteration, recovering from failure at its opening token.
         /// </summary>

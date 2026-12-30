@@ -27,7 +27,7 @@ namespace Pug.Parser
         public int Depth { get; private set; }
 
         /// <summary>Gets whether the previous token established a statement boundary.</summary>
-        public bool AtStatementStart => Previous is null or NewlineToken or IndentToken or OutdentToken;
+        public bool AtStatementStart => Previous is null or LayoutToken;
 
         /// <summary>
         /// Gets the token at the current position, or <see langword="null"/> when the cursor is not positioned on a token.

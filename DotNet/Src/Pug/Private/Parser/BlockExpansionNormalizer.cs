@@ -3,6 +3,7 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 
 namespace Pug.Parser
@@ -27,7 +28,71 @@ namespace Pug.Parser
     /// </remarks>
     internal static class BlockExpansionNormalizer
     {
-        private readonly record struct Expansion(int Depth, BranchKind Outer, BranchKind Accepted);
+        #region Private
+        [Flags]
+        private enum BranchKind
+        {
+            None = 0,
+            Else = 1 << 0,
+            ElseIf = 1 << 1,
+            All = Else | ElseIf
+        }
+
+        /// <summary>
+        /// Tracks the alternatives this inline child can keep and those available to enclosing statements.
+        /// </summary>
+        private readonly record struct Expansion(int Depth, BranchKind Outer, BranchKind Accepted)
+        {
+            private static BranchKind Alternatives(Token? owner) => owner switch
+            {
+                ConditionToken or ElseIfToken => BranchKind.All,
+                EachToken => BranchKind.Else,
+                _ => BranchKind.None
+            };
+
+            /// <summary>
+            /// Inherits enclosing alternatives only within the same physical block and interpolation.
+            /// </summary>
+            public static Expansion Open(Stack<Expansion> expansions, int depth, Token? owner, Token child)
+            {
+                BranchKind outer = Alternatives(owner);
+                if (expansions.Count > 0 && expansions.Peek().Depth == depth)
+                    outer |= expansions.Peek().Outer;
+
+                // A lexer error can hide a branch owner. Keep unclaimed alternatives beside
+                // the damaged child so recovery skips them without hiding an outer branch.
+                BranchKind accepted = Alternatives(child);
+                if (accepted is not BranchKind.None || child is ErrorToken)
+                    accepted |= BranchKind.All & ~outer;
+
+                return new Expansion(depth, outer, accepted);
+            }
+
+            /// <summary>
+            /// Keeps a dependent branch inside this expansion, returning the remaining alternatives.
+            /// </summary>
+            public bool TryContinue(BranchKind branch, out Expansion continuation)
+            {
+                if ((Accepted & branch) is BranchKind.None)
+                {
+                    continuation = default;
+                    return false;
+                }
+
+                // After a terminal else, only unclaimed branches stay here for recovery.
+                continuation = branch is BranchKind.Else
+                    ? this with { Accepted = Accepted & ~Outer }
+                    : this;
+                return true;
+            }
+        }
+
+        // A newline alone cannot close a block. The following statement may continue an
+        // inline conditional or loop, or an indent may start its physical body.
+        private static bool IsBoundary(Token? previous, Token token) =>
+            token is OutdentToken or EosToken or EndTagInterpolationToken ||
+            (previous is LayoutToken && token is not LayoutToken);
+        #endregion
 
         /// <summary>
         /// Streams the composed tokens with synthetic layout around block expansions.
@@ -58,19 +123,13 @@ namespace Pug.Parser
                 )
                 {
                     expansions ??= [];
-                    BranchKind outer = Alternatives(previous);
-                    if (expansions.Count > 0 && expansions.Peek().Depth == depth)
-                        outer |= expansions.Peek().Outer;
-
-                    // Keep unclaimed alternatives beside a damaged child so its recovery
-                    // can skip them without hiding any branch an outer statement can take.
-                    BranchKind accepted = Alternatives(child);
-                    if (accepted is not BranchKind.None)
-                        accepted |= ConditionalNode.Alternatives & ~outer;
+                    expansions.Push
+                    (
+                        Expansion.Open(expansions, depth, previous, child)
+                    );
 
                     // Synthetic layout changes the parser's depth, leaving the source width intact.
                     yield return new IndentToken { SourceSpan = token.SourceSpan, Width = width };
-                    expansions.Push(new Expansion(depth, outer, accepted));
                     token = child;
                     index++;
                 }
@@ -84,24 +143,21 @@ namespace Pug.Parser
                     token = new EndTagInterpolationToken { SourceSpan = new(error.Document, error.End, error.End) };
                 }
 
-                // A newline alone cannot close a block. The next statement may continue
-                // an inline conditional or loop, or an indent may start its physical body.
-                if
-                (
-                    token is OutdentToken or EosToken or EndTagInterpolationToken ||
-                    (previous is LayoutToken && token is not LayoutToken)
-                )
-                    while (expansions is { Count: > 0 } && expansions.Peek().Depth == depth)
+                if (expansions is { Count: > 0 } && IsBoundary(previous, token))
+                {
+                    BranchKind branch = token switch
+                    {
+                        ElseToken => BranchKind.Else,
+                        ElseIfToken => BranchKind.ElseIf,
+                        _ => BranchKind.None
+                    };
+
+                    while (expansions.Count > 0 && expansions.Peek().Depth == depth)
                     {
                         Expansion expansion = expansions.Pop();
-                        BranchKind branch = ConditionalNode.GetBranchKind(token);
-                        if ((expansion.Accepted & branch) is not 0)
+                        if (expansion.TryContinue(branch, out Expansion continuation))
                         {
-                            // After a terminal else, only unclaimed branches stay here for recovery.
-                            if (branch is BranchKind.Else)
-                                expansion = expansion with { Accepted = expansion.Accepted & ~expansion.Outer };
-
-                            expansions.Push(expansion);
+                            expansions.Push(continuation);
                             break;
                         }
 
@@ -112,6 +168,7 @@ namespace Pug.Parser
                             Width = width
                         };
                     }
+                }
 
                 switch (token)
                 {
@@ -137,13 +194,6 @@ namespace Pug.Parser
                 previous = token;
                 yield return token;
             }
-
-            static BranchKind Alternatives(Token? owner) => owner switch
-            {
-                ConditionToken or ElseIfToken => ConditionalNode.Alternatives,
-                EachToken => EachNode.Alternatives,
-                _ => BranchKind.None
-            };
         }
     }
 }

@@ -451,6 +451,27 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // Only the malformed loop and the duplicate ID in the next independent statement
+        // or the outer loop's else should be diagnosed.
+        [TestCase("div: each bad\nelse: p\np#a#b", 11, 4)]
+        [TestCase("each (int x) in items: each bad\nelse if b: p\nelse: div#a#b", 29, 12)]
+        public static void TryParse_ShouldSkipOnlyUnclaimedBranchesAfterMalformedInlineEach(string input, int loopColumn, int idColumn)
+        {
+            ComposedTemplate source = Compose(input);
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out _), Is.False);
+            Assert.That
+            (
+                diagnostics.Select(static diagnostic => (diagnostic.Code, diagnostic.Location!.Value)),
+                Is.EqualTo(new[]
+                {
+                    ("PUG009", new SourceLocation(1, loopColumn)),
+                    ("PUG014", new SourceLocation(3, idColumn))
+                })
+            );
+        }
+
         // The enclosing if is at a different depth or already in its terminal else.
         [TestCase("if true: div\n  each (int item) in items\n  else if true: div#a#b", 3)]
         [TestCase("if true: p Valid\nelse: each (int item) in items\nelse if true: div#a#b", 1)]
