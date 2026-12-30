@@ -15,6 +15,7 @@ pug/
 |   |   `-- setup-nuget/                       Cached project and tool package restore
 |   |-- cloudformation/                        AWS resources for GitHub Actions
 |   `-- workflows/                             GitHub Actions workflows
+|-- .serena/                                   Serena project configuration
 |-- Artifacts/                                 Generated output
 |   |-- Build/                                 Build logs
 |   |-- Tests/                                 Unit results and coverage reports
