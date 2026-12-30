@@ -136,7 +136,7 @@ namespace Pug.Parser
                     SourceSpan error = token.SourceSpan;
                     token = new EndTagInterpolationToken { SourceSpan = new(error.Document, error.End, error.End) };
                 }
-                
+
                 if
                 (
                     expansions is { Count: > 0 } &&
