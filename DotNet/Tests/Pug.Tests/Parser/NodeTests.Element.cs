@@ -78,12 +78,14 @@ namespace Pug.Parser.Tests
 
         [TestCase("#first(id=\"second\")", nameof(AttributeToken), 8)]
         [TestCase("div#first#second", nameof(IdToken), 10)]
+        [TestCase("div#a#b: if false: p Yes\nelse: p No", nameof(IdToken), 6)]
         [TestCase("div#first(id=\"second\")", nameof(AttributeToken), 11)]
         [TestCase("div(id=\"first\" id=\"second\")", nameof(AttributeToken), 16)]
         public static void Parse_ShouldRejectMultipleIds(string input, string tokenName, int column)
         {
             Diagnostic[] diagnostics = AssertParseDiagnostics(input);
 
+            Assert.That(diagnostics, Has.Length.EqualTo(1));
             Assert.Multiple
             (
                 () =>

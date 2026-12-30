@@ -93,6 +93,11 @@ namespace Pug.Parser
         /// <param name="parser">The parser positioned at the case construct.</param>
         /// <param name="result">The parsed case on success, or null after recovery.</param>
         /// <returns>Whether the case was parsed successfully.</returns>
-        public static bool TryParse(Parser parser, [NotNullWhen(true)] out CaseNode? result) => parser.TryParseWithRecovery(ParseCore, IsDependentSection, out result);
+        public static bool TryParse(Parser parser, [NotNullWhen(true)] out CaseNode? result) => parser.TryParseWithRecovery
+        (
+            ParseCore,
+            static token => IsDependentSection(token) || token is CommentToken { IsRendered: false },
+            out result
+        );
     }
 }
