@@ -13,6 +13,21 @@ ul
 <ul><li>Item A</li><li>Item B</li></ul>
 ```
 
+## Static tag names
+
+Write a tag name as `name` or `prefix:name`, as in `h1` or `svg:path`. The local
+name and the optional namespace prefix follow the same rules.
+
+- Start with an ASCII letter (`A`–`Z` or `a`–`z`) or an underscore (`_`).
+- Continue with any combination of ASCII letters, digits (`0`–`9`), underscores
+  (`_`), and hyphens (`-`).
+
+For example, `my-tag_1` and `svg:path1` are valid. In `svg:1path`, the digit
+starts the local name, so Pug.NET reports `PUG028`.
+
+A trailing `-` or `:` is separate from the tag name. For example, the `:` in
+`li: a` starts [block expansion](#block-expansion).
+
 ## Class and ID shorthand
 
 Append `.class-name` and `#id` to a tag. Multiple classes are allowed, while an
