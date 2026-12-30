@@ -210,8 +210,18 @@ namespace Pug.Runtime
 
         private static void ValidateAttributeName(string name, string parameterName)
         {
-            if (name.Length is 0)
-                InvalidAttributeName();
+            if (!IsValidAttributeName(name))
+                throw new ArgumentException(Resources.HtmlWriter_InvalidAttributeName, parameterName);
+        }
+        #endregion
+
+        /// <summary>
+        /// Checks whether an attribute name can be written as HTML.
+        /// </summary>
+        public static bool IsValidAttributeName(string name)
+        {
+            if (name is not { Length: > 0 })
+                return false;
 
             for (int i = 0; i < name.Length; i++)
             {
@@ -220,26 +230,24 @@ namespace Pug.Runtime
                 if (char.IsHighSurrogate(chr))
                 {
                     if (++i >= name.Length)
-                        InvalidAttributeName();
+                        return false;
 
                     char lowSurrogate = name[i];
 
                     if (!char.IsLowSurrogate(lowSurrogate) || IsNonCharacter(char.ConvertToUtf32(chr, lowSurrogate)))
-                        InvalidAttributeName();
+                        return false;
 
                     continue;
                 }
 
                 if (char.IsLowSurrogate(chr) || char.IsControl(chr) || chr is ' ' or '"' or '\'' or '>' or '/' or '=' || IsNonCharacter(chr))
-                    InvalidAttributeName();
+                    return false;
             }
 
-            [DoesNotReturn]
-            void InvalidAttributeName() => throw new ArgumentException(Resources.HtmlWriter_InvalidAttributeName, parameterName);
+            return true;
 
             static bool IsNonCharacter(int value) => value is >= 0xFDD0 and <= 0xFDEF || (value & 0xFFFF) is 0xFFFE or 0xFFFF;
         }
-        #endregion
 
         /// <summary>
         /// Creates a writer that emits UTF-8 HTML to <paramref name="output"/> without taking ownership of it.

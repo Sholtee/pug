@@ -420,7 +420,7 @@ namespace Pug.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Each part of a tag name must start with a letter or underscore..
+        ///   Looks up a localized string similar to Each part of a tag name (name or prefix:name) must start with an ASCII letter or underscore. Only ASCII letters, digits, underscores, and hyphens may follow..
         /// </summary>
         internal static string TagToken_InvalidTagName {
             get {

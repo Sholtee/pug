@@ -326,6 +326,38 @@ namespace Pug.Runtime.Tests
             Assert.That(actual, Is.SameAs(expected));
         }
 
+        [TestCase("data-key", true)]
+        [TestCase("(click)", true)]
+        [TestCase("emoji\U0001F600", true)]
+        [TestCase(null, false)]
+        [TestCase("", false)]
+        [TestCase("data key", false)]
+        [TestCase("data\tkey", false)]
+        [TestCase("data\"key", false)]
+        [TestCase("data'key", false)]
+        [TestCase("data>key", false)]
+        [TestCase("data/key", false)]
+        [TestCase("data=key", false)]
+        [TestCase("emoji\U0001F600/", false)]
+        [TestCase("name\uFDD0", false)]
+        [TestCase("name\uFDEF", false)]
+        [TestCase("name\U0001FFFD", true)]
+        [TestCase("name\U0001FFFE", false)]
+        [TestCase("name\U0001FFFF", false)]
+        public static void IsValidAttributeName_ShouldApplyHtmlNameRules(string? name, bool expected) =>
+            Assert.That(HtmlWriter.IsValidAttributeName(name!), Is.EqualTo(expected));
+
+        // Construct malformed UTF-16 at runtime to keep unpaired surrogates out of test metadata.
+        [TestCase(0xD800, "")]
+        [TestCase(0xD800, "x")]
+        [TestCase(0xDC00, "")]
+        public static void IsValidAttributeName_ShouldRejectUnpairedSurrogates(int codeUnit, string suffix)
+        {
+            string name = string.Concat("name", (char) codeUnit, suffix);
+
+            Assert.That(HtmlWriter.IsValidAttributeName(name), Is.False);
+        }
+
         [TestCase("@click")]
         [TestCase(":prop")]
         [TestCase("#default")]

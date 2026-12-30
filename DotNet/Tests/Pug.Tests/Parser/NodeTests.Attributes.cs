@@ -33,12 +33,14 @@ namespace Pug.Parser.Tests
                 Name = "title"
             };
 
-            ElementAttribute attribute = ElementAttribute.Parse(token);
+            DiagnosticBag diagnostics = new();
+            ElementAttribute attribute = ElementAttribute.Parse(token, diagnostics);
 
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(diagnostics, Is.Empty);
                     Assert.That(attribute.Source, Is.EqualTo(Source(2, 3, 20)));
                     Assert.That(attribute.Name, Is.EqualTo("title"));
                     Assert.That(attribute.Expression!.Syntax, Is.SameAs(expression));
@@ -64,12 +66,14 @@ namespace Pug.Parser.Tests
                 Name = "disabled"
             };
 
-            ElementAttribute attribute = ElementAttribute.Parse(token);
+            DiagnosticBag diagnostics = new();
+            ElementAttribute attribute = ElementAttribute.Parse(token, diagnostics);
 
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(diagnostics, Is.Empty);
                     Assert.That(attribute.Name, Is.EqualTo("disabled"));
                     Assert.That(attribute.Expression, Is.Null);
                 }

@@ -182,10 +182,17 @@ namespace Pug
         InheritanceExpansionLimitExceeded = 27,
 
         /// <summary>
-        /// A static tag name has an invalid first character in its prefix or local name.
+        /// A static tag name is invalid. In <c>name</c> or <c>prefix:name</c>, each part must start
+        /// with an ASCII letter or underscore. Only ASCII letters, digits, underscores, and hyphens may follow.
         /// </summary>
-        /// <example>The local name in <c>svg:1path</c> starts with a digit.</example>
+        /// <example>The local name in <c>svg:1path</c> starts with a digit. <c>svg:path1</c> is valid.</example>
         InvalidTagName = 28,
+
+        /// <summary>
+        /// A static attribute name contains a character that HTML forbids in attribute names.
+        /// </summary>
+        /// <example>The attribute name in <c>p("data key"="x")</c> contains a space.</example>
+        InvalidAttributeName = 29,
 
         /// <summary>
         /// A source-generator declaration or its resolved template path is invalid.

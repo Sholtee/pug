@@ -82,20 +82,34 @@ namespace Pug.Compilation.Tests
             loader.VerifyNoOtherCalls();
         }
 
-        [TestCase("123 Hello", 1)]
-        [TestCase("svg:1path", 1)]
-        [TestCase("p #[123 Hello]", 5)]
-        public static void CompileText_ShouldRejectInvalidStaticTagName(string source, int column)
+        [TestCase("123 Hello", 1, "PUG028", DiagnosticOrigin.Lexer)]
+        [TestCase("svg:1path", 1, "PUG028", DiagnosticOrigin.Lexer)]
+        [TestCase("p #[123 Hello]", 5, "PUG028", DiagnosticOrigin.Lexer)]
+        [TestCase("p(\"data key\"=\"x\") Hello", 3, "PUG029", DiagnosticOrigin.Parser)]
+        [TestCase("p #[b(a/b)]", 7, "PUG029", DiagnosticOrigin.Parser)]
+        public static void CompileText_ShouldRejectInvalidStaticName(string source, int column, string code, DiagnosticOrigin origin)
         {
             SourceDocument document = new("Test.pug");
             CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>(source, document);
             Diagnostic error = result.Diagnostics.Single();
 
             Assert.That(result.RenderDelegate, Is.Null);
-            Assert.That(error.Code, Is.EqualTo("PUG028"));
-            Assert.That(error.Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
+            Assert.That(error.Code, Is.EqualTo(code));
+            Assert.That(error.Origin, Is.EqualTo(origin));
             Assert.That(error.Document, Is.EqualTo(document));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
+        }
+
+        [Test]
+        public static void GetDiagnosticsText_ShouldLocateEachInvalidAttributeName()
+        {
+            TemplateDiagnostics result = s_compiler.GetDiagnosticsText<EmptyModel>("p(\n  'data key'\n  a/b\n)");
+
+            Assert.That(result.IsSuccess, Is.False);
+            Assert.That(result.Diagnostics, Has.Count.EqualTo(2));
+            Assert.That(result.Diagnostics.Select(error => error.Code), Is.All.EqualTo("PUG029"));
+            Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 3)));
+            Assert.That(result.Diagnostics[1].Location, Is.EqualTo(new SourceLocation(3, 3)));
         }
 
         [TestCase("while true\n  div\n    - break\np After")]

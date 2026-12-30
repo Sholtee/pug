@@ -121,6 +121,7 @@ Pug.DiagnosticCode.ExtendsSourceResolutionFailed = 17 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.IncludeSourceResolutionFailed = 18 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InconsistentIndentation = 3 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InheritanceExpansionLimitExceeded = 27 -> Pug.DiagnosticCode
+Pug.DiagnosticCode.InvalidAttributeName = 29 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidComment = 25 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidConfiguration = 903 -> Pug.DiagnosticCode
 Pug.DiagnosticCode.InvalidDeclaration = 901 -> Pug.DiagnosticCode
