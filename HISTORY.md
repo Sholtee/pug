@@ -12,6 +12,7 @@
 - ([#146](https://github.com/Sholtee/pug/issues/146)) Report invalid static tag names during lexing.
 - ([#147](https://github.com/Sholtee/pug/issues/147)) Ignore whitespace-only first lines in the template preamble.
 - ([#157](https://github.com/Sholtee/pug/issues/157)) Treat both `/` and `\` as directory separators in `include` and `extends` paths on all supported platforms.
+- ([#192](https://github.com/Sholtee/pug/issues/192)) Optimize index scans and token copying in template composition.
 
 ## 1.0.0-preview.1
 

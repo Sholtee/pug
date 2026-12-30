@@ -4,6 +4,7 @@
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Threading;
 
 namespace Pug.Composition
@@ -47,15 +48,31 @@ namespace Pug.Composition
         /// </summary>
         public void AppendTo(IList<Token> output, CancellationToken cancellationToken)
         {
-            for (int index = startIndex; index < endIndex; index++)
+            if
+            (
+                startIndex < endIndex &&
+                indentationOffset is 0 &&
+                tokens is ImmutableArray<Token> input &&
+                output is ImmutableArray<Token>.Builder builder
+            )
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                output.Add
+                builder.AddRange
                 (
-                    tokens[index].Rebase(indentationOffset)
+                    input.AsSpan(startIndex, endIndex - startIndex)
                 );
             }
+            else
+                for (int index = startIndex; index < endIndex; index++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    output.Add
+                    (
+                        tokens[index].Rebase(indentationOffset)
+                    );
+                }
 
             if (trailingNewlineSource is not null)
                 output.Add

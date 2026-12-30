@@ -256,6 +256,21 @@ namespace Pug.Composition.Tests
             );
         }
 
+        [Test]
+        public static void Replace_ShouldMatchFreshIndexesBetweenNestedBlocks()
+        {
+            TokenizedTemplate
+                template = Create("block before\n  block inner\n    p First\n  p Last\ninclude Target.pug\nblock after\n  block nested\n    p Body"),
+                content = Create("section\n  p Content");
+
+            TokenizedTemplate updated = template.Includes[0].Replace
+            (
+                content.GetBody()
+            );
+
+            AssertIndexesMatchFreshScan(updated);
+        }
+
         // Reindexing must rebind shifted block slots and keep them usable for subsequent operations.
         [TestCase("", "", "")]
         [TestCase("section\n  p Content\np Extra", "section\n  p Content\np Extra\n", "")]
