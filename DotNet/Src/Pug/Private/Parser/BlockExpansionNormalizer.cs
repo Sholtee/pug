@@ -13,19 +13,6 @@ namespace Pug.Parser
     /// <summary>
     /// Gives colon expansions the same block boundaries as indented bodies for parsing and error recovery.
     /// </summary>
-    /// <remarks>
-    /// <para>
-    /// Physical indentation alone cannot identify which statement owns a branch.
-    /// After <c>if a: if b: p</c>, the first <c>else</c> belongs to <c>if b</c>
-    /// and a second belongs to <c>if a</c>. An outdent between them lets recovery
-    /// skip a damaged inner conditional without discarding the outer alternative.
-    /// </para>
-    /// <para>
-    /// Tag interpolation introduces its own boundary. In <c>div: p #[strong: em Hello] world</c>,
-    /// the closing <c>]</c> ends only the expansion inside <c>strong</c>, so <c>world</c>
-    /// stays in the paragraph.
-    /// </para>
-    /// </remarks>
     internal static class BlockExpansionNormalizer
     {
         #region Private
@@ -92,11 +79,52 @@ namespace Pug.Parser
         #endregion
 
         /// <summary>
-        /// Streams the composed tokens with synthetic layout around block expansions.
+        /// Streams the composed tokens, replacing each colon that introduces an inline body
+        /// with an indent and inserting an outdent before the first token outside that body.
         /// </summary>
+        /// <example>
+        /// A newline alone does not close an inline body. Here <c>p</c> has an indented child
+        /// of its own, so the body of <c>section</c> stays open until <c>footer</c>.
+        /// <code>
+        /// Source              Equivalent nesting
+        /// section: p          section
+        ///   i                   p
+        /// footer                  i
+        ///                     footer
+        /// </code>
+        /// A branch belongs to the nearest statement that can take it. The first <c>else</c>
+        /// goes to <c>each</c> and the second to <c>if</c>. Replacing the first <c>else</c>
+        /// with <c>else if</c> would close both inline bodies since <c>each</c> only takes <c>else</c>.
+        /// <code>
+        /// Source                                  Equivalent nesting
+        /// if show: each (int n) in xs: p Item     if show
+        /// else: p Empty                             each (int n) in xs
+        /// else: p Hidden                              p Item
+        ///                                           else
+        ///                                             p Empty
+        ///                                         else
+        ///                                           p Hidden
+        /// </code>
+        /// </example>
         /// <remarks>
-        /// A synthetic indent takes the span of the colon it replaces. The matching outdent has a
-        /// zero-width span so diagnostics can point to the boundary without including the next token.
+        /// <para>
+        /// In <c>div: p #[strong: em] tail</c>, <c>]</c> closes only the body of <c>strong</c>.
+        /// The text <c>tail</c> still belongs to <c>p</c>. If the lexer reports an error inside
+        /// the interpolation, the parser sees the error before the synthetic closing bracket.
+        /// </para>
+        /// <para>
+        /// Recovery keeps unclaimed branches with a damaged child. After <c>div: each bad</c>,
+        /// a following <c>else</c> stays inside <c>div</c>. After <c>if a: each bad</c>, the
+        /// same <c>else</c> belongs to <c>if a</c>. Similarly, if <c>if a: case 0</c> lacks
+        /// an indent, recovery can skip its <c>when</c> and <c>default</c> labels together
+        /// without skipping the outer <c>else</c>.
+        /// </para>
+        /// <para>
+        /// The indent spans the colon. The outdent has a zero-width span at the start of the next
+        /// token, which may be the end of input. Both keep the source indentation width. A colon
+        /// followed by layout or end of input stays in the stream so the parser can diagnose
+        /// the missing child.
+        /// </para>
         /// </remarks>
         public static IEnumerable<Token> Normalize(IReadOnlyList<Token> source)
         {
@@ -111,6 +139,8 @@ namespace Pug.Parser
 
             for (int index = 0; index < source.Count; index++)
             {
+                // In "if a: if b: p" both colons open at the same source depth.
+                // Only physical indentation and tag interpolation change that depth.
                 Token token = source[index];
                 int depth = layoutDepth + interpolationDepth;
 
@@ -121,6 +151,8 @@ namespace Pug.Parser
                     source[index + 1] is Token child and not (LayoutToken or EosToken)
                 )
                 {
+                    // The first colon makes "if b" the child of "if a". At the second
+                    // colon, "if b" becomes the owner and "p" is its child.
                     expansions ??= [];
                     expansions.Push
                     (
@@ -133,20 +165,23 @@ namespace Pug.Parser
                     index++;
                 }
 
-                // The damaged element must see the lexer error before its outdent.
-                // Recovery resumes in statement mode, so supply the missing closing bracket.
+                // For an unfinished "p #[strong: em", emit the error inside strong's body.
+                // Processing the synthetic ']' below puts the outdent between the error and ']'.
                 if (token is ErrorToken && interpolationDepth > 0)
                 {
                     yield return token;
                     SourceSpan error = token.SourceSpan;
-                    token = new EndTagInterpolationToken { SourceSpan = new(error.Document, error.End, error.End) };
+                    token = new EndTagInterpolationToken
+                    {
+                        SourceSpan = new SourceSpan(error.Document, error.End, error.End)
+                    };
                 }
 
+                // Wait for the next statement or a closing boundary. After "section: p",
+                // an indented "i" belongs to p, while a sibling "footer" ends the expansion.
                 if
                 (
                     expansions is { Count: > 0 } &&
-                    // A newline alone cannot close a block. The following statement may continue an
-                    // inline conditional or loop, or an indent may start its physical body.
                     (
                         token is OutdentToken or EosToken or EndTagInterpolationToken ||
                         (previous is LayoutToken && token is not LayoutToken)
@@ -157,21 +192,27 @@ namespace Pug.Parser
                     {
                         ElseToken => BranchKind.Else,
                         ElseIfToken => BranchKind.ElseIf,
-                        // A real section list takes precedence over a malformed inline case.
+                        // If "p: case 1" and "when 2: b" are both indented under "case 0",
+                        // the label belongs to case 0 despite the broken case 1.
                         _ when CaseNode.IsDependentSection(token) && (caseDepths is not { Count: > 0 } || caseDepths.Peek() != depth) => BranchKind.CaseSection,
                         _ => BranchKind.None
                     };
 
+                    // Work from the inside out. After "if a: if b: p", the first else
+                    // closes the body containing p, then stops at the one containing "if b".
                     while (expansions.Count > 0 && expansions.Peek().Depth == depth)
                     {
                         Expansion expansion = expansions.Pop();
 
-                        // Only a missing indent lets an inline case keep same-depth sections for recovery.
+                        // After "if a: case 0" with no indent, keep this "when" and later
+                        // labels together so recovery can skip them without losing the outer else.
                         if (afterCase && branch is BranchKind.CaseSection)
                             expansion = expansion with { Accepted = branch };
 
                         if (expansion.TryContinue(branch, out Expansion continuation))
                         {
+                            // An "else if" lets "if b" take another branch. Once "if b"
+                            // takes an else, the next else must reach "if a".
                             expansions.Push(continuation);
                             break;
                         }
@@ -179,12 +220,14 @@ namespace Pug.Parser
                         SourceSpan boundary = token.SourceSpan;
                         yield return new OutdentToken
                         {
-                            SourceSpan = new(boundary.Document, boundary.Start, boundary.Start),
+                            SourceSpan = new SourceSpan(boundary.Document, boundary.Start, boundary.Start),
                             Width = width
                         };
                     }
                 }
 
+                // Update depth only after closing expansions. In "div: p #[strong: em] tail",
+                // ']' closes strong's body at depth 1 and leaves div's body open at depth 0.
                 switch (token)
                 {
                     case IndentToken indent:
