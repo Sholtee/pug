@@ -230,5 +230,14 @@ namespace Pug.Tooling.Cli.Properties {
                 return ResourceManager.GetString("RequiresTemplate", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to An output would overwrite template &apos;{0}&apos;..
+        /// </summary>
+        internal static string TemplateOutputCollision {
+            get {
+                return ResourceManager.GetString("TemplateOutputCollision", resourceCulture);
+            }
+        }
     }
 }

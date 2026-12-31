@@ -174,4 +174,7 @@
   <data name="OutputCollision" xml:space="preserve">
     <value>Multiple outputs require the same path '{0}'.</value>
   </data>
+  <data name="TemplateOutputCollision" xml:space="preserve">
+    <value>An output would overwrite template '{0}'.</value>
+  </data>
 </root>

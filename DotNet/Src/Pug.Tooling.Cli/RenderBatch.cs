@@ -90,7 +90,11 @@ namespace Pug.Tooling.Cli
             // Validate against the complete destination set so file/directory conflicts are
             // independent of render order. Inspect each distinct directory spelling once.
             HashSet<string> checkedDirectories = new(StringComparer.Ordinal) { output };
-            foreach (string destination in destinations.Keys)
+            foreach ((string destination, Job job) in destinations)
+            {
+                if (destinations.ContainsKey(job.Template))
+                    InvalidOperationException.Throw(Resources.TemplateOutputCollision, job.Template);
+
                 for (string? parent = Path.GetDirectoryName(destination); parent is not null && checkedDirectories.Add(parent); parent = Path.GetDirectoryName(parent))
                 {
                     if (destinations.ContainsKey(parent))
@@ -99,6 +103,7 @@ namespace Pug.Tooling.Cli
                     if (new DirectoryInfo(parent).LinkTarget is not null)
                         InvalidOperationException.Throw(Resources.LinkedOutputDirectory, parent);
                 }
+            }
         }
         #endregion
 

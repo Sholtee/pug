@@ -41,6 +41,27 @@ namespace Pug.Tooling.Cli.Tests
             return renderer;
         }
 
+        private async Task AssertSvgCollisionAsync(RenderBatch batch, string expected)
+        {
+            TemplateCompiler compiler = new
+            (
+                CompilationOptions.Default with
+                {
+                    SourceFactory = static _ => new StringReader("svg")
+                }
+            );
+
+            await Assert
+                .ThrowsAsync
+                (
+                    Is.TypeOf<InvalidOperationException>().With.Message.EqualTo(expected),
+                    () => batch.RenderAsync(compiler, RenderOptions.Default, default)
+                )
+                .ConfigureAwait(false);
+
+            _flushOutput.VerifyNoOtherCalls();
+        }
+
         private async Task AssertPartialRenderIsNotFlushedAsync(Func<CancellationToken, ValueTask> afterWrite, IResolveConstraint expectedException, CancellationToken cancellationToken)
         {
             RenderBatch batch = Plan();
@@ -76,7 +97,9 @@ namespace Pug.Tooling.Cli.Tests
         #endregion
 
         [TestCase("svg\n  img", "page.svg", "<svg><img/></svg>")]
+        [TestCase("| #[svg: circle]", "page.svg", "<svg><circle></circle></svg>")]
         [TestCase("plist: dict", "page.plist", "<plist><dict></dict></plist>")]
+        [TestCase("doctype xml\nplist", "page.plist", "<?xml version=\"1.0\" encoding=\"utf-8\" ?><plist></plist>")]
         [TestCase("doctype xml\nsvg\n  img", "page.svg", "<?xml version=\"1.0\" encoding=\"utf-8\" ?><svg><img></img></svg>")]
         [TestCase("doctype xml\nfeed", "page.xml", "<?xml version=\"1.0\" encoding=\"utf-8\" ?><feed></feed>")]
         public async Task RenderAsync_ShouldInferTheLayoutExtensionWithoutChangingMarkup(string layout, string filename, string markup)
@@ -113,26 +136,28 @@ namespace Pug.Tooling.Cli.Tests
                     Path.Combine(Root, otherTemplate)
                 ]
             );
-            TemplateCompiler compiler = new
-            (
-                CompilationOptions.Default with
-                {
-                    SourceFactory = static _ => new StringReader("svg")
-                }
-            );
             string
                 destination = Path.Combine(Root, "page.svg"),
                 expected = string.Format(Resources.Culture, Resources.OutputCollision, destination);
 
-            await Assert
-                .ThrowsAsync
-                (
-                    Is.TypeOf<InvalidOperationException>().With.Message.EqualTo(expected),
-                    () => batch.RenderAsync(compiler, RenderOptions.Default, default)
-                )
-                .ConfigureAwait(false);
+            await AssertSvgCollisionAsync(batch, expected).ConfigureAwait(false);
+        }
 
-            _flushOutput.VerifyNoOtherCalls();
+        // The second template either overwrites itself or is the first job's destination.
+        [TestCase("first.svg")]
+        [TestCase("page.svg", "--name", "copy")]
+        [TestCase("PAGE.SVG", "--name", "copy")]
+        public async Task RenderAsync_ShouldRejectOutputsMatchingAnyTemplateBeforeWriting(string firstName, params string[] arguments)
+        {
+            string
+                template = Path.Combine(Root, "page.svg"),
+                expected = string.Format(Resources.Culture, Resources.TemplateOutputCollision, template);
+            RenderBatch batch = Plan
+            (
+                ["--name", firstName, "--template", template, .. arguments]
+            );
+
+            await AssertSvgCollisionAsync(batch, expected).ConfigureAwait(false);
         }
 
         [Test]
