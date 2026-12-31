@@ -134,6 +134,26 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldLeaveFollowingAttributeAfterContinuedComment(string lineBreak)
+        {
+            using SourceReader source = new(new StringReader($"x=1`{lineBreak}  /*note*/ next=2)"));
+
+            AttributeToken token = (AttributeToken) AssertTokenizes<AttributeToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Expression.SourceSpan!.Value.End, Is.EqualTo(new SourceLocation(1, 4)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(2, 11)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 12)));
+                    Assert.That(source.Peek(0), Is.EqualTo('n'));
+                }
+            );
+        }
+
         [TestCase("checked", false)]
         [TestCase("checked \t", false)]
         [TestCase("checked)", false)]

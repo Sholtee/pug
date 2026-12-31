@@ -11,6 +11,7 @@
 - ([#142](https://github.com/Sholtee/pug/issues/142)) Report `each` binding errors at the original declaration and avoid duplicate type diagnostics.
 - ([#143](https://github.com/Sholtee/pug/issues/143)) Report invalid static attribute names during parsing.
 - ([#144](https://github.com/Sholtee/pug/issues/144)) Preserve conditional and loop branches across silent comments.
+- ([#145](https://github.com/Sholtee/pug/issues/145)) Keep trailing C# comments and continuation markers out of markup in multiline expressions.
 - ([#146](https://github.com/Sholtee/pug/issues/146)) Report invalid static tag names during lexing.
 - ([#147](https://github.com/Sholtee/pug/issues/147)) Ignore whitespace-only first lines in the template preamble.
 - ([#157](https://github.com/Sholtee/pug/issues/157)) Treat both `/` and `\` as directory separators in `include` and `extends` paths on all supported platforms.

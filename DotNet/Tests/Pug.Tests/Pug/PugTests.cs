@@ -183,6 +183,23 @@ namespace Pug.Tests
             Assert.That(html.NormalizeLineEndings(), Is.EqualTo(expected));
         }
 
+        [TestCase("p(title=\"ok\"`\n  /*note*/)", "<p title=\"ok\"></p>")]
+        [TestCase("div(x=1`\r\n  `\r\n  )", "<div x=\"1\"></div>")]
+        [TestCase("p #{1`\n  /*note*/}", "<p>1</p>")]
+        [TestCase("if true`\r\n  /*note*/: p Yes", "<p>Yes</p>")]
+        [TestCase("p= 1`\n  // note\np End", "<p>1</p><p>End</p>")]
+        public static async Task CompileText_ShouldRenderContinuedExpressions(string source, string expected)
+        {
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>(source);
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+
+            string html = await result.RenderDelegate!
+                .RenderStringAsync(EmptyModel.Instance, RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo(expected));
+        }
+
         [TestCase(false, "firstsecond")]
         [TestCase(true, "secondsecond")]
         public static async Task CompileText_ShouldLookUpFiltersInAssignedRegistry(bool ignoreCase, string expected)
