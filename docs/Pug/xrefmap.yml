@@ -305,6 +305,22 @@ references:
   fullName.vb: Pug.Compilation.CompilationResult(Of TModel).IsSuccess
   nameWithType: CompilationResult<TModel>.IsSuccess
   nameWithType.vb: CompilationResult(Of TModel).IsSuccess
+- uid: Pug.Compilation.CompilationResult`1.OutputExtension
+  name: OutputExtension
+  href: api/Pug.Compilation.CompilationResult-1.html#Pug_Compilation_CompilationResult_1_OutputExtension
+  commentId: P:Pug.Compilation.CompilationResult`1.OutputExtension
+  fullName: Pug.Compilation.CompilationResult<TModel>.OutputExtension
+  fullName.vb: Pug.Compilation.CompilationResult(Of TModel).OutputExtension
+  nameWithType: CompilationResult<TModel>.OutputExtension
+  nameWithType.vb: CompilationResult(Of TModel).OutputExtension
+- uid: Pug.Compilation.CompilationResult`1.OutputExtension*
+  name: OutputExtension
+  href: api/Pug.Compilation.CompilationResult-1.html#Pug_Compilation_CompilationResult_1_OutputExtension_
+  commentId: Overload:Pug.Compilation.CompilationResult`1.OutputExtension
+  fullName: Pug.Compilation.CompilationResult<TModel>.OutputExtension
+  fullName.vb: Pug.Compilation.CompilationResult(Of TModel).OutputExtension
+  nameWithType: CompilationResult<TModel>.OutputExtension
+  nameWithType.vb: CompilationResult(Of TModel).OutputExtension
 - uid: Pug.Compilation.CompilationResult`1.RenderDelegate
   name: RenderDelegate
   href: api/Pug.Compilation.CompilationResult-1.html#Pug_Compilation_CompilationResult_1_RenderDelegate

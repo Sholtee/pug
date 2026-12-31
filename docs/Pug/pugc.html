@@ -129,8 +129,50 @@ dotnet tool install --local Pug.NET.Cli --prerelease
 <p>Place <code>--name</code> immediately after the model it names, or after <code>--template</code> for a model-free page. For nested objects and property naming rules, see <a href="data-and-csharp.html#json-models-and-dynamic-properties">JSON models and dynamic properties</a>.</p>
 <h2 id="choose-output-paths-and-filenames">Choose output paths and filenames</h2>
 <p>Relative input paths resolve from the working directory. <code>--root</code> controls which part of each template path appears under <code>--output-directory</code>. It defaults to the working directory, and every template must be inside it. For example, <code>views/blog/post.pug</code> renders to <code>dist/views/blog/post.html</code> by default and to <code>dist/blog/post.html</code> with <code>--root views</code>. In both commands, pass <code>--template views/blog/post.pug</code>.</p>
-<p>By default the output filename is the template basename with an <code>.html</code> extension. Use <code>--name</code> to set a filename within the same output subdirectory. If you omit the extension, <code>pugc</code> adds <code>.html</code>. To render XML, put <code>doctype xml</code> in the template and use a name such as <code>--name feed.xml</code>. See <a href="doctype.html">doctypes</a>.</p>
-<p>The compiler renders each page before opening its output file. If a template fails, any existing output for that page stays intact, earlier pages remain on disk, and the command exits with an error identifying the template and the cause. A disk error during a write can leave a partial file.</p>
+<p>Use <code>--name</code> to choose a filename in the same output subdirectory. An explicit extension always wins. Otherwise, <code>pugc</code> uses the name you supplied or the template basename and selects an extension after resolving includes and layouts.</p>
+<table>
+<thead>
+<tr>
+<th><a href="doctype.html">Doctype</a> and root element</th>
+<th>Extension</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>doctype</code>, <code>doctype html</code>, or inferred HTML</td>
+<td><code>.html</code></td>
+</tr>
+<tr>
+<td><code>strict</code>, <code>transitional</code>, <code>frameset</code>, <code>1.1</code>, <code>basic</code>, or <code>mobile</code></td>
+<td><code>.xhtml</code></td>
+</tr>
+<tr>
+<td><code>doctype plist</code></td>
+<td><code>.plist</code></td>
+</tr>
+<tr>
+<td><code>doctype svg</code></td>
+<td><code>.svg</code></td>
+</tr>
+<tr>
+<td>A single static <code>plist</code> root with no doctype or with <code>doctype xml</code></td>
+<td><code>.plist</code></td>
+</tr>
+<tr>
+<td>A single static <code>svg</code> root with no doctype or with <code>doctype xml</code></td>
+<td><code>.svg</code></td>
+</tr>
+<tr>
+<td>Other <code>doctype xml</code> templates</td>
+<td><code>.xml</code></td>
+</tr>
+<tr>
+<td>Other fragments and unknown doctypes</td>
+<td><code>.html</code></td>
+</tr>
+</tbody>
+</table>
+<p>For example, an <code>icon.pug</code> containing only <code>svg: circle(r=&quot;6&quot;)</code> produces <code>icon.svg</code>. With <code>--name logo</code> it produces <code>logo.svg</code>, and with <code>--name logo.xml</code> it produces <code>logo.xml</code>. An inline SVG in an HTML page keeps the page's <code>.html</code> extension. Choosing a filename never adds a doctype or changes the rendered markup.</p>
 <h2 id="read-compilation-diagnostics">Read compilation diagnostics</h2>
 <p><code>pugc</code> shows the path of the entry template being compiled.</p>
 <p>When the compiler reports diagnostics, each item lists its source, severity, code, and message. The line and column, when available, identify the expression in the entry template, include, or layout. Here a JSON-backed page includes a partial that uses an unknown name.</p>
