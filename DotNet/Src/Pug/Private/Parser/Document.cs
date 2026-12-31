@@ -33,8 +33,7 @@ namespace Pug.Parser
                 {
                     switch (node)
                     {
-                        case DoctypeNode or CodeNode or MixinDeclarationNode or CommentNode { IsRendered: false }:
-                        case TextNode { IsWhitespace: true }:
+                        case DoctypeNode or CodeNode or MixinDeclarationNode or CommentNode { IsRendered: false } or TextNode { IsWhitespace: true }:
                             break;
 
                         // A pipe emits its contents directly, including interpolated tags.
