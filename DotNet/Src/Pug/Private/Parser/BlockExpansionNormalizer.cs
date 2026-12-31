@@ -183,22 +183,26 @@ namespace Pug.Parser
                 // an indented "i" belongs to p, while a sibling "footer" ends the expansion.
                 if
                 (
-                    expansions is { Count: > 0 } &&
+                    expansions?.Count > 0 &&
                     (
                         token is OutdentToken or EosToken or EndTagInterpolationToken ||
                         (previous is LayoutToken && token is not LayoutToken)
                     )
                 )
                 {
+                    bool atCaseDepth = caseDepths?.Count > 0 && caseDepths.Peek() == depth;
+
                     BranchKind branch = token switch
                     {
                         ElseToken => BranchKind.Else,
                         ElseIfToken => BranchKind.ElseIf,
-                        // If "p: case 1" and "when 2: b" are both indented under "case 0",
-                        // the label belongs to case 0 despite the broken case 1.
-                        _ when caseDepths is { Count: > 0 } && caseDepths.Peek() == depth => BranchKind.None,
+                        // A silent comment can keep an inline conditional open, even inside a case section.
+                        CommentToken { IsRendered: false } => atCaseDepth
+                            ? BranchKind.Conditional
+                            : BranchKind.Conditional | BranchKind.SilentComment,
+                        // The enclosing case owns its labels even after a broken inline case.
+                        _ when atCaseDepth => BranchKind.None,
                         _ when CaseNode.IsDependentSection(token) => BranchKind.CaseSection,
-                        CommentToken { IsRendered: false } => BranchKind.SilentComment,
                         _ => BranchKind.None
                     };
 
@@ -245,7 +249,7 @@ namespace Pug.Parser
                         break;
 
                     case OutdentToken outdent:
-                        if (caseDepths is { Count: > 0 } && caseDepths.Peek() == layoutDepth)
+                        if (caseDepths?.Count > 0 && caseDepths.Peek() == layoutDepth)
                             caseDepths.Pop();
 
                         layoutDepth--;

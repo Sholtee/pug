@@ -122,6 +122,11 @@ namespace Pug.Parser
             }
         }
 
+        private void SkipNewlines()
+        {
+            while (_tokens.TryConsume<NewlineToken>(out _)) ;
+        }
+
         private bool TryConsumeIndent()
         {
             SkipNewlines();
@@ -259,11 +264,12 @@ namespace Pug.Parser
         }
 
         /// <summary>
-        /// Skips structural newlines at the current block level.
+        /// Skips newlines and silent comments between branches at the current block level.
         /// </summary>
-        public void SkipNewlines()
+        public void SkipBranchSeparators()
         {
-            while (_tokens.TryConsume<NewlineToken>(out _)) ;
+            while (Current is NewlineToken or CommentToken { IsRendered: false })
+                _tokens.Consume();
         }
 
         /// <summary>

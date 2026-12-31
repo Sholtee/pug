@@ -32,7 +32,7 @@ namespace Pug.Parser
                 body = parser.ParseRequiredBody(token),
                 elseBody = null!;
 
-            parser.SkipNewlines();
+            parser.SkipBranchSeparators();
 
             if (parser.TryConsume(out ElseToken? @else))
                 elseBody = parser.ParseRequiredBody(@else);

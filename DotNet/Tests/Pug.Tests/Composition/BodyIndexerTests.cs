@@ -100,12 +100,22 @@ namespace Pug.Composition.Tests
             Assert.That(indexer.Build().TopLevelMixins, Is.Empty);
         }
 
-        [Test]
-        public static void Add_ShouldKeepSameLevelBranchInMixinUntilNextStatement()
+        [TestCase("else")]
+        [TestCase("//- note\nelse")]
+        [TestCase("//- note\nelse if ok")]
+        public static void Add_ShouldKeepSameLevelBranchInMixinUntilNextStatement(string branch)
         {
-            TokenizedTemplate owner = CreateTemplate("mixin panel(): p\n  b Body\nelse: p Outside\ninclude Next.pug");
+            TokenizedTemplate owner = CreateTemplate($"mixin panel(): p\n  b Body\n{branch}: p Outside\ninclude Next.pug");
 
             Assert.That(owner.TopLevelMixins.Single().EndIndex, Is.EqualTo(owner.Includes.Single().Index));
+        }
+
+        [Test]
+        public static void Add_ShouldEndMixinBeforeRenderedComment()
+        {
+            TokenizedTemplate owner = CreateTemplate("mixin panel(): if ok: p Body\n// Visible\nelse: p Outside");
+
+            Assert.That(owner.Tokens[owner.TopLevelMixins.Single().EndIndex], Is.TypeOf<CommentToken>());
         }
 
         [TestCase(0, true)]
