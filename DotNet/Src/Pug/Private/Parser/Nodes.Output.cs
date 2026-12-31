@@ -3,6 +3,7 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Parser
@@ -14,6 +15,14 @@ namespace Pug.Parser
     /// </summary>
     internal sealed record TextNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Expression, bool MustEscape) : TextBodyNode(Source)
     {
+        /// <summary>
+        /// Gets whether this node emits only whitespace from a string literal.
+        /// </summary>
+        public bool IsWhitespace { get; } =
+            Expression.Syntax is LiteralExpressionSyntax literal &&
+            literal.Kind() is SyntaxKind.StringLiteralExpression &&
+            string.IsNullOrWhiteSpace(literal.Token.ValueText);
+
         /// <summary>
         /// Creates a trusted string-literal output node from template-authored text.
         /// </summary>

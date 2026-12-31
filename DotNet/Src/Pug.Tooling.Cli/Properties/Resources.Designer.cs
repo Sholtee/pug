@@ -178,15 +178,6 @@ namespace Pug.Tooling.Cli.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Output directory &apos;{0}&apos; is a symbolic link or junction. Choose an output tree with ordinary directories below its root..
-        /// </summary>
-        internal static string LinkedOutputDirectory {
-            get {
-                return ResourceManager.GetString("LinkedOutputDirectory", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Option &apos;{0}&apos; requires a value..
         /// </summary>
         internal static string MissingValue {
@@ -228,6 +219,15 @@ namespace Pug.Tooling.Cli.Properties {
         internal static string RequiresTemplate {
             get {
                 return ResourceManager.GetString("RequiresTemplate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to An output would overwrite template &apos;{0}&apos;..
+        /// </summary>
+        internal static string TemplateOutputCollision {
+            get {
+                return ResourceManager.GetString("TemplateOutputCollision", resourceCulture);
             }
         }
     }

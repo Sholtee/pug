@@ -25,6 +25,7 @@
                   "$type": "TextNode",
                   "Expression": "\u0022Ready\u0022",
                   "MustEscape": false,
+                  "IsWhitespace": false,
                   "Source": "CaseFallThrough.pug@3:23-3:28"
                 }
               ],
@@ -48,6 +49,7 @@
                   "$type": "TextNode",
                   "Expression": "\u0022Unknown\u0022",
                   "MustEscape": false,
+                  "IsWhitespace": false,
                   "Source": "CaseFallThrough.pug@4:14-4:21"
                 }
               ],
@@ -60,5 +62,6 @@
       ],
       "Source": "CaseFallThrough.pug@1:1-1:11"
     }
-  ]
+  ],
+  "OutputExtension": ".html"
 }

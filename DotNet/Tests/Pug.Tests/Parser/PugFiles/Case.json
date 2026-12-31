@@ -20,6 +20,7 @@
                   "$type": "TextNode",
                   "Expression": "\u0022Ready\u0022",
                   "MustEscape": false,
+                  "IsWhitespace": false,
                   "Source": "Case.pug@3:7-3:12"
                 }
               ],
@@ -43,6 +44,7 @@
                   "$type": "TextNode",
                   "Expression": "\u0022Pending\u0022",
                   "MustEscape": false,
+                  "IsWhitespace": false,
                   "Source": "Case.pug@5:7-5:14"
                 }
               ],
@@ -66,6 +68,7 @@
                   "$type": "TextNode",
                   "Expression": "\u0022Unknown\u0022",
                   "MustEscape": false,
+                  "IsWhitespace": false,
                   "Source": "Case.pug@7:7-7:14"
                 }
               ],
@@ -78,5 +81,6 @@
       ],
       "Source": "Case.pug@1:1-1:17"
     }
-  ]
+  ],
+  "OutputExtension": ".html"
 }

@@ -3,6 +3,7 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -80,6 +81,19 @@ namespace Pug.Compilation.Tests
                 Assert.That(result.Diagnostics.Select(diagnostic => diagnostic.Origin), Is.EqualTo(new[] { DiagnosticOrigin.Lexer, DiagnosticOrigin.Parser }));
             });
             loader.VerifyNoOtherCalls();
+        }
+
+        // ReadOnlyMemory<char>.Span fails lowering before C# can report the missing name.
+        [Test]
+        public static void TemplateChecking_ShouldStopBeforeBackendForFailedLowering([Values] bool diagnosticsOnly)
+        {
+            const string c_source = "p= Missing";
+            TemplateDiagnostics result = diagnosticsOnly
+                ? s_compiler.GetDiagnosticsText<ReadOnlyMemory<char>>(c_source)
+                : s_compiler.CompileText<ReadOnlyMemory<char>>(c_source);
+
+            Assert.That(result.IsSuccess, Is.False);
+            Assert.That(result.Diagnostics.Single().Origin, Is.EqualTo(DiagnosticOrigin.Lowering));
         }
 
         [TestCase("123 Hello", 1, "PUG028", DiagnosticOrigin.Lexer)]

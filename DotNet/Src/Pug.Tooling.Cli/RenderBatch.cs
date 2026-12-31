@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.CommandLine.Parsing;
 using System.IO;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,7 +18,7 @@ namespace Pug.Tooling.Cli
     using Properties;
 
     /// <summary>Plans destinations in argument order before opening any output, then renders each job.</summary>
-    internal sealed class RenderBatch(TextWriter stdOut, Func<string, byte[], int, Task> flushOutput, bool animateProgress)
+    internal sealed class RenderBatch(string output, TextWriter stdOut, Func<string, byte[], int, Task> flushOutput, bool animateProgress)
     {
         #region Private
         private readonly record struct ModelSource(string Value, bool IsFile)
@@ -32,7 +33,7 @@ namespace Pug.Tooling.Cli
             }
         }
 
-        private sealed record Job(string Template, string Destination, ModelSource? Model);
+        private sealed record Job(string Template, string OutputDirectory, string? Name, ModelSource? Model);
 
         private readonly List<Job> _jobs = [];
 
@@ -52,12 +53,10 @@ namespace Pug.Tooling.Cli
             s.Success = true;
         }
 
-        private async Task<AsyncRenderDelegate<T>> Compile<T>(ITemplateCompiler compiler, Dictionary<string, AsyncRenderDelegate<T>> cache, string path, CancellationToken cancellationToken) where T : notnull
+        private async Task<string?> Compile<T>(ITemplateCompiler compiler, Dictionary<string, CompilationResult<T>> cache, string path, CancellationToken cancellationToken) where T : notnull
         {
-            if (cache.TryGetValue(path, out AsyncRenderDelegate<T>? render))
-                return render;
-
-            CompilationResult<T> result;
+            if (cache.TryGetValue(path, out CompilationResult<T>? result))
+                return result.OutputExtension;
 
             await using (Spinner s = new($"Compiling '{path}'", stdOut, animateProgress))
             {
@@ -82,30 +81,9 @@ namespace Pug.Tooling.Cli
             if (result.RenderDelegate is null)
                 InvalidOperationException.Throw(Resources.CompilationFailed);
 
-            cache.Add(path, result.RenderDelegate);
-            return result.RenderDelegate;
+            cache.Add(path, result);
+            return result.OutputExtension;
         }
-
-        /// <summary>Checks output ancestors for collisions and links before rendering starts.</summary>
-        private void ValidateOutputDirectories(string output, HashSet<string> destinations)
-        {
-            // Validate against the complete destination set so file/directory conflicts are
-            // independent of render order. Inspect each distinct directory spelling once.
-            HashSet<string> checkedDirectories = new(StringComparer.Ordinal) { output };
-            foreach (Job job in _jobs)
-            {
-                for (string? parent = Path.GetDirectoryName(job.Destination); parent is not null && checkedDirectories.Add(parent); parent = Path.GetDirectoryName(parent))
-                {
-                    if (destinations.Contains(parent))
-                        InvalidOperationException.Throw(Resources.OutputCollision, parent);
-
-                    if (new DirectoryInfo(parent).LinkTarget is not null)
-                        InvalidOperationException.Throw(Resources.LinkedOutputDirectory, parent);
-                }
-            }
-        }
-
-        private void AddJob(Job job) => _jobs.Add(job);
         #endregion
 
         public static RenderBatch Plan
@@ -124,10 +102,7 @@ namespace Pug.Tooling.Cli
                 Path.GetFullPath(output)
             );
 
-            RenderBatch batch = new(stdOut, flushOutput, animateProgress);
-
-            // A case-insensitive volume can be mounted on any host. Keep batch outputs portable.
-            HashSet<string> destinations = new(StringComparer.OrdinalIgnoreCase);
+            RenderBatch batch = new(output, stdOut, flushOutput, animateProgress);
 
             string?
                 template = null,
@@ -175,7 +150,6 @@ namespace Pug.Tooling.Cli
                 }
             }
             FinishRender();
-            batch.ValidateOutputDirectories(output, destinations);
             return batch;
 
             void FinishRender()
@@ -187,35 +161,27 @@ namespace Pug.Tooling.Cli
                 if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
                     InvalidOperationException.Throw(Resources.OutsideRoot, template, root);
 
-                if (name is null)
-                    name = Path.ChangeExtension
-                    (
-                        Path.GetFileName(template),
-                        ".html"
-                    );
-                else if
+                if
                 (
-                    string.IsNullOrWhiteSpace(name) ||
-                    name.AsSpan().ContainsAny('/', '\\', ':') ||
-                    name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-                    name[^1] is '.' or ' '
+                    name is not null &&
+                    (
+                        string.IsNullOrWhiteSpace(name) ||
+                        name.AsSpan().ContainsAny('/', '\\', ':') ||
+                        name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                        name[^1] is '.' or ' '
+                    )
                 )
                     InvalidOperationException.Throw(Resources.InvalidName, name);
-                else if (!Path.HasExtension(name))
-                    name += ".html";
 
-                string destination = Path.Combine
+                string outputDirectory = Path.Combine
                 (
                     output,
-                    Path.GetDirectoryName(relative) ?? "",
-                    name
+                    Path.GetDirectoryName(relative) ?? ""
                 );
-                if (!destinations.Add(destination))
-                    InvalidOperationException.Throw(Resources.OutputCollision, destination);
 
-                batch.AddJob
+                batch._jobs.Add
                 (
-                    new Job(template, destination, model)
+                    new Job(template, outputDirectory, name, model)
                 );
 
                 name = null;
@@ -225,34 +191,87 @@ namespace Pug.Tooling.Cli
 
         public async Task RenderAsync(ITemplateCompiler compiler, RenderOptions options, CancellationToken cancellationToken)
         {
-            Dictionary<string, AsyncRenderDelegate<EmptyModel>> empty = new(InputPathComparer.Instance);
-            Dictionary<string, AsyncRenderDelegate<JsonModel>> json = new(InputPathComparer.Instance);
+            Dictionary<string, CompilationResult<EmptyModel>> empty = new(InputPathComparer.Instance);
+            Dictionary<string, CompilationResult<JsonModel>> json = new(InputPathComparer.Instance);
 
+            // A case-insensitive volume can be mounted on any host. Keep batch outputs portable.
+            OrderedDictionary<string, Job> destinations = new(_jobs.Count, StringComparer.OrdinalIgnoreCase);
+            OrderedDictionary<string, string>? duplicateErrors = null;
+            CompositeFormat? duplicateFormat = null;
+
+            // Compile first so collision checks use the inferred extensions.
             foreach (Job job in _jobs)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
                 try
                 {
-                    Task write = job.Model is { } model
-                        ? WriteAsync
+                    string? extension = job.Model is null
+                        ? await Compile(compiler, empty, job.Template, cancellationToken)
+                        : await Compile(compiler, json, job.Template, cancellationToken);
+
+                    string
+                        fileName = Path.HasExtension(job.Name)
+                            ? job.Name
+                            : (job.Name ?? Path.GetFileNameWithoutExtension(job.Template)) + (extension ?? ".html"),
+                        destination = Path.Combine(job.OutputDirectory, fileName);
+
+                    // Report each path once, in collision order, after all templates compile.
+                    if (!destinations.TryAdd(destination, job))
+                    {
+                        duplicateErrors ??= new(destinations.Comparer);
+                        duplicateFormat ??= CompositeFormat.Parse(Resources.OutputCollision);
+                        duplicateErrors.TryAdd
                         (
-                            await Compile(compiler, json, job.Template, cancellationToken),
+                            destination,
+                            string.Format(Resources.Culture, duplicateFormat, destination)
+                        );
+                    }
+                }
+                catch (Exception error) when (error is not OperationCanceledException)
+                {
+                    InvalidOperationException.Throw("{0}: {1}", job.Template, error.Message);
+                }
+            }
+
+            if (duplicateErrors is not null)
+                InvalidOperationException.Throw
+                (
+                    string.Join(Environment.NewLine, duplicateErrors.Values)
+                );
+
+            // Check the complete set of destinations so file/directory conflicts are independent of render order.
+            HashSet<string> checkedDirectories = new(destinations.Comparer) { output };
+            foreach ((string destination, Job job) in destinations)
+            {
+                if (destinations.ContainsKey(job.Template))
+                    InvalidOperationException.Throw(Resources.TemplateOutputCollision, job.Template);
+
+                for (string? parent = Path.GetDirectoryName(destination); parent is not null && checkedDirectories.Add(parent); parent = Path.GetDirectoryName(parent))
+                    if (destinations.ContainsKey(parent))
+                        InvalidOperationException.Throw(Resources.OutputCollision, parent);
+            }
+
+            // Render in argument order only after every destination passes validation.
+            foreach ((string destination, Job job) in destinations)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                try
+                {
+                    if (job.Model is { } model)
+                    {
+                        await WriteAsync
+                        (
+                            json[job.Template].RenderDelegate!,
                             model.Read(),
-                            job.Destination,
-                            options,
-                            cancellationToken
-                        )
-                        : WriteAsync
-                        (
-                            await Compile(compiler, empty, job.Template, cancellationToken),
-                            EmptyModel.Instance,
-                            job.Destination,
+                            destination,
                             options,
                             cancellationToken
                         );
-
-                    await write;
+                    }
+                    else
+                        await WriteAsync(empty[job.Template].RenderDelegate!, EmptyModel.Instance, destination, options, cancellationToken);
                 }
                 catch (Exception error) when (error is not OperationCanceledException)
                 {

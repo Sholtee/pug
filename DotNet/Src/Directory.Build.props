@@ -52,7 +52,7 @@
     <!-- The converter can report a rendering failure with exit code zero. Never pack a stale icon. -->
     <Delete Files="$(_PackageIconPath)" />
     <!-- Scale the 512 x 512 source to NuGet's recommended 128 x 128 pixels. -->
-    <Exec WorkingDirectory="$(PugRepositoryRoot)"
+    <Exec WorkingDirectory="$(_PugRepositoryRoot)"
           Command="dotnet &quot;@(_SvgConverter)&quot; --inputFiles &quot;$(_PackageIconSource)&quot; --outputFiles &quot;$(_PackageIconPath)&quot; --scale 0.25" />
     <Error Condition="!Exists('$(_PackageIconPath)')" Text="Svg.Skia.Converter did not create $(_PackageIconPath)" />
   </Target>

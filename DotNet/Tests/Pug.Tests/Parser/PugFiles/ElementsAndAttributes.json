@@ -61,6 +61,7 @@
               "$type": "TextNode",
               "Expression": "\u0022Documentation\u0022",
               "MustEscape": false,
+              "IsWhitespace": false,
               "Source": "ElementsAndAttributes.pug@2:19-2:32"
             }
           ],
@@ -109,5 +110,6 @@
       "IsHtmlVoidElement": false,
       "Source": "ElementsAndAttributes.pug@4:1-4:16"
     }
-  ]
+  ],
+  "OutputExtension": ".html"
 }

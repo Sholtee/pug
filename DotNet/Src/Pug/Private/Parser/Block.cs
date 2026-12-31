@@ -6,10 +6,6 @@
 using System.Collections.Generic;
 using System.Linq;
 
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
-
 namespace Pug.Parser
 {
     /// <summary>
@@ -27,11 +23,7 @@ namespace Pug.Parser
         /// </summary>
         public bool HasMeaningfulContent { get; } = Nodes.Any
         (
-            static node =>
-                node is not TextNode text ||
-                text.Expression.Syntax is not LiteralExpressionSyntax literal ||
-                literal.Kind() is not SyntaxKind.StringLiteralExpression ||
-                !string.IsNullOrWhiteSpace(literal.Token.ValueText)
+            static node => node is not TextNode { IsWhitespace: true }
         );
     }
 }

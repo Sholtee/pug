@@ -108,6 +108,21 @@ namespace Pug.Compilation.Tests
             Reader
         }
 
+        [TestCase("svg", true, ".svg")]
+        [TestCase("doctype plist", true, ".plist")]
+        [TestCase("plist", true, ".plist")]
+        [TestCase("doctype xml\nplist", true, ".plist")]
+        [TestCase("p", true, ".html")]
+        [TestCase("svg#first#second", false, null)]
+        [TestCase("svg= Missing", false, null)]
+        public static void CompileText_ShouldReportOutputExtensionOnlyOnSuccess(string source, bool success, string? expected)
+        {
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>(source);
+
+            Assert.That(result.IsSuccess, Is.EqualTo(success));
+            Assert.That(result.OutputExtension, Is.EqualTo(expected));
+        }
+
         [Test]
         public static void TemplateChecking_ShouldValidateFilePathBeforeCancellation([Values] bool diagnosticsOnly)
         {

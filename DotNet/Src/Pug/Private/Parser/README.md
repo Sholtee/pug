@@ -14,7 +14,7 @@ a Pug syntax tree. It checks template structure and preserves
 | [Parser](Parser.cs) | Builds a document from composed tokens. |
 | [BlockExpansionNormalizer](BlockExpansionNormalizer.cs) | Streams colon expansions as indented blocks within statements and tag interpolations. |
 | [TokenCursor](TokenCursor.cs) | Tracks the parser's position and depth in the normalized token stream. |
-| [Document](Document.cs) | Combines the root block, namespace imports and effective doctype. |
+| [Document](Document.cs) | Combines the root block, namespace imports and effective doctype. Infers the output extension from the doctype and root element. |
 | [IParserCompletion](IParserCompletion.cs) | Lets node parsers validate the assembled document. |
 | [Node](Nodes.cs) | Represents a Pug construct and its source span. |
 | [Block](Block.cs) | Groups nodes in document order. |

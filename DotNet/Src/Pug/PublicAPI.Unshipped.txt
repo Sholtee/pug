@@ -229,6 +229,7 @@ Pug.Compilation.TemplateDiagnostics.EntryDocument.get -> Pug.SourceDocument?
 Pug.Compilation.TemplateDiagnostics.ModelType.get -> System.Type?
 virtual Pug.Compilation.TemplateDiagnostics.IsSuccess.get -> bool
 Pug.Compilation.CompilationResult<TModel>
+Pug.Compilation.CompilationResult<TModel>.OutputExtension.get -> string?
 Pug.Compilation.CompilationResult<TModel>.RenderDelegate.get -> Pug.AsyncRenderDelegate<TModel>?
 override Pug.Compilation.CompilationResult<TModel>.IsSuccess.get -> bool
 Pug.FilterRequest

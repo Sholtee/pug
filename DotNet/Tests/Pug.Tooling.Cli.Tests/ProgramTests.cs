@@ -160,14 +160,15 @@ namespace Pug.Tooling.Cli.Tests
             using StringWriter errors = new(CultureInfo.InvariantCulture);
             CancellationToken cancellation = new(canceled: true);
 
-            // Planning both templates would report an output collision.
+            // Planning would reject two names for the same render.
             int result = await CreateProgram(TextWriter.Null, errors)
                 .RunAsync
                 (
                     [
                         "--root", TestDirectory,
                         "--template", TemplatePath,
-                        "--template", TemplatePath,
+                        "--name", "first",
+                        "--name", "second",
                         "--output-directory", TestDirectory
                     ],
                     cancellation

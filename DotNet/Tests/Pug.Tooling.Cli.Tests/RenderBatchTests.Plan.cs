@@ -58,7 +58,7 @@ namespace Pug.Tooling.Cli.Tests
         {
             string
                 output = Path.Combine(Root, "output"),
-                next = Path.Combine(Root, "posts", "page.pug"),
+                next = Path.Combine(Root, "posts", "page.en.pug"),
                 relativeTemplate = Path.GetRelativePath(Environment.CurrentDirectory, Template);
 
             RenderBatch batch = PlanBatch
@@ -86,14 +86,14 @@ namespace Pug.Tooling.Cli.Tests
             (
                 CompilationOptions.Default with
                 {
-                    SourceFactory = document => new StringReader(document.FilePath == Template ? "p= JsonData.name" : "h1 Posts")
+                    SourceFactory = document => new StringReader(document.FilePath == Template ? "svg= JsonData.name" : "h1 Posts")
                 }
             );
             await batch.RenderAsync(compiler, RenderOptions.Default, default).ConfigureAwait(false);
 
-            VerifyOutput(output, "inline.html", "<p>Ada</p>");
-            VerifyOutput(output, "second.txt", "<p>Lin</p>");
-            VerifyOutput(output, "posts/page.html", "<h1>Posts</h1>");
+            VerifyOutput(output, "inline.svg", "<svg>Ada</svg>");
+            VerifyOutput(output, "second.txt", "<svg>Lin</svg>");
+            VerifyOutput(output, "posts/page.en.html", "<h1>Posts</h1>");
             _flushOutput.VerifyNoOtherCalls();
         }
 
@@ -159,20 +159,6 @@ namespace Pug.Tooling.Cli.Tests
             Assert.That
             (
                 () => PlanBatch(root, Root, TextWriter.Null, "--template", Template),
-                Throws.TypeOf<InvalidOperationException>().With.Message.EqualTo(expected)
-            );
-        }
-
-        [Test]
-        public void Plan_ShouldRejectDuplicateOutputPaths()
-        {
-            string
-                destination = Path.Combine(Root, "page.html"),
-                expected = string.Format(Resources.Culture, Resources.OutputCollision, destination);
-            Assert.That
-            (
-                // Plan already includes page.pug, so passing it again gives both renders the default output page.html.
-                () => Plan("--template", Template),
                 Throws.TypeOf<InvalidOperationException>().With.Message.EqualTo(expected)
             );
         }
