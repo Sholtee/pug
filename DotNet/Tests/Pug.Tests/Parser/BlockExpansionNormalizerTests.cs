@@ -73,6 +73,11 @@ namespace Pug.Parser.Tests
 
         [TestCase("if a: if b: p\nelse: i\nelse: b", "if a\n  if b\n    p\n  else\n    i\nelse\n  b")]
         [TestCase("if a: each (int i) in xs: p\nelse: i\nelse: b", "if a\n  each (int i) in xs\n    p\n  else\n    i\nelse\n  b")]
+        [TestCase
+        (
+            "if a: each (int i) in xs: p\n//- inner\nelse: i\n//- outer\nelse: b",
+            "if a\n  each (int i) in xs\n    p\n  //- inner\n  else\n    i\n//- outer\nelse\n  b"
+        )]
         [TestCase("if a: div: each (int i) in xs\nelse if b: p", "if a\n  div\n    each (int i) in xs\nelse if b\n  p")]
         [TestCase("div: each (int i) in xs\nelse if b: p", "div\n  each (int i) in xs\n  else if b\n    p")]
         // The malformed each produces only an error token. Outer owners can claim neither, one, or both branch kinds.
@@ -84,6 +89,11 @@ namespace Pug.Parser.Tests
         [TestCase("if a: case 0\nwhen 1: p\ndefault: i\nelse: b", "if a\n  case 0\n  when 1\n    p\n  default\n    i\nelse\n  b")]
         [TestCase("if a: case 0\n//- note\nwhen 1: p\nelse: b", "if a\n  case 0\n  //- note\n  when 1\n    p\nelse\n  b")]
         [TestCase("div: case 0\n  default: p\nwhen 1: i", "div\n  case 0\n    default\n      p\nwhen 1\n  i")]
+        [TestCase
+        (
+            "case 0\n  when 1: if a: p\n  //- note\n  else: b",
+            "case 0\n  when 1\n    if a\n      p\n    //- note\n    else\n      b"
+        )]
         // A real case keeps its own labels, even if the preceding statement is an invalid section.
         [TestCase("case 0\n  p: case 1\n  when 2: b", "case 0\n  p\n    case 1\n  when 2\n    b")]
         [TestCase("case 0\n  when 1: case 1\n  //- note\n  default: b", "case 0\n  when 1\n    case 1\n  //- note\n  default\n    b")]

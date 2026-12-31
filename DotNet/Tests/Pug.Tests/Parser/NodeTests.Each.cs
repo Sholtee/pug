@@ -31,10 +31,11 @@ namespace Pug.Parser.Tests
             );
         }
 
-        [Test]
-        public static void Parse_ShouldAttachElseBody()
+        [TestCase("each (Item item) in items: p\nelse: span")]
+        [TestCase("each (Item item) in items\n  p\n//- note\nelse\n  span")]
+        public static void Parse_ShouldAttachElseBody(string input)
         {
-            EachNode node = AssertParses<EachNode>("each (Item item) in items: p\nelse: span");
+            EachNode node = AssertParses<EachNode>(input);
 
             Assert.That(AssertSingle<ElementNode>(node.Body).Name.ToFullString(), Is.EqualTo("\"p\""));
             Assert.That(AssertSingle<ElementNode>(node.ElseBody!).Name.ToFullString(), Is.EqualTo("\"span\""));

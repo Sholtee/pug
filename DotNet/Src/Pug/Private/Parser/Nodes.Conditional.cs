@@ -37,7 +37,7 @@ namespace Pug.Parser
                 )
             ];
 
-            parser.SkipNewlines();
+            parser.SkipBranchSeparators();
 
             while (parser.TryConsume(out ElseIfToken? elseIf))
             {
@@ -52,7 +52,7 @@ namespace Pug.Parser
                     )
                 );
 
-                parser.SkipNewlines();
+                parser.SkipBranchSeparators();
             }
 
             if (parser.TryConsume(out ElseToken? @else))
@@ -74,9 +74,9 @@ namespace Pug.Parser
         #endregion
 
         /// <summary>
-        /// Identifies branches belonging to an abandoned conditional.
+        /// Identifies branches and intervening silent comments to skip during recovery.
         /// </summary>
-        public static bool IsDependentBranch(Token token) => token is ElseToken or ElseIfToken;
+        public static bool IsDependentBranch(Token token) => token is ElseToken or ElseIfToken or CommentToken { IsRendered: false };
 
         /// <summary>
         /// Parses a conditional chain, recovering from failure at its opening token.

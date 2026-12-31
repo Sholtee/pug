@@ -79,13 +79,21 @@ namespace Pug.Composition
             //
             //   mixin status(bool ok): if ok
             //     p Yes
+            //   //- Fallback
             //   else: p No
             //   block content
             //
-            // Keep the range open across layout tokens so the parser can match or diagnose
-            // any same-level `else` or `else if`. Stop before the next unrelated top-level
+            // Keep the range open across layout and silent comments so the parser can match
+            // or diagnose a same-level `else` or `else if`. Stop at the next unrelated top-level
             // statement (`block content` here) or at EOF, even without a final newline.
-            if (_inMixin && (token is EosToken || (_atTopLevel && token is not (LayoutToken or ElseToken or ElseIfToken))))
+            if
+            (
+                _inMixin &&
+                (
+                    token is EosToken ||
+                    (_atTopLevel && token is not (LayoutToken or ElseToken or ElseIfToken or CommentToken { IsRendered: false }))
+                )
+            )
             {
                 _mixins[^1] = _mixins[^1] with { EndIndex = index };
                 _inMixin = false;

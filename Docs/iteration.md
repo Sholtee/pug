@@ -44,6 +44,7 @@ The optional `else` body renders when the source contains no values:
 ```pug
 each (Product product) in Products
   article= product.Name
+//- Show a message for an empty list
 else
   p No products
 ```

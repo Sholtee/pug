@@ -3,6 +3,8 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
+using System.Linq;
+
 using NUnit.Framework;
 
 namespace Pug.Parser.Tests
@@ -45,6 +47,29 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
+        public static void Parse_ShouldLinkBranchesAcrossSilentComments()
+        {
+            ConditionalNode node = AssertParses<ConditionalNode>
+            (
+                "if ready: p Yes\n//- note\n\n//- more\nelse if pending: p Wait\n//- fallback\nelse: p No"
+            );
+
+            Assert.That(node.Branches, Has.Count.EqualTo(3));
+            Assert.That(node.Branches[1].Condition!.ToFullString(), Is.EqualTo("pending"));
+            Assert.That(node.Branches[2].Condition, Is.Null);
+        }
+
+        [TestCase("if ready: p Yes", "PUG014")]
+        [TestCase("if ready", "PUG001", "PUG014")]
+        public static void Parse_ShouldRejectElseAfterRenderedComment(string condition, params string[] expectedCodes)
+        {
+            Diagnostic[] diagnostics = AssertParseDiagnostics($"{condition}\n// Visible\nelse: p No");
+
+            Assert.That(diagnostics.Select(static diagnostic => diagnostic.Code), Is.EqualTo(expectedCodes));
+            Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(3, 1)));
+        }
+
+        [Test]
         public static void Parse_ShouldAllowIfWithoutAlternative()
         {
             ConditionalNode node = AssertParses<ConditionalNode>("if condition: p Body");
@@ -65,18 +90,20 @@ namespace Pug.Parser.Tests
             Assert.That(AssertSingle<ElementNode>(node.Branches[0].Body).Name.ToFullString(), Is.EqualTo("\"p\""));
         }
 
-        [Test]
-        public static void Parse_ShouldRequireBranchBody()
+        [TestCase("if condition", 1, 13)]
+        [TestCase("if condition\n//- note\nelse: p No", 2, 1)]
+        public static void Parse_ShouldRequireBranchBody(string input, int line, int column)
         {
-            Diagnostic[] diagnostics = AssertParseDiagnostics("if condition");
+            Diagnostic[] diagnostics = AssertParseDiagnostics(input);
 
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(diagnostics, Has.Length.EqualTo(1));
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
                     Assert.That(diagnostics[0].Code, Is.EqualTo("PUG001"));
-                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 13)));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(line, column)));
                     Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
