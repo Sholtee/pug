@@ -30,45 +30,39 @@ namespace Pug.Parser
         /// Gets the document body.
         /// </summary>
         public Block Body { get; } = body;
-    }
 
-    internal static class DocumentExtensions
-    {
-        extension(Document document)
+        /// <summary>
+        /// Gets the filename extension inferred from the doctype and root element.
+        /// </summary>
+        public string OutputExtension
         {
-            /// <summary>
-            /// Gets the filename extension inferred from the doctype and root element.
-            /// </summary>
-            public string OutputExtension
+            get
             {
-                get
+                return field ??= DocType switch
                 {
-                    return document.DocType switch
+                    { Name: "html", PublicId: not null } => ".xhtml",
+                    { Name: "plist" } => ".plist",
+                    { Name: string name } when name.Equals("svg", StringComparison.OrdinalIgnoreCase) => ".svg",
+                    { Mode: DocumentMode.Xml } or null when HasSingleSvgRoot(Body.Nodes) => ".svg",
+                    { Mode: DocumentMode.Xml } => ".xml",
+                    _ => ".html"
+                };
+
+                static bool HasSingleSvgRoot(IEnumerable<Node> nodes)
+                {
+                    bool found = false;
+                    foreach (Node node in nodes)
                     {
-                        { Name: "html", PublicId: not null } => ".xhtml",
-                        { Name: "plist" } => ".plist",
-                        { Name: string name } when name.Equals("svg", StringComparison.OrdinalIgnoreCase) => ".svg",
-                        { Mode: DocumentMode.Xml } or null when HasSingleSvgRoot(document.Body.Nodes) => ".svg",
-                        { Mode: DocumentMode.Xml } => ".xml",
-                        _ => ".html"
-                    };
+                        if (node is DoctypeNode or MixinDeclarationNode or CommentNode { IsRendered: false })
+                            continue;
 
-                    static bool HasSingleSvgRoot(IEnumerable<Node> nodes)
-                    {
-                        bool found = false;
-                        foreach (Node node in nodes)
-                        {
-                            if (node is DoctypeNode or MixinDeclarationNode or CommentNode { IsRendered: false })
-                                continue;
+                        if (found || node is not ElementNode { StaticName: "svg" })
+                            return false;
 
-                            if (found || node is not ElementNode { StaticName: "svg" })
-                                return false;
-
-                            found = true;
-                        }
-
-                        return found;
+                        found = true;
                     }
+
+                    return found;
                 }
             }
         }
