@@ -98,23 +98,13 @@ namespace Pug.Lexer
             .WithoutOuterWhitespaceTrivia();
 
         /// <summary>
-        /// Gets the source-relative expression boundary after any inline separator whitespace.
-        /// </summary>
-        private static int GetExpressionEnd(SourceReader source, int start, ExpressionSyntax node)
-        {
-            int expressionEnd = start + node.GetLastToken(includeZeroWidth: true).FullSpan.End;
-
-            // After a continuation, Roslyn can attach indentation to the following delimiter as
-            // leading trivia instead of including it in the expression's trailing trivia.
-            return expressionEnd + source.Skip(expressionEnd, c_inlineWhitespaceCharacters);
-        }
-
-        /// <summary>
         /// Parses an expression and records syntax errors in the lexer diagnostics.
         /// </summary>
         /// <remarks>
         /// Always assigns a non-null syntax node to <paramref name="node"/>, even when returning <see langword="false"/>.
         /// The node may be missing or malformed and remains available for error recovery.
+        /// <paramref name="expressionEnd"/> includes trailing C# trivia. <paramref name="inputEnd"/>
+        /// marks the end of the logical line for recovery when a block header is malformed.
         /// </remarks>
         /// <returns><see langword="true"/> if the parsed fragment has no syntax errors; otherwise, <see langword="false"/>.</returns>
         private static bool TryParseExpression
@@ -123,6 +113,7 @@ namespace Pug.Lexer
             int start,
             bool consumeFullText,
             out ExpressionSyntax node,
+            out int expressionEnd,
             out int inputEnd
         )
         {
@@ -185,6 +176,21 @@ namespace Pug.Lexer
                 valid = false;
             }
 
+            expressionEnd = start + fragmentEnd;
+
+            // After a continued newline or a missing expression, Roslyn can attach trivia to
+            // the next token. Read it from the normalized input so backticks stay whitespace.
+            if (fragmentEnd < input.Length && (fragmentEnd is 0 || input[fragmentEnd - 1] is '\n'))
+            {
+                foreach (SyntaxTrivia trivia in SyntaxFactory.ParseLeadingTrivia(input, fragmentEnd))
+                {
+                    if (trivia.ContainsDiagnostics || trivia.IsDirective)
+                        break;
+
+                    expressionEnd += trivia.FullSpan.Length;
+                }
+            }
+
             return valid;
         }
         #endregion
@@ -206,7 +212,7 @@ namespace Pug.Lexer
 #endif
         protected static void ReadLineExpression(LexerState state, int start, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd)
         {
-            TryParseExpression(state, start, consumeFullText: true, out ExpressionSyntax node, out tokenEnd);
+            TryParseExpression(state, start, consumeFullText: true, out ExpressionSyntax node, out tokenEnd, out _);
             expression = CreateExpression(state.Source, start, node);
         }
 
@@ -228,12 +234,8 @@ namespace Pug.Lexer
         protected static void ReadBlockExpression(LexerState state, int start, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd)
         {
             SourceReader source = state.Source;
-            bool valid = TryParseExpression(state, start, consumeFullText: false, out ExpressionSyntax node, out tokenEnd);
-
-            if (valid)
+            if (TryParseExpression(state, start, consumeFullText: false, out ExpressionSyntax node, out int expressionEnd, out tokenEnd))
             {
-                int expressionEnd = GetExpressionEnd(source, start, node);
-
                 if (source.IsEndOfLine(expressionEnd) || source.Peek(expressionEnd) is ':')
                     tokenEnd = expressionEnd;
                 else
@@ -271,7 +273,7 @@ namespace Pug.Lexer
             out int tokenEnd
         )
         {
-            if (!TryParseExpression(state, start, consumeFullText, out ExpressionSyntax node, out _))
+            if (!TryParseExpression(state, start, consumeFullText, out ExpressionSyntax node, out tokenEnd, out _))
             {
                 expression = null;
                 tokenEnd = 0;
@@ -280,17 +282,10 @@ namespace Pug.Lexer
 
             SourceReader source = state.Source;
 
-            int parsedExpressionEnd = node.GetLastToken(includeZeroWidth: true).FullSpan.End;
-
             if (!consumeFullText)
-            {
-                // Roslyn attaches separator whitespace to a partially consumed expression as trailing
-                // trivia. Exclude it from the token boundary.
-                ReadOnlySpan<char> expressionText = source.Read(start, parsedExpressionEnd);
-                parsedExpressionEnd -= expressionText.Length - expressionText.TrimEnd(c_inlineWhitespaceCharacters).Length;
-            }
+                // Leave separator whitespace for the next attribute.
+                tokenEnd = start + source.Read(start, tokenEnd - start).TrimEnd(c_inlineWhitespaceCharacters).Length;
 
-            tokenEnd = start + parsedExpressionEnd;
             expression = CreateExpression(source, start, node);
             return true;
         }
@@ -319,11 +314,8 @@ namespace Pug.Lexer
             expression = null;
             tokenEnd = 0;
 
-            bool valid = TryParseExpression(state, start, consumeFullText: false, out ExpressionSyntax node, out _);
-
+            bool valid = TryParseExpression(state, start, consumeFullText: false, out ExpressionSyntax node, out int expressionEnd, out _);
             SourceReader source = state.Source;
-
-            int expressionEnd = GetExpressionEnd(source, start, node);
 
             if (source.Peek(expressionEnd) != terminator)
             {

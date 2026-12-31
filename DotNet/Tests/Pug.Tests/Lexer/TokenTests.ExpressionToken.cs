@@ -248,9 +248,13 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("ready next: p content", 13)]
-        [TestCase("ready \t next: p content", 15)]
-        public static void ReadBlockExpression_ShouldLocateTrailingToken(string headerText, int expectedColumn)
+        [TestCase("ready next: p content", 1, 13)]
+        [TestCase("ready \t next: p content", 1, 15)]
+        [TestCase("ready`\n  /*note*/ next: p content", 2, 12)]
+        [TestCase("ready`\r\n  /*note*/ next: p content", 2, 12)]
+        [TestCase("ready`\n  /*unfinished", 2, 3)]
+        [TestCase("ready`\n  #region name", 2, 3)]
+        public static void ReadBlockExpression_ShouldLocateTrailingToken(string headerText, int expectedLine, int expectedColumn)
         {
             using SourceReader source = new(new StringReader("value=" + headerText));
             LexerState state = CreateStateFor(source);
@@ -263,7 +267,7 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
                 }
             );
         }
@@ -307,6 +311,7 @@ namespace Pug.Lexer.Tests
 
         // A recognized terminator makes malformed syntax recoverable as an expression token.
         [TestCase("")]
+        [TestCase("  ")]
         [TestCase("model.")]
         [TestCase("items +")]
         public static void TryReadExpression_ShouldRecoverBeforeTerminator(string expressionText)
@@ -800,9 +805,11 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n", '}')]
         [TestCase("\n", ')')]
         [TestCase("\r\n", ')')]
-        public static void TryReadExpression_ShouldReadIndentedTerminatorAfterContinuation(string lineBreak, char terminator)
+        [TestCase("\n  /* } */", '}')]
+        [TestCase("\r\n  // }`\r\n  /*note*/", '}')]
+        public static void TryReadExpression_ShouldReadTerminatorAfterContinuedTrivia(string trivia, char terminator)
         {
-            string input = "value`" + lineBreak + "  " + terminator + " tail";
+            string input = "value`" + trivia + "  " + terminator + " tail";
             using SourceReader source = new(new StringReader(input));
             LexerState state = CreateStateFor(source);
 
