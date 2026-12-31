@@ -103,6 +103,7 @@ each (dynamic Value, int Index) in ((System.Collections.IDictionary)JsonData.chi
 <p>The optional <code>else</code> body renders when the source contains no values:</p>
 <pre><code class="lang-pug">each (Product product) in Products
   article= product.Name
+//- Show a message for an empty list
 else
   p No products
 </code></pre>
