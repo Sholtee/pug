@@ -53,7 +53,7 @@ namespace Pug.Parser
                     bool found = false;
                     foreach (Node node in nodes)
                     {
-                        if (node is DoctypeNode or MixinDeclarationNode or CommentNode { IsRendered: false })
+                        if (node is DoctypeNode or CodeNode or MixinDeclarationNode or CommentNode { IsRendered: false })
                             continue;
 
                         if (found || node is not ElementNode { StaticName: "svg" })

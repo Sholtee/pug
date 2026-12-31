@@ -191,8 +191,10 @@ namespace Pug.Parser.Tests
         [TestCase("doctype SVG", ".svg")]
         [TestCase("doctype svg\np", ".svg")]
         [TestCase("svg: circle", ".svg")]
+        [TestCase("- var size = 16\nsvg(width=size)", ".svg")]
         [TestCase("svg\n//- hidden", ".svg")]
         [TestCase("doctype xml\nsvg: svg", ".svg")]
+        [TestCase("doctype xml\nsvg\n- _ = 1", ".svg")]
         [TestCase("doctype xml\n//- hidden\nmixin icon: path\nsvg", ".svg")]
         [TestCase("doctype xml", ".xml")]
         [TestCase("doctype xml\nfeed", ".xml")]
@@ -203,6 +205,7 @@ namespace Pug.Parser.Tests
         [TestCase("#{\"svg\"}", ".html")]
         [TestCase("// visible\nsvg", ".html")]
         [TestCase("svg\n// visible", ".html")]
+        [TestCase("svg\n= 1", ".html")]
         [TestCase("svg\np", ".html")]
         public static void OutputExtension_ShouldMatchDoctypeAndRoot(string input, string expected)
         {
