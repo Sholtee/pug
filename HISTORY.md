@@ -16,6 +16,7 @@
 - ([#147](https://github.com/Sholtee/pug/issues/147)) Ignore whitespace-only first lines in the template preamble.
 - ([#157](https://github.com/Sholtee/pug/issues/157)) Treat both `/` and `\` as directory separators in `include` and `extends` paths on all supported platforms.
 - ([#192](https://github.com/Sholtee/pug/issues/192)) Optimize index scans and token copying in template composition.
+- ([#198](https://github.com/Sholtee/pug/issues/198)) Add Windows file descriptions and copyright to Pug.NET binaries.
 
 ## 1.0.0-preview.1
 
