@@ -78,14 +78,20 @@ namespace Pug.Compilation
             options.CodeGeneration.MaxInheritanceExpansionTokens
         );
 
+        private readonly record struct PreparedTemplate
+        (
+            Document Document,
+            CSharpCompilation Compilation,
+            DependencyCollector Dependencies,
+            string GeneratedTypeName
+        );
+
         private bool TryPrepare<TModel>
         (
             TextReader source,
             SourceDocument? document,
             DiagnosticBag diagnostics,
-            [NotNullWhen(true)] out CSharpCompilation? compilation,
-            [NotNullWhen(true)] out DependencyCollector? dependencyCollector,
-            [NotNullWhen(true)] out string? generatedTypeName,
+            out PreparedTemplate prepared,
             CancellationToken cancellationToken
         ) where TModel : notnull
         {
@@ -103,9 +109,7 @@ namespace Pug.Compilation
                 }
             );
 
-            compilation = null;
-            dependencyCollector = null;
-            generatedTypeName = null;
+            prepared = default;
 
             if (composition.Tokens is null || !Parser.TryParse(composition, diagnostics, out Document? parsed, cancellationToken))
                 return false;
@@ -129,18 +133,20 @@ namespace Pug.Compilation
             if (!DocumentLowerer.Default.TryLower(parsed, request, diagnostics, dependencies, out CompilationUnitSyntax? unit, cancellationToken))
                 return false;
 
-            dependencyCollector = dependencies;
-
-            compilation = Compiler.CreateCompilation
+            prepared = new
             (
-                unit,
-                $"Pug.Generated.{Guid.NewGuid():N}",
-                dependencyCollector.MetadataReferences,
-                _compositionContext.ParseOptions,
-                _compilationOptions
+                parsed,
+                Compiler.CreateCompilation
+                (
+                    unit,
+                    $"Pug.Generated.{Guid.NewGuid():N}",
+                    dependencies.MetadataReferences,
+                    _compositionContext.ParseOptions,
+                    _compilationOptions
+                ),
+                dependencies,
+                $"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}"
             );
-
-            generatedTypeName = $"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}";
             return true;
         }
         #endregion
@@ -169,23 +175,12 @@ namespace Pug.Compilation
 
             DiagnosticBag diagnostics = [];
 
-            if
-            (
-                !TryPrepare<TModel>
-                (
-                    source,
-                    document,
-                    diagnostics,
-                    out CSharpCompilation? compilation,
-                    out DependencyCollector? dependencyCollector,
-                    out string? generatedTypeName,
-                    cancellationToken
-                )
-            )
+            if (!TryPrepare<TModel>(source, document, diagnostics, out PreparedTemplate prepared, cancellationToken))
                 return new CompilationResult<TModel>(diagnostics, null, document);
 
+            CSharpCompilation compilation = prepared.Compilation;
             if (Options.IgnoreAccessibility)
-                compilation = AccessCheckAttributes.AddTo(compilation, dependencyCollector.AssemblyNames, _compositionContext.ParseOptions);
+                compilation = AccessCheckAttributes.AddTo(compilation, prepared.Dependencies.AssemblyNames, _compositionContext.ParseOptions);
 
             Assembly assembly;
 
@@ -207,12 +202,13 @@ namespace Pug.Compilation
                 (AsyncRenderDelegate<TModel>) Delegate.CreateDelegate
                 (
                     typeof(AsyncRenderDelegate<TModel>),
-                    assembly.GetType(generatedTypeName, throwOnError: true),
+                    assembly.GetType(prepared.GeneratedTypeName, throwOnError: true),
                     DocumentLowerer.RenderMethodName.Text,
                     ignoreCase: false,
                     throwOnBindFailure: true
                 ),
-                document
+                document,
+                prepared.Document.OutputExtension
             );
         }
 
@@ -235,20 +231,8 @@ namespace Pug.Compilation
 
             DiagnosticBag diagnostics = [];
 
-            if
-            (
-                TryPrepare<TModel>
-                (
-                    source,
-                    document,
-                    diagnostics,
-                    out CSharpCompilation? compilation,
-                    out _,
-                    out _,
-                    cancellationToken
-                )
-            )
-                Compiler.GetDiagnostics(compilation, diagnostics, cancellationToken);
+            if (TryPrepare<TModel>(source, document, diagnostics, out PreparedTemplate prepared, cancellationToken))
+                Compiler.GetDiagnostics(prepared.Compilation, diagnostics, cancellationToken);
 
             return new TemplateDiagnostics(diagnostics, document, typeof(TModel));
         }
