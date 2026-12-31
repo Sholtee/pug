@@ -15,6 +15,17 @@ namespace Pug.Parser.Tests
     [TestFixture]
     internal sealed class TextNodeTests : NodeTest
     {
+        [TestCase("= \" \"", true)]
+        [TestCase("= \"text\"", false)]
+        [TestCase("= 1", false)]
+        [TestCase("= value", false)]
+        public static void IsWhitespace_ShouldRecognizeOnlyWhitespaceStringLiterals(string source, bool expected)
+        {
+            TextNode node = AssertParses<TextNode>(source);
+
+            Assert.That(node.IsWhitespace, Is.EqualTo(expected));
+        }
+
         [Test]
         public static void Parse_ShouldCreateTrustedLiteralExpressionAndPreserveSource()
         {

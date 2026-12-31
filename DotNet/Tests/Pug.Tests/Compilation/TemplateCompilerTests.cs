@@ -109,7 +109,9 @@ namespace Pug.Compilation.Tests
         }
 
         [TestCase("svg", true, ".svg")]
+        [TestCase("doctype plist", true, ".plist")]
         [TestCase("plist", true, ".plist")]
+        [TestCase("doctype xml\nplist", true, ".plist")]
         [TestCase("p", true, ".html")]
         [TestCase("svg#first#second", false, null)]
         [TestCase("svg= Missing", false, null)]

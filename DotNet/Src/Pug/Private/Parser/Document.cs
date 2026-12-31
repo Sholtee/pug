@@ -17,6 +17,49 @@ namespace Pug.Parser
     /// </summary>
     internal sealed class Document(IEnumerable<NameSyntax> usings, Block body, DocType? docType)
     {
+        #region Private
+        /// <summary>
+        /// Infers the extension from a single static SVG or plist root with no other visible content.
+        /// </summary>
+        private bool TryGetSingleRootExtension([NotNullWhen(true)] out string? extension)
+        {
+            string? candidate = null;
+            extension = Scan(Body) ? candidate : null;
+            return extension is not null;
+
+            bool Scan(Block block)
+            {
+                foreach (Node node in block.Nodes)
+                {
+                    switch (node)
+                    {
+                        case DoctypeNode or CodeNode or MixinDeclarationNode or CommentNode { IsRendered: false }:
+                        case TextNode { IsWhitespace: true }:
+                            break;
+
+                        // A pipe emits its contents directly, including interpolated tags.
+                        case OutputNode output:
+                            if (!Scan(output.Content))
+                                return false;
+                            break;
+
+                        case ElementNode { StaticName: "svg" } when candidate is null:
+                            candidate = ".svg";
+                            break;
+
+                        case ElementNode { StaticName: "plist" } when candidate is null:
+                            candidate = ".plist";
+                            break;
+
+                        default:
+                            return false;
+                    }
+                }
+                return true;
+            }
+        }
+        #endregion
+
         /// <summary>
         /// Gets the imported namespaces in ordinal order.
         /// </summary>
@@ -37,44 +80,15 @@ namespace Pug.Parser
         /// </summary>
         public string OutputExtension
         {
-            get
+            get => field ??= DocType switch
             {
-                return field ??= DocType switch
-                {
-                    { Name: "html", PublicId: not null } => ".xhtml",
-                    { Name: "plist" } => ".plist",
-                    { Name: string name } when name.Equals("svg", StringComparison.OrdinalIgnoreCase) => ".svg",
-                    { Mode: DocumentMode.Xml } or null when TryGetSingleRootExtension(Body.Nodes, out string? extension) => extension,
-                    { Mode: DocumentMode.Xml } => ".xml",
-                    _ => ".html"
-                };
-
-                static bool TryGetSingleRootExtension(IEnumerable<Node> nodes, [NotNullWhen(true)] out string? extension)
-                {
-                    ElementNode? root = null;
-                    foreach (Node node in nodes)
-                    {
-                        if (node is DoctypeNode or CodeNode or MixinDeclarationNode or CommentNode { IsRendered: false })
-                            continue;
-
-                        if (root is not null || node is not ElementNode element)
-                        {
-                            extension = null;
-                            return false;
-                        }
-
-                        root = element;
-                    }
-
-                    extension = root?.StaticName switch
-                    {
-                        "svg" => ".svg",
-                        "plist" => ".plist",
-                        _ => null
-                    };
-                    return extension is not null;
-                }
-            }
+                { Name: "html", PublicId: not null } => ".xhtml",
+                { Name: "plist" } => ".plist",
+                { Name: string name } when name.Equals("svg", StringComparison.OrdinalIgnoreCase) => ".svg",
+                { Mode: DocumentMode.Xml } or null when TryGetSingleRootExtension(out string? extension) => extension,
+                { Mode: DocumentMode.Xml } => ".xml",
+                _ => ".html"
+            };
         }
     }
 }
