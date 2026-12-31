@@ -60,5 +60,6 @@
       ],
       "Source": "CaseFallThrough.pug@1:1-1:11"
     }
-  ]
+  ],
+  "OutputExtension": ".html"
 }

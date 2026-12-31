@@ -79,5 +79,6 @@
       ],
       "Source": "EachAndWhile.pug@5:1-5:28"
     }
-  ]
+  ],
+  "OutputExtension": ".html"
 }

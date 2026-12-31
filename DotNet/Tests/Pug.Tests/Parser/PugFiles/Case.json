@@ -78,5 +78,6 @@
       ],
       "Source": "Case.pug@1:1-1:17"
     }
-  ]
+  ],
+  "OutputExtension": ".html"
 }

@@ -261,5 +261,6 @@
       ],
       "Source": "BlockExpansion.pug@10:1-10:17"
     }
-  ]
+  ],
+  "OutputExtension": ".html"
 }

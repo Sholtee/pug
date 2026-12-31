@@ -89,5 +89,6 @@
       "SourceArguments": [],
       "Source": "Mixins.pug@7:1-7:7"
     }
-  ]
+  ],
+  "OutputExtension": ".html"
 }
