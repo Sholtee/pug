@@ -26,6 +26,7 @@
               "$type": "TextNode",
               "Expression": "item.Name",
               "MustEscape": true,
+              "IsWhitespace": false,
               "Source": "EachAndWhile.pug@2:22-2:33"
             }
           ],
@@ -45,6 +46,7 @@
               "$type": "TextNode",
               "Expression": "\u0022Empty\u0022",
               "MustEscape": false,
+              "IsWhitespace": false,
               "Source": "EachAndWhile.pug@4:5-4:10"
             }
           ],
@@ -69,6 +71,7 @@
               "$type": "TextNode",
               "Expression": "enumerator.Current",
               "MustEscape": true,
+              "IsWhitespace": false,
               "Source": "EachAndWhile.pug@6:4-6:24"
             }
           ],
