@@ -18,7 +18,10 @@ namespace Pug.Tooling.Cli
         extension(InvalidOperationException)
         {
             [DoesNotReturn]
-            internal static void Throw(string format, params object[] arguments) => throw new InvalidOperationException
+            public static void Throw(string message) => throw new InvalidOperationException(message);
+
+            [DoesNotReturn]
+            public static void Throw(string format, params object[] arguments) => throw new InvalidOperationException
             (
                 string.Format(Resources.Culture, format, arguments)
             );

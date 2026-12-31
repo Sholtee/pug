@@ -124,8 +124,6 @@ namespace Pug.Tooling.Cli.Tests
         [TestCase("page.pug")]
         [TestCase("page.pug", "--name", "PAGE.SVG")]
         [TestCase("page.svg/other.pug")]
-        // Two models collide on page.svg before the third model collides with other.pug on other.svg.
-        [TestCase("other.pug", "--model-json", "{}", "--model-json", "{}", "--model-json", "{}", "--name", "other")]
         public async Task RenderAsync_ShouldRejectConflictingOutputPathsBeforeWriting(string otherTemplate, params string[] arguments)
         {
             RenderBatch batch = Plan
@@ -139,6 +137,31 @@ namespace Pug.Tooling.Cli.Tests
             string
                 destination = Path.Combine(Root, "page.svg"),
                 expected = string.Format(Resources.Culture, Resources.OutputCollision, destination);
+
+            await AssertSvgCollisionAsync(batch, expected).ConfigureAwait(false);
+        }
+
+        // other.svg is planned first, but page.svg collides twice before other.svg collides.
+        [Test]
+        public async Task RenderAsync_ShouldReportEachDuplicatePathOnceInCollisionOrder()
+        {
+            RenderBatch batch = Plan
+            (
+                "--model-json", "{}", "--name", "other",
+                "--model-json", "{}",
+                "--model-json", "{}",
+                "--model-json", "{}", "--name", "PAGE.SVG",
+                "--template", Path.Combine(Root, "other.pug")
+            );
+            string
+                page = Path.Combine(Root, "page.svg"),
+                other = Path.Combine(Root, "other.svg"),
+                expected = string.Join
+                (
+                    Environment.NewLine,
+                    string.Format(Resources.Culture, Resources.OutputCollision, page),
+                    string.Format(Resources.Culture, Resources.OutputCollision, other)
+                );
 
             await AssertSvgCollisionAsync(batch, expected).ConfigureAwait(false);
         }

@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.CommandLine.Parsing;
 using System.IO;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -82,28 +83,6 @@ namespace Pug.Tooling.Cli
 
             cache.Add(path, result);
             return result.OutputExtension;
-        }
-
-        /// <summary>Checks the final paths for collisions and links before rendering starts.</summary>
-        private void ValidateDestinations(OrderedDictionary<string, Job> destinations)
-        {
-            // Validate against the complete destination set so file/directory conflicts are
-            // independent of render order. Inspect each distinct directory spelling once.
-            HashSet<string> checkedDirectories = new(StringComparer.Ordinal) { output };
-            foreach ((string destination, Job job) in destinations)
-            {
-                if (destinations.ContainsKey(job.Template))
-                    InvalidOperationException.Throw(Resources.TemplateOutputCollision, job.Template);
-
-                for (string? parent = Path.GetDirectoryName(destination); parent is not null && checkedDirectories.Add(parent); parent = Path.GetDirectoryName(parent))
-                {
-                    if (destinations.ContainsKey(parent))
-                        InvalidOperationException.Throw(Resources.OutputCollision, parent);
-
-                    if (new DirectoryInfo(parent).LinkTarget is not null)
-                        InvalidOperationException.Throw(Resources.LinkedOutputDirectory, parent);
-                }
-            }
         }
         #endregion
 
@@ -217,8 +196,10 @@ namespace Pug.Tooling.Cli
 
             // A case-insensitive volume can be mounted on any host. Keep batch outputs portable.
             OrderedDictionary<string, Job> destinations = new(_jobs.Count, StringComparer.OrdinalIgnoreCase);
-            string? firstDuplicate = null;
+            OrderedDictionary<string, string>? duplicateErrors = null;
+            CompositeFormat? duplicateFormat = null;
 
+            // Compile first so collision checks use the inferred extensions.
             foreach (Job job in _jobs)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -235,9 +216,17 @@ namespace Pug.Tooling.Cli
                             : (job.Name ?? Path.GetFileNameWithoutExtension(job.Template)) + (extension ?? ".html"),
                         destination = Path.Combine(job.OutputDirectory, fileName);
 
-                    // Report collisions only after all templates compile successfully.
+                    // Report each path once, in collision order, after all templates compile.
                     if (!destinations.TryAdd(destination, job))
-                        firstDuplicate ??= destination;
+                    {
+                        duplicateErrors ??= new(destinations.Comparer);
+                        duplicateFormat ??= CompositeFormat.Parse(Resources.OutputCollision);
+                        duplicateErrors.TryAdd
+                        (
+                            destination,
+                            string.Format(Resources.Culture, duplicateFormat, destination)
+                        );
+                    }
                 }
                 catch (Exception error) when (error is not OperationCanceledException)
                 {
@@ -245,11 +234,25 @@ namespace Pug.Tooling.Cli
                 }
             }
 
-            if (firstDuplicate is not null)
-                InvalidOperationException.Throw(Resources.OutputCollision, firstDuplicate);
+            if (duplicateErrors is not null)
+                InvalidOperationException.Throw
+                (
+                    string.Join(Environment.NewLine, duplicateErrors.Values)
+                );
 
-            ValidateDestinations(destinations);
+            // Check the complete set of destinations so file/directory conflicts are independent of render order.
+            HashSet<string> checkedDirectories = new(destinations.Comparer) { output };
+            foreach ((string destination, Job job) in destinations)
+            {
+                if (destinations.ContainsKey(job.Template))
+                    InvalidOperationException.Throw(Resources.TemplateOutputCollision, job.Template);
 
+                for (string? parent = Path.GetDirectoryName(destination); parent is not null && checkedDirectories.Add(parent); parent = Path.GetDirectoryName(parent))
+                    if (destinations.ContainsKey(parent))
+                        InvalidOperationException.Throw(Resources.OutputCollision, parent);
+            }
+
+            // Render in argument order only after every destination passes validation.
             foreach ((string destination, Job job) in destinations)
             {
                 cancellationToken.ThrowIfCancellationRequested();

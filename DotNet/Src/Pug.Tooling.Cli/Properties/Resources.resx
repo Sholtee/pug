@@ -120,9 +120,6 @@
   <data name="InvalidName" xml:space="preserve">
     <value>'--name {0}' must specify a filename without directory components.</value>
   </data>
-  <data name="LinkedOutputDirectory" xml:space="preserve">
-    <value>Output directory '{0}' is a symbolic link or junction. Choose an output tree with ordinary directories below its root.</value>
-  </data>
   <data name="MissingValue" xml:space="preserve">
     <value>Option '{0}' requires a value.</value>
   </data>
