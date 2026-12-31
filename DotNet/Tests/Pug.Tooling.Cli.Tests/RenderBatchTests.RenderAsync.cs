@@ -76,6 +76,7 @@ namespace Pug.Tooling.Cli.Tests
         #endregion
 
         [TestCase("svg\n  img", "page.svg", "<svg><img/></svg>")]
+        [TestCase("plist: dict", "page.plist", "<plist><dict></dict></plist>")]
         [TestCase("doctype xml\nsvg\n  img", "page.svg", "<?xml version=\"1.0\" encoding=\"utf-8\" ?><svg><img></img></svg>")]
         [TestCase("doctype xml\nfeed", "page.xml", "<?xml version=\"1.0\" encoding=\"utf-8\" ?><feed></feed>")]
         public async Task RenderAsync_ShouldInferTheLayoutExtensionWithoutChangingMarkup(string layout, string filename, string markup)

@@ -73,6 +73,7 @@ Use `--name` to choose a filename in the same output subdirectory. An explicit e
 | `strict`, `transitional`, `frameset`, `1.1`, `basic`, or `mobile` | `.xhtml` |
 | `doctype plist` | `.plist` |
 | `doctype svg` | `.svg` |
+| A single static `plist` root with no doctype or with `doctype xml` | `.plist` |
 | A single static `svg` root with no doctype or with `doctype xml` | `.svg` |
 | Other `doctype xml` templates | `.xml` |
 | Other fragments and unknown doctypes | `.html` |

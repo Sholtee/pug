@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -43,26 +44,35 @@ namespace Pug.Parser
                     { Name: "html", PublicId: not null } => ".xhtml",
                     { Name: "plist" } => ".plist",
                     { Name: string name } when name.Equals("svg", StringComparison.OrdinalIgnoreCase) => ".svg",
-                    { Mode: DocumentMode.Xml } or null when HasSingleSvgRoot(Body.Nodes) => ".svg",
+                    { Mode: DocumentMode.Xml } or null when TryGetSingleRootExtension(Body.Nodes, out string? extension) => extension,
                     { Mode: DocumentMode.Xml } => ".xml",
                     _ => ".html"
                 };
 
-                static bool HasSingleSvgRoot(IEnumerable<Node> nodes)
+                static bool TryGetSingleRootExtension(IEnumerable<Node> nodes, [NotNullWhen(true)] out string? extension)
                 {
-                    bool found = false;
+                    ElementNode? root = null;
                     foreach (Node node in nodes)
                     {
                         if (node is DoctypeNode or CodeNode or MixinDeclarationNode or CommentNode { IsRendered: false })
                             continue;
 
-                        if (found || node is not ElementNode { StaticName: "svg" })
+                        if (root is not null || node is not ElementNode element)
+                        {
+                            extension = null;
                             return false;
+                        }
 
-                        found = true;
+                        root = element;
                     }
 
-                    return found;
+                    extension = root?.StaticName switch
+                    {
+                        "svg" => ".svg",
+                        "plist" => ".plist",
+                        _ => null
+                    };
+                    return extension is not null;
                 }
             }
         }
