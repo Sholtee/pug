@@ -65,9 +65,19 @@ Place `--name` immediately after the model it names, or after `--template` for a
 
 Relative input paths resolve from the working directory. `--root` controls which part of each template path appears under `--output-directory`. It defaults to the working directory, and every template must be inside it. For example, `views/blog/post.pug` renders to `dist/views/blog/post.html` by default and to `dist/blog/post.html` with `--root views`. In both commands, pass `--template views/blog/post.pug`.
 
-By default the output filename is the template basename with an `.html` extension. Use `--name` to set a filename within the same output subdirectory. If you omit the extension, `pugc` adds `.html`. To render XML, put `doctype xml` in the template and use a name such as `--name feed.xml`. See [doctypes](doctype.md).
+Use `--name` to choose a filename in the same output subdirectory. An explicit extension always wins. Otherwise, `pugc` uses the name you supplied or the template basename and selects an extension after resolving includes and layouts.
 
-The compiler renders each page before opening its output file. If a template fails, any existing output for that page stays intact, earlier pages remain on disk, and the command exits with an error identifying the template and the cause. A disk error during a write can leave a partial file.
+| [Doctype](doctype.md) and root element | Extension |
+| --- | --- |
+| `doctype`, `doctype html`, or inferred HTML | `.html` |
+| `strict`, `transitional`, `frameset`, `1.1`, `basic`, or `mobile` | `.xhtml` |
+| `doctype plist` | `.plist` |
+| `doctype svg` | `.svg` |
+| A single static `svg` root with no doctype or with `doctype xml` | `.svg` |
+| Other `doctype xml` templates | `.xml` |
+| Other fragments and unknown doctypes | `.html` |
+
+For example, an `icon.pug` containing only `svg: circle(r="6")` produces `icon.svg`. With `--name logo` it produces `logo.svg`, and with `--name logo.xml` it produces `logo.xml`. An inline SVG in an HTML page keeps the page's `.html` extension. Choosing a filename never adds a doctype or changes the rendered markup.
 
 ## Read compilation diagnostics
 

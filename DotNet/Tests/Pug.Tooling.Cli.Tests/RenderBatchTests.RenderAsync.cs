@@ -16,6 +16,7 @@ using NUnit.Framework.Constraints;
 namespace Pug.Tooling.Cli.Tests
 {
     using Compilation;
+    using Properties;
 
     internal sealed partial class RenderBatchTests
     {
@@ -73,6 +74,63 @@ namespace Pug.Tooling.Cli.Tests
             _flushOutput.VerifyNoOtherCalls();
         }
         #endregion
+
+        [TestCase("svg\n  img", "page.svg", "<svg><img/></svg>")]
+        [TestCase("doctype xml\nsvg\n  img", "page.svg", "<?xml version=\"1.0\" encoding=\"utf-8\" ?><svg><img></img></svg>")]
+        [TestCase("doctype xml\nfeed", "page.xml", "<?xml version=\"1.0\" encoding=\"utf-8\" ?><feed></feed>")]
+        public async Task RenderAsync_ShouldInferTheLayoutExtensionWithoutChangingMarkup(string layout, string filename, string markup)
+        {
+            TemplateCompiler compiler = new
+            (
+                CompilationOptions.Default with
+                {
+                    SourceFactory = document => new StringReader(document.FilePath == Template ? "extends layout.pug" : layout)
+                }
+            );
+
+            await Plan("--name", "page.html", "--template", Template)
+                .RenderAsync(compiler, RenderOptions.Default, default)
+                .ConfigureAwait(false);
+
+            VerifyOutput(Root, filename, markup);
+            VerifyOutput(Root, "page.html", markup);
+            _flushOutput.VerifyNoOtherCalls();
+        }
+
+        [TestCase("page.pug")]
+        [TestCase("page.pug", "--name", "PAGE.SVG")]
+        [TestCase("page.svg/other.pug")]
+        public async Task RenderAsync_ShouldRejectConflictingOutputPathsBeforeWriting(string otherTemplate, params string[] arguments)
+        {
+            RenderBatch batch = Plan
+            (
+                [
+                    .. arguments,
+                    "--template",
+                    Path.Combine(Root, otherTemplate)
+                ]
+            );
+            TemplateCompiler compiler = new
+            (
+                CompilationOptions.Default with
+                {
+                    SourceFactory = static _ => new StringReader("svg")
+                }
+            );
+            string
+                destination = Path.Combine(Root, "page.svg"),
+                expected = string.Format(Resources.Culture, Resources.OutputCollision, destination);
+
+            await Assert
+                .ThrowsAsync
+                (
+                    Is.TypeOf<InvalidOperationException>().With.Message.EqualTo(expected),
+                    () => batch.RenderAsync(compiler, RenderOptions.Default, default)
+                )
+                .ConfigureAwait(false);
+
+            _flushOutput.VerifyNoOtherCalls();
+        }
 
         [Test]
         public async Task RenderAsync_ShouldPropagateCompilationCancellation()
