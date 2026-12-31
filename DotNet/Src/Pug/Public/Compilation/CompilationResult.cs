@@ -15,7 +15,11 @@ namespace Pug.Compilation
     /// <typeparam name="TModel">The model type accepted by the renderer.</typeparam>
     public sealed class CompilationResult<TModel> : TemplateDiagnostics where TModel : notnull
     {
-        internal CompilationResult(DiagnosticBag diagnostics, AsyncRenderDelegate<TModel>? renderDelegate, SourceDocument? entryDocument) : base(diagnostics, entryDocument, typeof(TModel)) => RenderDelegate = renderDelegate;
+        internal CompilationResult(DiagnosticBag diagnostics, AsyncRenderDelegate<TModel>? renderDelegate, SourceDocument? entryDocument, string? outputExtension = null) : base(diagnostics, entryDocument, typeof(TModel))
+        {
+            RenderDelegate = renderDelegate;
+            OutputExtension = outputExtension;
+        }
 
         /// <summary>
         /// Creates a successful compilation result for the specified entry document.
@@ -30,6 +34,18 @@ namespace Pug.Compilation
         /// Gets the reusable renderer, or <see langword="null"/> when compilation failed.
         /// </summary>
         public AsyncRenderDelegate<TModel>? RenderDelegate { get; }
+
+        /// <summary>
+        /// Gets the suggested filename extension for the composed template, including the leading dot.
+        /// Returns <see langword="null"/> if compilation failed or the result was constructed manually.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// TemplateCompiler compiler = new(CompilationOptions.Default);
+        /// string? extension = compiler.CompileText&lt;EmptyModel&gt;("svg").OutputExtension; // ".svg"
+        /// </code>
+        /// </example>
+        public string? OutputExtension { get; }
 
         /// <summary>
         /// Gets whether compilation succeeded and <see cref="RenderDelegate"/> is available.

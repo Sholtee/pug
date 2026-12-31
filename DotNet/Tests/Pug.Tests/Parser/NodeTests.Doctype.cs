@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Parser.Tests
@@ -167,6 +168,68 @@ namespace Pug.Parser.Tests
             Assert.That(Parser.TryParse(template, diagnostics, out Document? document), Is.False);
             Assert.That(document, Is.Null);
             Assert.That(diagnostics.Single().Code, Is.EqualTo("PUG014"));
+        }
+    }
+
+    [TestFixture]
+    internal sealed class DocumentTests : NodeTest
+    {
+        [TestCase("", ".html")]
+        [TestCase("doctype", ".html")]
+        [TestCase("doctype html\nsvg", ".html")]
+        [TestCase("html: svg", ".html")]
+        [TestCase("doctype custom\nsvg", ".html")]
+        [TestCase("doctype strict", ".xhtml")]
+        [TestCase("doctype transitional", ".xhtml")]
+        [TestCase("doctype frameset", ".xhtml")]
+        [TestCase("doctype 1.1", ".xhtml")]
+        [TestCase("doctype basic", ".xhtml")]
+        [TestCase("doctype mobile", ".xhtml")]
+        [TestCase("doctype plist", ".plist")]
+        [TestCase("doctype plist\nsvg", ".plist")]
+        [TestCase("doctype svg", ".svg")]
+        [TestCase("doctype SVG", ".svg")]
+        [TestCase("doctype svg\np", ".svg")]
+        [TestCase("svg: circle", ".svg")]
+        [TestCase("svg\n//- hidden", ".svg")]
+        [TestCase("doctype xml\nsvg: svg", ".svg")]
+        [TestCase("doctype xml\n//- hidden\nmixin icon: path\nsvg", ".svg")]
+        [TestCase("doctype xml", ".xml")]
+        [TestCase("doctype xml\nfeed", ".xml")]
+        [TestCase("doctype xml\nSVG", ".xml")]
+        [TestCase("doctype xml\nsvg\nsvg", ".xml")]
+        [TestCase("mixin icon: svg", ".html")]
+        [TestCase("div: svg", ".html")]
+        [TestCase("#{\"svg\"}", ".html")]
+        [TestCase("// visible\nsvg", ".html")]
+        [TestCase("svg\n// visible", ".html")]
+        [TestCase("svg\np", ".html")]
+        public static void OutputExtension_ShouldMatchDoctypeAndRoot(string input, string expected)
+        {
+            Document document = ParseDocument(input);
+
+            Assert.That(document.OutputExtension, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public static void OutputExtension_ShouldInspectTheBodyOnlyOnFirstRead()
+        {
+            IReadOnlyList<Node> content = ParseDocument("svg").Body.Nodes;
+            Mock<IReadOnlyList<Node>> nodes = new(MockBehavior.Strict);
+            nodes
+                .Setup(list => list.GetEnumerator())
+                .Returns(content.GetEnumerator);
+
+            Block body = new(nodes.Object);
+            nodes.Invocations.Clear();
+
+            Document document = new([], body, null);
+            nodes.VerifyNoOtherCalls();
+
+            string first = document.OutputExtension;
+            Assert.That(first, Is.EqualTo(".svg"));
+            Assert.That(document.OutputExtension, Is.EqualTo(first));
+            nodes.Verify(list => list.GetEnumerator(), Times.Once);
         }
     }
 }
