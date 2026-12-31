@@ -3,6 +3,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
+    <AssemblyTitle>Pug.NET IPC host for compiling and rendering templates</AssemblyTitle>
     <IsPackable>false</IsPackable>
     <!-- The IPC host has no synchronization context to capture. -->
     <NoWarn>$(NoWarn);CA2007</NoWarn>

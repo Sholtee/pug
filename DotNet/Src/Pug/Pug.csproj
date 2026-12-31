@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyTitle>Pug HTML template engine for .NET</AssemblyTitle>
     <Description>A Pug-inspired HTML template engine for .NET with C# expressions, runtime compilation, and compile-time source generation.</Description>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeSourceGeneratorInPackage</TargetsForTfmSpecificContentInPackage>
     <PackageId>Pug.NET</PackageId>
