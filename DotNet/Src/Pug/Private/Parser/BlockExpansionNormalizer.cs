@@ -51,11 +51,9 @@ namespace Pug.Parser
 
                 // A lexer error can hide a branch owner. Keep unclaimed alternatives beside
                 // the damaged child so recovery skips them without hiding an outer branch.
-                BranchKind accepted = Alternatives(child);
-                if (accepted is not BranchKind.None || child is ErrorToken)
+                BranchKind accepted = child is ErrorToken ? BranchKind.CaseSection : Alternatives(child);
+                if (accepted is not BranchKind.None)
                     accepted |= BranchKind.Conditional & ~outer;
-                if (child is ErrorToken)
-                    accepted |= BranchKind.CaseSection;
 
                 return new Expansion(depth, outer, accepted);
             }
@@ -63,8 +61,16 @@ namespace Pug.Parser
             /// <summary>
             /// Keeps a dependent branch inside this expansion, returning the remaining alternatives.
             /// </summary>
-            public bool TryContinue(BranchKind branch, out Expansion continuation)
+            public bool TryContinue(BranchKind branch, bool afterCase, out Expansion continuation)
             {
+                // A case without an indent keeps its misplaced labels and silent comments
+                // together so recovery stops before an outer else.
+                if (afterCase && (branch & BranchKind.CaseBody) is not BranchKind.None)
+                {
+                    continuation = this with { Accepted = BranchKind.CaseBody };
+                    return true;
+                }
+
                 if ((Accepted & branch) is BranchKind.None)
                 {
                     continuation = default;
@@ -163,6 +169,7 @@ namespace Pug.Parser
 
                     // Synthetic layout changes the parser's depth, leaving the source width intact.
                     yield return new IndentToken { SourceSpan = token.SourceSpan, Width = width };
+
                     token = child;
                     index++;
                 }
@@ -172,6 +179,7 @@ namespace Pug.Parser
                 if (token is ErrorToken && interpolationDepth > 0)
                 {
                     yield return token;
+
                     SourceSpan error = token.SourceSpan;
                     token = new EndTagInterpolationToken
                     {
@@ -196,15 +204,16 @@ namespace Pug.Parser
                     {
                         ElseToken => BranchKind.Else,
                         ElseIfToken => BranchKind.ElseIf,
-                        // A silent comment can keep an inline conditional open, even inside a case section.
+                        // A silent comment can separate conditional branches even inside a case section.
                         CommentToken { IsRendered: false } => atCaseDepth
                             ? BranchKind.Conditional
                             : BranchKind.Conditional | BranchKind.SilentComment,
-                        // The enclosing case owns its labels even after a broken inline case.
-                        _ when atCaseDepth => BranchKind.None,
-                        _ when CaseNode.IsDependentSection(token) => BranchKind.CaseSection,
+                        // An enclosing case keeps its own labels even after a broken inline case.
+                        _ when !atCaseDepth && CaseNode.IsDependentSection(token) => BranchKind.CaseSection,
                         _ => BranchKind.None
                     };
+
+                    SourceSpan boundary = token.SourceSpan;
 
                     // Work from the inside out. After "if a: if b: p", the first else
                     // closes the body containing p, then stops at the one containing "if b".
@@ -212,12 +221,7 @@ namespace Pug.Parser
                     {
                         Expansion expansion = expansions.Pop();
 
-                        // After "if a: case 0" with no indent, keep the labels and silent
-                        // comments together so recovery stops before the outer else.
-                        if (afterCase && (branch & BranchKind.CaseBody) is not BranchKind.None)
-                            expansion = expansion with { Accepted = BranchKind.CaseBody };
-
-                        if (expansion.TryContinue(branch, out Expansion continuation))
+                        if (expansion.TryContinue(branch, afterCase, out Expansion continuation))
                         {
                             // An "else if" lets "if b" take another branch. Once "if b"
                             // takes an else, the next else must reach "if a".
@@ -225,7 +229,6 @@ namespace Pug.Parser
                             break;
                         }
 
-                        SourceSpan boundary = token.SourceSpan;
                         yield return new OutdentToken
                         {
                             SourceSpan = new SourceSpan(boundary.Document, boundary.Start, boundary.Start),
