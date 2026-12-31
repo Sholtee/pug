@@ -58,7 +58,7 @@ namespace Pug.Tooling.Cli.Tests
         {
             string
                 output = Path.Combine(Root, "output"),
-                next = Path.Combine(Root, "posts", "page.pug"),
+                next = Path.Combine(Root, "posts", "page.en.pug"),
                 relativeTemplate = Path.GetRelativePath(Environment.CurrentDirectory, Template);
 
             RenderBatch batch = PlanBatch
@@ -93,7 +93,7 @@ namespace Pug.Tooling.Cli.Tests
 
             VerifyOutput(output, "inline.svg", "<svg>Ada</svg>");
             VerifyOutput(output, "second.txt", "<svg>Lin</svg>");
-            VerifyOutput(output, "posts/page.html", "<h1>Posts</h1>");
+            VerifyOutput(output, "posts/page.en.html", "<h1>Posts</h1>");
             _flushOutput.VerifyNoOtherCalls();
         }
 

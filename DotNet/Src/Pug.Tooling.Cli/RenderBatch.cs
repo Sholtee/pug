@@ -32,7 +32,7 @@ namespace Pug.Tooling.Cli
             }
         }
 
-        private sealed record Job(string Template, string Destination, bool InferExtension, ModelSource? Model);
+        private sealed record Job(string Template, string OutputDirectory, string? Name, ModelSource? Model);
 
         private readonly List<Job> _jobs = [];
 
@@ -85,21 +85,15 @@ namespace Pug.Tooling.Cli
         }
 
         /// <summary>Checks the final paths for collisions and links before rendering starts.</summary>
-        private void ValidateDestinations(List<(Job Job, string Destination)> jobs)
+        private void ValidateDestinations(OrderedDictionary<string, Job> destinations)
         {
-            // A case-insensitive volume can be mounted on any host. Keep batch outputs portable.
-            HashSet<string> destinations = new(StringComparer.OrdinalIgnoreCase);
-            foreach ((_, string destination) in jobs)
-                if (!destinations.Add(destination))
-                    InvalidOperationException.Throw(Resources.OutputCollision, destination);
-
             // Validate against the complete destination set so file/directory conflicts are
             // independent of render order. Inspect each distinct directory spelling once.
             HashSet<string> checkedDirectories = new(StringComparer.Ordinal) { output };
-            foreach (string destination in destinations)
+            foreach (string destination in destinations.Keys)
                 for (string? parent = Path.GetDirectoryName(destination); parent is not null && checkedDirectories.Add(parent); parent = Path.GetDirectoryName(parent))
                 {
-                    if (destinations.Contains(parent))
+                    if (destinations.ContainsKey(parent))
                         InvalidOperationException.Throw(Resources.OutputCollision, parent);
 
                     if (new DirectoryInfo(parent).LinkTarget is not null)
@@ -183,28 +177,27 @@ namespace Pug.Tooling.Cli
                 if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
                     InvalidOperationException.Throw(Resources.OutsideRoot, template, root);
 
-                bool inferExtension = !Path.HasExtension(name);
-                if (name is null)
-                    name = Path.GetFileName(template);
-                else if
+                if
                 (
-                    string.IsNullOrWhiteSpace(name) ||
-                    name.AsSpan().ContainsAny('/', '\\', ':') ||
-                    name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-                    name[^1] is '.' or ' '
+                    name is not null &&
+                    (
+                        string.IsNullOrWhiteSpace(name) ||
+                        name.AsSpan().ContainsAny('/', '\\', ':') ||
+                        name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                        name[^1] is '.' or ' '
+                    )
                 )
                     InvalidOperationException.Throw(Resources.InvalidName, name);
 
-                string destination = Path.Combine
+                string outputDirectory = Path.Combine
                 (
                     output,
-                    Path.GetDirectoryName(relative) ?? "",
-                    name
+                    Path.GetDirectoryName(relative) ?? ""
                 );
 
                 batch._jobs.Add
                 (
-                    new Job(template, destination, inferExtension, model)
+                    new Job(template, outputDirectory, name, model)
                 );
 
                 name = null;
@@ -216,7 +209,10 @@ namespace Pug.Tooling.Cli
         {
             Dictionary<string, CompilationResult<EmptyModel>> empty = new(InputPathComparer.Instance);
             Dictionary<string, CompilationResult<JsonModel>> json = new(InputPathComparer.Instance);
-            List<(Job Job, string Destination)> resolved = new(_jobs.Count);
+
+            // A case-insensitive volume can be mounted on any host. Keep batch outputs portable.
+            OrderedDictionary<string, Job> destinations = new(_jobs.Count, StringComparer.OrdinalIgnoreCase);
+            string? firstDuplicate = null;
 
             foreach (Job job in _jobs)
             {
@@ -228,19 +224,28 @@ namespace Pug.Tooling.Cli
                         ? await Compile(compiler, empty, job.Template, cancellationToken)
                         : await Compile(compiler, json, job.Template, cancellationToken);
 
-                    string destination = job.InferExtension
-                        ? Path.ChangeExtension(job.Destination, extension ?? ".html")
-                        : job.Destination;
-                    resolved.Add((job, destination));
+                    string
+                        fileName = Path.HasExtension(job.Name)
+                            ? job.Name
+                            : (job.Name ?? Path.GetFileNameWithoutExtension(job.Template)) + (extension ?? ".html"),
+                        destination = Path.Combine(job.OutputDirectory, fileName);
+
+                    // Report collisions only after all templates compile successfully.
+                    if (!destinations.TryAdd(destination, job))
+                        firstDuplicate ??= destination;
                 }
                 catch (Exception error) when (error is not OperationCanceledException)
                 {
                     InvalidOperationException.Throw("{0}: {1}", job.Template, error.Message);
                 }
             }
-            ValidateDestinations(resolved);
 
-            foreach ((Job job, string destination) in resolved)
+            if (firstDuplicate is not null)
+                InvalidOperationException.Throw(Resources.OutputCollision, firstDuplicate);
+
+            ValidateDestinations(destinations);
+
+            foreach ((string destination, Job job) in destinations)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 

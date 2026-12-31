@@ -101,6 +101,8 @@ namespace Pug.Tooling.Cli.Tests
         [TestCase("page.pug")]
         [TestCase("page.pug", "--name", "PAGE.SVG")]
         [TestCase("page.svg/other.pug")]
+        // Two models collide on page.svg before the third model collides with other.pug on other.svg.
+        [TestCase("other.pug", "--model-json", "{}", "--model-json", "{}", "--model-json", "{}", "--name", "other")]
         public async Task RenderAsync_ShouldRejectConflictingOutputPathsBeforeWriting(string otherTemplate, params string[] arguments)
         {
             RenderBatch batch = Plan
@@ -126,6 +128,30 @@ namespace Pug.Tooling.Cli.Tests
                 .ThrowsAsync
                 (
                     Is.TypeOf<InvalidOperationException>().With.Message.EqualTo(expected),
+                    () => batch.RenderAsync(compiler, RenderOptions.Default, default)
+                )
+                .ConfigureAwait(false);
+
+            _flushOutput.VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public async Task RenderAsync_ShouldReportCompilationFailureBeforeAnEarlierOutputCollision()
+        {
+            string invalid = Path.Combine(Root, "invalid.pug");
+            RenderBatch batch = Plan("--template", Template, "--template", invalid);
+            TemplateCompiler compiler = new
+            (
+                CompilationOptions.Default with
+                {
+                    SourceFactory = document => new StringReader(document.FilePath == invalid ? "p= MissingValue" : "svg")
+                }
+            );
+
+            await Assert
+                .ThrowsAsync
+                (
+                    Is.TypeOf<InvalidOperationException>().With.Message.EqualTo($"{invalid}: {Resources.CompilationFailed}"),
                     () => batch.RenderAsync(compiler, RenderOptions.Default, default)
                 )
                 .ConfigureAwait(false);
