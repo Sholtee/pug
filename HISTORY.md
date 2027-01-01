@@ -20,6 +20,7 @@
 - ([#196](https://github.com/Sholtee/pug/issues/196)) Infer the pugc output extension from the doctype and root element. Report all duplicate output paths and reject outputs that share a path with an input template.
 - ([#198](https://github.com/Sholtee/pug/issues/198)) Add Windows file descriptions and copyright to Pug.NET binaries.
 - ([#202](https://github.com/Sholtee/pug/issues/202)) Report all conflicting output paths in a single `pugc` run before writing any files.
+- ([#204](https://github.com/Sholtee/pug/issues/204)) Allow the IPC host to reclaim generated assemblies when clients release compilations or disconnect.
 
 ## 1.0.0-preview.1
 
