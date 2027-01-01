@@ -25,34 +25,30 @@ namespace Pug.Tooling.Ipc
         #region Private
         /// <summary>Registers the default handlers against the accepted client's compiler sessions.</summary>
         /// <remarks>The handlers share compiler and compilation handles for one connection. A static dispatcher would share those handles across connections.</remarks>
-        private static RpcDispatcher CreateDispatcher()
-        {
-            CompilerSessions sessions = new();
-            return new RpcDispatcher()
-                .WithHandler
+        private static RpcDispatcher CreateDispatcher(CompilerSessions sessions) => new RpcDispatcher()
+            .WithHandler
+            (
+                RpcMethods.Ping,
+                static (PingParams _, CancellationToken _) => Task.FromResult("pong")
+            )
+            .WithHandler
+            (
+                RpcMethods.CreateCompiler,
+                (CreateCompilerParams parameters, CancellationToken token) => Task.FromResult
                 (
-                    RpcMethods.Ping,
-                    static (PingParams _, CancellationToken _) => Task.FromResult("pong")
+                    sessions.Create(parameters, token)
                 )
-                .WithHandler
+            )
+            .WithHandler
+            (
+                RpcMethods.CompileFile,
+                (CompileFileParams parameters, CancellationToken token) => Task.FromResult
                 (
-                    RpcMethods.CreateCompiler,
-                    (CreateCompilerParams parameters, CancellationToken token) => Task.FromResult
-                    (
-                        sessions.Create(parameters, token)
-                    )
+                    sessions.CompileFile(parameters, token)
                 )
-                .WithHandler
-                (
-                    RpcMethods.CompileFile,
-                    (CompileFileParams parameters, CancellationToken token) => Task.FromResult
-                    (
-                        sessions.CompileFile(parameters, token)
-                    )
-                )
-                .WithHandler<RenderParams, RenderResult>(RpcMethods.Render, sessions.RenderAsync)
-                .WithHandler<HandleParams>(RpcMethods.ReleaseHandle, sessions.ReleaseHandle);
-        }
+            )
+            .WithHandler<RenderParams, RenderResult>(RpcMethods.Render, sessions.RenderAsync)
+            .WithHandler<HandleParams>(RpcMethods.ReleaseHandle, sessions.ReleaseHandle);
 
         /// <summary>Accepts the owner and serves framed RPC messages until disconnection or cancellation.</summary>
         private async Task ServeAsync(NamedPipeServerStream pipe, CancellationToken cancellationToken)
@@ -77,7 +73,9 @@ namespace Pug.Tooling.Ipc
                     // The Unix peer-credential check can reject a connection after accept.
                 }
 
-            RpcDispatcher connectionDispatcher = dispatcher ?? CreateDispatcher();
+            using CompilerSessions sessions = new();
+
+            RpcDispatcher connectionDispatcher = dispatcher ?? CreateDispatcher(sessions);
 
             // Each reply writes its header and JSON body separately. Without the semaphore, two replies could interleave:
             //   compile header -> ping header -> compile body -> ping body
