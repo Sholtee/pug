@@ -47,7 +47,9 @@ tag:
 
 ## Block expansion
 
-Use `:` to place one child statement on the same line:
+Follow `:` with one or more spaces or tabs to place a child statement on the
+same line. When the local name follows the colon directly, as in `else:icon`,
+the colon belongs to the tag name.
 
 ```pug
 ul

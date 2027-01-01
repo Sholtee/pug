@@ -15,7 +15,7 @@ namespace Pug.Lexer
         {
             SourceReader source = state.Source;
 
-            if (source.Peek(0) is not ' ')
+            if (c_inlineWhitespaceCharacters.IndexOf((char) source.Peek(0)) < 0)
             {
                 token = null!;
                 return TokenizationResult.NoMatch;

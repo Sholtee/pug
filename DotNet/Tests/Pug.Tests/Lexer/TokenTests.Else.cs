@@ -80,6 +80,7 @@ namespace Pug.Lexer.Tests
         [TestCase("elsewhere")]
         [TestCase("ELSE")]
         [TestCase(" else")]
+        [TestCase("else:icon")]
         [TestCase("else if user.IsAdmin")]
         [TestCase("else\tif user.IsAdmin")]
         [TestCase("else condition")]

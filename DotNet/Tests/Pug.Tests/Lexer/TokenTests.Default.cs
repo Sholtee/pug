@@ -96,6 +96,7 @@ namespace Pug.Lexer.Tests
         [TestCase("defaults")]
         [TestCase("DEFAULT")]
         [TestCase(" default")]
+        [TestCase("default:icon")]
         [TestCase("default Role.Guest")]
         [TestCase("default (Role.Guest)")]
         [TestCase("default;")]

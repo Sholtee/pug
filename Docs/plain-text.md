@@ -6,7 +6,8 @@ exactly.
 
 ## Inline text
 
-Text following a tag becomes that tag's complete body:
+Inline text forms the tag's complete body. Separate it from the tag with a
+space or tab. Pug.NET preserves any additional spaces and tabs in the text.
 
 ```pug
 p This is plain text with a literal <em>element</em>.
@@ -15,6 +16,9 @@ p This is plain text with a literal <em>element</em>.
 ```html
 <p>This is plain text with a literal <em>element</em>.</p>
 ```
+
+Like PugJS, Pug.NET leaves literal HTML unescaped and escapes values inserted
+with `#{...}` or `=`.
 
 An indented body cannot follow inline text. See
 [inline tag content](tags.md#inline-content-completes-the-body).
@@ -29,8 +33,8 @@ p
   | Welcome back.
 ```
 
-Piped lines do not add whitespace automatically. Include any required spaces in
-the template text.
+Pug.NET skips one optional space or tab after `|` and preserves any additional
+spaces and tabs. Piped lines do not add whitespace automatically.
 
 ## Pipeless text
 

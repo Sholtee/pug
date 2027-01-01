@@ -12,10 +12,11 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class PipeTokenTests : TokenTest
     {
-        [Test]
-        public static void TryTokenize_ShouldExcludeSeparatorFromSpan()
+        [TestCase("| text")]
+        [TestCase("|\ttext")]
+        public static void TryTokenize_ShouldExcludeSeparatorFromSpan(string input)
         {
-            using SourceReader source = new(new StringReader("| text"));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<PipeToken>(CreateStateFor(source));
 
@@ -37,15 +38,11 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("")]
-        [TestCase("Hello")]
-        [TestCase(" Hello")]
-        [TestCase("\tHello")]
-        [TestCase("\n")]
-        [TestCase("\r\n")]
-        public static void TryTokenize_ShouldConsumeOneSeparator(string remaining)
+        [Test]
+        [Combinatorial]
+        public static void TryTokenize_ShouldConsumeOneSeparator([Values(" ", "\t")] string separator, [Values("", "Hello", " Hello", "\tHello", "\n", "\r\n")] string remaining)
         {
-            using SourceReader source = new(new StringReader("| " + remaining));
+            using SourceReader source = new(new StringReader("|" + separator + remaining));
 
             AssertTokenizes<PipeToken>(CreateStateFor(source));
 
@@ -61,11 +58,10 @@ namespace Pug.Lexer.Tests
 
         [TestCase("")]
         [TestCase("Hello")]
-        [TestCase("\tHello")]
         [TestCase("\n")]
         [TestCase("\r\n")]
         [TestCase("|")]
-        public static void TryTokenize_ShouldPreserveNonSpaceSuffix(string remaining)
+        public static void TryTokenize_ShouldPreserveSuffixWithoutSeparator(string remaining)
         {
             using SourceReader source = new(new StringReader("|" + remaining));
 

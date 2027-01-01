@@ -15,7 +15,9 @@ namespace Pug.Lexer.Tests
         [TestCase(" ")]
         [TestCase(" Hello")]
         [TestCase("  Hello")]
-        public static void TryTokenize_ShouldConsumeOneSpace(string input)
+        [TestCase("\t")]
+        [TestCase("\t\tHello")]
+        public static void TryTokenize_ShouldConsumeOneSeparator(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -44,13 +46,12 @@ namespace Pug.Lexer.Tests
         }
 
         [TestCase("")]
-        [TestCase("\t")]
         [TestCase("\r")]
         [TestCase("\n")]
         [TestCase("\u00a0")]
         [TestCase("Hello")]
         [TestCase("#{name}")]
-        public static void TryTokenize_ShouldRejectNonSpacePrefix(string input)
+        public static void TryTokenize_ShouldRejectNonSeparatorPrefix(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
