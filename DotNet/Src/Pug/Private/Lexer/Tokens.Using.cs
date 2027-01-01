@@ -3,6 +3,7 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -16,7 +17,7 @@ namespace Pug.Lexer
     /// <summary>
     /// Represents a C# namespace import declared in the template preamble.
     /// </summary>
-    internal sealed record UsingToken : KeywordValueToken<NameSyntax>
+    internal sealed record UsingToken : KeywordValueToken<CSharpSyntax<NameSyntax>>
     {
         #region Private
         private const string c_keyword = "using";
@@ -46,6 +47,11 @@ namespace Pug.Lexer
         }
         #endregion
 
+        /// <summary>
+        /// Gets the key for merging and sorting imports independently of the original spacing.
+        /// </summary>
+        public required string NormalizedName { get; init; }
+
         public static TokenizationResult TryTokenize(LexerState state, out UsingToken token)
         {
             SourceReader source = state.Source;
@@ -56,10 +62,15 @@ namespace Pug.Lexer
                 return TokenizationResult.NoMatch;
             }
 
+            NameSyntax name = ParseNamespace(state, value, valueStart);
             token = new UsingToken
             {
-                Value = ParseNamespace(state, value, valueStart),
-                SourceSpan = new
+                Value = new CSharpSyntax<NameSyntax>(source, valueStart, name),
+                NormalizedName = name
+                    .WithoutTrivia()
+                    .NormalizeWhitespace()
+                    .ToFullString(),
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

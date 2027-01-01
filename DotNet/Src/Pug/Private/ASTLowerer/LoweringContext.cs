@@ -159,6 +159,12 @@ namespace Pug.ASTLowerer
             SetSourceMapping(syntax, s_expressionPlaceholder, wrap);
 
         /// <summary>
+        /// Maps a namespace import to the original name in the template preamble.
+        /// </summary>
+        public NameSyntax SetSourceMapping(CSharpSyntax<NameSyntax> syntax) =>
+            SetSourceMapping(syntax, s_expressionPlaceholder);
+
+        /// <summary>
         /// Sets the source mapping for an embedded C# type.
         /// </summary>
         public TypeSyntax SetSourceMapping(TypeSyntax type, SourceSpan span) => PreserveMapping
