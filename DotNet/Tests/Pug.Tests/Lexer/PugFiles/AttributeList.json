@@ -25,8 +25,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "href",
-    "HasFollowingItem": true,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": ", ",
     "MustEscape": true,
     "Expression": "\u0022/\u0022",
     "Start": {
@@ -41,8 +41,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "disabled",
-    "HasFollowingItem": false,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": null,
     "MustEscape": false,
     "Expression": null,
     "Start": {

@@ -61,8 +61,8 @@ namespace Pug.Tests
             });
         }
 
-        [TestCase("{...JsonData.attrs}", "Save &amp; close")]
-        [TestCase("!{...JsonData.attrs}", "Save & close")]
+        [TestCase("@attributes=JsonData.attrs", "Save &amp; close")]
+        [TestCase("@attributes!=JsonData.attrs", "Save & close")]
         public static async Task RenderStringAsync_ShouldSpreadJsonMembers(string spread, string expectedTitle)
         {
             CompilationResult<JsonModel> result = s_compiler.CompileText<JsonModel>($"button({spread})");

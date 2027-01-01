@@ -71,9 +71,10 @@
     }
   },
   {
-    "$type": "Pug.Lexer.AttributeSpreadToken",
-    "HasFollowingItem": false,
-    "RequiresCommaAfterValue": false,
+    "$type": "Pug.Lexer.AttributeToken",
+    "Name": "@attributes",
+    "IsSpread": true,
+    "Separator": null,
     "MustEscape": true,
     "Expression": "attrs",
     "Start": {
@@ -82,18 +83,18 @@
     },
     "End": {
       "Line": 1,
-      "Column": 36
+      "Column": 43
     }
   },
   {
     "$type": "Pug.Lexer.EndAttributesToken",
     "Start": {
       "Line": 1,
-      "Column": 36
+      "Column": 43
     },
     "End": {
       "Line": 1,
-      "Column": 37
+      "Column": 44
     }
   },
   {

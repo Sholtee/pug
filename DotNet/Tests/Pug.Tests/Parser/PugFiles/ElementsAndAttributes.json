@@ -37,7 +37,7 @@
         {
           "$type": "ElementAttributeSpread",
           "MustEscape": true,
-          "Source": "ElementsAndAttributes.pug@1:50-1:65",
+          "Source": "ElementsAndAttributes.pug@1:50-1:72",
           "Expression": "attributes"
         }
       ],

@@ -25,8 +25,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "method",
-    "HasFollowingItem": true,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": " ",
     "MustEscape": true,
     "Expression": "\u0022post\u0022",
     "Start": {
@@ -41,8 +41,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "action",
-    "HasFollowingItem": true,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": " ",
     "MustEscape": true,
     "Expression": "targetUrl",
     "Start": {
@@ -57,8 +57,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-valid",
-    "HasFollowingItem": false,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": null,
     "MustEscape": true,
     "Expression": "isValid",
     "Start": {
@@ -119,8 +119,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "type",
-    "HasFollowingItem": true,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": ", ",
     "MustEscape": true,
     "Expression": "\u0022text\u0022",
     "Start": {
@@ -135,8 +135,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "name",
-    "HasFollowingItem": true,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": " ",
     "MustEscape": true,
     "Expression": "\u0022query\u0022",
     "Start": {
@@ -151,8 +151,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "required",
-    "HasFollowingItem": false,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": null,
     "MustEscape": false,
     "Expression": null,
     "Start": {

@@ -58,10 +58,3 @@ interpolation may use explicit continuation markers. Rendered expressions,
 statements, piped text, mixin calls, pipeless content,
 and nested `#[...]` interpolation are not supported. Pug keywords are treated
 as tag names here.
-
-## Escaping model
-
-Template-authored literal text is trusted. Evaluated `=`, `#{...}`, and normal
-attribute values are escaped; `!=`, `!{...}`, and `attribute!=value` are not.
-Attribute spreads follow the same rule: `{...attributes}` escapes the expanded
-values, while `!{...trustedAttributes}` writes them without escaping.

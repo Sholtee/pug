@@ -117,58 +117,41 @@ component(:[dynamicAttribute]=value)
 
 ## Attribute spreads
 
-Use `{...expression}` inside an attribute list to expand an `IDictionary`, a
-Pug.NET JSON model object, or a C# object. Dictionaries contribute their entries,
-JSON objects contribute their normalized member names, and C# objects contribute
-the public, readable, non-indexed instance properties of the expression's
-declared type. For example, `button({...JsonData.attrs})` spreads the members of
-the `attrs` object in a `JsonModel`. Each value is escaped by default.
-
-Use `!{...expression}` for trusted values that should be written without escaping.
-After a C# attribute value, use a comma before a raw spread. Without the comma,
-C# can read the bang as its postfix null-forgiving operator.
+Use `@attributes=expression` to expand a group of attributes and escape each
+value. Use `@attributes!=expression` only for trusted values that should be
+written without escaping.
 
 ```pug
 - var attrs = new { @class = "action", title = "Save & close" }
 - var trusted = new System.Collections.Hashtable { ["data-label"] = "A &amp; B" }
-button({...attrs} type="button", !{...trusted}) Save
+button(@attributes=attrs type="button" @attributes!=trusted) Save
 ```
 
 ```html
 <button class="action" title="Save &amp; close" type="button" data-label="A &amp; B">Save</button>
 ```
 
+An `IDictionary` contributes its entries. A Pug.NET JSON object contributes its
+normalized member names, as in `button(@attributes=JsonData.attrs)`. For a C#
+object, Pug.NET uses the public, readable, non-indexed instance properties of
+the expression's declared type.
+
 Spreads and ordinary attributes are applied from left to right. Classes and
-styles are merged; later ordinary values replace earlier values with the same
-name. Multiple spreads can appear in the same list.
+styles merge in that order. For other names, the last value wins. Use the same
+[C# expression and comma rules](#commas) as for ordinary attributes.
 
 ```pug
-div(attr=(Type), {...overrides})
+div(attr=(Type), @attributes=overrides)
 ```
 
-PugJS uses a separate, unescaped `&attributes(...)` modifier. The Pug.NET
-equivalents are:
+Only the exact, unquoted name `@attributes` starts a spread and requires a
+value. Quote it to write a literal attribute. Names such as `@click` work as
+usual.
 
 ```pug
-//- PugJS
-div(attr=value)&attributes(dynamicAttributes)
-
-//- Pug.NET, preserving PugJS escaping behavior
-div(attr=value, !{...dynamicAttributes})
-
-//- Pug.NET, escaping the expanded values
-div(attr=value {...dynamicAttributes})
+button("@attributes"=handler @click=onClick) Play
 ```
 
-To write a literal attribute name that looks like a spread, quote the name:
-
-```pug
-button("{...attributes}") Play
-button('!{...attributes}') Play
-```
-
-These are ordinary valueless attributes. The quotes are removed from the name,
-and `attributes` is not evaluated. Doubled braces have no special meaning.
-
-If you use the PugJS `&attributes(expression)` syntax, the error message shows
-the escaped and unescaped Pug.NET alternatives.
+When migrating from PugJS, move `&attributes(attrs)` inside the attribute list.
+Use `div(@attributes!=attrs)` to preserve PugJS's unescaped output for trusted
+values, or `div(@attributes=attrs)` to escape them.

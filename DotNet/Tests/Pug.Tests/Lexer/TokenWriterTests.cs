@@ -60,11 +60,12 @@ namespace Pug.Lexer.Tests
         [TestCase("#{tagName}")]
         [TestCase(".button")]
         [TestCase("#main")]
-        [TestCase("div({...attrs})")]
-        [TestCase("div(!{...attrs})")]
-        [TestCase("div(title=value, !{...attrs})")]
-        [TestCase("div(\"{...attrs}\")")]
-        [TestCase("div('!{...attrs}')")]
+        [TestCase("div(@attributes=attrs)")]
+        [TestCase("div(@attributes!=attrs)")]
+        [TestCase("div(title=value @attributes!=attrs)")]
+        [TestCase("div(attr=(Type), @attributes=attrs)")]
+        [TestCase("div(\"@attributes\"=value)")]
+        [TestCase("div('@attributes')")]
         [TestCase("extends layout.pug")]
         [TestCase("include includes/nav.pug")]
         [TestCase("include:markdown article.md")]
@@ -74,7 +75,7 @@ namespace Pug.Lexer.Tests
         [TestCase("p #[span]")]
         [TestCase("p !{html}")]
         [TestCase("p(title!=html)")]
-        [TestCase("div({...attrs} id=\"value\")")]
+        [TestCase("div(@attributes=attrs id=\"value\")")]
         public static void Write_ShouldSerializeCanonicalStatementWithFinalLineBreak(string source) =>
             Assert.That(Serialize(source), Is.EqualTo(source + "\n"));
 

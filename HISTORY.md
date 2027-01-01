@@ -21,6 +21,7 @@
 - ([#198](https://github.com/Sholtee/pug/issues/198)) Add Windows file descriptions and copyright to Pug.NET binaries.
 - ([#202](https://github.com/Sholtee/pug/issues/202)) Report all conflicting output paths in a single `pugc` run before writing any files.
 - ([#204](https://github.com/Sholtee/pug/issues/204)) Allow the IPC host to reclaim generated assemblies when clients release compilations or disconnect.
+- ([#206](https://github.com/Sholtee/pug/issues/206)) **Breaking change.** Replace `{...attrs}` with `@attributes=attrs` and `!{...trusted}` with `@attributes!=trusted`.
 
 ## 1.0.0-preview.1
 

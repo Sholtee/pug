@@ -200,7 +200,7 @@ IsAuthenticated
                         global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, global::Pug.Runtime.AttributeWritingFlags.Terse, new global::Pug.Runtime.AttributeItem[] { global::Pug.Runtime.Attribute.Item("class", "catalog", false), global::Pug.Runtime.Attribute.Spread(
 #pragma warning restore
 
-#line (19, 22) - (19, 32) "Catalog.pug"
+#line (19, 30) - (19, 40) "Catalog.pug"
 Attributes
 #line default
 #line hidden
@@ -209,7 +209,7 @@ Attributes
                         , true), global::Pug.Runtime.Attribute.Item("class",
 #pragma warning restore
 
-#line (19, 40) - (19, 70) "Catalog.pug"
+#line (19, 47) - (19, 77) "Catalog.pug"
 new[] { "grid", "responsive" }
 #line default
 #line hidden
@@ -218,7 +218,7 @@ new[] { "grid", "responsive" }
                         , true), global::Pug.Runtime.Attribute.Item("style",
 #pragma warning restore
 
-#line (19, 77) - (19, 93) "Catalog.pug"
+#line (19, 84) - (19, 100) "Catalog.pug"
 "display: grid;"
 #line default
 #line hidden
@@ -227,7 +227,7 @@ new[] { "grid", "responsive" }
                         , true), global::Pug.Runtime.Attribute.Item("data-title",
 #pragma warning restore
 
-#line (19, 106) - (19, 128) "Catalog.pug"
+#line (19, 113) - (19, 135) "Catalog.pug"
 "Catalog &amp; offers"
 #line default
 #line hidden

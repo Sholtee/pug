@@ -25,8 +25,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "addStart",
-    "HasFollowingItem": true,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": " ",
     "MustEscape": false,
     "Expression": null,
     "Start": {
@@ -41,8 +41,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "addEnd",
-    "HasFollowingItem": false,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": null,
     "MustEscape": false,
     "Expression": null,
     "Start": {
