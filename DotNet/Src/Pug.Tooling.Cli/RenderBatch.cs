@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.CommandLine.Parsing;
 using System.IO;
-using System.Text;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -196,8 +196,7 @@ namespace Pug.Tooling.Cli
 
             // A case-insensitive volume can be mounted on any host. Keep batch outputs portable.
             OrderedDictionary<string, Job> destinations = new(_jobs.Count, StringComparer.OrdinalIgnoreCase);
-            OrderedDictionary<string, string>? duplicateErrors = null;
-            CompositeFormat? duplicateFormat = null;
+            List<string> errors = [];
 
             // Compile first so collision checks use the inferred extensions.
             foreach (Job job in _jobs)
@@ -216,17 +215,8 @@ namespace Pug.Tooling.Cli
                             : (job.Name ?? Path.GetFileNameWithoutExtension(job.Template)) + (extension ?? ".html"),
                         destination = Path.Combine(job.OutputDirectory, fileName);
 
-                    // Report each path once, in collision order, after all templates compile.
                     if (!destinations.TryAdd(destination, job))
-                    {
-                        duplicateErrors ??= new(destinations.Comparer);
-                        duplicateFormat ??= CompositeFormat.Parse(Resources.OutputCollision);
-                        duplicateErrors.TryAdd
-                        (
-                            destination,
-                            string.Format(Resources.Culture, duplicateFormat, destination)
-                        );
-                    }
+                        ReportConflict(Resources.OutputCollision, destination);
                 }
                 catch (Exception error) when (error is not OperationCanceledException)
                 {
@@ -234,23 +224,29 @@ namespace Pug.Tooling.Cli
                 }
             }
 
-            if (duplicateErrors is not null)
-                InvalidOperationException.Throw
-                (
-                    string.Join(Environment.NewLine, duplicateErrors.Values)
-                );
-
-            // Check the complete set of destinations so file/directory conflicts are independent of render order.
+            // A job with a duplicate destination can still have its template overwritten.
             HashSet<string> checkedDirectories = new(destinations.Comparer) { output };
-            foreach ((string destination, Job job) in destinations)
+            foreach (Job job in _jobs)
             {
                 if (destinations.ContainsKey(job.Template))
-                    InvalidOperationException.Throw(Resources.TemplateOutputCollision, job.Template);
+                    ReportConflict(Resources.TemplateOutputCollision, job.Template);
 
-                for (string? parent = Path.GetDirectoryName(destination); parent is not null && checkedDirectories.Add(parent); parent = Path.GetDirectoryName(parent))
+                for (string? parent = job.OutputDirectory; parent is not null && checkedDirectories.Add(parent); parent = Path.GetDirectoryName(parent))
                     if (destinations.ContainsKey(parent))
-                        InvalidOperationException.Throw(Resources.OutputCollision, parent);
+                        ReportConflict(Resources.OutputCollision, parent);
             }
+
+            if (errors.Count > 0)
+                InvalidOperationException.Throw
+                (
+                    string.Join
+                    (
+                        Environment.NewLine,
+                        // Collision order relies on .NET 11's Distinct yielding each message at its first occurrence.
+                        // https://github.com/dotnet/runtime/blob/v11.0.1/src/libraries/System.Linq/src/System/Linq/Distinct.cs#L111-L142
+                        errors.Distinct(destinations.Comparer)
+                    )
+                );
 
             // Render in argument order only after every destination passes validation.
             foreach ((string destination, Job job) in destinations)
@@ -279,6 +275,11 @@ namespace Pug.Tooling.Cli
                     InvalidOperationException.Throw("{0}: {1}", job.Template, error.Message);
                 }
             }
+
+            void ReportConflict(string format, string path) => errors.Add
+            (
+                string.Format(Resources.Culture, format, path)
+            );
         }
     }
 }

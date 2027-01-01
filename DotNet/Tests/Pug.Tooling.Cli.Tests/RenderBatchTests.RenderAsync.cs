@@ -41,8 +41,9 @@ namespace Pug.Tooling.Cli.Tests
             return renderer;
         }
 
-        private async Task AssertSvgCollisionAsync(RenderBatch batch, string expected)
+        private async Task AssertSvgCollisionAsync(RenderBatch batch, params string[] errors)
         {
+            string expected = string.Join(Environment.NewLine, errors);
             TemplateCompiler compiler = new
             (
                 CompilationOptions.Default with
@@ -155,15 +156,15 @@ namespace Pug.Tooling.Cli.Tests
             );
             string
                 page = Path.Combine(Root, "page.svg"),
-                other = Path.Combine(Root, "other.svg"),
-                expected = string.Join
-                (
-                    Environment.NewLine,
-                    string.Format(Resources.Culture, Resources.OutputCollision, page),
-                    string.Format(Resources.Culture, Resources.OutputCollision, other)
-                );
+                other = Path.Combine(Root, "other.svg");
 
-            await AssertSvgCollisionAsync(batch, expected).ConfigureAwait(false);
+            await AssertSvgCollisionAsync
+            (
+                batch,
+                string.Format(Resources.Culture, Resources.OutputCollision, page),
+                string.Format(Resources.Culture, Resources.OutputCollision, other)
+            )
+            .ConfigureAwait(false);
         }
 
         // The second template either overwrites itself or is the first job's destination.
@@ -181,6 +182,61 @@ namespace Pug.Tooling.Cli.Tests
             );
 
             await AssertSvgCollisionAsync(batch, expected).ConfigureAwait(false);
+        }
+
+        // card.pug shares page.svg with the first job, but it is still an input template.
+        [Test]
+        public async Task RenderAsync_ShouldReportAllOutputConflictsTogether()
+        {
+            string
+                page = Path.Combine(Root, "page.svg"),
+                card = Path.Combine(Root, "card.pug"),
+                directory = Path.Combine(Root, "v1.0");
+            RenderBatch batch = Plan
+            (
+                "--template", card, "--name", "page.svg",
+                "--template", Template, "--name", "CARD.PUG",
+                "--template", Template, "--name", "v1.0",
+                "--template", Path.Combine(directory, "item.pug")
+            );
+
+            await AssertSvgCollisionAsync
+            (
+                batch,
+                string.Format(Resources.Culture, Resources.OutputCollision, page),
+                string.Format(Resources.Culture, Resources.TemplateOutputCollision, card),
+                string.Format(Resources.Culture, Resources.OutputCollision, directory)
+            )
+            .ConfigureAwait(false);
+        }
+
+        [Test]
+        public async Task RenderAsync_ShouldReportEachOverwrittenTemplateOnce()
+        {
+            string card = Path.Combine(Root, "card.pug");
+            RenderBatch batch = Plan("--name", "page.pug", "--template", Template, "--name", "card.pug", "--template", card);
+
+            await AssertSvgCollisionAsync
+            (
+                batch,
+                string.Format(Resources.Culture, Resources.TemplateOutputCollision, Template),
+                string.Format(Resources.Culture, Resources.TemplateOutputCollision, card)
+            )
+            .ConfigureAwait(false);
+        }
+
+        [Test]
+        public async Task RenderAsync_ShouldReportAnOverwriteAtADuplicateDestination()
+        {
+            RenderBatch batch = Plan("--name", "page.pug", "--template", Template, "--name", "page.pug");
+
+            await AssertSvgCollisionAsync
+            (
+                batch,
+                string.Format(Resources.Culture, Resources.OutputCollision, Template),
+                string.Format(Resources.Culture, Resources.TemplateOutputCollision, Template)
+            )
+            .ConfigureAwait(false);
         }
 
         [Test]

@@ -80,6 +80,8 @@ Use `--name` to choose a filename in the same output subdirectory. An explicit e
 
 For example, an `icon.pug` containing only `svg: circle(r="6")` produces `icon.svg`. With `--name logo` it produces `logo.svg`, and with `--name logo.xml` it produces `logo.xml`. An inline SVG in an HTML page keeps the page's `.html` extension. Choosing a filename never adds a doctype or changes the rendered markup.
 
+After all templates compile, `pugc` checks paths case-insensitively. If two outputs share a path, an output would overwrite an input template, or a path is needed as both a file and a directory, `pugc` reports all conflicts together and writes no files.
+
 ## Read compilation diagnostics
 
 `pugc` shows the path of the entry template being compiled.
