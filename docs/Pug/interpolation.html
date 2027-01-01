@@ -110,11 +110,6 @@ interpolation may use explicit continuation markers. Rendered expressions,
 statements, piped text, mixin calls, pipeless content,
 and nested <code>#[...]</code> interpolation are not supported. Pug keywords are treated
 as tag names here.</p>
-<h2 id="escaping-model">Escaping model</h2>
-<p>Template-authored literal text is trusted. Evaluated <code>=</code>, <code>#{...}</code>, and normal
-attribute values are escaped; <code>!=</code>, <code>!{...}</code>, and <code>attribute!=value</code> are not.
-Attribute spreads follow the same rule: <code>{...attributes}</code> escapes the expanded
-values, while <code>!{...trustedAttributes}</code> writes them without escaping.</p>
 
 </article>
 
