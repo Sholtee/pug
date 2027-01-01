@@ -143,7 +143,7 @@ namespace Pug.Lexer.Tests
         [TestCase("p #[.message]", new[] { typeof(ClassToken) })]
         [TestCase("p #[#message]", new[] { typeof(IdToken) })]
         [TestCase("p #[#{tagName}]", new[] { typeof(DynamicTagToken) })]
-        [TestCase("p #[span({...values})]", new[] { typeof(TagToken), typeof(StartAttributesToken), typeof(AttributeSpreadToken), typeof(EndAttributesToken) })]
+        [TestCase("p #[span(@attributes=values)]", new[] { typeof(TagToken), typeof(StartAttributesToken), typeof(AttributeToken), typeof(EndAttributesToken) })]
         [TestCase("p #[span/]", new[] { typeof(TagToken), typeof(SlashToken) })]
         [TestCase("p #[span(title=\"]\") text]", new[] { typeof(TagToken), typeof(StartAttributesToken), typeof(AttributeToken), typeof(EndAttributesToken), typeof(StartTextToken), typeof(TagInterpolationTextToken) })]
         [TestCase("p #[span: strong content]", new[] { typeof(TagToken), typeof(ColonToken), typeof(TagToken), typeof(StartTextToken), typeof(TagInterpolationTextToken) })]

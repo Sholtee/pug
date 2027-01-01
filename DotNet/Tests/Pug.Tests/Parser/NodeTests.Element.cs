@@ -54,14 +54,19 @@ namespace Pug.Parser.Tests
             );
         }
 
-        [Test]
-        public static void Parse_ShouldPreserveValuelessElementAttribute()
+        [TestCase("hidden", "hidden")]
+        [TestCase("@click", "@click")]
+        [TestCase("@Attributes", "@Attributes")]
+        [TestCase("@attributes-extra", "@attributes-extra")]
+        [TestCase("'@attributes'", "@attributes")]
+        [TestCase("{...attrs}", "{...attrs}")]
+        public static void Parse_ShouldPreserveValuelessElementAttribute(string input, string name)
         {
-            ElementNode node = AssertParses<ElementNode>("p(hidden)");
+            ElementNode node = AssertParses<ElementNode>($"p({input})");
 
             Assert.That(node.Attributes, Has.Count.EqualTo(1));
             ElementAttribute attribute = (ElementAttribute) node.Attributes[0];
-            Assert.That(attribute.Name, Is.EqualTo("hidden"));
+            Assert.That(attribute.Name, Is.EqualTo(name));
             Assert.That(attribute.Expression, Is.Null);
             Assert.That(attribute.MustEscape, Is.False);
         }
@@ -123,7 +128,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldPreserveAttributeItemOrder()
         {
-            ElementNode node = AssertParses<ElementNode>("div.card#content({...base} attr=@value, !{...overrides})");
+            ElementNode node = AssertParses<ElementNode>("div.card#content(@attributes=base attr=@value @attributes!=overrides)");
 
             Assert.That(node.Attributes, Has.Count.EqualTo(5));
             Assert.Multiple
@@ -164,9 +169,19 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
+        public static void Parse_ShouldRequireAttributeSpreadValue()
+        {
+            Diagnostic error = AssertParseDiagnostics("div(@attributes)")
+                .Single();
+
+            Assert.That(error.Code, Is.EqualTo("PUG007"));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 5)));
+        }
+
+        [Test]
         public static void Parse_ShouldAllowCommaBeforeAttributeSpread()
         {
-            ElementNode node = AssertParses<ElementNode>("div(attr=(Type), {...overrides})");
+            ElementNode node = AssertParses<ElementNode>("div(attr=(Type), @attributes=overrides)");
 
             Assert.That(node.Attributes, Has.Count.EqualTo(2));
             Assert.That(((ElementAttribute) node.Attributes[0]).Expression!.ToFullString(), Is.EqualTo("(Type)"));

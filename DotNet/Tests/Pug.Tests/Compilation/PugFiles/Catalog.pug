@@ -16,7 +16,7 @@ html(lang="en")
         a(href="/account") My account
       else
         a(href="/login") Sign in
-    main.catalog({...Attributes} class=new[] { "grid", "responsive" } style="display: grid;" data-title!="Catalog &amp; offers")
+    main.catalog(@attributes=Attributes class=new[] { "grid", "responsive" } style="display: grid;" data-title!="Catalog &amp; offers")
       each (Product product, int index) in Products.Where(product => product.Stock >= 0)
         article.product(data-index=index)
           h2= product.Name

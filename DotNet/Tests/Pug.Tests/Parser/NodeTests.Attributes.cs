@@ -28,7 +28,6 @@ namespace Pug.Parser.Tests
                     new SourceLocation(2, 20)
                 ),
                 Expression = new(expression, null),
-                HasFollowingItem = false,
                 MustEscape = true,
                 Name = "title"
             };
@@ -61,7 +60,6 @@ namespace Pug.Parser.Tests
                     new SourceLocation(2, 11)
                 ),
                 Expression = CSharpSyntax.Empty,
-                HasFollowingItem = false,
                 MustEscape = false,
                 Name = "disabled"
             };
@@ -89,26 +87,28 @@ namespace Pug.Parser.Tests
         public static void Parse_ShouldPreserveExpressionAndSource()
         {
             ExpressionSyntax expression = SyntaxFactory.ParseExpression("additionalAttributes");
-            AttributeSpreadToken token = new()
+            AttributeToken token = new()
             {
                 SourceSpan = new
                 (
                     TestDocument,
                     new SourceLocation(3, 5),
-                    new SourceLocation(3, 26)
+                    new SourceLocation(3, 37)
                 ),
-                HasFollowingItem = false,
+                Name = "@attributes",
                 Expression = new(expression, null),
                 MustEscape = true
             };
 
-            ElementAttributeSpread spread = ElementAttributeSpread.Parse(token);
+            DiagnosticBag diagnostics = new();
+            ElementAttributeSpread spread = ElementAttributeSpread.Parse(token, diagnostics);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(spread.Source, Is.EqualTo(Source(3, 5, 26)));
+                    Assert.That(diagnostics, Is.Empty);
+                    Assert.That(spread.Source, Is.EqualTo(Source(3, 5, 37)));
                     Assert.That(spread.Expression?.Syntax, Is.SameAs(expression));
                     Assert.That(spread.MustEscape, Is.True);
                 }

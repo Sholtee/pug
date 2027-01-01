@@ -7,9 +7,10 @@ span(
 )
 a(:link="goHere" value="static" :my-value="dynamic" @click="onClick()" :another="more") Click Me!
 button("(click)"="play()") Play
+div({...attrs})
 div("{...attributes}"="literal")
 div('!{...attributes}'="literal")
-div("{...attributes}")
-p #[span('!{...attributes}')]
+button("@attributes"="handler" @attributes-extra="extra" @Attributes="case")
+p #[span('@attributes')]
 div({{...attributes}})
 

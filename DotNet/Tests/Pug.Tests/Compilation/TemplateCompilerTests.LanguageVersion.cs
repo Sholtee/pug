@@ -80,7 +80,7 @@ namespace Pug.Compilation.Tests
             );
             CompilationResult<JsonModel> result = compiler.CompileText<JsonModel>
             (
-                "p(title=JsonData.value, {...JsonData.attrs}) Before #{JsonData.value} after !{JsonData.value}"
+                "p(title=JsonData.value, @attributes=JsonData.attrs) Before #{JsonData.value} after !{JsonData.value}"
             );
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));

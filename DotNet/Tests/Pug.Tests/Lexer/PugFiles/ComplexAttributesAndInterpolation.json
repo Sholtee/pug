@@ -37,8 +37,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-section",
-    "HasFollowingItem": false,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": null,
     "MustEscape": true,
     "Expression": "1",
     "Start": {
@@ -229,8 +229,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "href",
-    "HasFollowingItem": true,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": " ",
     "MustEscape": true,
     "Expression": "routes.BasePath \u002B \u0022/\u0022 \u002B navigation.Home.Slug",
     "Start": {
@@ -245,8 +245,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-id",
-    "HasFollowingItem": true,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": ", ",
     "MustEscape": true,
     "Expression": "await controller.GetData()",
     "Start": {
@@ -261,8 +261,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "aria-label",
-    "HasFollowingItem": true,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": " ",
     "MustEscape": true,
     "Expression": "formatters.Localize(\u0022Home\u0022, user.Culture)",
     "Start": {
@@ -277,8 +277,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "class",
-    "HasFollowingItem": false,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": null,
     "MustEscape": true,
     "Expression": "user.IsAdmin ? \u0022admin\u0022 : \u0022guest\u0022",
     "Start": {
@@ -397,8 +397,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-path",
-    "HasFollowingItem": true,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": ", ",
     "MustEscape": true,
     "Expression": "routes.BasePath \u002B \u0022/\u0022 \u002B section.Slug",
     "Start": {
@@ -413,8 +413,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-value",
-    "HasFollowingItem": true,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": " ",
     "MustEscape": true,
     "Expression": "await controller.GetData()",
     "Start": {
@@ -429,8 +429,8 @@
   {
     "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-kind",
-    "HasFollowingItem": true,
-    "RequiresCommaAfterValue": false,
+    "IsSpread": false,
+    "Separator": " ",
     "MustEscape": true,
     "Expression": "section.IsActive ? \u0022active\u0022 : \u0022inactive\u0022",
     "Start": {
@@ -443,9 +443,10 @@
     }
   },
   {
-    "$type": "Pug.Lexer.AttributeSpreadToken",
-    "HasFollowingItem": false,
-    "RequiresCommaAfterValue": false,
+    "$type": "Pug.Lexer.AttributeToken",
+    "Name": "@attributes",
+    "IsSpread": true,
+    "Separator": null,
     "MustEscape": true,
     "Expression": "attrs",
     "Start": {
@@ -454,18 +455,18 @@
     },
     "End": {
       "Line": 5,
-      "Column": 178
+      "Column": 185
     }
   },
   {
     "$type": "Pug.Lexer.EndAttributesToken",
     "Start": {
       "Line": 5,
-      "Column": 178
+      "Column": 185
     },
     "End": {
       "Line": 5,
-      "Column": 179
+      "Column": 186
     }
   },
   {
