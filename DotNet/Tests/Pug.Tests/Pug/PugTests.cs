@@ -141,7 +141,8 @@ namespace Pug.Tests
         [TestCase("case 1\n  when 0: p No\n  default:\tp Yes", "<p>Yes</p>")]
         [TestCase("p #[span:\tstrong\tYes]", "<p><span><strong>Yes</strong></span></p>")]
         [TestCase("p\t\tYes", "<p>\tYes</p>")]
-        [TestCase("p\n  |\tYes", "<p>\tYes</p>")]
+        [TestCase("p\n  |\tYes", "<p>Yes</p>")]
+        [TestCase("p\n  |\t\tYes", "<p>\tYes</p>")]
         public static async Task CompileText_ShouldDistinguishTabSeparatorsFromLiteralTabs(string source, string expected)
         {
             CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>(source);

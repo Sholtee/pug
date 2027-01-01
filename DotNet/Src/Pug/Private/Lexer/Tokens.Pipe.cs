@@ -31,7 +31,7 @@ namespace Pug.Lexer
                 )
             };
 
-            if (source.Peek(0) is ' ')
+            if (c_inlineWhitespaceCharacters.IndexOf((char) source.Peek(0)) >= 0)
                 source.Consume(1);
 
             return TokenizationResult.Matched;

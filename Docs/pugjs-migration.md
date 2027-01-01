@@ -96,6 +96,7 @@ language-reference pages describe each feature in detail.
 | Tag attributes | Keep leading shorthand before the list. Combine later attributes and spreads in one list, in their original order. Convert trailing shorthand to a named attribute at the same position. For example, write `p(class=classes class="tail")` for `p(class=classes).tail`. See [attributes](attributes.md). |
 | Attribute spreads | Replace `div&attributes(attrs)` with `div({...attrs})` for escaped values, or `div(!{...attrs})` only for trusted values that should remain unescaped. See [attribute spreads](attributes.md#attribute-spreads). |
 | Inline tag content | Inline content completes the tag body; an indented body cannot follow it. See [tags](tags.md#inline-content-completes-the-body). |
+| Piped text | PugJS preserves a tab immediately after the pipe. Pug.NET skips it. To keep the tab, insert a space before it. See [piped text](plain-text.md#piped-text). |
 | Raw HTML lines | Unprefixed HTML-looking lines are rejected; use Pug syntax or a trusted unescaped expression. See [raw HTML lines](plain-text.md#raw-html-lines). |
 | Mixin call decorations | Mixin calls accept their argument list and an optional caller block, but not tag-style attributes, shorthand, spreads, or inline content. Pass attribute values as regular parameters. See [call syntax](mixins.md#call-syntax). |
 
