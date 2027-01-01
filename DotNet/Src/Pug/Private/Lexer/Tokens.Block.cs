@@ -102,11 +102,11 @@ namespace Pug.Lexer
                 if (!source.Read(offset, keyword.Length).Equals(keyword.AsSpan(), StringComparison.Ordinal))
                     return false;
 
-                int spaces = source.Skip(offset + keyword.Length, " ");
-                if (spaces is 0)
+                int separatorLength = source.Skip(offset + keyword.Length, c_inlineWhitespaceCharacters);
+                if (separatorLength is 0)
                     return false;
 
-                nextOffset = offset + keyword.Length + spaces;
+                nextOffset = offset + keyword.Length + separatorLength;
                 return true;
             }
         }

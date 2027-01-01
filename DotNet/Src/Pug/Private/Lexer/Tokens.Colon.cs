@@ -11,17 +11,21 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[p: strong Name]]></code></example>
     internal sealed record ColonToken : Token
     {
+        /// <summary>
+        /// Checks whether a colon at <paramref name="offset"/> is followed by a space or tab without consuming input.
+        /// </summary>
+        public static bool StartsAt(SourceReader source, int offset)
+            => source.Peek(offset) is ':' && source.Peek(offset + 1) is ' ' or '\t';
+
         public static TokenizationResult TryTokenize(LexerState state, out ColonToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
-            if (source.Peek(0) != ':')
+            if (!StartsAt(source, 0))
                 return TokenizationResult.NoMatch;
 
-            int spaces = source.Skip(1, " ");
-            if (spaces is 0)
-                return TokenizationResult.NoMatch;
+            int tokenEnd = 2 + source.Skip(2, c_inlineWhitespaceCharacters);
 
             token = new ColonToken
             {
@@ -29,7 +33,7 @@ namespace Pug.Lexer
                 (
                     source.Document,
                     source.Location,
-                    source.Consume(spaces + 1)
+                    source.Consume(tokenEnd)
                 )
             };
 

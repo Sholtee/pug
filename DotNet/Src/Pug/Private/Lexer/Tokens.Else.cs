@@ -24,7 +24,7 @@ namespace Pug.Lexer
                 return TokenizationResult.NoMatch;
 
             int tokenEnd = c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters);
-            if (!source.IsEndOfLine(tokenEnd) && source.Peek(tokenEnd) is not ':')
+            if (!source.IsEndOfLine(tokenEnd) && !ColonToken.StartsAt(source, tokenEnd))
                 return TokenizationResult.NoMatch;
 
             token = new ElseToken

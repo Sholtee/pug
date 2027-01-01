@@ -16,10 +16,11 @@ namespace Pug.Lexer.Tests
         [TestCase(": strong", 3, "strong")]
         [TestCase(":  strong", 4, "strong")]
         [TestCase(": ", 3, "")]
-        [TestCase(": \tstrong", 3, "\tstrong")]
+        [TestCase(":\tstrong", 3, "strong")]
+        [TestCase(": \tstrong", 4, "strong")]
         [TestCase(": \nstrong", 3, "\nstrong")]
         [TestCase(": \r\nstrong", 3, "\r\nstrong")]
-        public static void TryTokenize_ShouldConsumeColonWithSpaces(string input, int endColumn, string remainder)
+        public static void TryTokenize_ShouldConsumeColonWithInlineWhitespace(string input, int endColumn, string remainder)
         {
             using SourceReader source = new(new StringReader(input));
             SourceLocation end = new(1, endColumn);
@@ -40,7 +41,6 @@ namespace Pug.Lexer.Tests
         [TestCase("")]
         [TestCase(":")]
         [TestCase(":strong")]
-        [TestCase(":\tstrong")]
         [TestCase(":\nstrong")]
         [TestCase(":\r\nstrong")]
         [TestCase(":\u00a0strong")]

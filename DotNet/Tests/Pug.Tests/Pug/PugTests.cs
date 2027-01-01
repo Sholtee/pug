@@ -137,6 +137,23 @@ namespace Pug.Tests
             Assert.That(actual.NormalizeLineEndings(), Is.EqualTo(expected));
         }
 
+        [TestCase("if false: p No\nelse:\tp Yes", "<p>Yes</p>")]
+        [TestCase("case 1\n  when 0: p No\n  default:\tp Yes", "<p>Yes</p>")]
+        [TestCase("p #[span:\tstrong\tYes]", "<p><span><strong>Yes</strong></span></p>")]
+        [TestCase("p\t\tYes", "<p>\tYes</p>")]
+        [TestCase("p\n  |\tYes", "<p>\tYes</p>")]
+        public static async Task CompileText_ShouldDistinguishTabSeparatorsFromLiteralTabs(string source, string expected)
+        {
+            CompilationResult<EmptyModel> result = s_compiler.CompileText<EmptyModel>(source);
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+
+            string html = await result.RenderDelegate!
+                .RenderStringAsync(EmptyModel.Instance, RenderOptions.Default)
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo(expected));
+        }
+
         [TestCase("if true: if false: p Body", "<p>Inner</p>")]
         [TestCase("if false: if true: p Body", "<p>Outer</p>")]
         [TestCase("if true: each (int item) in new int[0]: p Body", "<p>Inner</p>")]
