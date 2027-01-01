@@ -113,11 +113,11 @@
     "Width": 0,
     "Start": {
       "Line": 4,
-      "Column": 2
+      "Column": 1
     },
     "End": {
       "Line": 4,
-      "Column": 3
+      "Column": 1
     }
   },
   {
@@ -185,11 +185,11 @@
     "Width": 0,
     "Start": {
       "Line": 6,
-      "Column": 2
+      "Column": 1
     },
     "End": {
       "Line": 6,
-      "Column": 3
+      "Column": 1
     }
   },
   {
@@ -257,11 +257,11 @@
     "Width": 0,
     "Start": {
       "Line": 8,
-      "Column": 2
+      "Column": 1
     },
     "End": {
       "Line": 8,
-      "Column": 3
+      "Column": 1
     }
   },
   {

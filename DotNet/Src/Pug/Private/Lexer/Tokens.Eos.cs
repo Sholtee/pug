@@ -20,33 +20,13 @@ namespace Pug.Lexer
             if (source.Peek(0) is not -1)
                 return TokenizationResult.NoMatch;
 
-            for (IndentationContext indentation = state.Indentation; indentation.CurrentIndent > 0; indentation.PopIndent())
-                // EOF has no line-break prefix to consume, but each outdent still
-                // marks the indentation column it closes.
-                tokens.Add
-                (
-                    new OutdentToken
-                    {
-                        SourceSpan = new
-                        (
-                            source.Document,
-                            new SourceLocation(source.Location.Line, indentation.CurrentIndent),
-                            new SourceLocation(source.Location.Line, indentation.CurrentIndent + 1)
-                        ),
-                        Width = state.IndentationOffset + indentation.NextIndent
-                    }
-                );
+            OutdentToken.CloseTo(state, tokens, targetIndent: 0);
 
             tokens.Add
             (
                 new EosToken
                 {
-                    SourceSpan = new
-                    (
-                        source.Document,
-                        source.Location,
-                        source.Location
-                    )
+                    SourceSpan = new(source.Document, source.Location, source.Location)
                 }
             );
 

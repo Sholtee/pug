@@ -92,6 +92,10 @@ namespace Pug.Parser.Tests
 
         [TestCase("if condition", 1, 13)]
         [TestCase("if condition\n//- note\nelse: p No", 2, 1)]
+        [TestCase("div\n    if true\np", 3, 1)]
+        [TestCase("div\n    if true\n", 3, 1)]
+        [TestCase("div\n    if true", 2, 12)]
+        [TestCase("div\n  section\n      if true\n  p", 4, 3)]
         public static void Parse_ShouldRequireBranchBody(string input, int line, int column)
         {
             Diagnostic[] diagnostics = AssertParseDiagnostics(input);

@@ -58,7 +58,7 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new OutdentToken
                         {
-                            SourceSpan = new(null, new SourceLocation(2, 4), new SourceLocation(2, 5)),
+                            SourceSpan = new(null, new SourceLocation(2, 3), new SourceLocation(2, 3)),
                             Width = 2
                         })
                     );
@@ -78,6 +78,8 @@ namespace Pug.Lexer.Tests
 
             Token[] tokens = AssertTokenizesMany<LayoutToken>(state);
 
+            SourceSpan boundary = new(null, new SourceLocation(2, 1), new SourceLocation(2, 1));
+
             Assert.Multiple
             (
                 () =>
@@ -89,12 +91,12 @@ namespace Pug.Lexer.Tests
                         {
                             new OutdentToken
                             {
-                                SourceSpan = new(null, new SourceLocation(2, 4), new SourceLocation(2, 5)),
+                                SourceSpan = boundary,
                                 Width = 2
                             },
                             new OutdentToken
                             {
-                                SourceSpan = new(null, new SourceLocation(2, 2), new SourceLocation(2, 3)),
+                                SourceSpan = boundary,
                                 Width = 0
                             }
                         })
@@ -127,7 +129,36 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(token.Width, Is.EqualTo(6));
                     Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(2));
-                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(null, new SourceLocation(2, 4), new SourceLocation(2, 5))));
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(null, new SourceLocation(2, 3), new SourceLocation(2, 3))));
+                }
+            );
+        }
+
+        [Test]
+        public static void CloseTo_ShouldCloseLevelsAboveTargetAtOneSourcePosition()
+        {
+            using SourceReader source = new(new StringReader("\n  p"));
+            source.Consume(3);
+            LexerState state = CreateStateFor(source, indentationOffset: 4);
+            state.Indentation.PushIndent(2);
+            state.Indentation.PushIndent(4);
+            state.Indentation.PushIndent(8);
+            List<Token> tokens = [];
+
+            OutdentToken.CloseTo(state, tokens, targetIndent: 2);
+
+            SourceSpan boundary = new(null, new SourceLocation(2, 3), new SourceLocation(2, 3));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        tokens.Cast<OutdentToken>().Select(static token => (token.Width, token.SourceSpan)),
+                        Is.EqualTo(new[] { (8, boundary), (6, boundary) })
+                    );
+                    Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(2));
+                    Assert.That(source.Location, Is.EqualTo(boundary.Start));
                 }
             );
         }

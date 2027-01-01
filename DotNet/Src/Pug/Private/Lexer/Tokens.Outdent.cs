@@ -46,23 +46,29 @@ namespace Pug.Lexer
 
             indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
 
-            for (int outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line; indentation.CurrentIndent > lineIndentation.Indents; indentation.PopIndent())
-                // Emit before popping so the span marks the indentation column being closed.
+            state.Source.Consume(lineIndentation.PrefixLength);
+
+            CloseTo(state, tokens, lineIndentation.Indents);
+
+            return TokenizationResult.Matched;
+        }
+
+        /// <summary>
+        /// Closes all levels above the target indentation at the current source position.
+        /// </summary>
+        public static void CloseTo(LexerState state, IList<Token> tokens, int targetIndent)
+        {
+            SourceReader source = state.Source;
+
+            for (IndentationContext indentation = state.Indentation; indentation.CurrentIndent > targetIndent; indentation.PopIndent())
                 tokens.Add
                 (
                     new OutdentToken
                     {
-                        SourceSpan = new
-                        (
-                            state.Source.Document,
-                            new SourceLocation(outdentLine, indentation.CurrentIndent),
-                            new SourceLocation(outdentLine, indentation.CurrentIndent + 1)
-                        ),
+                        SourceSpan = new SourceSpan(source.Document, source.Location, source.Location),
                         Width = state.IndentationOffset + indentation.NextIndent
                     }
                 );
-
-            return TokenizationResult.Matched;
         }
     }
 }

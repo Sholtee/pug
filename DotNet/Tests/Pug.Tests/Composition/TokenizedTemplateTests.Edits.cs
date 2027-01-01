@@ -529,7 +529,6 @@ namespace Pug.Composition.Tests
             AssertIndexesMatchFreshScan(second);
         }
 
-        // The closing outdent marks indentation four before it is popped, ending at column five.
         [TestCase("", 4)]
         [TestCase("\n\n", 6)]
         public static void Error_ShouldPreserveBlockSnapshot(string gap, int followingLine)
@@ -547,7 +546,7 @@ namespace Pug.Composition.Tests
                     Assert.That(recovered.Includes, Is.Empty);
                     Assert.That(recovered.Blocks, Is.Empty);
                     Assert.That(error.SourceSpan.Start, Is.EqualTo(new SourceLocation(2, 3)));
-                    Assert.That(error.SourceSpan.End, Is.EqualTo(new SourceLocation(followingLine, 5)));
+                    Assert.That(error.SourceSpan.End, Is.EqualTo(new SourceLocation(followingLine, 3)));
                     Assert.That(Render(original), Is.EqualTo(originalOutput));
                     Assert.That(original.Blocks.Single().Owner, Is.SameAs(original));
                     Assert.That(original.Includes.Single().Owner, Is.SameAs(original));
