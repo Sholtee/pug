@@ -66,16 +66,18 @@ namespace Pug.Tooling.Cli
 
             if (result.Diagnostics.Count > 0)
             {
-                string entryPath = result.EntryDocument?.FilePath ?? result.EntryDocument?.Name ?? path;
+                string entryPath = GetDocumentPath(result.EntryDocument, path);
 
                 foreach (Diagnostic diagnostic in result.Diagnostics)
                 {
                     string
-                        sourcePath = diagnostic.Document?.FilePath ?? diagnostic.Document?.Name ?? entryPath,
+                        sourcePath = GetDocumentPath(diagnostic.Document, entryPath),
                         position = diagnostic.Location is { } location ? $"({location.Line},{location.Column})" : string.Empty;
 
                     await stdOut.WriteLineAsync($"    - {sourcePath}{position}: {diagnostic.Severity} {diagnostic.Code}: {diagnostic.Message}", CancellationToken.None);
                 }
+
+                static string GetDocumentPath(SourceDocument? document, string @default) => document?.FilePath ?? document?.Name ?? @default;
             }
 
             if (result.RenderDelegate is null)

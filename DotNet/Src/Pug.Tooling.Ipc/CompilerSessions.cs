@@ -6,8 +6,12 @@
 using System;
 using System.Collections.Concurrent;
 using System.IO;
+using System.Reflection;
+using System.Runtime.Loader;
 using System.Threading;
 using System.Threading.Tasks;
+
+using Binder = Microsoft.CSharp.RuntimeBinder.Binder;
 
 namespace Pug.Tooling.Ipc
 {
@@ -15,8 +19,9 @@ namespace Pug.Tooling.Ipc
     using Compilation;
 
     /// <summary>Owns the compilers and compiled JSON renderers for one client connection.</summary>
-    internal sealed class CompilerSessions
+    internal sealed class CompilerSessions : IDisposable
     {
+        #region Private
         private static long s_nextHandle;
 
         private readonly ConcurrentDictionary<long, object> _handles = new();
@@ -24,6 +29,35 @@ namespace Pug.Tooling.Ipc
         private sealed record Session(TemplateCompiler Compiler, string WorkingDirectory, RenderOptions RenderOptions);
 
         private sealed record CompiledTemplate(string WorkingDirectory, RenderOptions RenderOptions, AsyncRenderDelegate<JsonModel> Render);
+
+        /// <summary>Loads each generated template into its own collectible context, sharing Pug with the host.</summary>
+        private sealed class TemplateAssemblyLoader : IAssemblyLoader
+        {
+            public Assembly Resolve(Assembly contextAssembly, AssemblyName assemblyName) => AssemblyLoadContext
+                .GetLoadContext(contextAssembly)!
+                .LoadFromAssemblyName(assemblyName);
+
+            public Assembly Load(Assembly contextAssembly, Stream assemblyImage)
+            {
+                // The optional name is for diagnostics. Each context has its own assembly cache and unloads independently.
+                AssemblyLoadContext context = new(null, isCollectible: true);
+
+                // The shared C# binder can cache the generated calling type after dynamic access such as JsonData.name.
+                // Preload a private copy now because release can start unloading before the first render needs it.
+                context.LoadFromAssemblyPath(typeof(Binder).Assembly.Location);
+
+                assemblyImage.Position = 0;
+                return context.LoadFromStream(assemblyImage);
+            }
+        }
+
+        private static void Unload(object value)
+        {
+            if (value is CompiledTemplate compilation)
+                AssemblyLoadContext
+                    .GetLoadContext(compilation.Render.Method.Module.Assembly)!
+                    .Unload();
+        }
 
         private long AddHandle(object value)
         {
@@ -35,6 +69,7 @@ namespace Pug.Tooling.Ipc
         private T GetHandle<T>(long handle) where T : class => _handles.TryGetValue(handle, out object? value) && value is T entry
             ? entry
             : throw new UnknownHandleException();
+        #endregion
 
         /// <summary>Creates a compiler and loads its render filters once, using its own working directory.</summary>
         public CreateCompilerResult Create(CreateCompilerParams parameters, CancellationToken cancellationToken = default)
@@ -42,7 +77,11 @@ namespace Pug.Tooling.Ipc
             CompilationOptions options;
             try
             {
-                options = CompilationOptions.Default with { LanguageVersion = parameters.LanguageVersion };
+                options = CompilationOptions.Default with
+                {
+                    LanguageVersion = parameters.LanguageVersion,
+                    AssemblyLoader = new TemplateAssemblyLoader()
+                };
             }
             catch (ArgumentException error)
             {
@@ -179,8 +218,19 @@ namespace Pug.Tooling.Ipc
         /// <summary>Releases a single handle. Operations that already acquired its value can finish.</summary>
         public void ReleaseHandle(HandleParams parameters)
         {
-            if (!_handles.TryRemove(parameters.Handle, out _))
+            if (!_handles.TryRemove(parameters.Handle, out object? value))
                 throw new UnknownHandleException();
+
+            Unload(value);
+        }
+
+        /// <summary>Releases the remaining handles after the connection has finished dispatching requests.</summary>
+        public void Dispose()
+        {
+            foreach (object value in _handles.Values)
+                Unload(value);
+
+            _handles.Clear();
         }
     }
 }

@@ -82,7 +82,7 @@ Relative destinations use the owning compiler's working directory. The reply con
 
 ### Release a handle
 
-Call `handle.release` with the compiler or compilation handle you have finished using. Releasing a compiler leaves its compilation handles available for rendering. Closing the connection releases all remaining handles.
+Call `handle.release` when you finish using a compiler or compilation. Releasing a compiler leaves its compilations available for rendering. Closing the connection releases all remaining handles.
 
 ```jsonl
 {"jsonrpc":"2.0","id":"5","method":"handle.release","params":{"handle":1}}
