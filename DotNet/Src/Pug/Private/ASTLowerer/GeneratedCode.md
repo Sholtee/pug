@@ -417,11 +417,11 @@ __pug_htmlWriter.WriteFullEndElement();
 
 ### Attribute spread
 
-The last argument to `Attribute.Spread` is `true` for `{...defaults}` and
-`false` for `!{...overrides}`.
+The last argument to `Attribute.Spread` is `true` for `@attributes=defaults` and
+`false` for `@attributes!=overrides`.
 
 ```pug
-div({...defaults} attr-1=attrValue, !{...overrides} attr-2!="raw")
+div(@attributes=defaults attr-1=attrValue @attributes!=overrides attr-2!="raw")
 ```
 
 ```csharp
@@ -441,11 +441,11 @@ __pug_htmlWriter.WriteFullEndElement();
 
 ### Quoted attribute names
 
-A quoted name such as `"{...props}"` appears as a string literal in
+A quoted name such as `"@attributes"` appears as a string literal in
 `Attribute.Item`.
 
 ```pug
-button("{...props}") Submit
+button("@attributes") Submit
 ```
 
 ```csharp
@@ -455,7 +455,7 @@ global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     global::Pug.Runtime.AttributeWritingFlags.None,
     new global::Pug.Runtime.AttributeItem[]
     {
-        global::Pug.Runtime.Attribute.Item("{...props}")
+        global::Pug.Runtime.Attribute.Item("@attributes")
     });
 {
     global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object?)("Submit") });
@@ -466,7 +466,7 @@ __pug_htmlWriter.WriteFullEndElement();
 ### Class
 
 ```pug
-.class-1({...defaults} class=arrayClasses, !{...overrides})
+.class-1(@attributes=defaults class=arrayClasses @attributes!=overrides)
 ```
 
 ```csharp
@@ -487,7 +487,7 @@ __pug_htmlWriter.WriteFullEndElement();
 ### Style
 
 ```pug
-div({...defaults} style=styles, !{...overrides})
+div(@attributes=defaults style=styles @attributes!=overrides)
 ```
 
 ```csharp

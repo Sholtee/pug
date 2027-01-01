@@ -69,7 +69,7 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Replace &quot;&amp;attributes(expression)&quot; with &quot;{...expression}&quot;, or use &quot;!{...expression}&quot; when its values must remain unescaped..
+        ///   Looks up a localized string similar to Replace &quot;&amp;attributes(expression)&quot; with &quot;@attributes=expression&quot; inside the attribute list. Use &quot;@attributes!=expression&quot; only for trusted values that should remain unescaped..
         /// </summary>
         internal static string AndAttributesToken_Unsupported {
             get {

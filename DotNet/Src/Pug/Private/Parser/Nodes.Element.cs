@@ -94,14 +94,21 @@ namespace Pug.Parser
     internal sealed record ElementAttributeSpread(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Expression, bool MustEscape) : ElementAttributeItem(Source, Expression, MustEscape)
     {
         /// <summary>
-        /// Parses an attribute-spread token.
+        /// Parses an unquoted <c>@attributes</c> directive, which always requires a value.
         /// </summary>
-        public static ElementAttributeSpread Parse(AttributeSpreadToken token) => new
-        (
-            token.SourceSpan,
-            token.Expression,
-            token.MustEscape
-        );
+        public static ElementAttributeSpread Parse(AttributeToken token, DiagnosticBag diagnostics)
+        {
+            if (token.Expression == CSharpSyntax.Empty)
+                diagnostics.AddParserError
+                (
+                    DiagnosticCode.MissingKeywordValue,
+                    string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, token.Name),
+                    token.SourceSpan.Start,
+                    token.SourceSpan.Document
+                );
+
+            return new ElementAttributeSpread(token.SourceSpan, token.Expression, token.MustEscape);
+        }
     }
 
     /// <summary>
@@ -225,19 +232,17 @@ namespace Pug.Parser
 
             if (parser.TryConsume<StartAttributesToken>(out _))
             {
-                while (parser.Current is AttributeItemToken item)
+                while (parser.Current is AttributeToken attribute)
                 {
-                    if (item is AttributeToken { Name: c_idAttr })
-                        RegisterId(item);
+                    if (attribute.Name is c_idAttr)
+                        RegisterId(attribute);
 
-                    parser.Consume<AttributeItemToken>();
+                    parser.Consume<AttributeToken>();
                     attributes.Add
                     (
-                        item switch
-                        {
-                            AttributeToken attribute => ElementAttribute.Parse(attribute, parser.Diagnostics),
-                            AttributeSpreadToken spread => ElementAttributeSpread.Parse(spread)
-                        }
+                        attribute.IsSpread
+                            ? ElementAttributeSpread.Parse(attribute, parser.Diagnostics)
+                            : ElementAttribute.Parse(attribute, parser.Diagnostics)
                     );
                 }
 
