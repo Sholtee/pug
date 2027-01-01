@@ -79,11 +79,14 @@
 Template-authored text is trusted and preserves HTML markup and entities
 exactly.</p>
 <h2 id="inline-text">Inline text</h2>
-<p>Text following a tag becomes that tag's complete body:</p>
+<p>Inline text forms the tag's complete body. Separate it from the tag with a
+space or tab. Pug.NET preserves any additional spaces and tabs in the text.</p>
 <pre><code class="lang-pug">p This is plain text with a literal &lt;em&gt;element&lt;/em&gt;.
 </code></pre>
 <pre><code class="lang-html">&lt;p&gt;This is plain text with a literal &lt;em&gt;element&lt;/em&gt;.&lt;/p&gt;
 </code></pre>
+<p>Like PugJS, Pug.NET leaves literal HTML unescaped and escapes values inserted
+with <code>#{...}</code> or <code>=</code>.</p>
 <p>An indented body cannot follow inline text. See
 <a href="tags.html#inline-content-completes-the-body">inline tag content</a>.</p>
 <h2 id="piped-text">Piped text</h2>
@@ -92,8 +95,8 @@ exactly.</p>
   | Hello #{Name}
   | Welcome back.
 </code></pre>
-<p>Piped lines do not add whitespace automatically. Include any required spaces in
-the template text.</p>
+<p>Pug.NET skips one optional space or tab after <code>|</code> and preserves any additional
+spaces and tabs. Piped lines do not add whitespace automatically.</p>
 <h2 id="pipeless-text">Pipeless text</h2>
 <p>Append <code>.</code> to a tag and indent a literal text block below it:</p>
 <pre><code class="lang-pug">script.
