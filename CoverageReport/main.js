@@ -497,7 +497,7 @@ var assemblies = [
     "classes": [
       { "name": "Pug.Tooling.Cli.InvalidOperationExceptionExtensions", "rp": "Pug.Tooling.Cli.dll_InvalidOperationExceptionExtensions.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 30, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Tooling.Cli.Program", "rp": "Pug.Tooling.Cli.dll_Program.html", "cl": 97, "ucl": 0, "cal": 97, "tl": 153, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Pug.Tooling.Cli.RenderBatch", "rp": "Pug.Tooling.Cli.dll_RenderBatch.html", "cl": 46, "ucl": 1, "cal": 47, "tl": 284, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Pug.Tooling.Cli.RenderBatch", "rp": "Pug.Tooling.Cli.dll_RenderBatch.html", "cl": 46, "ucl": 1, "cal": 47, "tl": 285, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Pug.Tooling.Cli.Spinner", "rp": "Pug.Tooling.Cli.dll_Spinner.html", "cl": 15, "ucl": 0, "cal": 15, "tl": 68, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
   {
