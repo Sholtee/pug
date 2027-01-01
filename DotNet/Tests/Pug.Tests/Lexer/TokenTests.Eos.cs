@@ -59,6 +59,8 @@ namespace Pug.Lexer.Tests
 
             Token[] tokens = AssertTokenizesMany<EosToken>(state);
 
+            SourceSpan end = new(document, new SourceLocation(2, 9), new SourceLocation(2, 9));
+
             Assert.Multiple
             (
                 () =>
@@ -70,17 +72,17 @@ namespace Pug.Lexer.Tests
                         {
                             new OutdentToken
                             {
-                                SourceSpan = new(document, new SourceLocation(2, 4), new SourceLocation(2, 5)),
+                                SourceSpan = end,
                                 Width = indentationOffset + 2
                             },
                             new OutdentToken
                             {
-                                SourceSpan = new(document, new SourceLocation(2, 2), new SourceLocation(2, 3)),
+                                SourceSpan = end,
                                 Width = indentationOffset
                             },
                             new EosToken
                             {
-                                SourceSpan = new(document, new SourceLocation(2, 9), new SourceLocation(2, 9))
+                                SourceSpan = end
                             }
                         })
                     );

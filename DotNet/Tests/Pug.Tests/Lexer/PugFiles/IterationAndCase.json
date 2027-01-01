@@ -176,11 +176,11 @@
     "Width": 2,
     "Start": {
       "Line": 5,
-      "Column": 4
+      "Column": 1
     },
     "End": {
       "Line": 5,
-      "Column": 5
+      "Column": 1
     }
   },
   {
@@ -188,11 +188,11 @@
     "Width": 0,
     "Start": {
       "Line": 5,
-      "Column": 2
+      "Column": 1
     },
     "End": {
       "Line": 5,
-      "Column": 3
+      "Column": 1
     }
   },
   {
@@ -283,11 +283,11 @@
     "Width": 2,
     "Start": {
       "Line": 8,
-      "Column": 4
+      "Column": 3
     },
     "End": {
       "Line": 8,
-      "Column": 5
+      "Column": 3
     }
   },
   {
@@ -354,11 +354,11 @@
     "Width": 2,
     "Start": {
       "Line": 10,
-      "Column": 4
+      "Column": 3
     },
     "End": {
       "Line": 10,
-      "Column": 5
+      "Column": 3
     }
   },
   {
@@ -435,11 +435,11 @@
     "Width": 2,
     "Start": {
       "Line": 12,
-      "Column": 4
+      "Column": 1
     },
     "End": {
       "Line": 12,
-      "Column": 5
+      "Column": 1
     }
   },
   {
@@ -447,11 +447,11 @@
     "Width": 0,
     "Start": {
       "Line": 12,
-      "Column": 2
+      "Column": 1
     },
     "End": {
       "Line": 12,
-      "Column": 3
+      "Column": 1
     }
   },
   {
