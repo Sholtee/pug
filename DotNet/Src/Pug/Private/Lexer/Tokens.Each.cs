@@ -174,7 +174,7 @@ namespace Pug.Lexer
                 Value = declarations.Value,
                 Key = declarations.Key,
                 Expression = result.Expression,
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

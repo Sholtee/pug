@@ -101,7 +101,7 @@ namespace Pug.Lexer
                 Name = name.ToString(),
                 InputList = parameters,
                 SourceParameters = sourceParameters,
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

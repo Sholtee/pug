@@ -80,7 +80,7 @@ namespace Pug.Lexer
                 {
                     Value = lines?.ToString() ?? firstLine,
                     IsRendered = isRendered,
-                    SourceSpan = new(source.Document, start, end)
+                    SourceSpan = new SourceSpan(source.Document, start, end)
                 };
 
                 return TokenizationResult.Matched;

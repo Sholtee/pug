@@ -28,7 +28,7 @@ namespace Pug.Lexer
 
             token = new StartPipelessTextToken
             {
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,
@@ -79,7 +79,7 @@ namespace Pug.Lexer
                         if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
                             break;
 
-                        text = new
+                        text = new TextSegment
                         (
                             "\n",
                             lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent)
@@ -99,7 +99,7 @@ namespace Pug.Lexer
 
                 token = new PipelessTextToken
                 {
-                    SourceSpan = new
+                    SourceSpan = new SourceSpan
                     (
                         source.Document,
                         start,

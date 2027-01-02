@@ -173,7 +173,7 @@ namespace Pug.Lexer
             {
                 // Keep explicit commas that may disambiguate adjacent C# expressions.
                 Separator = next is -1 or ')' ? null : hasComma ? ", " : " ",
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Consume(leadingWhitespace),

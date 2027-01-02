@@ -23,7 +23,7 @@ namespace Pug.ASTLowerer
         {
             if (!_nextSuffixes.TryGetValue(name, out StrongBox<int>? nextSuffix))
             {
-                nextSuffix = new();
+                nextSuffix = new StrongBox<int>();
                 _nextSuffixes.Add(name, nextSuffix);
             }
 

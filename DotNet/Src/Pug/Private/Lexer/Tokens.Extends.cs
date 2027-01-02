@@ -35,7 +35,7 @@ namespace Pug.Lexer
             token = new ExtendsToken
             {
                 Value = value.Text,
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

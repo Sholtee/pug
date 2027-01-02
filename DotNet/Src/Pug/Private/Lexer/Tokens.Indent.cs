@@ -26,7 +26,7 @@ namespace Pug.Lexer
 
             token = new IndentToken
             {
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     state.Source.Document,
                     new SourceLocation(state.Source.Location.Line + 1, 1),

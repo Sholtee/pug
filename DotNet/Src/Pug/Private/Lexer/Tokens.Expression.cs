@@ -98,7 +98,7 @@ namespace Pug.Lexer
         private readonly record struct ParsedExpression(ExpressionSyntax Node, int ExpressionEnd, int InputEnd, bool IsValid)
         {
             // Outer whitespace remains part of the consumed source but not the parsed expression.
-            public ExpressionResult ToResult(SourceReader source, int start, int tokenEnd) => new ExpressionResult
+            public ExpressionResult ToResult(SourceReader source, int start, int tokenEnd) => new
             (
                 CSharpSyntax<ExpressionSyntax>.CreateTrimmed(source, start, Node),
                 tokenEnd

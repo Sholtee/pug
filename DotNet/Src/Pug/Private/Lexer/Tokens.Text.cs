@@ -119,7 +119,7 @@ namespace Pug.Lexer
             token = new TextToken
             {
                 Value = text.Value,
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

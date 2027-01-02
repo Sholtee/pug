@@ -25,7 +25,7 @@ namespace Pug.Lexer
             token = new DynamicTagToken
             {
                 Expression = result.Expression,
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

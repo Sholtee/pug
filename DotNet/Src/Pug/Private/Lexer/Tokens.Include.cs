@@ -27,7 +27,7 @@ namespace Pug.Lexer
             token = new IncludeToken
             {
                 Value = value.Text,
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

@@ -26,7 +26,7 @@ namespace Pug.Lexer
             token = new DoctypeToken
             {
                 Value = value.Text,  // empty values are allowed
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

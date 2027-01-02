@@ -27,7 +27,7 @@ namespace Pug.Lexer
             token = new CaseToken
             {
                 Expression = result.Expression,
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

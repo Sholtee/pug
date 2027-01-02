@@ -27,7 +27,7 @@ namespace Pug.Lexer
 
             token = new StartTagInterpolationToken
             {
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

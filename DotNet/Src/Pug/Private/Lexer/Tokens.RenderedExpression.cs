@@ -46,7 +46,7 @@ namespace Pug.Lexer
             token = new RenderedExpressionToken
             {
                 Expression = result.Expression,
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

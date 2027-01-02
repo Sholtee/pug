@@ -74,7 +74,7 @@ namespace Pug.Lexer
             token = new TagToken
             {
                 Value = tagName,
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

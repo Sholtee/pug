@@ -41,7 +41,7 @@ namespace Pug.Lexer
             token = new FilteredIncludeToken
             {
                 Value = source.Read(c_prefix.Length, nameLength).ToString(),
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

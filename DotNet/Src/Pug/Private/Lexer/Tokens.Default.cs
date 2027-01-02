@@ -29,7 +29,7 @@ namespace Pug.Lexer
 
             token = new DefaultToken
             {
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,
