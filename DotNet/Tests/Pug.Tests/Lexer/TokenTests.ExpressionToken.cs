@@ -7,13 +7,14 @@ using System;
 using System.IO;
 using System.Linq;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
     using Properties;
+
+    using ExpressionResult = ExpressionToken.ExpressionResult;
 
     [TestFixture]
     internal sealed class ExpressionTokenTests : TokenTest
@@ -27,9 +28,13 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("value=" + expressionText));
 
-            ExpressionToken.ReadLineExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
+            ExpressionResult result = ExpressionToken.ReadLineExpression
+            (
+                CreateStateFor(source),
+                6
+            );
 
-            Assert.That(expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
+            Assert.That(result.Expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
         }
 
         [TestCase("", 7, "CS1733")]
@@ -41,7 +46,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("value=" + expressionText));
             LexerState state = CreateStateFor(source);
 
-            ExpressionToken.ReadLineExpression(state, 6, out _, out _);
+            ExpressionToken.ReadLineExpression(state, 6);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
@@ -65,9 +70,13 @@ namespace Pug.Lexer.Tests
             string input = "value=" + expressionText;
             using SourceReader source = new(new StringReader(input + "\nnext"));
 
-            ExpressionToken.ReadLineExpression(CreateStateFor(source), 6, out _, out int tokenEnd);
+            ExpressionResult result = ExpressionToken.ReadLineExpression
+            (
+                CreateStateFor(source),
+                6
+            );
 
-            Assert.That(tokenEnd, Is.EqualTo(input.Length));
+            Assert.That(result.TokenEnd, Is.EqualTo(input.Length));
         }
 
         // Unexpected trailing tokens survive as skipped trivia on the parsed expression.
@@ -79,14 +88,18 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("value=" + expressionText));
 
-            ExpressionToken.ReadLineExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
+            ExpressionResult result = ExpressionToken.ReadLineExpression
+            (
+                CreateStateFor(source),
+                6
+            );
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(expression.Syntax.ContainsSkippedText, Is.True);
-                    Assert.That(expression.ToFullString(), Is.EqualTo(expressionText.Replace('`', ' ')));
+                    Assert.That(result.Expression.Syntax.ContainsSkippedText, Is.True);
+                    Assert.That(result.Expression.ToFullString(), Is.EqualTo(expressionText.Replace('`', ' ')));
                 }
             );
         }
@@ -99,7 +112,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("value=" + expressionText));
             LexerState state = CreateStateFor(source);
 
-            ExpressionToken.ReadLineExpression(state, 6, out _, out _);
+            ExpressionToken.ReadLineExpression(state, 6);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
@@ -113,7 +126,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("value=" + expressionText));
             LexerState state = CreateStateFor(source);
 
-            ExpressionToken.ReadLineExpression(state, 6, out _, out _);
+            ExpressionToken.ReadLineExpression(state, 6);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
@@ -129,15 +142,15 @@ namespace Pug.Lexer.Tests
             Mock<IStringBuilderPool> pool = CreatePool();
             LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
 
-            ExpressionToken.ReadLineExpression(state, 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
+            ExpressionResult result = ExpressionToken.ReadLineExpression(state, 6);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(expression.ToFullString(), Is.EqualTo(expressionText.Replace('`', ' ')));
-                    Assert.That(expression.SourceSpan!.Value.Start, Is.EqualTo(new SourceLocation(1, 7)));
-                    Assert.That(expression.SourceSpan!.Value.End, Is.EqualTo(new SourceLocation(2, 11)));
+                    Assert.That(result.Expression.ToFullString(), Is.EqualTo(expressionText.Replace('`', ' ')));
+                    Assert.That(result.Expression.SourceSpan!.Value.Start, Is.EqualTo(new SourceLocation(1, 7)));
+                    Assert.That(result.Expression.SourceSpan!.Value.End, Is.EqualTo(new SourceLocation(2, 11)));
                 }
             );
             pool.Verify();
@@ -154,7 +167,7 @@ namespace Pug.Lexer.Tests
 
             IOException actual = Assert.Throws<IOException>
             (
-                () => ExpressionToken.ReadLineExpression(state, 0, out _, out _)
+                () => ExpressionToken.ReadLineExpression(state, 0)
             )!;
 
             Assert.That(actual, Is.SameAs(failure));
@@ -168,7 +181,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader($"value=items +`{lineBreak}    other."));
             LexerState state = CreateStateFor(source);
 
-            ExpressionToken.ReadLineExpression(state, 6, out _, out _);
+            ExpressionToken.ReadLineExpression(state, 6);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
@@ -185,14 +198,14 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
             LexerState state = CreateStateFor(source);
 
-            ExpressionToken.ReadBlockExpression(state, c_prefix.Length, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd);
+            ExpressionResult result = ExpressionToken.ReadBlockExpression(state, c_prefix.Length);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(expression.ToFullString(), Is.EqualTo(expressionText));
-                    Assert.That(tokenEnd, Is.EqualTo(c_prefix.Length + expressionText.Length + c_separator.Length));
+                    Assert.That(result.Expression.ToFullString(), Is.EqualTo(expressionText));
+                    Assert.That(result.TokenEnd, Is.EqualTo(c_prefix.Length + expressionText.Length + c_separator.Length));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -209,9 +222,13 @@ namespace Pug.Lexer.Tests
             string input = "value=" + headerText;
             using SourceReader source = new(new StringReader(input + "\nnext"));
 
-            ExpressionToken.ReadBlockExpression(CreateStateFor(source), 6, out _, out int tokenEnd);
+            ExpressionResult result = ExpressionToken.ReadBlockExpression
+            (
+                CreateStateFor(source),
+                6
+            );
 
-            Assert.That(tokenEnd, Is.EqualTo(input.Length));
+            Assert.That(result.TokenEnd, Is.EqualTo(input.Length));
         }
 
         // Missing C# tokens remain represented in the recovered block-header syntax.
@@ -222,9 +239,13 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("value=" + headerText));
 
-            ExpressionToken.ReadBlockExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
+            ExpressionResult result = ExpressionToken.ReadBlockExpression
+            (
+                CreateStateFor(source),
+                6
+            );
 
-            Assert.That(expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
+            Assert.That(result.Expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
         }
 
         [TestCase("", 7, "CS1733")]
@@ -235,7 +256,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("value=" + headerText));
             LexerState state = CreateStateFor(source);
 
-            ExpressionToken.ReadBlockExpression(state, 6, out _, out _);
+            ExpressionToken.ReadBlockExpression(state, 6);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
@@ -259,7 +280,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("value=" + headerText));
             LexerState state = CreateStateFor(source);
 
-            ExpressionToken.ReadBlockExpression(state, 6, out _, out _);
+            ExpressionToken.ReadBlockExpression(state, 6);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
@@ -278,9 +299,13 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("value=ready next: p content"));
 
-            ExpressionToken.ReadBlockExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
+            ExpressionResult result = ExpressionToken.ReadBlockExpression
+            (
+                CreateStateFor(source),
+                6
+            );
 
-            Assert.That(expression.ToFullString(), Is.EqualTo("ready"));
+            Assert.That(result.Expression.ToFullString(), Is.EqualTo("ready"));
         }
 
         // A malformed continuation consumes an apparent expansion but not the following statement.
@@ -291,9 +316,13 @@ namespace Pug.Lexer.Tests
             string input = $"value=ready &&`{lineBreak}    other.: p content";
             using SourceReader source = new(new StringReader(input + lineBreak + "next"));
 
-            ExpressionToken.ReadBlockExpression(CreateStateFor(source), 6, out _, out int tokenEnd);
+            ExpressionResult result = ExpressionToken.ReadBlockExpression
+            (
+                CreateStateFor(source),
+                6
+            );
 
-            Assert.That(tokenEnd, Is.EqualTo(input.Length));
+            Assert.That(result.TokenEnd, Is.EqualTo(input.Length));
         }
 
         [TestCase("\n")]
@@ -303,7 +332,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader($"value=ready &&`{lineBreak}    other.: p content"));
             LexerState state = CreateStateFor(source);
 
-            ExpressionToken.ReadBlockExpression(state, 6, out _, out _);
+            ExpressionToken.ReadBlockExpression(state, 6);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
@@ -318,16 +347,22 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader($"#{{{expressionText}}} suffix"));
 
-            bool result = ExpressionToken.TryReadExpression(CreateStateFor(source), 2, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+            bool success = ExpressionToken.TryReadExpression
+            (
+                CreateStateFor(source),
+                2,
+                '}',
+                out ExpressionResult result
+            );
 
-            Assert.That(expression, Is.Not.Null);
+            Assert.That(success, Is.True);
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.True);
-                    Assert.That(expression!.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
-                    Assert.That(tokenEnd, Is.EqualTo(expressionText.Length + 3));
+                    Assert.That(result.Expression, Is.Not.Null);
+                    Assert.That(result.Expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
+                    Assert.That(result.TokenEnd, Is.EqualTo(expressionText.Length + 3));
                 }
             );
         }
@@ -344,7 +379,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader($"#{{{expressionText}}} suffix"));
             LexerState state = CreateStateFor(source);
 
-            ExpressionToken.TryReadExpression(state, 2, '}', out _, out _);
+            ExpressionToken.TryReadExpression(state, 2, '}', out _);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
@@ -370,15 +405,15 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, start, consumeFullText: false, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, start, consumeFullText: false, out ExpressionResult result),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(c_expression));
-                    Assert.That(tokenEnd, Is.EqualTo(start + c_expression.Length));
+                    Assert.That(result.Expression.Syntax.ToFullString(), Is.EqualTo(c_expression));
+                    Assert.That(result.TokenEnd, Is.EqualTo(start + c_expression.Length));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -395,15 +430,15 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, start, consumeFullText: false, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, start, consumeFullText: false, out ExpressionResult result),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(c_expression));
-                    Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" next", StringComparison.Ordinal)));
+                    Assert.That(result.Expression.Syntax.ToFullString(), Is.EqualTo(c_expression));
+                    Assert.That(result.TokenEnd, Is.EqualTo(input.IndexOf(" next", StringComparison.Ordinal)));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -419,15 +454,15 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, 0, consumeFullText, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, 0, consumeFullText, out ExpressionResult result),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(expectedExpression));
-                    Assert.That(tokenEnd, Is.EqualTo(expectedExpression.Length));
+                    Assert.That(result.Expression.Syntax.ToFullString(), Is.EqualTo(expectedExpression));
+                    Assert.That(result.TokenEnd, Is.EqualTo(expectedExpression.Length));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -447,15 +482,15 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, 0, consumeFullText: false, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, 0, consumeFullText: false, out ExpressionResult result),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(expression.Replace('`', ' ')));
-                    Assert.That(tokenEnd, Is.EqualTo(expression.Length));
+                    Assert.That(result.Expression.Syntax.ToFullString(), Is.EqualTo(expression.Replace('`', ' ')));
+                    Assert.That(result.TokenEnd, Is.EqualTo(expression.Length));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -471,15 +506,15 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out ExpressionResult result),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(c_expression));
-                    Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
+                    Assert.That(result.Expression.Syntax.ToFullString(), Is.EqualTo(c_expression));
+                    Assert.That(result.TokenEnd, Is.EqualTo(c_expression.Length));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -495,15 +530,15 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, 0, consumeFullText, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, 0, consumeFullText, out ExpressionResult result),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo("items"));
-                    Assert.That(tokenEnd, Is.EqualTo(expectedEnd));
+                    Assert.That(result.Expression.Syntax.ToFullString(), Is.EqualTo("items"));
+                    Assert.That(result.TokenEnd, Is.EqualTo(expectedEnd));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -517,16 +552,15 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(c_firstLine + lineBreak + "&& enabled"));
             LexerState state = CreateStateFor(source);
 
-            bool result = ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+            bool success = ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out ExpressionResult result);
 
             Diagnostic[] errors = [.. state.Diagnostics];
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.False);
-                    Assert.That(expression, Is.Null);
-                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(success, Is.False);
+                    Assert.That(result, Is.EqualTo(default(ExpressionResult)));
                     Assert.That(errors.Select(static error => error.Code), Is.EqualTo(new[] { "CS1073", "CS1056" }));
 
                     Assert.That(errors.Select(static error => error.Location), Is.All.EqualTo(new SourceLocation(1, c_firstLine.Length - 1)));
@@ -540,16 +574,15 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("items next"));
             LexerState state = CreateStateFor(source);
 
-            bool result = ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+            bool success = ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out ExpressionResult result);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.False);
-                    Assert.That(expression, Is.Null);
-                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(success, Is.False);
+                    Assert.That(result, Is.EqualTo(default(ExpressionResult)));
                     Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
                     Assert.That(error.Code, Is.EqualTo("CS1073"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
@@ -571,16 +604,15 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
             LexerState state = CreateStateFor(source);
 
-            bool result = ExpressionToken.TryReadExpression(state, start, consumeFullText: false, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+            bool success = ExpressionToken.TryReadExpression(state, start, consumeFullText: false, out ExpressionResult result);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.False);
-                    Assert.That(expression, Is.Null);
-                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(success, Is.False);
+                    Assert.That(result, Is.EqualTo(default(ExpressionResult)));
                     Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
                     Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
@@ -596,7 +628,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("value=items +`" + lineBreak + "    other."));
             LexerState state = CreateStateFor(source);
 
-            ExpressionToken.TryReadExpression(state, 6, consumeFullText: false, out _, out _);
+            ExpressionToken.TryReadExpression(state, 6, consumeFullText: false, out _);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
@@ -616,7 +648,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("value=items +`" + lineBreak + "    other.}"));
             LexerState state = CreateStateFor(source);
 
-            ExpressionToken.TryReadExpression(state, 6, '}', out _, out _);
+            ExpressionToken.TryReadExpression(state, 6, '}', out _);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
@@ -637,15 +669,21 @@ namespace Pug.Lexer.Tests
             string input = "value=items +`" + lineBreak + "    other.}";
             using SourceReader source = new(new StringReader(input));
 
-            bool result = ExpressionToken.TryReadExpression(CreateStateFor(source), 6, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+            bool success = ExpressionToken.TryReadExpression
+            (
+                CreateStateFor(source),
+                6,
+                '}',
+                out ExpressionResult result
+            );
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.True);
-                    Assert.That(expression, Is.Not.Null);
-                    Assert.That(tokenEnd, Is.EqualTo(input.Length));
+                    Assert.That(success, Is.True);
+                    Assert.That(result.Expression, Is.Not.Null);
+                    Assert.That(result.TokenEnd, Is.EqualTo(input.Length));
                 }
             );
         }
@@ -656,7 +694,13 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            ExpressionToken.TryReadExpression(CreateStateFor(source), 0, consumeFullText: false, out _, out _);
+            ExpressionToken.TryReadExpression
+            (
+                CreateStateFor(source),
+                0,
+                consumeFullText: false,
+                out _
+            );
 
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -667,7 +711,13 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            ExpressionToken.TryReadExpression(CreateStateFor(source), 0, '}', out _, out _);
+            ExpressionToken.TryReadExpression
+            (
+                CreateStateFor(source),
+                0,
+                '}',
+                out _
+            );
 
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -678,16 +728,15 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("return}"));
             LexerState state = CreateStateFor(source);
 
-            bool result = ExpressionToken.TryReadExpression(state, 0, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+            bool success = ExpressionToken.TryReadExpression(state, 0, '}', out ExpressionResult result);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.False);
-                    Assert.That(expression, Is.Null);
-                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(success, Is.False);
+                    Assert.That(result, Is.EqualTo(default(ExpressionResult)));
                     Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
                     Assert.That(error.Code, Is.EqualTo("CS1525"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -706,15 +755,15 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out ExpressionResult result),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(input));
-                    Assert.That(tokenEnd, Is.EqualTo(input.Length));
+                    Assert.That(result.Expression.Syntax.ToFullString(), Is.EqualTo(input));
+                    Assert.That(result.TokenEnd, Is.EqualTo(input.Length));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -730,15 +779,15 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, 2, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, 2, '}', out ExpressionResult result),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(expression!.Syntax.ToFullString(), Is.EqualTo("new { Text = \"not }\" }"));
-                    Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
+                    Assert.That(result.Expression.Syntax.ToFullString(), Is.EqualTo("new { Text = \"not }\" }"));
+                    Assert.That(result.TokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -755,15 +804,15 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, 0, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, 0, '}', out ExpressionResult result),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(expression!.Syntax.ToFullString(), Is.EqualTo(inputExpression));
-                    Assert.That(tokenEnd, Is.EqualTo(inputExpression.Length + 1));
+                    Assert.That(result.Expression.Syntax.ToFullString(), Is.EqualTo(inputExpression));
+                    Assert.That(result.TokenEnd, Is.EqualTo(inputExpression.Length + 1));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -787,15 +836,15 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, 2, '}', out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, 2, '}', out ExpressionResult result),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(expected));
-                    Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
+                    Assert.That(result.Expression.Syntax.ToFullString(), Is.EqualTo(expected));
+                    Assert.That(result.TokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -815,15 +864,15 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, 0, terminator, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, 0, terminator, out ExpressionResult result),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(expression!.Syntax.ToString(), Is.EqualTo("value"));
-                    Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
+                    Assert.That(result.Expression.Syntax.ToString(), Is.EqualTo("value"));
+                    Assert.That(result.TokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -841,15 +890,15 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, 1, ')', out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, 1, ')', out ExpressionResult result),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo("expression"));
-                    Assert.That(tokenEnd, Is.EqualTo(c_input.IndexOf(" tail", StringComparison.Ordinal)));
+                    Assert.That(result.Expression.Syntax.ToFullString(), Is.EqualTo("expression"));
+                    Assert.That(result.TokenEnd, Is.EqualTo(c_input.IndexOf(" tail", StringComparison.Ordinal)));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -863,16 +912,15 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
             LexerState state = CreateStateFor(source);
 
-            bool result = ExpressionToken.TryReadExpression(state, 0, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+            bool success = ExpressionToken.TryReadExpression(state, 0, '}', out ExpressionResult result);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.False);
-                    Assert.That(expression, Is.Null);
-                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(success, Is.False);
+                    Assert.That(result, Is.EqualTo(default(ExpressionResult)));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 6)));
                 }
             );
@@ -884,16 +932,15 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("#{name"));
             LexerState state = CreateStateFor(source);
 
-            bool result = ExpressionToken.TryReadExpression(state, 2, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+            bool success = ExpressionToken.TryReadExpression(state, 2, '}', out ExpressionResult result);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.False);
-                    Assert.That(expression, Is.Null);
-                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(success, Is.False);
+                    Assert.That(result, Is.EqualTo(default(ExpressionResult)));
                     Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
@@ -908,16 +955,15 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(c_input));
             LexerState state = CreateStateFor(source);
 
-            bool result = ExpressionToken.TryReadExpression(state, 2, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+            bool success = ExpressionToken.TryReadExpression(state, 2, '}', out ExpressionResult result);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.False);
-                    Assert.That(expression, Is.Null);
-                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(success, Is.False);
+                    Assert.That(result, Is.EqualTo(default(ExpressionResult)));
                     Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 8)));

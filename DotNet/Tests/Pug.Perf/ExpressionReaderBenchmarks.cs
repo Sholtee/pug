@@ -22,8 +22,10 @@ namespace Pug.Perf
         {
             public static ExpressionSyntax Read(LexerState state)
             {
-                TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? expression, out _);
-                return expression!.Syntax;
+                if (!TryReadExpression(state, 0, consumeFullText: true, out ExpressionResult result))
+                    throw new InvalidOperationException();
+
+                return result.Expression.Syntax;
             }
 
             public override void WriteTo(ITextOutput output) => throw new NotSupportedException();

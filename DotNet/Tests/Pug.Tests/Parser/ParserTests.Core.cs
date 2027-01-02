@@ -24,10 +24,21 @@ namespace Pug.Parser.Tests
     {
         #region Private
 
-        private static bool TryParse(string template, out DiagnosticBag diagnostics, out Document? document)
+        private readonly record struct ParseResult(bool Success, DiagnosticBag Diagnostics, Document? Document)
+        {
+            public Document AssertSuccess()
+            {
+                Assert.That(Success, Is.True);
+                Assert.That(Diagnostics, Is.Empty);
+                Assert.That(Document, Is.Not.Null);
+                return Document!;
+            }
+        }
+
+        private static ParseResult Parse(string template)
         {
             using StringReader source = new(template);
-            return TryParse(TemplateComposer.Compose
+            ComposedTemplate composed = TemplateComposer.Compose
             (
                 new CompositionContext(CompilationOptions.Default.SourceFactory, CSharpParseOptions.Latest),
                 new CompositionRequest
@@ -38,13 +49,15 @@ namespace Pug.Parser.Tests
                 {
                     SourceReader = source
                 }
-            ), out diagnostics, out document);
+            );
+            return Parse(composed);
         }
 
-        private static bool TryParse(ComposedTemplate template, out DiagnosticBag diagnostics, out Document? document, CancellationToken cancellationToken = default)
+        private static ParseResult Parse(ComposedTemplate template, CancellationToken cancellationToken = default)
         {
-            diagnostics = [.. template.Diagnostics];
-            return Parser.TryParse(template, diagnostics, out document, cancellationToken);
+            DiagnosticBag diagnostics = [.. template.Diagnostics];
+            bool success = Parser.TryParse(template, diagnostics, out Document? document, cancellationToken);
+            return new(success, diagnostics, document);
         }
 
         #endregion
@@ -53,11 +66,10 @@ namespace Pug.Parser.Tests
         [Test]
         public static void TryParse_ShouldKeepAdjacentTextStatementsSeparate()
         {
-            Assert.That(TryParse("| first\n| second", out DiagnosticBag diagnostics, out Document? document), Is.True);
+            Document document = Parse("| first\n| second")
+                .AssertSuccess();
 
-            Assert.That(diagnostics, Is.Empty);
-            Assert.That(document, Is.Not.Null);
-            Assert.That(document!.Body.Nodes, Has.Count.EqualTo(2));
+            Assert.That(document.Body.Nodes, Has.Count.EqualTo(2));
 
             OutputNode
                 first = (OutputNode) document.Body.Nodes[0],
@@ -77,8 +89,10 @@ namespace Pug.Parser.Tests
         [TestCase("!=", false)]
         public static void TryParse_ShouldKeepRenderedExpressionsSeparateFromFollowingStatement(string marker, bool mustEscape)
         {
-            Assert.That(TryParse($"{marker} model.Value\np After", out DiagnosticBag diagnostics, out Document? document), Is.True);
-            Assert.That(document!.Body.Nodes, Has.Count.EqualTo(2));
+            Document document = Parse($"{marker} model.Value\np After")
+                .AssertSuccess();
+
+            Assert.That(document.Body.Nodes, Has.Count.EqualTo(2));
 
             TextNode expression = (TextNode) document.Body.Nodes[0];
 
@@ -86,7 +100,6 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(diagnostics, Is.Empty);
                     Assert.That(expression.Expression.ToFullString(), Is.EqualTo("model.Value"));
                     Assert.That(expression.MustEscape, Is.EqualTo(mustEscape));
                     Assert.That(document.Body.Nodes[1], Is.TypeOf<ElementNode>());
@@ -113,10 +126,12 @@ namespace Pug.Parser.Tests
             );
             Assert.That(tokens.IsValid, Is.True);
 
-            Assert.That(TryParse(tokens, out DiagnosticBag diagnostics, out Document? result), Is.False);
-            Assert.That(result, Is.Null);
-            Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
-            Assert.That(diagnostics.Single().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+            ParseResult result = Parse(tokens);
+
+            Assert.That(result.Success, Is.False);
+            Assert.That(result.Document, Is.Null);
+            Assert.That(result.Diagnostics.ErrorCount, Is.EqualTo(1));
+            Assert.That(result.Diagnostics.Single().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
         }
 
         [Test]
@@ -130,7 +145,7 @@ namespace Pug.Parser.Tests
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>
             (
-                () => TryParse(source, out _, out _, cancellationToken)
+                () => Parse(source, cancellationToken)
             )!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
@@ -144,16 +159,14 @@ namespace Pug.Parser.Tests
         [TestCase("mixin heading()\n  h1 Title\n//- Silent\nhtml", 3)]
         public static void TryParse_ShouldInferHtmlDocTypeFromStaticHtmlFirstContentNode(string template, int nodeCount)
         {
-            Assert.That(TryParse(template, out DiagnosticBag diagnostics, out Document? document), Is.True);
-
-            Assert.That(diagnostics, Is.Empty);
-            Assert.That(document, Is.Not.Null);
+            Document document = Parse(template)
+                .AssertSuccess();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(document!.DocType, Is.SameAs(DocType.Html));
+                    Assert.That(document.DocType, Is.SameAs(DocType.Html));
                     Assert.That(document.Body.Nodes, Has.Count.EqualTo(nodeCount));
                     Assert.That(document.Body.Nodes[^1], Is.TypeOf<ElementNode>());
                 }
@@ -167,21 +180,19 @@ namespace Pug.Parser.Tests
         [TestCase("mixin heading()\n  h1 Title\n+heading()")]
         public static void TryParse_ShouldNotInferDocTypeFromNonHtmlFirstContentNode(string first)
         {
-            Assert.That(TryParse(first + "\nhtml", out DiagnosticBag diagnostics, out Document? document), Is.True);
+            Document document = Parse(first + "\nhtml")
+                .AssertSuccess();
 
-            Assert.That(diagnostics, Is.Empty);
-            Assert.That(document, Is.Not.Null);
-
-            Assert.That(document!.DocType, Is.Null);
+            Assert.That(document.DocType, Is.Null);
         }
 
         [Test]
         public static void TryParse_ShouldNotInferDocTypeFromHtmlInsideMixin()
         {
-            Assert.That(TryParse("mixin page()\n  html", out DiagnosticBag diagnostics, out Document? document), Is.True);
+            Document document = Parse("mixin page()\n  html")
+                .AssertSuccess();
 
-            Assert.That(diagnostics, Is.Empty);
-            Assert.That(document!.DocType, Is.Null);
+            Assert.That(document.DocType, Is.Null);
         }
 
         [TestCase("#{tagName}")]
@@ -190,23 +201,19 @@ namespace Pug.Parser.Tests
         [TestCase("mixin page()\n  p Body\n#{(\"html\")}")]
         public static void TryParse_ShouldNotInferDocTypeFromDynamicFirstContentNode(string template)
         {
-            Assert.That(TryParse(template, out DiagnosticBag diagnostics, out Document? document), Is.True);
+            Document document = Parse(template)
+                .AssertSuccess();
 
-            Assert.That(diagnostics, Is.Empty);
-            Assert.That(document, Is.Not.Null);
-
-            Assert.That(document!.DocType, Is.Null);
+            Assert.That(document.DocType, Is.Null);
         }
 
         [Test]
         public static void TryParse_ShouldPreferDeclaredDocTypeOverHtmlRoot()
         {
-            Assert.That(TryParse("doctype xml\nhtml", out DiagnosticBag diagnostics, out Document? document), Is.True);
+            Document document = Parse("doctype xml\nhtml")
+                .AssertSuccess();
 
-            Assert.That(diagnostics, Is.Empty);
-            Assert.That(document, Is.Not.Null);
-
-            Assert.That(document!.DocType, Is.SameAs(DocType.Xml));
+            Assert.That(document.DocType, Is.SameAs(DocType.Xml));
         }
 
         [Test]
@@ -231,16 +238,14 @@ namespace Pug.Parser.Tests
                 }
             );
 
-            Assert.That(TryParse(template, out DiagnosticBag diagnostics, out Document? document), Is.True);
-
-            Assert.That(diagnostics, Is.Empty);
-            Assert.That(document, Is.Not.Null);
+            Document document = Parse(template)
+                .AssertSuccess();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(document!.DocType, Is.SameAs(DocType.Xml));
+                    Assert.That(document.DocType, Is.SameAs(DocType.Xml));
                     Assert.That(document.Body.Nodes[0], Is.TypeOf<DoctypeNode>());
                     Assert.That(document.Body.Nodes[1], Is.TypeOf<MixinDeclarationNode>());
                 }
