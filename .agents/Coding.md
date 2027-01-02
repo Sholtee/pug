@@ -80,13 +80,14 @@ namespace Pug
 
 - Use explicit types for local variables, `foreach` variables, `using` declarations, and newly declared `out` variables. Reserve `var` for types that cannot be named directly, such as anonymous types.
 - Use C# type keywords such as `string`, `int`, and `bool` instead of their framework names.
-- Prefer target-typed `new(...)` when the declared type is already explicit. Keep an explicit constructed type when it identifies a concrete implementation or improves clarity within an expression.
+- In block-bodied methods, constructors, local functions, and property accessors, spell out the constructed type, including in returns, assignments, and nested expressions. The only exception is a direct initializer for an explicitly typed local, including a `using` declaration.
+- Prefer target-typed `new()` or `new(...)` for those local initializers, field and auto-property initializers, and simple expression-bodied members (`=>`) when the declared type is explicit. Keep the constructed type when it identifies a concrete implementation or improves clarity.
 - Prefer collection expressions such as `[]` when the target collection type is known.
 - Spell out the type when constructing a call argument or a collection element, including individual `params` arguments and elements in collection initializers or `[...]` expressions. For example, write `new KeyValuePair<string, object?>("id", value)` in each position.
 
 ```csharp
 List<Token> tokens = [];
-LexerState state = new(source, diagnostics, indentationOffset, parseOptions);
+LexerState state = new(source, diagnostics, stringBuilderPool, indentationOffset, parseOptions);
 ```
 
 - Mark fields `readonly` when their references or values do not change after construction.
