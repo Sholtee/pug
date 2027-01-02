@@ -7,8 +7,6 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Composition
 {
     using Lexer;
@@ -19,7 +17,7 @@ namespace Pug.Composition
     internal sealed class ComposedTemplate
     (
         IReadOnlyList<Token>? tokens,
-        IReadOnlyCollection<NameSyntax> usings,
+        IReadOnlyCollection<UsingToken> usings,
         IReadOnlyList<Diagnostic> diagnostics,
         IReadOnlyCollection<TemplateReference> dependencies,
         DoctypeToken? declaredDoctype = null
@@ -44,13 +42,13 @@ namespace Pug.Composition
         public DoctypeToken? DeclaredDoctype { get; } = declaredDoctype;
 
         /// <summary>
-        /// Gets the distinct normalized namespaces collected during composition.
+        /// Gets the first declaration of each distinct namespace collected during composition.
         /// </summary>
         /// <remarks>
         /// If composition fails, the result retains the imports collected before the failure.
         /// A caller includes these imports only when it accepts the fragment's tokens.
         /// </remarks>
-        public IReadOnlyCollection<NameSyntax> Usings { get; } = usings;
+        public IReadOnlyCollection<UsingToken> Usings { get; } = usings;
 
         /// <summary>
         /// Gets the diagnostics collected during this composition, in discovery order.

@@ -236,7 +236,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Tokens, Is.Null);
-                    Assert.That(result.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "System.IO"]));
+                    Assert.That(result.Usings.Select(static import => import.NormalizedName), Is.EquivalentTo((string[]) ["System.Text", "System.IO"]));
                     Assert.That(result.Diagnostics.Count(static diagnostic => diagnostic.Origin is DiagnosticOrigin.Composition), Is.EqualTo(1));
                     Assert.That(result.Diagnostics.Count(static diagnostic => diagnostic.Origin is DiagnosticOrigin.Lexer), Is.EqualTo(lexingFailure ? 1 : 0));
                     Assert.That(result.Dependencies.Select(static dependency => dependency.Document!.Name), Is.EquivalentTo(new[] { "Entry.pug", "Layout.pug" }));
@@ -356,7 +356,7 @@ namespace Pug.Composition.Tests
                     Assert.That(result.Tokens, Is.Not.Null);
                     Assert.That
                     (
-                        result.Usings.Select(static name => name.ToFullString()),
+                        result.Usings.Select(static import => import.NormalizedName),
                         Is.EquivalentTo((string[]) ["System.IO", "System.Text"])
                     );
                 }

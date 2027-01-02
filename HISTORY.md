@@ -16,6 +16,7 @@
 - ([#147](https://github.com/Sholtee/pug/issues/147)) Ignore whitespace-only first lines in the template preamble.
 - ([#148](https://github.com/Sholtee/pug/issues/148)) Allow `else` and `default` as tag prefixes and tabs as inline separators.
 - ([#149](https://github.com/Sholtee/pug/issues/149)) Report missing bodies at the correct column.
+- ([#150](https://github.com/Sholtee/pug/issues/150)) Report unresolved namespace imports at their original `using` directives.
 - ([#157](https://github.com/Sholtee/pug/issues/157)) Treat both `/` and `\` as directory separators in `include` and `extends` paths on all supported platforms.
 - ([#192](https://github.com/Sholtee/pug/issues/192)) Optimize index scans and token copying in template composition.
 - ([#196](https://github.com/Sholtee/pug/issues/196)) Infer the pugc output extension from the doctype and root element. Report all duplicate output paths and reject outputs that share a path with an input template.

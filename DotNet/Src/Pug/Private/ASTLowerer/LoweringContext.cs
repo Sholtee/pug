@@ -126,12 +126,14 @@ namespace Pug.ASTLowerer
             if (!RequiresSerializableOutput)
                 return unit;
 
+            const string c_eol = "\n";
+
             if (_mappedSyntax.Count is 0)
-                return unit.NormalizeWhitespace(eol: "\n");
+                return unit.NormalizeWhitespace(eol: c_eol);
 
             unit = unit
                 .WithHiddenSourceMapping()
-                .NormalizeWhitespace(eol: "\n");
+                .NormalizeWhitespace(eol: c_eol);
 
             return unit.ReplaceSyntax
             (
@@ -157,6 +159,12 @@ namespace Pug.ASTLowerer
         /// </summary>
         public ExpressionSyntax SetSourceMapping(CSharpSyntax<ExpressionSyntax> syntax, Func<ExpressionSyntax, ExpressionSyntax> wrap) =>
             SetSourceMapping(syntax, s_expressionPlaceholder, wrap);
+
+        /// <summary>
+        /// Maps a namespace import to the original name in the template preamble.
+        /// </summary>
+        public NameSyntax SetSourceMapping(CSharpSyntax<NameSyntax> syntax) =>
+            SetSourceMapping(syntax, s_expressionPlaceholder);
 
         /// <summary>
         /// Sets the source mapping for an embedded C# type.

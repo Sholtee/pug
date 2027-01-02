@@ -12,10 +12,12 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Parser
 {
+    using Lexer;
+
     /// <summary>
     /// Represents a parsed, composed Pug document.
     /// </summary>
-    internal sealed class Document(IEnumerable<NameSyntax> usings, Block body, DocType? docType)
+    internal sealed class Document(IEnumerable<UsingToken> usings, Block body, DocType? docType)
     {
         #region Private
         /// <summary>
@@ -62,7 +64,12 @@ namespace Pug.Parser
         /// <summary>
         /// Gets the imported namespaces in ordinal order.
         /// </summary>
-        public IReadOnlyList<NameSyntax> Usings { get; } = [.. usings.OrderBy(static @using => @using.ToFullString(), StringComparer.Ordinal)];
+        public IReadOnlyList<CSharpSyntax<NameSyntax>> Usings { get; } =
+        [
+            .. usings
+                .OrderBy(static import => import.NormalizedName, StringComparer.Ordinal)
+                .Select(static import => import.Value)
+        ];
 
         /// <summary>
         /// Gets the effective document type, or <see langword="null"/> when none was declared or inferred.

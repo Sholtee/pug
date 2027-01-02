@@ -16,5 +16,16 @@ namespace Pug.TestUtilities
     internal static class TestLexer
     {
         public static Lexer Default { get; } = new(CSharpParseOptions.Latest);
+
+        public static UsingToken Import(string name) => new()
+        {
+            Value = new
+            (
+                SyntaxFactory.ParseName(name),
+                null
+            ),
+            NormalizedName = name,
+            SourceSpan = default
+        };
     }
 }

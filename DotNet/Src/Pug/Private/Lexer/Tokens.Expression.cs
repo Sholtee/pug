@@ -181,7 +181,6 @@ namespace Pug.Lexer
             // After a continued newline or a missing expression, Roslyn can attach trivia to
             // the next token. Read it from the normalized input so backticks stay whitespace.
             if (fragmentEnd < input.Length && (fragmentEnd is 0 || input[fragmentEnd - 1] is '\n'))
-            {
                 foreach (SyntaxTrivia trivia in SyntaxFactory.ParseLeadingTrivia(input, fragmentEnd))
                 {
                     if (trivia.ContainsDiagnostics || trivia.IsDirective)
@@ -189,7 +188,6 @@ namespace Pug.Lexer
 
                     expressionEnd += trivia.FullSpan.Length;
                 }
-            }
 
             return valid;
         }

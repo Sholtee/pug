@@ -16,11 +16,11 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class UsingTokenTests : TokenTest
     {
-        [TestCase("using System", "System")]
-        [TestCase("using  System.Collections.Generic  ", "System.Collections.Generic")]
-        [TestCase("using\tSystem.Text", "System.Text")]
-        [TestCase("using \tglobal::System.Text\t", "global::System.Text")]
-        public static void TryTokenize_ShouldReturnExpectedToken(string input, string namespaceName)
+        [TestCase("using System", "System", 7)]
+        [TestCase("using  System.Collections.Generic  ", "System.Collections.Generic", 8)]
+        [TestCase("using\tSystem.Text", "System.Text", 7)]
+        [TestCase("using \tglobal::System.Text\t", "global::System.Text", 8)]
+        public static void TryTokenize_ShouldReturnExpectedToken(string input, string namespaceName, int column)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -33,6 +33,8 @@ namespace Pug.Lexer.Tests
                     Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
                     Assert.That(token.Value.ToFullString(), Is.EqualTo(namespaceName));
+                    Assert.That(token.Value.SourceSpan?.Start, Is.EqualTo(new SourceLocation(1, column)));
+                    Assert.That(token.Value.SourceSpan?.End, Is.EqualTo(new SourceLocation(1, column + namespaceName.Length)));
                     Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
                 }
             );
@@ -180,7 +182,7 @@ namespace Pug.Lexer.Tests
 
             UsingToken token = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out _);
 
-            Assert.That(token.Value.IsMissing, Is.True);
+            Assert.That(token.Value.Syntax.IsMissing, Is.True);
         }
 
         [TestCase("using", 6)]

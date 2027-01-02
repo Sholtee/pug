@@ -3,14 +3,12 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 using NUnit.Framework;
 
 namespace Pug.Composition.Tests
 {
     using Lexer;
+    using TestUtilities;
 
     [TestFixture]
     internal sealed class ComposedTemplateTests
@@ -57,7 +55,7 @@ namespace Pug.Composition.Tests
         public static void Usings_ShouldRetainCollectedNamespaces(bool completed)
         {
             Token[]? tokens = completed ? [new EosToken { SourceSpan = default }] : null;
-            NameSyntax[] usings = [SyntaxFactory.ParseName("System"), SyntaxFactory.ParseName("System.Text")];
+            UsingToken[] usings = [TestLexer.Import("System"), TestLexer.Import("System.Text")];
             Diagnostic[] diagnostics = completed ? [] : [new Diagnostic("TEST001", "Composition failed", DiagnosticSeverity.Error)];
             ComposedTemplate result = new(tokens, usings, diagnostics, []);
 

@@ -305,7 +305,9 @@ namespace Pug.ASTLowerer
                 (
                     List
                     (
-                        document.Usings.Select(UsingDirective)
+                        document.Usings
+                            .Select(context.SetSourceMapping)
+                            .Select(UsingDirective)
                     )
                 )
                 .WithMembers

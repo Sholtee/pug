@@ -1,9 +1,36 @@
 #line hidden
 #pragma warning disable
 #nullable restore
-using System.Globalization;
-using System.Text;
-using System.Threading.Tasks;
+using
+#pragma warning restore
+
+#line (2, 7) - (2, 27) "MergedUsingsMixin.pug"
+System.Globalization
+#line default
+#line hidden
+
+#pragma warning disable
+;
+using
+#pragma warning restore
+
+#line (2, 7) - (2, 18) "MergedUsings.pug"
+System.Text
+#line default
+#line hidden
+
+#pragma warning disable
+;
+using
+#pragma warning restore
+
+#line (1, 7) - (1, 29) "MergedUsings.pug"
+System.Threading.Tasks
+#line default
+#line hidden
+
+#pragma warning disable
+;
 
 namespace Pug.Generated
 {

@@ -127,7 +127,7 @@ namespace Pug.Lexer.Tests
                     new CSharpSyntaxConverter<StatementSyntax>(includeFullText: false),
                     new SyntaxNodeConverter<ArgumentListSyntax>(),
                     new SyntaxNodeConverter<ExpressionSyntax>(),
-                    new SyntaxNodeConverter<NameSyntax>(),
+                    new CSharpSyntaxConverter<NameSyntax>(includeFullText: true),
                     new SyntaxNodeConverter<ParameterListSyntax>(),
                     new SyntaxListConverter<StatementSyntax>()
                 },

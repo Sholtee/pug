@@ -1,0 +1,22 @@
+{
+  "Diagnostics": [
+    {
+      "Code": "CS0246",
+      "Document": "Imports.pug",
+      "Line": 1,
+      "Column": 7
+    },
+    {
+      "Code": "CS0246",
+      "Document": "Imports.pug",
+      "Line": 2,
+      "Column": 10
+    },
+    {
+      "Code": "CS0234",
+      "Document": "Imports.pug",
+      "Line": 3,
+      "Column": 16
+    }
+  ]
+}

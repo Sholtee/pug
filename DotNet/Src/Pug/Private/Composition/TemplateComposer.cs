@@ -8,8 +8,6 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Composition
 {
     using Lexer;
@@ -27,7 +25,7 @@ namespace Pug.Composition
 
         private readonly HashSet<TemplateReference> _dependencies = [];
 
-        private readonly HashSet<NameSyntax> _imports = new(TokenizedTemplate.EmptyImports.KeyComparer);
+        private readonly HashSet<UsingToken> _imports = new(TokenizedTemplate.EmptyImports.KeyComparer);
 
         private readonly int _diagnosticCheckpoint;
 

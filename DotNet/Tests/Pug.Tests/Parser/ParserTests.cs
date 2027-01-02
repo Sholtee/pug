@@ -109,7 +109,7 @@ namespace Pug.Parser.Tests
                         static (writer, value, _) => writer.WriteStringValue(value.Syntax.ToString())
                     ),
                     CreateSyntaxNodeConverter<ArgumentListSyntax>(),
-                    CreateSyntaxNodeConverter<NameSyntax>(),
+                    CreateSourceSyntaxConverter<NameSyntax>(),
                     CreateSyntaxNodeConverter<ParameterListSyntax>()
                 },
                 TypeInfoResolver = resolver,

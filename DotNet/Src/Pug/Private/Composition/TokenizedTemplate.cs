@@ -9,9 +9,6 @@ using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Threading;
 
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Composition
 {
     using Lexer;
@@ -131,7 +128,7 @@ namespace Pug.Composition
 
             ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>();
 
-            ImmutableHashSet<NameSyntax>.Builder usings = EmptyImports.ToBuilder();
+            ImmutableHashSet<UsingToken>.Builder usings = EmptyImports.ToBuilder();
 
             BodyIndexer indexer = new(this);
 
@@ -158,10 +155,7 @@ namespace Pug.Composition
                         case UsingToken @using when extends is null:
                             tokens.Clear();
                             indexer.ResetPreamble();
-                            usings.Add
-                            (
-                                @using.Value.WithoutTrivia().NormalizeWhitespace()
-                            );
+                            usings.Add(@using);
                             continue;
 
                         case ExtendsToken parent when extends is null:
@@ -203,12 +197,16 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Gets an empty set that compares the full text of namespace imports using <see cref="StringComparer.Ordinal"/>.
+        /// Gets an empty set that compares normalized namespace names using <see cref="StringComparer.Ordinal"/>.
         /// </summary>
-        public static ImmutableHashSet<NameSyntax> EmptyImports { get; } = ImmutableHashSet<NameSyntax>
+        /// <remarks>
+        /// Both the preamble and <see cref="TemplateComposer"/> keep the first token for each normalized name.
+        /// Repeated imports therefore report diagnostics at the first declaration, even across files.
+        /// </remarks>
+        public static ImmutableHashSet<UsingToken> EmptyImports { get; } = ImmutableHashSet<UsingToken>
             .CreateBuilder
             (
-                static import => import.ToFullString(),
+                static import => import.NormalizedName,
                 StringComparer.Ordinal
             )
             .ToImmutable();
@@ -288,9 +286,9 @@ namespace Pug.Composition
         public IReadOnlyList<int> IndexBoundaries => _indexBoundaries;
 
         /// <summary>
-        /// Gets this source's distinct normalized namespace imports, without ordering guarantees.
+        /// Gets this source's first declaration of each distinct namespace, without ordering guarantees.
         /// </summary>
-        public ImmutableHashSet<NameSyntax> Usings { get; }
+        public ImmutableHashSet<UsingToken> Usings { get; }
 
         /// <summary>
         /// Gets the recognized inheritance directive from the source header, or <see langword="null"/> when none was extracted.
