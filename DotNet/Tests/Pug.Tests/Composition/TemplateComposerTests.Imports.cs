@@ -29,7 +29,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(template.Usings.Select(static @using => @using.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "System.Collections.Generic", "System.IO"]));
+                    Assert.That(template.Usings.Select(static import => import.NormalizedName), Is.EquivalentTo((string[]) ["System.Text", "System.Collections.Generic", "System.IO"]));
                     Assert.That(tokens.Any(static token => token is UsingToken), Is.False);
                 }
             );
@@ -54,8 +54,8 @@ namespace Pug.Composition.Tests
                 first = ComposeEntry("First.pug", $"using system.text\n{directive} Shared.pug"),
                 second = ComposeEntry("Second.pug", $"{directive} Shared.pug");
 
-            Assert.That(first.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["system.text", "System.Text"]));
-            Assert.That(second.Usings.Select(static name => name.ToFullString()), Is.EqualTo((string[]) ["System.Text"]));
+            Assert.That(first.Usings.Select(static import => import.NormalizedName), Is.EquivalentTo((string[]) ["system.text", "System.Text"]));
+            Assert.That(second.Usings.Select(static import => import.NormalizedName), Is.EqualTo((string[]) ["System.Text"]));
             sourceFactory.Verify(factory => factory(shared), Times.Once);
 
             ComposedTemplate ComposeEntry(string name, string text)
@@ -99,7 +99,7 @@ namespace Pug.Composition.Tests
             );
 
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo(expected));
+            Assert.That(result.Usings.Select(static import => import.NormalizedName), Is.EquivalentTo(expected));
         }
 
         [TestCase("Extends", "PreambleAndUsings", TestName = "Compose_ShouldCollectUsingsSeparatedBySilentComments")]
@@ -113,7 +113,7 @@ namespace Pug.Composition.Tests
             Assert.That(TokenWriter.Stringify(template.Tokens!), Is.EqualTo(ReadExpected(category, fixture, "Expected.pug")));
             Assert.That
             (
-                template.Usings.Select(static @using => @using.ToFullString()),
+                template.Usings.Select(static import => import.NormalizedName),
                 Is.EquivalentTo
                 (
                     File.ReadAllLines

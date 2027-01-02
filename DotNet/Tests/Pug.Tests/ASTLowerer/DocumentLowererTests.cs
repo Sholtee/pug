@@ -23,6 +23,7 @@ namespace Pug.ASTLowerer.Tests
     using Compilation;
     using Parser;
     using Runtime;
+    using TestUtilities;
 
     [TestFixture]
     internal sealed class DocumentLowererTests : LowererTestsBase
@@ -309,7 +310,7 @@ namespace Pug.ASTLowerer.Tests
         {
             Document document = new
             (
-                [ParseName("System"), ParseName("System.Linq")],
+                [TestLexer.Import("System"), TestLexer.Import("System.Linq")],
                 new Block(new DoctypeNode(default, DocType.Html)),
                 DocType.Html
             );

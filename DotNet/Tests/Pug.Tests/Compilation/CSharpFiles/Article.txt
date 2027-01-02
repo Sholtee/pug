@@ -1,7 +1,16 @@
 #line hidden
 #pragma warning disable
 #nullable restore
-using System.Threading.Tasks;
+using
+#pragma warning restore
+
+#line (1, 7) - (1, 29) "Article.pug"
+System.Threading.Tasks
+#line default
+#line hidden
+
+#pragma warning disable
+;
 
 namespace Pug.Generated
 {

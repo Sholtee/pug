@@ -82,7 +82,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(template.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "global::System.IO"]));
+                    Assert.That(template.Usings.Select(static import => import.NormalizedName), Is.EquivalentTo((string[]) ["System.Text", "global::System.IO"]));
                     Assert.That(template.GetBody()[0], Is.TypeOf<TagToken>());
                     Assert.That(template.GetBody().OfType<UsingToken>(), Is.Empty);
                     Assert.That(template.GetBody().OfType<CommentToken>(), Is.Empty);

@@ -1,8 +1,26 @@
 #line hidden
 #pragma warning disable
 #nullable restore
-using Pug.Compilation.Tests;
-using System.Linq;
+using
+#pragma warning restore
+
+#line (2, 7) - (2, 28) "Catalog.pug"
+Pug.Compilation.Tests
+#line default
+#line hidden
+
+#pragma warning disable
+;
+using
+#pragma warning restore
+
+#line (1, 7) - (1, 18) "Catalog.pug"
+System.Linq
+#line default
+#line hidden
+
+#pragma warning disable
+;
 
 namespace Pug.Generated
 {

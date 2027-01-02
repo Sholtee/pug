@@ -1,9 +1,15 @@
 {
   "Diagnostics": [
     {
+      "Code": "CS0246",
+      "Document": "Entry.pug",
+      "Line": 1,
+      "Column": 7
+    },
+    {
       "Code": "CS0103",
       "Document": "Entry.pug",
-      "Line": 3,
+      "Line": 4,
       "Column": 6
     },
     {
@@ -13,9 +19,15 @@
       "Column": 4
     },
     {
+      "Code": "CS0246",
+      "Document": "Partial.pug",
+      "Line": 2,
+      "Column": 7
+    },
+    {
       "Code": "CS0103",
       "Document": "Partial.pug",
-      "Line": 1,
+      "Line": 3,
       "Column": 4
     }
   ]
