@@ -76,6 +76,10 @@ namespace Pug.Composition
         /// <summary>
         /// Resolves a referenced source without opening a reader and retains this traversal's shared state.
         /// </summary>
+        /// <returns>
+        /// <see langword="true"/> if the path resolves. Before returning <see langword="false"/>,
+        /// the method records a resolution error in <see cref="Diagnostics"/> at the directive's location.
+        /// </returns>
         public bool TryForDirective(CompositionDirective directive, [NotNullWhen(true)] out CompositionRequest? request)
         {
             request = null;
@@ -133,8 +137,13 @@ namespace Pug.Composition
         /// </summary>
         /// <remarks>
         /// Dispose the returned reader after use. It closes factory-opened readers and leaves a supplied reader open.
-        /// Source-access failures are diagnosed at this request's origin; cancellation propagates to the caller.
+        /// Cancellation propagates to the caller.
         /// </remarks>
+        /// <returns>
+        /// <see langword="true"/> if a reader is available. Before returning <see langword="false"/>,
+        /// the method records a source access error in <see cref="Diagnostics"/> at the requesting
+        /// directive or at the start of the entry document.
+        /// </returns>
         public bool TryOpenSource(Func<SourceDocument, TextReader> sourceFactory, [NotNullWhen(true)] out SourceReader? reader)
         {
             if (SourceReader is { } sourceReader)

@@ -44,6 +44,26 @@ namespace Pug.Composition.Tests
             Assert.That(output, Is.EqualTo(File.ReadAllText(expectedFilePath).NormalizeLineEndings()));
         }
 
+        [TestCase("article\ninclude blank\n  p Caller", 3)]
+        [TestCase("main\n  include part\n\n    p Caller", 4)]
+        [TestCase("include part.html\n  p Caller", 2)]
+        [TestCase("include:plain(enabled=true) part.md\n  p Caller", 2)]
+        public static void Compose_ShouldRejectIndentedIncludeBodyBeforeOpeningSource(string text, int line)
+        {
+            SourceDocument entry = Document("Entry.pug");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+
+            ComposedTemplate result = ComposeText(text, entry, sourceFactory.Object);
+            Diagnostic diagnostic = result.Diagnostics.Single();
+
+            Assert.That(result.IsValid, Is.False);
+            Assert.That(diagnostic.Code, Is.EqualTo("PUG014"));
+            Assert.That(diagnostic.Document, Is.SameAs(entry));
+            Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(line, 1)));
+            Assert.That(result.Tokens, Has.Exactly(1).TypeOf<ErrorToken>());
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
         [Test]
         public static void Compose_ShouldRetainIncludedSourceDocuments()
         {

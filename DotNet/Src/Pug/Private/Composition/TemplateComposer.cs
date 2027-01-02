@@ -152,6 +152,8 @@ namespace Pug.Composition
                 return include.Error(_request.CancellationToken);
             }
 
+            // Fragment composition already recorded the failure in the shared diagnostic bag.
+            // The caller only needs an error token for parser recovery.
             if (composedTemplate.Tokens is null)
                 return include.Error(_request.CancellationToken);
 
@@ -170,8 +172,27 @@ namespace Pug.Composition
 
                 IncludeSlot include = template.Includes[0];
 
+                // After expansion, the caller's indent could attach to an unrelated element.
+                int next = include.Index + 1;
+                while (template.Tokens[next] is NewlineToken)
+                    next++;
+
+                if (template.Tokens[next] is IndentToken indent)
+                {
+                    _request.Diagnostics.AddCompositionError
+                    (
+                        DiagnosticCode.UnexpectedToken,
+                        string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IndentToken)),
+                        indent.SourceSpan.Start,
+                        indent.SourceSpan.Document
+                    );
+                    template = include.Error(_request.CancellationToken);
+                    continue;
+                }
+
                 if (!_request.TryForDirective(include.Declaration, out CompositionRequest? includeRequest))
                 {
+                    // TryForDirective already reported the path error at this directive.
                     template = include.Error(_request.CancellationToken);
                     continue;
                 }
