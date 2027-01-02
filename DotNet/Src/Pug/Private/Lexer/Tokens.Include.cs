@@ -18,20 +18,20 @@ namespace Pug.Lexer
             token = null!;
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
+            if (!TryReadKeywordValue(source, c_keyword, out KeywordValue value))
                 return TokenizationResult.NoMatch;
 
-            if (!ValidateKeywordValue(state, c_keyword, value, valueStart))
+            if (!ValidateKeywordValue(state, c_keyword, value))
                 return TokenizationResult.Error;
 
             token = new IncludeToken
             {
-                Value = value,
+                Value = value.Text,
                 SourceSpan = new
                 (
                     source.Document,
                     source.Location,
-                    source.Consume(tokenEnd)
+                    source.Consume(value.TokenEnd)
                 )
             };
 

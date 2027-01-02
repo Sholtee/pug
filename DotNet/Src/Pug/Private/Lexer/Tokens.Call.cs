@@ -49,18 +49,11 @@ namespace Pug.Lexer
 
             if (source.Peek(argumentsStart) is '(')
             {
-                if
-                (
-                    !TryReadParenthesizedSyntax
-                    (
-                        state,
-                        argumentsStart,
-                        SyntaxFactory.ParseArgumentList,
-                        out arguments,
-                        out int argumentsEnd
-                    )
-                )
+                if (!TryReadParenthesizedSyntax(state, argumentsStart, SyntaxFactory.ParseArgumentList, out ParenthesizedSyntax result))
                     return TokenizationResult.Error;
+
+                arguments = result.Syntax;
+                tokenEnd = result.TokenEnd;
 
                 sourceArguments =
                 [
@@ -69,8 +62,6 @@ namespace Pug.Lexer
                         argument => new CSharpSyntax<ArgumentSyntax>(source, argumentsStart, argument)
                     )
                 ];
-
-                tokenEnd = argumentsEnd;
             }
 
             // Whitespace immediately before a line boundary belongs to the call.

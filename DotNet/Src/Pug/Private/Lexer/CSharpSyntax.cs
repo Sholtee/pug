@@ -37,6 +37,10 @@ namespace Pug.Lexer
         );
     }
 
+    // We considered a readonly record struct to avoid a wrapper allocation.
+    // We kept the class so a token and its AST node can share one copy of the
+    // source span and leading trivia position.
+
     /// <summary>
     /// Couples C# syntax with the original Pug source span it represents.
     /// </summary>
@@ -45,21 +49,23 @@ namespace Pug.Lexer
         private static TSyntax WithoutLeadingWhitespaceTrivia(TSyntax syntax)
         {
             SyntaxTriviaList leadingTrivia = syntax.GetLeadingTrivia();
+            int originalCount = leadingTrivia.Count;
 
             while (leadingTrivia.Count > 0 && leadingTrivia[0].IsKind(SyntaxKind.WhitespaceTrivia))
                 leadingTrivia = leadingTrivia.RemoveAt(0);
 
-            return syntax.WithLeadingTrivia(leadingTrivia);
+            return leadingTrivia.Count == originalCount ? syntax : syntax.WithLeadingTrivia(leadingTrivia);
         }
 
         private static TSyntax WithoutTrailingWhitespaceTrivia(TSyntax syntax)
         {
             SyntaxTriviaList trailingTrivia = syntax.GetTrailingTrivia();
+            int originalCount = trailingTrivia.Count;
 
             while (trailingTrivia.Count > 0 && trailingTrivia[^1].IsKind(SyntaxKind.WhitespaceTrivia))
                 trailingTrivia = trailingTrivia.RemoveAt(trailingTrivia.Count - 1);
 
-            return syntax.WithTrailingTrivia(trailingTrivia);
+            return trailingTrivia.Count == originalCount ? syntax : syntax.WithTrailingTrivia(trailingTrivia);
         }
 
         /// <summary>
@@ -85,24 +91,18 @@ namespace Pug.Lexer
         /// <summary>
         /// The template position of leading trivia when it contains directives before the first token.
         /// </summary>
-        public SourceLocation? LeadingTriviaStart { get; private init; }
+        public SourceLocation? LeadingTriviaStart { get; }
 
         /// <summary>
-        /// Removes outer whitespace trivia while preserving comments and the original source span.
+        /// Creates source-backed syntax without outer whitespace, preserving comments and the original source span.
         /// </summary>
-        public CSharpSyntax<TSyntax> WithoutOuterWhitespaceTrivia()
+        public static CSharpSyntax<TSyntax> CreateTrimmed(SourceReader source, int syntaxStart, TSyntax syntax)
         {
-            TSyntax trimmed = WithoutLeadingWhitespaceTrivia(Syntax);
-            return this with
-            {
-                Syntax = WithoutTrailingWhitespaceTrivia(trimmed),
+            TSyntax trimmed = WithoutLeadingWhitespaceTrivia(syntax);
+            trimmed = WithoutTrailingWhitespaceTrivia(trimmed);
 
-                // Trimming spaces and tabs leaves the line unchanged. Advance the source column
-                // by the width removed from the front, before trailing whitespace is trimmed.
-                LeadingTriviaStart = LeadingTriviaStart is { } start
-                    ? new SourceLocation(start.Line, start.Column + Syntax.FullSpan.Length - trimmed.FullSpan.Length)
-                    : null
-            };
+            // Keep the first token at its original source position when Roslyn rebases the trimmed node.
+            return new CSharpSyntax<TSyntax>(source, syntaxStart + syntax.SpanStart - trimmed.SpanStart, trimmed);
         }
 
         /// <summary>

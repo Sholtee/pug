@@ -3,8 +3,6 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
-using System.Diagnostics.CodeAnalysis;
-
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -21,27 +19,20 @@ namespace Pug.Lexer
     {
         protected delegate TSyntax ParenthesizedSyntaxReaderDelegate(string input, int offset, CSharpParseOptions options, bool consumeFullText);
 
+        protected readonly record struct ParenthesizedSyntax(TSyntax Syntax, int TokenEnd);
+
         /// <summary>
         /// Reads parenthesized C# syntax, including explicitly continued lines.
         /// </summary>
         /// <param name="state">The source and C# parsing options for the current lexer run.</param>
         /// <param name="start">The offset where the syntax starts.</param>
         /// <param name="parse">The parser used to create the syntax node.</param>
-        /// <param name="syntax">The parsed syntax node when parsing succeeds.</param>
-        /// <param name="tokenEnd">The source-relative offset immediately after the closing parenthesis.</param>
+        /// <param name="result">The parsed syntax and the offset immediately after the closing parenthesis on success.</param>
         /// <returns><see langword="true"/> when parsing succeeds; otherwise, <see langword="false"/> after reporting an error.</returns>
-        protected static bool TryReadParenthesizedSyntax
-        (
-            LexerState state,
-            int start,
-            ParenthesizedSyntaxReaderDelegate parse,
-            [NotNullWhen(true)] out TSyntax? syntax,
-            out int tokenEnd
-        )
+        protected static bool TryReadParenthesizedSyntax(LexerState state, int start, ParenthesizedSyntaxReaderDelegate parse, out ParenthesizedSyntax result)
         {
             SourceReader source = state.Source;
-
-            syntax = parse
+            TSyntax syntax = parse
             (
                 ReadExpressionInput(state, start),
                 offset: 0,
@@ -71,15 +62,8 @@ namespace Pug.Lexer
                 valid = false;
             }
 
-            if (!valid)
-            {
-                syntax = null;
-                tokenEnd = 0;
-                return false;
-            }
-
-            tokenEnd = start + close.Span.End;
-            return true;
+            result = valid ? new ParenthesizedSyntax(syntax, start + close.Span.End) : default;
+            return valid;
         }
 
         /// <summary>

@@ -3,8 +3,6 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Lexer
 {
     /// <summary>
@@ -25,26 +23,26 @@ namespace Pug.Lexer
         {
             SourceReader source = state.Source;
             bool isNegated = source.Peek(0) is 'u';
-            TokenizationResult result = TryReadBlockKeywordExpression
-            (
-                state,
-                isNegated ? c_unless : c_if,
-                out CSharpSyntax<ExpressionSyntax> expression,
-                out int tokenEnd
-            );
+            if (!TryReadExpressionStart(source, isNegated ? c_unless : c_if, 0, out int start))
+            {
+                token = null!;
+                return TokenizationResult.NoMatch;
+            }
 
-            token = result is not TokenizationResult.Matched ? null! : new ConditionToken
+            ExpressionResult result = ReadBlockExpression(state, start);
+            token = new ConditionToken
             {
                 IsNegated = isNegated,
-                Expression = expression,
+                Expression = result.Expression,
                 SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,
-                    source.Consume(tokenEnd)
+                    source.Consume(result.TokenEnd)
                 )
             };
-            return result;
+
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

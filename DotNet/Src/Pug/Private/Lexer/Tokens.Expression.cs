@@ -4,7 +4,6 @@
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 
@@ -93,35 +92,33 @@ namespace Pug.Lexer
     internal abstract record ExpressionToken : CSharpInputToken
     {
         #region Private
-        // Outer whitespace remains part of the consumed source but not the parsed expression.
-        private static CSharpSyntax<ExpressionSyntax> CreateExpression(SourceReader source, int start, ExpressionSyntax node) => new CSharpSyntax<ExpressionSyntax>(source, start, node)
-            .WithoutOuterWhitespaceTrivia();
+        /// <summary>
+        /// Keeps the original syntax and both source boundaries available for error recovery.
+        /// </summary>
+        private readonly record struct ParsedExpression(ExpressionSyntax Node, int ExpressionEnd, int InputEnd, bool IsValid)
+        {
+            // Outer whitespace remains part of the consumed source but not the parsed expression.
+            public ExpressionResult ToResult(SourceReader source, int start, int tokenEnd) => new ExpressionResult
+            (
+                CSharpSyntax<ExpressionSyntax>.CreateTrimmed(source, start, Node),
+                tokenEnd
+            );
+        }
 
         /// <summary>
         /// Parses an expression and records syntax errors in the lexer diagnostics.
         /// </summary>
         /// <remarks>
-        /// Always assigns a non-null syntax node to <paramref name="node"/>, even when returning <see langword="false"/>.
-        /// The node may be missing or malformed and remains available for error recovery.
-        /// <paramref name="expressionEnd"/> includes trailing C# trivia. <paramref name="inputEnd"/>
-        /// marks the end of the logical line for recovery when a block header is malformed.
+        /// ExpressionEnd includes trailing C# trivia. InputEnd marks the end of the logical line
+        /// for recovery when a block header is malformed.
         /// </remarks>
-        /// <returns><see langword="true"/> if the parsed fragment has no syntax errors; otherwise, <see langword="false"/>.</returns>
-        private static bool TryParseExpression
-        (
-            LexerState state,
-            int start,
-            bool consumeFullText,
-            out ExpressionSyntax node,
-            out int expressionEnd,
-            out int inputEnd
-        )
+        private static ParsedExpression ParseExpression(LexerState state, int start, bool consumeFullText)
         {
             SourceReader source = state.Source;
-            string input = ReadExpressionInput(state, start);
-            inputEnd = start + input.Length;
 
-            node = SyntaxFactory.ParseExpression
+            string input = ReadExpressionInput(state, start);
+
+            ExpressionSyntax node = SyntaxFactory.ParseExpression
             (
                 input,
                 offset: 0,
@@ -176,7 +173,7 @@ namespace Pug.Lexer
                 valid = false;
             }
 
-            expressionEnd = start + fragmentEnd;
+            int expressionEnd = start + fragmentEnd;
 
             // After a continued newline or a missing expression, Roslyn can attach trivia to
             // the next token. Read it from the normalized input so backticks stay whitespace.
@@ -189,150 +186,112 @@ namespace Pug.Lexer
                     expressionEnd += trivia.FullSpan.Length;
                 }
 
-            return valid;
+            return new ParsedExpression(node, expressionEnd, start + input.Length, valid);
         }
         #endregion
 
-        /// <summary>
-        /// Reads a complete logical-line expression, retaining malformed syntax and reporting its error.
-        /// </summary>
-        /// <param name="state">The source and C# parsing options for the current lexer run.</param>
-        /// <param name="start">The offset where the expression starts.</param>
-        /// <param name="expression">The parsed expression, including malformed syntax when present.</param>
-        /// <param name="tokenEnd">The source-relative offset at the logical line boundary.</param>
-        /// <remarks>
-        /// Always provides a non-null <paramref name="expression"/> and a usable <paramref name="tokenEnd"/> for continued parsing.
-        /// Malformed syntax is a usable recovery result, so this method does not report success or failure.
-        /// Errors are recorded separately in the lexer diagnostics.
-        /// </remarks>
 #if DEBUG
         internal
 #endif
-        protected static void ReadLineExpression(LexerState state, int start, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd)
+        protected readonly record struct ExpressionResult(CSharpSyntax<ExpressionSyntax> Expression, int TokenEnd);
+
+        /// <summary>
+        /// Reads the complete logical line, retaining malformed syntax for recovery.
+        /// </summary>
+#if DEBUG
+        internal
+#endif
+        protected static ExpressionResult ReadLineExpression(LexerState state, int start)
         {
-            TryParseExpression(state, start, consumeFullText: true, out ExpressionSyntax node, out tokenEnd, out _);
-            expression = CreateExpression(state.Source, start, node);
+            ParsedExpression parsed = ParseExpression(state, start, consumeFullText: true);
+            return parsed.ToResult(state.Source, start, parsed.InputEnd);
         }
 
         /// <summary>
-        /// Reads a block-header expression, retaining malformed syntax and reporting its error.
+        /// Reads a block header up to its expansion colon or the end of the logical line.
+        /// Malformed headers retain their syntax and consume the entire logical line.
         /// </summary>
-        /// <param name="state">The source and C# parsing options for the current lexer run.</param>
-        /// <param name="start">The offset where the expression starts.</param>
-        /// <param name="expression">The parsed expression, including malformed syntax when present.</param>
-        /// <param name="tokenEnd">The expression boundary, or the logical line boundary when malformed.</param>
-        /// <remarks>
-        /// Always provides a non-null <paramref name="expression"/> and a usable <paramref name="tokenEnd"/> for continued parsing.
-        /// Malformed syntax is a usable recovery result, so this method does not report success or failure.
-        /// Errors are recorded separately in the lexer diagnostics.
-        /// </remarks>
 #if DEBUG
         internal
 #endif
-        protected static void ReadBlockExpression(LexerState state, int start, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd)
+        protected static ExpressionResult ReadBlockExpression(LexerState state, int start)
         {
             SourceReader source = state.Source;
-            if (TryParseExpression(state, start, consumeFullText: false, out ExpressionSyntax node, out int expressionEnd, out tokenEnd))
+            ParsedExpression parsed = ParseExpression(state, start, consumeFullText: false);
+            int tokenEnd = parsed.InputEnd;
+
+            if (parsed.IsValid)
             {
-                if (source.IsEndOfLine(expressionEnd) || source.Peek(expressionEnd) is ':')
-                    tokenEnd = expressionEnd;
+                if (source.IsEndOfLine(parsed.ExpressionEnd) || source.Peek(parsed.ExpressionEnd) is ':')
+                    tokenEnd = parsed.ExpressionEnd;
                 else
                     state.Diagnostics.AddLexerError
                     (
                         DiagnosticCode.InvalidExpression,
                         Resources.ValueToken_InvalidExpression,
-                        source.GetLocation(expressionEnd),
+                        source.GetLocation(parsed.ExpressionEnd),
                         source.Document
                     );
             }
 
-            expression = CreateExpression(source, start, node);
+            return parsed.ToResult(source, start, tokenEnd);
         }
 
         /// <summary>
-        /// Reads a C# expression, including lines joined by an explicit continuation marker.
+        /// Reads a valid C# expression, requiring the entire logical line when <paramref name="consumeFullText"/> is set.
         /// </summary>
-        /// <param name="state">The source and C# parsing options for the current lexer run.</param>
-        /// <param name="start">The offset where the expression starts.</param>
-        /// <param name="consumeFullText">Whether all text before the uncontinued line boundary must belong to the expression.</param>
-        /// <param name="expression">The parsed expression without outer whitespace trivia on success; otherwise, <see langword="null"/>.</param>
-        /// <param name="tokenEnd">The source-relative offset immediately after the parsed expression on success; otherwise, zero.</param>
-        /// <returns><see langword="true"/> on success; otherwise, <see langword="false"/> after reporting an error.</returns>
-        /// <remarks>A backtick immediately followed by a line break continues the expression on the next physical line.</remarks>
 #if DEBUG
         internal
 #endif
-        protected static bool TryReadExpression
-        (
-            LexerState state,
-            int start,
-            bool consumeFullText,
-            [NotNullWhen(true)] out CSharpSyntax<ExpressionSyntax>? expression,
-            out int tokenEnd
-        )
+        protected static bool TryReadExpression(LexerState state, int start, bool consumeFullText, out ExpressionResult result)
         {
-            if (!TryParseExpression(state, start, consumeFullText, out ExpressionSyntax node, out tokenEnd, out _))
+            ParsedExpression parsed = ParseExpression(state, start, consumeFullText);
+            if (!parsed.IsValid)
             {
-                expression = null;
-                tokenEnd = 0;
+                result = default;
                 return false;
             }
 
             SourceReader source = state.Source;
+            int tokenEnd = parsed.ExpressionEnd;
 
             if (!consumeFullText)
                 // Leave separator whitespace for the next attribute.
                 tokenEnd = start + source.Read(start, tokenEnd - start).TrimEnd(c_inlineWhitespaceCharacters).Length;
 
-            expression = CreateExpression(source, start, node);
+            result = parsed.ToResult(source, start, tokenEnd);
             return true;
         }
 
         /// <summary>
-        /// Reads a C# expression followed by the expected terminator, including explicitly continued lines.
+        /// Reads an expression and its terminator. A recognized terminator makes even malformed syntax usable.
         /// </summary>
-        /// <param name="state">The source and C# parsing options for the current lexer run.</param>
-        /// <param name="start">The offset where the expression starts.</param>
-        /// <param name="terminator">The character that must immediately follow the expression and its trivia.</param>
-        /// <param name="expression">The parsed expression without outer whitespace trivia, including malformed syntax when the terminator is recognized; otherwise, <see langword="null"/>.</param>
-        /// <param name="tokenEnd">The source-relative offset immediately after the terminator on success; otherwise, zero.</param>
-        /// <returns><see langword="true"/> when the terminator is recognized, even if the expression has errors; otherwise, <see langword="false"/>.</returns>
 #if DEBUG
         internal
 #endif
-        protected static bool TryReadExpression
-        (
-            LexerState state,
-            int start,
-            char terminator,
-            [NotNullWhen(true)] out CSharpSyntax<ExpressionSyntax>? expression,
-            out int tokenEnd
-        )
+        protected static bool TryReadExpression(LexerState state, int start, char terminator, out ExpressionResult result)
         {
-            expression = null;
-            tokenEnd = 0;
-
-            bool valid = TryParseExpression(state, start, consumeFullText: false, out ExpressionSyntax node, out int expressionEnd, out _);
+            ParsedExpression parsed = ParseExpression(state, start, consumeFullText: false);
             SourceReader source = state.Source;
 
-            if (source.Peek(expressionEnd) != terminator)
+            if (source.Peek(parsed.ExpressionEnd) != terminator)
             {
                 // TODO: Recover malformed expressions whose closer became skipped C# trivia
                 // without treating nested C# delimiters as Pug boundaries.
-                if (valid)
+                if (parsed.IsValid)
                     state.Diagnostics.AddLexerError
                     (
                         DiagnosticCode.InvalidExpression,
                         Resources.ValueToken_InvalidExpression,
-                        source.GetLocation(expressionEnd),
+                        source.GetLocation(parsed.ExpressionEnd),
                         source.Document
                     );
+
+                result = default;
                 return false;
             }
 
-            tokenEnd = expressionEnd + 1;
-
-            expression = CreateExpression(source, start, node);
+            result = parsed.ToResult(source, start, parsed.ExpressionEnd + 1);
             return true;
         }
 

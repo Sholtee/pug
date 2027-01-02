@@ -3,8 +3,6 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Lexer
 {
     /// <summary>
@@ -19,21 +17,21 @@ namespace Pug.Lexer
         {
             SourceReader source = state.Source;
 
-            TokenizationResult result = TryReadBlockKeywordExpression(state, c_keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd);
-            if (result is not TokenizationResult.Matched)
+            if (!TryReadExpressionStart(source, c_keyword, 0, out int start))
             {
                 token = null!;
-                return result;
+                return TokenizationResult.NoMatch;
             }
 
+            ExpressionResult result = ReadBlockExpression(state, start);
             token = new WhenToken
             {
-                Expression = expression,
+                Expression = result.Expression,
                 SourceSpan = new
                 (
                     source.Document,
                     source.Location,
-                    source.Consume(tokenEnd)
+                    source.Consume(result.TokenEnd)
                 )
             };
 
