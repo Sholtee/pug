@@ -1,6 +1,7 @@
 [
   {
     "$type": "Pug.Lexer.UsingToken",
+    "NormalizedName": "System",
     "Value": "System",
     "Start": {
       "Line": 1,
@@ -48,6 +49,7 @@
   },
   {
     "$type": "Pug.Lexer.UsingToken",
+    "NormalizedName": "System.Linq",
     "Value": "System.Linq",
     "Start": {
       "Line": 3,
