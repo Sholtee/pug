@@ -126,12 +126,14 @@ namespace Pug.ASTLowerer
             if (!RequiresSerializableOutput)
                 return unit;
 
+            const string c_eol = "\n";
+
             if (_mappedSyntax.Count is 0)
-                return unit.NormalizeWhitespace(eol: "\n");
+                return unit.NormalizeWhitespace(eol: c_eol);
 
             unit = unit
                 .WithHiddenSourceMapping()
-                .NormalizeWhitespace(eol: "\n");
+                .NormalizeWhitespace(eol: c_eol);
 
             return unit.ReplaceSyntax
             (
