@@ -25,7 +25,7 @@ namespace Pug.Composition.Tests
         #region Private
         private static Mock<TextReader> CreateReaderMock(TextReader source, MockRepository? mocks = null)
         {
-            Mock<TextReader> reader = mocks?.Create<TextReader>() ?? new(MockBehavior.Strict);
+            Mock<TextReader> reader = mocks?.Create<TextReader>() ?? new Mock<TextReader>(MockBehavior.Strict);
             reader
                 .Setup(mock => mock.Read(It.IsAny<char[]>(), It.IsAny<int>(), It.IsAny<int>()))
                 .Returns((char[] buffer, int index, int count) => source.Read(buffer, index, count));

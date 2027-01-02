@@ -31,7 +31,7 @@ namespace Pug.Parser.Tests
         {
             TextToken token = new()
             {
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     TestDocument,
                     new SourceLocation(2, 3),
@@ -63,13 +63,13 @@ namespace Pug.Parser.Tests
             ExpressionSyntax expression = SyntaxFactory.ParseExpression("model.Value");
             RenderedExpressionToken token = new()
             {
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     TestDocument,
                     new SourceLocation(2, 3),
                     new SourceLocation(2, 15)
                 ),
-                Expression = new(expression, null),
+                Expression = new CSharpSyntax<ExpressionSyntax>(expression, null),
                 MustEscape = mustEscape
             };
 

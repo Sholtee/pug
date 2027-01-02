@@ -33,7 +33,7 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new IncludeToken
                         {
-                            SourceSpan = new
+                            SourceSpan = new SourceSpan
                             (
                                 null,
                                 new SourceLocation(1, 1),

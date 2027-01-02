@@ -94,7 +94,19 @@ namespace Pug.Composition.Tests
                     Assert.That(tokens.OfType<ErrorToken>(), Is.Empty);
                     Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Document!.Name), Is.EqualTo(new[] { "Entry.pug", "Middle.pug", "Layout.pug" }));
-                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new SourceLocation?[] { new(3, 5), new(3, 5), new(2, 5) }));
+                    Assert.That
+                    (
+                        result.Diagnostics.Select(static diagnostic => diagnostic.Location),
+                        Is.EqualTo
+                        (
+                            new SourceLocation?[]
+                            {
+                                new SourceLocation(3, 5),
+                                new SourceLocation(3, 5),
+                                new SourceLocation(2, 5)
+                            }
+                        )
+                    );
                     Assert.That(result.Diagnostics.All(static diagnostic => diagnostic.Origin is DiagnosticOrigin.Lexer && diagnostic.Severity is DiagnosticSeverity.Error), Is.True);
                 }
             );
@@ -318,7 +330,24 @@ namespace Pug.Composition.Tests
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[] { DiagnosticOrigin.Lexer, DiagnosticOrigin.Composition }));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Severity), Has.All.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Document), Has.All.EqualTo(entryDocument));
-                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new SourceLocation?[] { new(2, 3), new(3, directive.StartsWith("include:", StringComparison.Ordinal) ? 3 + directive.IndexOf(missingPath, StringComparison.Ordinal) : 3) }));
+                    Assert.That
+                    (
+                        result.Diagnostics.Select(static diagnostic => diagnostic.Location),
+                        Is.EqualTo
+                        (
+                            new SourceLocation?[]
+                            {
+                                new SourceLocation(2, 3),
+                                new SourceLocation
+                                (
+                                    3,
+                                    directive.StartsWith("include:", StringComparison.Ordinal)
+                                        ? 3 + directive.IndexOf(missingPath, StringComparison.Ordinal)
+                                        : 3
+                                )
+                            }
+                        )
+                    );
                     Assert.That(result.Dependencies, Is.EquivalentTo(new[] { new TemplateReference(entryDocument), new TemplateReference(missingDocument, literal), new TemplateReference(leafDocument) }));
                 }
             );

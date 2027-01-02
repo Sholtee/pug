@@ -137,7 +137,7 @@ namespace Pug.Composition.Tests
                     new SourceDocument("Second", ""),
                     isLiteral
                 ),
-                withoutDocument = isLiteral ? new(null, isLiteral: true) : default;
+                withoutDocument = isLiteral ? new TemplateReference(null, isLiteral: true) : default;
 
             Assert.Multiple
             (

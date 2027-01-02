@@ -42,7 +42,7 @@ namespace Pug.Compilation.Tests
         public static async Task Compile_RepeatedCompilationShouldUseCurrentSource([Values] bool named)
         {
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
-            SourceDocument? document = named ? new("Template.pug") : null;
+            SourceDocument? document = named ? new SourceDocument("Template.pug") : null;
 
             Assert.That(compiler.CompileText<EmptyModel>("p First", document).IsSuccess, Is.True);
 

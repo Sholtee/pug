@@ -34,7 +34,7 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new DotToken
                         {
-                            SourceSpan = new
+                            SourceSpan = new SourceSpan
                             (
                                 null,
                                 new SourceLocation(1, 1),

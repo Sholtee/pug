@@ -63,7 +63,7 @@ namespace Pug.Parser.Tests
                 8,
                 new OutdentToken
                 {
-                    SourceSpan = new(s_document, footer, footer),
+                    SourceSpan = new SourceSpan(s_document, footer, footer),
                     Width = 2
                 }
             );

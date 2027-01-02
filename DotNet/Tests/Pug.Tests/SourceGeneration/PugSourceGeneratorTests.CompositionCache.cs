@@ -70,7 +70,7 @@ namespace Pug.SourceGeneration.Tests
                 CreateCountingFile("Shared.pug", "extends Layout.pug\nblock content\n  span FragmentBefore", out CountingSourceText fragment),
                 CreateCountingFile("Layout.pug", "main.LayoutBefore\n  block content", out CountingSourceText layout)
             ];
-            return new(files, fragment, layout);
+            return new InheritedFragmentInputs(files, fragment, layout);
         }
 
         private static void AssertDependentImplementationsChanged(GeneratorDriver driver, string before, string after)

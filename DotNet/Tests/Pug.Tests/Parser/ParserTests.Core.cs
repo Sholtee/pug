@@ -57,7 +57,7 @@ namespace Pug.Parser.Tests
         {
             DiagnosticBag diagnostics = [.. template.Diagnostics];
             bool success = Parser.TryParse(template, diagnostics, out Document? document, cancellationToken);
-            return new(success, diagnostics, document);
+            return new ParseResult(success, diagnostics, document);
         }
 
         #endregion

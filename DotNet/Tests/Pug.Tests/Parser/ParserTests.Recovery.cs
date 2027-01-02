@@ -179,7 +179,18 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Document), Is.EqualTo(new[] { childDocument, entryDocument }));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new SourceLocation?[] { new(3, 1), new(2, 1) }));
+                    Assert.That
+                    (
+                        diagnostics.Select(static diagnostic => diagnostic.Location),
+                        Is.EqualTo
+                        (
+                            new SourceLocation?[]
+                            {
+                                new SourceLocation(3, 1),
+                                new SourceLocation(2, 1)
+                            }
+                        )
+                    );
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Message), Is.EqualTo(new[]
                     {
                         string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "img"),

@@ -23,7 +23,7 @@ namespace Pug.Lexer.Tests
             Token token = AssertTokenizes<IncludePathToken>(CreateStateFor(source));
             IncludePathToken expectedToken = new()
             {
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     null,
                     new SourceLocation(1, expectedStartColumn),
@@ -54,7 +54,7 @@ namespace Pug.Lexer.Tests
             Token token = AssertTokenizes<IncludePathToken>(CreateStateFor(source));
             IncludePathToken expectedToken = new()
             {
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     null,
                     new SourceLocation(1, 2),

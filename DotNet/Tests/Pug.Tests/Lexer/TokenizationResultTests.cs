@@ -168,7 +168,10 @@ namespace Pug.Lexer.Tests
                 (
                     (LexerState state, IList<Token> output) =>
                     {
-                        state.Diagnostics.Add(new("TEST001", "Composite error", DiagnosticSeverity.Error));
+                        state.Diagnostics.Add
+                        (
+                            new Diagnostic("TEST001", "Composite error", DiagnosticSeverity.Error)
+                        );
                         TextToken.TryTokenize(state, out TextToken text);
                         output.Add(text);
                         EosToken.TryTokenize(state, output);
@@ -190,9 +193,22 @@ namespace Pug.Lexer.Tests
                         new TextToken
                         {
                             Value = "body",
-                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 5))
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(1, 1),
+                                new SourceLocation(1, 5)
+                            )
                         },
-                        new EosToken { SourceSpan = new(null, new SourceLocation(1, 5), new SourceLocation(1, 5)) }
+                        new EosToken
+                        {
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(1, 5),
+                                new SourceLocation(1, 5)
+                            )
+                        }
                     }
                 )
             );

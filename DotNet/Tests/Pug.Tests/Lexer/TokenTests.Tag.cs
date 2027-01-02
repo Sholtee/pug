@@ -40,7 +40,12 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new TagToken
                         {
-                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, input.Length + 1)),
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(1, 1),
+                                new SourceLocation(1, input.Length + 1)
+                            ),
                             Value = input
                         })
                     );
@@ -94,7 +99,12 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new TagToken
                         {
-                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, value.Length + 1)),
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(1, 1),
+                                new SourceLocation(1, value.Length + 1)
+                            ),
                             Value = value
                         })
                     );

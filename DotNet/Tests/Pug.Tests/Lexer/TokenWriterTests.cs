@@ -6,6 +6,7 @@
 using System.IO;
 
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -158,7 +159,7 @@ namespace Pug.Lexer.Tests
                 new TextInterpolationToken
                 {
                     SourceSpan = default,
-                    Expression = new
+                    Expression = new CSharpSyntax<ExpressionSyntax>
                     (
                         SyntaxFactory.LiteralExpression
                         (

@@ -27,7 +27,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new FilterToken
                 {
-                    SourceSpan = new
+                    SourceSpan = new SourceSpan
                     (
                         null,
                         new SourceLocation(1, 1),

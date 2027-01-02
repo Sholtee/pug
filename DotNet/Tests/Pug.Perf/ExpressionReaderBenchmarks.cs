@@ -46,8 +46,11 @@ namespace Pug.Perf
         [GlobalSetup]
         public void Setup()
         {
-            _source = new(new StringReader(Expression));
-            _state = new
+            _source = new SourceReader
+            (
+                new StringReader(Expression)
+            );
+            _state = new LexerState
             (
                 _source,
                 new DiagnosticBag(),

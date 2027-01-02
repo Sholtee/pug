@@ -30,7 +30,12 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new EndAttributesToken
                         {
-                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 2))
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(1, 1),
+                                new SourceLocation(1, 2)
+                            )
                         })
                     );
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
@@ -55,7 +60,12 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new EndAttributesToken
                         {
-                            SourceSpan = new(null, new SourceLocation(2, 3), new SourceLocation(2, 4))
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(2, 3),
+                                new SourceLocation(2, 4)
+                            )
                         })
                     );
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 4)));
