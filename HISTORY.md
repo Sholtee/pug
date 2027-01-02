@@ -24,6 +24,7 @@
 - ([#202](https://github.com/Sholtee/pug/issues/202)) Report all conflicting output paths in a single `pugc` run before writing any files.
 - ([#204](https://github.com/Sholtee/pug/issues/204)) Allow the IPC host to reclaim generated assemblies when clients release compilations or disconnect.
 - ([#206](https://github.com/Sholtee/pug/issues/206)) **Breaking change.** Replace `{...attrs}` with `@attributes=attrs` and `!{...trusted}` with `@attributes!=trusted`.
+- ([#210](https://github.com/Sholtee/pug/issues/210)) Replace multiple `out` parameters in lexer helpers with named result types.
 
 ## 1.0.0-preview.1
 

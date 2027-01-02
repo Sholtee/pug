@@ -21,13 +21,13 @@ namespace Pug.Parser.Tests
             ExpressionSyntax expression = SyntaxFactory.ParseExpression("model.Title");
             AttributeToken token = new()
             {
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     TestDocument,
                     new SourceLocation(2, 3),
                     new SourceLocation(2, 20)
                 ),
-                Expression = new(expression, null),
+                Expression = new CSharpSyntax<ExpressionSyntax>(expression, null),
                 MustEscape = true,
                 Name = "title"
             };
@@ -53,7 +53,7 @@ namespace Pug.Parser.Tests
         {
             AttributeToken token = new()
             {
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     TestDocument,
                     new SourceLocation(2, 3),
@@ -89,14 +89,14 @@ namespace Pug.Parser.Tests
             ExpressionSyntax expression = SyntaxFactory.ParseExpression("additionalAttributes");
             AttributeToken token = new()
             {
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     TestDocument,
                     new SourceLocation(3, 5),
                     new SourceLocation(3, 37)
                 ),
                 Name = "@attributes",
-                Expression = new(expression, null),
+                Expression = new CSharpSyntax<ExpressionSyntax>(expression, null),
                 MustEscape = true
             };
 

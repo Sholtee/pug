@@ -20,7 +20,7 @@ namespace Pug.Compilation.Tests
         [TestCase(true)]
         public static void References_ShouldDefaultToAnEmptyCollection(bool sharedDefault)
         {
-            CompilationOptions options = sharedDefault ? CompilationOptions.Default : new();
+            CompilationOptions options = sharedDefault ? CompilationOptions.Default : new CompilationOptions();
 
             Assert.That(options.References, Is.Empty);
         }
@@ -91,7 +91,7 @@ namespace Pug.Compilation.Tests
         [TestCase(true)]
         public static void LanguageVersion_DefaultShouldSelectLatest(bool sharedDefault)
         {
-            CompilationOptions options = sharedDefault ? CompilationOptions.Default : new();
+            CompilationOptions options = sharedDefault ? CompilationOptions.Default : new CompilationOptions();
 
             Assert.Multiple(() =>
             {

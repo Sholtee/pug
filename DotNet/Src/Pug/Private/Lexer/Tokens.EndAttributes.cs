@@ -24,7 +24,7 @@ namespace Pug.Lexer
 
             token = new EndAttributesToken
             {
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Consume(leadingWhitespace),

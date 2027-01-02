@@ -31,7 +31,22 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(token, Is.EqualTo(new ColonToken { SourceSpan = new(null, new SourceLocation(1, 1), end) }));
+                    Assert.That
+                    (
+                        token,
+                        Is.EqualTo
+                        (
+                            new ColonToken
+                            {
+                                SourceSpan = new SourceSpan
+                                (
+                                    null,
+                                    new SourceLocation(1, 1),
+                                    end
+                                )
+                            }
+                        )
+                    );
                     Assert.That(source.Location, Is.EqualTo(end));
                     Assert.That(source.Read(0, remainder.Length).ToString(), Is.EqualTo(remainder));
                 }

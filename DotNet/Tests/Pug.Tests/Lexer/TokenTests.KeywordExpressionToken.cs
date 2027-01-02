@@ -175,8 +175,8 @@ namespace Pug.Lexer.Tests
             AssertTokenizesWithErrors<TToken>(CreateStateFor(source), out Diagnostic[] errors);
 
             SourceLocation[] expectedLocations = typeof(TToken) == typeof(CaseToken)
-                ? [new(2, 5), new(1, keyword.Length + 9)]
-                : [new(1, keyword.Length + 9)];
+                ? [new SourceLocation(2, 5), new SourceLocation(1, keyword.Length + 9)]
+                : [new SourceLocation(1, keyword.Length + 9)];
             Assert.That(errors.Select(static error => error.Location), Is.EqualTo(expectedLocations));
         }
     }

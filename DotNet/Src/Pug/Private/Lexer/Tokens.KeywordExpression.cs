@@ -5,8 +5,6 @@
 ********************************************************************************/
 using System;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Lexer
 {
     /// <summary>
@@ -14,57 +12,25 @@ namespace Pug.Lexer
     /// </summary>
     internal abstract record KeywordExpressionToken : ExpressionToken
     {
-        #region Private
-        private static TokenizationResult TryReadKeywordExpression
-        (
-            LexerState state,
-            string keyword,
-            int offset,
-            bool allowBlockExpansion,
-            out CSharpSyntax<ExpressionSyntax> expression,
-            out int tokenEnd
-        )
+        /// <summary>
+        /// Finds the expression start after a matching keyword and any inline whitespace.
+        /// </summary>
+        protected static bool TryReadExpressionStart(SourceReader source, string keyword, int offset, out int start)
         {
-            expression = null!;
-            tokenEnd = 0;
-            SourceReader source = state.Source;
+            start = 0;
 
             if (!source.Read(offset, keyword.Length).Equals(keyword, StringComparison.Ordinal))
-                return TokenizationResult.NoMatch;
+                return false;
 
             int
                 keywordEnd = offset + keyword.Length,
                 next = source.Peek(keywordEnd);
 
             if (next is not (-1 or '(') && c_whitespaceCharacters.AsSpan().IndexOf((char) next) < 0)
-                return TokenizationResult.NoMatch;
+                return false;
 
-            int expressionStart = keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters);
-
-            if (allowBlockExpansion)
-            {
-                ReadBlockExpression(state, expressionStart, out expression, out tokenEnd);
-                return TokenizationResult.Matched;
-            }
-
-            ReadLineExpression(state, expressionStart, out expression, out tokenEnd);
-            return TokenizationResult.Matched;
+            start = keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters);
+            return true;
         }
-        #endregion
-
-        protected static TokenizationResult TryReadKeywordExpression(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd) =>
-            TryReadKeywordExpression(state, keyword, 0, false, out expression, out tokenEnd);
-
-        protected static TokenizationResult TryReadBlockKeywordExpression(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd) =>
-            TryReadKeywordExpression(state, keyword, 0, true, out expression, out tokenEnd);
-
-        protected static TokenizationResult TryReadBlockKeywordExpression
-        (
-            LexerState state,
-            string keyword,
-            int offset,
-            out CSharpSyntax<ExpressionSyntax> expression,
-            out int tokenEnd
-        ) => TryReadKeywordExpression(state, keyword, offset, true, out expression, out tokenEnd);
     }
 }

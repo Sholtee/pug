@@ -30,7 +30,7 @@ namespace Pug.Tooling.Common.Tests
         [SetUp]
         public void SetUp()
         {
-            _loader = new(MockBehavior.Strict);
+            _loader = new Mock<Func<string, Assembly>>(MockBehavior.Strict);
             _loader
                 .Setup
                 (

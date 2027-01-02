@@ -38,7 +38,7 @@ namespace Pug.Lexer.Tests
                 (
                     new CommentToken
                     {
-                        SourceSpan = new
+                        SourceSpan = new SourceSpan
                         (
                             null,
                             new SourceLocation(1, 1),
@@ -73,7 +73,7 @@ namespace Pug.Lexer.Tests
                 (
                     new CommentToken
                     {
-                        SourceSpan = new
+                        SourceSpan = new SourceSpan
                         (
                             null,
                             new SourceLocation(1, 1),
@@ -109,7 +109,7 @@ namespace Pug.Lexer.Tests
                 (
                     new CommentToken
                     {
-                        SourceSpan = new
+                        SourceSpan = new SourceSpan
                         (
                             null,
                             new SourceLocation(1, 1),
@@ -144,7 +144,7 @@ namespace Pug.Lexer.Tests
                 (
                     new CommentToken
                     {
-                        SourceSpan = new
+                        SourceSpan = new SourceSpan
                         (
                             null,
                             new SourceLocation(1, 1),

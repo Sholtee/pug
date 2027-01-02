@@ -41,7 +41,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new EosToken
                 {
-                    SourceSpan = new(document, new SourceLocation(line, column), new SourceLocation(line, column))
+                    SourceSpan = new SourceSpan
+                    (
+                        document,
+                        new SourceLocation(line, column),
+                        new SourceLocation(line, column)
+                    )
                 })
             );
         }

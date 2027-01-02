@@ -133,7 +133,7 @@ namespace Pug.Compilation
             if (!DocumentLowerer.Default.TryLower(parsed, request, diagnostics, dependencies, out CompilationUnitSyntax? unit, cancellationToken))
                 return false;
 
-            prepared = new
+            prepared = new PreparedTemplate
             (
                 parsed,
                 Compiler.CreateCompilation

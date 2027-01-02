@@ -32,18 +32,11 @@ namespace Pug.Lexer
             c_keyword = "each",
             c_in = "in";
 
-        private static bool TryReadDeclarations
-        (
-            LexerState state,
-            int start,
-            out CSharpSyntax<ParameterSyntax> value,
-            out CSharpSyntax<ParameterSyntax>? key,
-            out int tokenEnd
-        )
+        private readonly record struct Declarations(CSharpSyntax<ParameterSyntax> Value, CSharpSyntax<ParameterSyntax>? Key, int TokenEnd);
+
+        private static bool TryReadDeclarations(LexerState state, int start, out Declarations result)
         {
-            value = null!;
-            key = null;
-            tokenEnd = 0;
+            result = default;
             SourceReader source = state.Source;
 
             if (source.Peek(start) is not c_openParen)
@@ -119,11 +112,12 @@ namespace Pug.Lexer
                 return false;
             }
 
-            value = new CSharpSyntax<ParameterSyntax>(source, start, parameters[0]);
-            key = parameters.Count is 2
-                ? new CSharpSyntax<ParameterSyntax>(source, start, parameters[1])
-                : null;
-            tokenEnd = start + declarations.CloseParenToken.Span.End;
+            result = new Declarations
+            (
+                new CSharpSyntax<ParameterSyntax>(source, start, parameters[0]),
+                parameters.Count is 2 ? new CSharpSyntax<ParameterSyntax>(source, start, parameters[1]) : null,
+                start + close.Span.End
+            );
             return true;
         }
         #endregion
@@ -150,9 +144,10 @@ namespace Pug.Lexer
 
             SkipInlineWhitespaces();
 
-            if (!TryReadDeclarations(state, offset, out CSharpSyntax<ParameterSyntax> value, out CSharpSyntax<ParameterSyntax>? key, out offset))
+            if (!TryReadDeclarations(state, offset, out Declarations declarations))
                 return TokenizationResult.Error;
 
+            offset = declarations.TokenEnd;
             SkipInlineWhitespaces();
 
             // TryReadNext() may modify the offset
@@ -172,18 +167,18 @@ namespace Pug.Lexer
 
             SkipInlineWhitespaces();
 
-            ReadBlockExpression(state, offset, out CSharpSyntax<ExpressionSyntax> expression, out offset);
+            ExpressionResult result = ReadBlockExpression(state, offset);
 
             token = new EachToken
             {
-                Value = value,
-                Key = key,
-                Expression = expression,
-                SourceSpan = new
+                Value = declarations.Value,
+                Key = declarations.Key,
+                Expression = result.Expression,
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,
-                    source.Consume(offset)
+                    source.Consume(result.TokenEnd)
                 ),
             };
 

@@ -239,7 +239,7 @@ namespace Pug.Lexer
             token = new UnbufferedCodeToken
             {
                 Statements = statements,
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     start,

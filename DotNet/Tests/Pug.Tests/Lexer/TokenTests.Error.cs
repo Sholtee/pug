@@ -36,7 +36,7 @@ namespace Pug.Lexer.Tests
 
             ErrorToken token = ErrorToken.RecoverToStatementBoundary(state, source.Location, 4, default);
 
-            SourceLocation expectedEnd = knownIndent ? new(1, 4) : new(2, candidate.Length + 1);
+            SourceLocation expectedEnd = knownIndent ? new SourceLocation(1, 4) : new SourceLocation(2, candidate.Length + 1);
             string expectedRemaining = knownIndent ? $"{lineBreak}{candidate}{lineBreak}next" : $"{lineBreak}next";
             Assert.Multiple
             (
@@ -66,7 +66,7 @@ namespace Pug.Lexer.Tests
 
             ErrorToken token = ErrorToken.RecoverToStatementBoundary(state, source.Location, 2, default);
 
-            SourceLocation expectedEnd = consistent ? new(1, 4) : new(2, candidate.Length + 1);
+            SourceLocation expectedEnd = consistent ? new SourceLocation(1, 4) : new SourceLocation(2, candidate.Length + 1);
             string expectedRemaining = consistent ? $"\n{candidate}\nnext" : "\nnext";
             Assert.Multiple
             (
@@ -156,7 +156,7 @@ namespace Pug.Lexer.Tests
 
             ErrorToken token = ErrorToken.RecoverToStatementBoundary(state, source.Location, 0, default);
 
-            SourceLocation expectedEnd = continued ? new(2, 10) : new(1, 4 + suffix.Length);
+            SourceLocation expectedEnd = continued ? new SourceLocation(2, 10) : new SourceLocation(1, 4 + suffix.Length);
             string expectedRemaining = continued ? $"{lineBreak}next" : $"{lineBreak}continued{lineBreak}next";
             Assert.Multiple
             (

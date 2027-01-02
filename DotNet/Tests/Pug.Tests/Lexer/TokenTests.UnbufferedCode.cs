@@ -67,7 +67,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), end)));
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new SourceLocation(1, 1), end)));
                     Assert.That(source.Location, Is.EqualTo(end));
                     Assert.That(source.Read(0, lineBreak.Length + 4).ToString(), Is.EqualTo(lineBreak + "p= x"));
                 }
@@ -133,8 +133,32 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(token.Statements[0].SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 3), new(1, 9))));
-                    Assert.That(token.Statements[1].SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 10), new(1, 15))));
+                    Assert.That
+                    (
+                        token.Statements[0].SourceSpan,
+                        Is.EqualTo
+                        (
+                            new SourceSpan
+                            (
+                                source.Document,
+                                new SourceLocation(1, 3),
+                                new SourceLocation(1, 9)
+                            )
+                        )
+                    );
+                    Assert.That
+                    (
+                        token.Statements[1].SourceSpan,
+                        Is.EqualTo
+                        (
+                            new SourceSpan
+                            (
+                                source.Document,
+                                new SourceLocation(1, 10),
+                                new SourceLocation(1, 15)
+                            )
+                        )
+                    );
                 }
             );
         }
@@ -175,7 +199,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), end)));
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new SourceLocation(1, 1), end)));
                     Assert.That(source.Location, Is.EqualTo(end));
                     Assert.That(source.Read(0, remainder.Length).ToString(), Is.EqualTo(remainder));
                 }
@@ -234,8 +258,32 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(token.Statements[0].SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(2, 3), new(2, 9))));
-                    Assert.That(token.Statements[1].SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(3, 5), new(3, 11))));
+                    Assert.That
+                    (
+                        token.Statements[0].SourceSpan,
+                        Is.EqualTo
+                        (
+                            new SourceSpan
+                            (
+                                source.Document,
+                                new SourceLocation(2, 3),
+                                new SourceLocation(2, 9)
+                            )
+                        )
+                    );
+                    Assert.That
+                    (
+                        token.Statements[1].SourceSpan,
+                        Is.EqualTo
+                        (
+                            new SourceSpan
+                            (
+                                source.Document,
+                                new SourceLocation(3, 5),
+                                new SourceLocation(3, 11)
+                            )
+                        )
+                    );
                 }
             );
         }

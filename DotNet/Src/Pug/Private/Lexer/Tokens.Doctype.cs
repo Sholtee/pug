@@ -17,7 +17,7 @@ namespace Pug.Lexer
         {
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordValue(source, c_keyword, out string value, out int tokenEnd))
+            if (!TryReadKeywordValue(source, c_keyword, out KeywordValue value))
             {
                 token = null!;
                 return TokenizationResult.NoMatch;
@@ -25,12 +25,12 @@ namespace Pug.Lexer
 
             token = new DoctypeToken
             {
-                Value = value,  // empty values are allowed
-                SourceSpan = new
+                Value = value.Text,  // empty values are allowed
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,
-                    source.Consume(tokenEnd)
+                    source.Consume(value.TokenEnd)
                 )
             };
 

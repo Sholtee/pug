@@ -50,7 +50,12 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new BlockToken
                         {
-                            SourceSpan = new(null, new SourceLocation(1, 1), end),
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(1, 1),
+                                end
+                            ),
                             Value = name,
                             Mode = mode
                         })

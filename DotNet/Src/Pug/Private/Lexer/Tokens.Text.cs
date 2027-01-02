@@ -22,14 +22,17 @@ namespace Pug.Lexer
             (delimiter is '{' && marker is '#' or '!') ||
             (marker is '#' && delimiter is '[');
 
-        protected static TokenizationResult TryReadText(LexerState state, char? terminator, out string value, out int textEnd)
+        protected readonly record struct TextSegment(string Value, int TokenEnd);
+
+        protected static TokenizationResult TryReadText(LexerState state, char? terminator, out TextSegment result)
         {
             SourceReader source = state.Source;
-            value = null!;
-            textEnd = 0;
-
             StringBuilder? valueBuilder = null;
-            int segmentStart = 0;
+            int
+                segmentStart = 0,
+                textEnd = 0;
+
+            result = default;
 
             const string c_stopCharacters = c_lineBreakCharacters + c_interpolationMarkers;
 
@@ -82,6 +85,7 @@ namespace Pug.Lexer
                 if (textEnd is 0)
                     return TokenizationResult.NoMatch;
 
+                string value;
                 if (valueBuilder is null)
                     value = source.Read(0, textEnd).ToString();
                 else
@@ -90,6 +94,7 @@ namespace Pug.Lexer
                     value = valueBuilder.ToString();
                 }
 
+                result = new TextSegment(value, textEnd);
                 return TokenizationResult.Matched;
             }
             finally
@@ -103,7 +108,7 @@ namespace Pug.Lexer
         {
             SourceReader source = state.Source;
 
-            TokenizationResult result = TryReadText(state, terminator: null, out string value, out int textEnd);
+            TokenizationResult result = TryReadText(state, terminator: null, out TextSegment text);
 
             if (result is not TokenizationResult.Matched)
             {
@@ -113,12 +118,12 @@ namespace Pug.Lexer
 
             token = new TextToken
             {
-                Value = value,
-                SourceSpan = new
+                Value = text.Value,
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,
-                    source.Consume(textEnd)
+                    source.Consume(text.TokenEnd)
                 )
             };
 

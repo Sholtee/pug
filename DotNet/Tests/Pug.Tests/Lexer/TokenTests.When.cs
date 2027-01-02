@@ -131,7 +131,7 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(tokenEnd));
-                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), tokenEnd)));
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new SourceLocation(1, 1), tokenEnd)));
                     // A malformed expression still consumes its complete logical line.
                     Assert.That(source.Location, Is.EqualTo(tokenEnd));
                 }

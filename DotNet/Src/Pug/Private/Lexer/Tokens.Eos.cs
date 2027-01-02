@@ -26,7 +26,7 @@ namespace Pug.Lexer
             (
                 new EosToken
                 {
-                    SourceSpan = new(source.Document, source.Location, source.Location)
+                    SourceSpan = new SourceSpan(source.Document, source.Location, source.Location)
                 }
             );
 

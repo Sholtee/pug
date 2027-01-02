@@ -3,8 +3,6 @@
 *                                                                               *
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Lexer
 {
     /// <summary>
@@ -37,17 +35,17 @@ namespace Pug.Lexer
             if (source.Peek(1) is not '{')
                 return TokenizationResult.NoMatch;
 
-            if (!TryReadExpression(state, 2, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd))
+            if (!TryReadExpression(state, 2, '}', out ExpressionResult result))
                 return TokenizationResult.Error;
 
             token = new TextInterpolationToken
             {
-                Expression = expression,
-                SourceSpan = new
+                Expression = result.Expression,
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,
-                    source.Consume(tokenEnd)
+                    source.Consume(result.TokenEnd)
                 ),
                 MustEscape = mustEscape
             };

@@ -4,7 +4,6 @@
 * License: MIT (see LICENSE)                                                    *
 ********************************************************************************/
 using System;
-using System.Diagnostics.CodeAnalysis;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -25,81 +24,80 @@ namespace Pug.Lexer
 
         private const string c_nameTerminators = "),!=" + c_whitespaceCharacters;
 
-        private static bool TryReadName(SourceReader source, ref int offset, out string name, out char? quote)
+        private readonly record struct AttributeName(string Text, char? Quote, int TokenEnd);
+
+        private readonly record struct AttributeValue(CSharpSyntax<ExpressionSyntax> Expression, bool MustEscape, int TokenEnd);
+
+        private static bool TryReadName(SourceReader source, int start, out AttributeName result)
         {
-            name = null!;
-            quote = source.Peek(offset) is int c and ('"' or '\'') ? (char) c : null;
+            result = default;
 
-            if (quote is char delimiter)
+            char? quote = source.Peek(start) is int c and ('"' or '\'')
+                ? (char) c
+                : null;
+
+            int nameStart = quote is null ? start : start + 1;
+
+            // Quoted names may contain attribute delimiters such as "(click)".
+            ReadOnlySpan<char> value = source.ReadUntil(nameStart, quote is char delimiter ? [delimiter] : c_nameTerminators);
+            if (value.IsEmpty)
+                return false;
+
+            int end = nameStart + value.Length;
+            if (quote is char closingQuote)
             {
-                // Quoted names may contain attribute delimiters such as "(click)".
-                ReadOnlySpan<char> value = source.ReadUntil(offset + 1, [delimiter]);
-
-                if (value.IsEmpty || source.Peek(offset + value.Length + 1) != delimiter)
+                if (source.Peek(end) != closingQuote)
                     return false;
 
-                int next = source.Peek(offset + value.Length + 2);
+                end++;
+                int next = source.Peek(end);
                 if (next != -1 && c_nameTerminators.IndexOf((char) next) < 0)
                     return false;
-
-                name = value.ToString();
-                offset += value.Length + 2;
-            }
-            else
-            {
-                ReadOnlySpan<char> value = source.ReadUntil(offset, c_nameTerminators);
-                if (value.IsEmpty)
-                    return false;
-
-                name = value.ToString();
-                offset += value.Length;
             }
 
+            result = new AttributeName
+            (
+                value.ToString(),
+                quote,
+                end
+            );
             return true;
         }
 
-        private static bool TryReadOptionalValue(LexerState state, ref int offset, [NotNullWhen(true)] out CSharpSyntax<ExpressionSyntax>? expression, out bool mustEscape)
+        private static bool TryReadOptionalValue(LexerState state, int start, out AttributeValue result)
         {
             SourceReader source = state.Source;
-            int offsetAfterName = offset + source.Skip(offset, c_whitespaceCharacters);
+            int offset = start + source.Skip(start, c_whitespaceCharacters);
+            bool mustEscape;
 
-            switch (source.Peek(offsetAfterName))
+            switch (source.Peek(offset))
             {
                 case c_equalsSign:
                     mustEscape = true;
-                    offsetAfterName++;
+                    offset++;
                     break;
 
-                case c_bangSign when source.Peek(offsetAfterName + 1) is c_equalsSign:
+                case c_bangSign when source.Peek(offset + 1) is c_equalsSign:
                     mustEscape = false;
-                    offsetAfterName += 2;
+                    offset += 2;
                     break;
 
                 default:
-                    expression = CSharpSyntax.Empty;
-                    mustEscape = false;
+                    result = new AttributeValue(CSharpSyntax.Empty, false, start);
                     return true;
             }
 
             // TODO: Retain malformed values only when a C# aware boundary identifies the next
             // attribute or list closer without consuming them as part of the expression.
-            if
-            (
-                !TryReadExpression
-                (
-                    state,
-                    offsetAfterName + source.Skip(offsetAfterName, c_whitespaceCharacters),
-                    consumeFullText: false,
-                    out expression,
-                    out offset
-                )
-            )
+            result = default;
+            offset += source.Skip(offset, c_whitespaceCharacters);
+            if (!TryReadExpression(state, offset, consumeFullText: false, out ExpressionResult parsed))
                 return false;
 
             // The surrounding lexer mode checks for a missing closing parenthesis at end of source.
             if
             (
-                source.Peek(offset) is int next and not (-1 or ')' or ',') &&
+                source.Peek(parsed.TokenEnd) is int next and not (-1 or ')' or ',') &&
                 c_whitespaceCharacters.IndexOf((char) next) < 0
             )
             {
@@ -107,14 +105,13 @@ namespace Pug.Lexer
                 (
                     DiagnosticCode.InvalidExpression,
                     Resources.ValueToken_InvalidExpression,
-                    source.GetLocation(offset),
+                    source.GetLocation(parsed.TokenEnd),
                     source.Document
                 );
-
-                expression = null;
                 return false;
             }
 
+            result = new AttributeValue(parsed.Expression, mustEscape, parsed.TokenEnd);
             return true;
         }
         #endregion
@@ -153,18 +150,15 @@ namespace Pug.Lexer
             token = null!;
             SourceReader source = state.Source;
 
-            int
-                leadingWhitespace = source.Skip(0, c_whitespaceCharacters),
-                offset = leadingWhitespace;
-
-            if (!TryReadName(source, ref offset, out string name, out char? nameQuote))
+            int leadingWhitespace = source.Skip(0, c_whitespaceCharacters);
+            if (!TryReadName(source, leadingWhitespace, out AttributeName name))
                 return TokenizationResult.NoMatch;
 
-            if (!TryReadOptionalValue(state, ref offset, out CSharpSyntax<ExpressionSyntax>? expression, out bool mustEscape))
+            if (!TryReadOptionalValue(state, name.TokenEnd, out AttributeValue value))
                 return TokenizationResult.Error;
 
             int
-                trailingOffset = offset + source.Skip(offset, c_whitespaceCharacters),
+                trailingOffset = value.TokenEnd + source.Skip(value.TokenEnd, c_whitespaceCharacters),
                 next = source.Peek(trailingOffset);
             bool hasComma = next is ',';
 
@@ -179,19 +173,19 @@ namespace Pug.Lexer
             {
                 // Keep explicit commas that may disambiguate adjacent C# expressions.
                 Separator = next is -1 or ')' ? null : hasComma ? ", " : " ",
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Consume(leadingWhitespace),
-                    source.Consume(offset - leadingWhitespace)
+                    source.Consume(value.TokenEnd - leadingWhitespace)
                 ),
-                Name = name,
-                NameQuote = nameQuote,
-                Expression = expression,
-                MustEscape = mustEscape
+                Name = name.Text,
+                NameQuote = name.Quote,
+                Expression = value.Expression,
+                MustEscape = value.MustEscape
             };
 
-            source.Consume(trailingOffset - offset);
+            source.Consume(trailingOffset - value.TokenEnd);
 
             return TokenizationResult.Matched;
         }

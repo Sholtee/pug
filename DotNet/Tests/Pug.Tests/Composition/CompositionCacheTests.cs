@@ -163,7 +163,7 @@ namespace Pug.Composition.Tests
         [TestCase(true, "")]
         public static void StoreSource_ShouldLeavePathlessSourcesUncached(bool hasDocument, string? filePath)
         {
-            SourceDocument? document = hasDocument ? new("Inline", filePath) : null;
+            SourceDocument? document = hasDocument ? new SourceDocument("Inline", filePath) : null;
             TemplateReference reference = new(document);
             CompositionCache cache = new();
             TokenizedTemplate template = Tokenize(document);
@@ -179,7 +179,7 @@ namespace Pug.Composition.Tests
         [TestCase(true, "")]
         public static void StoreFragment_ShouldLeavePathlessFragmentsUncached(bool hasDocument, string? filePath)
         {
-            SourceDocument? document = hasDocument ? new("Inline", filePath) : null;
+            SourceDocument? document = hasDocument ? new SourceDocument("Inline", filePath) : null;
             TemplateReference reference = new(document);
             CompositionCache cache = new();
             ComposedTemplate fragment = new([], [], [], []);

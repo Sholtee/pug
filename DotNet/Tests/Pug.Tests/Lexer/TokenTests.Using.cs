@@ -18,6 +18,7 @@ namespace Pug.Lexer.Tests
     {
         [TestCase("using System", "System", 7)]
         [TestCase("using  System.Collections.Generic  ", "System.Collections.Generic", 8)]
+        [TestCase("using \u00a0System\u00a0 ", "System", 8)]
         [TestCase("using\tSystem.Text", "System.Text", 7)]
         [TestCase("using \tglobal::System.Text\t", "global::System.Text", 8)]
         public static void TryTokenize_ShouldReturnExpectedToken(string input, string namespaceName, int column)
@@ -63,6 +64,7 @@ namespace Pug.Lexer.Tests
         [TestCase("use System")]
         [TestCase("USING System")]
         [TestCase("usingNamespace")]
+        [TestCase("using\u00a0System")]
         [TestCase(" using System")]
         [TestCase("-using System")]
         public static void TryTokenize_ShouldRejectNonMatchingInput(string input)

@@ -40,16 +40,20 @@ namespace Pug.CodeAnalysis.Tests
         {
             get
             {
-                yield return new((LiteralValue) (string?) null, "null");
-                yield return new(default(LiteralValue), "null");
-                yield return new((LiteralValue) 1986, "1986");
-                yield return new((LiteralValue) 1986.1, "1986.1");
-                yield return new((LiteralValue) true, "true");
-                yield return new((LiteralValue) false, "false");
-                yield return new((LiteralValue) "pug", "\"pug\"");
-                yield return new((LiteralValue) (BindingFlags.Public | BindingFlags.DeclaredOnly | BindingFlags.Instance), "(global::System.Reflection.BindingFlags)22");
-                yield return new((LiteralValue) (byte) 42, "42");
-                yield return new((LiteralValue) 1.5F, "1.5");
+                yield return new TestCaseData((LiteralValue) (string?) null, "null");
+                yield return new TestCaseData(default(LiteralValue), "null");
+                yield return new TestCaseData((LiteralValue) 1986, "1986");
+                yield return new TestCaseData((LiteralValue) 1986.1, "1986.1");
+                yield return new TestCaseData((LiteralValue) true, "true");
+                yield return new TestCaseData((LiteralValue) false, "false");
+                yield return new TestCaseData((LiteralValue) "pug", "\"pug\"");
+                yield return new TestCaseData
+                (
+                    (LiteralValue) (BindingFlags.Public | BindingFlags.DeclaredOnly | BindingFlags.Instance),
+                    "(global::System.Reflection.BindingFlags)22"
+                );
+                yield return new TestCaseData((LiteralValue) (byte) 42, "42");
+                yield return new TestCaseData((LiteralValue) 1.5F, "1.5");
             }
         }
 

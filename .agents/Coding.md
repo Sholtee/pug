@@ -80,13 +80,14 @@ namespace Pug
 
 - Use explicit types for local variables, `foreach` variables, `using` declarations, and newly declared `out` variables. Reserve `var` for types that cannot be named directly, such as anonymous types.
 - Use C# type keywords such as `string`, `int`, and `bool` instead of their framework names.
-- Prefer target-typed `new(...)` when the declared type is already explicit. Keep an explicit constructed type when it identifies a concrete implementation or improves clarity within an expression.
+- In block-bodied methods, constructors, local functions, and property accessors, spell out the constructed type, including in returns, assignments, and nested expressions. The only exception is a direct initializer for an explicitly typed local, including a `using` declaration.
+- Prefer target-typed `new()` or `new(...)` for those local initializers, field and auto-property initializers, and simple expression-bodied members (`=>`) when the declared type is explicit. Keep the constructed type when it identifies a concrete implementation or improves clarity.
 - Prefer collection expressions such as `[]` when the target collection type is known.
 - Spell out the type when constructing a call argument or a collection element, including individual `params` arguments and elements in collection initializers or `[...]` expressions. For example, write `new KeyValuePair<string, object?>("id", value)` in each position.
 
 ```csharp
 List<Token> tokens = [];
-LexerState state = new(source, diagnostics, indentationOffset, parseOptions);
+LexerState state = new(source, diagnostics, stringBuilderPool, indentationOffset, parseOptions);
 ```
 
 - Mark fields `readonly` when their references or values do not change after construction.
@@ -126,11 +127,12 @@ if
 
 ## Try Methods and Results
 
+- Use at most one `out` parameter unless a required signature, such as `Deconstruct`, needs more. Group related outputs in a small, named `readonly record struct`.
+- When a method always produces a usable result under its preconditions, return it directly.
 - Use the `bool TryXxx(..., out TResult result)` pattern for methods that attempt to produce a value and may normally fail or find no usable value. Do not encode success or failure solely in a nullable return value or an invalid sentinel.
-- Return `true` only when the result is usable; return `false` for expected failure or absence, assigning every output on both paths.
+- Return `true` only when the result is usable. Return `false` for expected failure or absence and assign the result on both paths.
 - For reference results that are non-null on success, use `[NotNullWhen(true)] out TResult? result` and assign `null` on failure.
 - Callers must check the Boolean result before using success outputs and keep it visibly connected to their use.
-- A method that always produces a valid value under its internal preconditions should return that value directly.
 
 A legitimate optional value or empty collection is not itself a failure. Defined domain results, such as `SourceReader.Peek` returning a character code or `-1` for end of input, are usable values and do not require the `Try` pattern. Boolean predicates do not need a `Try` prefix.
 

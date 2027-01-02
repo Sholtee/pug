@@ -57,7 +57,12 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new IndentToken
                         {
-                            SourceSpan = new(null, new SourceLocation(2, 1), new SourceLocation(2, 3)),
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(2, 1),
+                                new SourceLocation(2, 3)
+                            ),
                             Width = 2
                         })
                     );

@@ -39,9 +39,24 @@ namespace Pug.Lexer.Tests
                         (
                             new SourceSpan?[]
                             {
-                                new(source.Document, new SourceLocation(1, 7), new SourceLocation(1, 12)),
-                                new(source.Document, new SourceLocation(2, 3), new SourceLocation(2, 9)),
-                                new(source.Document, new SourceLocation(3, 3), new SourceLocation(3, 8))
+                                new SourceSpan
+                                (
+                                    source.Document,
+                                    new SourceLocation(1, 7),
+                                    new SourceLocation(1, 12)
+                                ),
+                                new SourceSpan
+                                (
+                                    source.Document,
+                                    new SourceLocation(2, 3),
+                                    new SourceLocation(2, 9)
+                                ),
+                                new SourceSpan
+                                (
+                                    source.Document,
+                                    new SourceLocation(3, 3),
+                                    new SourceLocation(3, 8)
+                                )
                             }
                         )
                     );
@@ -77,8 +92,18 @@ namespace Pug.Lexer.Tests
                         (
                             new SourceSpan?[]
                             {
-                                new(source.Document, new SourceLocation(1, 12), new SourceLocation(2, 5)),
-                                new(source.Document, new SourceLocation(2, 7), new SourceLocation(3, 6))
+                                new SourceSpan
+                                (
+                                    source.Document,
+                                    new SourceLocation(1, 12),
+                                    new SourceLocation(2, 5)
+                                ),
+                                new SourceSpan
+                                (
+                                    source.Document,
+                                    new SourceLocation(2, 7),
+                                    new SourceLocation(3, 6)
+                                )
                             }
                         )
                     );

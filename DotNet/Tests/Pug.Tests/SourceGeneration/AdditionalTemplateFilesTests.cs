@@ -354,7 +354,18 @@ namespace Pug.SourceGeneration.Tests
             (
                 () =>
                 {
-                    Assert.That(location.GetLineSpan().Span, Is.EqualTo(new LinePositionSpan(new(0, 0), new(0, 0))));
+                    Assert.That
+                    (
+                        location.GetLineSpan().Span,
+                        Is.EqualTo
+                        (
+                            new LinePositionSpan
+                            (
+                                new LinePosition(0, 0),
+                                new LinePosition(0, 0)
+                            )
+                        )
+                    );
                     Assert.That(location.SourceSpan, Is.EqualTo(new TextSpan(0, 0)));
                 }
             );
@@ -384,7 +395,18 @@ namespace Pug.SourceGeneration.Tests
             (
                 () =>
                 {
-                    Assert.That(location.GetLineSpan().Span, Is.EqualTo(new LinePositionSpan(new(expectedLine, expectedColumn), new(expectedLine, expectedColumn))));
+                    Assert.That
+                    (
+                        location.GetLineSpan().Span,
+                        Is.EqualTo
+                        (
+                            new LinePositionSpan
+                            (
+                                new LinePosition(expectedLine, expectedColumn),
+                                new LinePosition(expectedLine, expectedColumn)
+                            )
+                        )
+                    );
                     Assert.That(location.SourceSpan, Is.EqualTo(new TextSpan(expectedOffset, 0)));
                 }
             );

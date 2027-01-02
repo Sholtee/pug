@@ -252,7 +252,7 @@ namespace Pug.Composition
                 _tokens.AsSpan(endIndex, _tokens.Length - endIndex)
             );
 
-            return new
+            return new TokenizedTemplate
             (
                 this,
                 tokens.MoveToImmutable(),

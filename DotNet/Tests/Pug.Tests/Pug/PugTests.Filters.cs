@@ -40,13 +40,13 @@ namespace Pug.Tests
                 (
                     new KeyValuePair<string, object?>[]
                     {
-                        new("opt", "val"),
-                        new("num", 2)
+                        new KeyValuePair<string, object?>("opt", "val"),
+                        new KeyValuePair<string, object?>("num", 2)
                     }
                 )
             );
 
-            return new($"BEGIN{request.Content}END");
+            return new ValueTask<string>($"BEGIN{request.Content}END");
         }
 
         private static string FormatArgumentValue(object? value) => value switch

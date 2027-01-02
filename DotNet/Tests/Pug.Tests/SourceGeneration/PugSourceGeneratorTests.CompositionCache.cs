@@ -59,13 +59,19 @@ namespace Pug.SourceGeneration.Tests
             return file.Object;
         }
 
-        private static ImmutableArray<AdditionalText> CreateInheritedFragmentInputs(out CountingSourceText fragmentText, out CountingSourceText layoutText) =>
-        [
-            Template("Entry.pug", "include Shared.pug"),
-            Template("Other.pug", "include Shared.pug"),
-            CreateCountingFile("Shared.pug", "extends Layout.pug\nblock content\n  span FragmentBefore", out fragmentText),
-            CreateCountingFile("Layout.pug", "main.LayoutBefore\n  block content", out layoutText)
-        ];
+        private readonly record struct InheritedFragmentInputs(ImmutableArray<AdditionalText> Files, CountingSourceText Fragment, CountingSourceText Layout);
+
+        private static InheritedFragmentInputs CreateInheritedFragmentInputs()
+        {
+            ImmutableArray<AdditionalText> files =
+            [
+                Template("Entry.pug", "include Shared.pug"),
+                Template("Other.pug", "include Shared.pug"),
+                CreateCountingFile("Shared.pug", "extends Layout.pug\nblock content\n  span FragmentBefore", out CountingSourceText fragment),
+                CreateCountingFile("Layout.pug", "main.LayoutBefore\n  block content", out CountingSourceText layout)
+            ];
+            return new InheritedFragmentInputs(files, fragment, layout);
+        }
 
         private static void AssertDependentImplementationsChanged(GeneratorDriver driver, string before, string after)
         {
@@ -112,8 +118,12 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static void PugSourceGenerator_SharedInheritedFragmentShouldReadEachDependencyOnlyOnce()
         {
-            ImmutableArray<AdditionalText> files = CreateInheritedFragmentInputs(out CountingSourceText fragmentText, out CountingSourceText layoutText);
-            GeneratorDriver driver = Run(CreateTrackedDriver(files), CreateCompilation(c_entryAndOtherDeclarations));
+            InheritedFragmentInputs inputs = CreateInheritedFragmentInputs();
+            GeneratorDriver driver = Run
+            (
+                CreateTrackedDriver(inputs.Files),
+                CreateCompilation(c_entryAndOtherDeclarations)
+            );
 
             Assert.Multiple
             (
@@ -125,8 +135,8 @@ namespace Pug.SourceGeneration.Tests
                         Assert.That(generation.Template!.Tokens!.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["main", "span"]), entry);
                     }
 
-                    Assert.That(fragmentText.CharactersRead, Is.EqualTo(fragmentText.Length), "Shared fragment");
-                    Assert.That(layoutText.CharactersRead, Is.EqualTo(layoutText.Length), "Inherited layout");
+                    Assert.That(inputs.Fragment.CharactersRead, Is.EqualTo(inputs.Fragment.Length), "Shared fragment");
+                    Assert.That(inputs.Layout.CharactersRead, Is.EqualTo(inputs.Layout.Length), "Inherited layout");
                 }
             );
         }
@@ -135,18 +145,21 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("Layout.pug", "article.LayoutAfter\n  block content", "LayoutBefore", "LayoutAfter", TestName = "PugSourceGenerator_InheritedLayoutEditShouldUseFreshCompositionCache")]
         public static void PugSourceGenerator_DependencyEditShouldUseFreshCompositionCache(string fileName, string content, string before, string after)
         {
-            ImmutableArray<AdditionalText> files = CreateInheritedFragmentInputs(out CountingSourceText fragmentText, out CountingSourceText layoutText);
+            InheritedFragmentInputs inputs = CreateInheritedFragmentInputs();
             (CountingSourceText originalText, CountingSourceText unchangedText) = fileName is "Shared.pug"
-                ? (fragmentText, layoutText)
-                : (layoutText, fragmentText);
+                ? (inputs.Fragment, inputs.Layout)
+                : (inputs.Layout, inputs.Fragment);
             CSharpCompilation compilation = CreateCompilation(c_entryAndOtherDeclarations);
             GeneratorDriver driver = Run
             (
-                CreateTrackedDriver(files),
+                CreateTrackedDriver(inputs.Files),
                 compilation
             );
             AdditionalText
-                original = files.Single(file => file.Path == VirtualPath(fileName)),
+                original = inputs.Files.Single
+                (
+                    file => file.Path == VirtualPath(fileName)
+                ),
                 replacement = CreateCountingFile(fileName, content, out CountingSourceText replacementText);
 
             driver = Run

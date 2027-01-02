@@ -27,7 +27,7 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(token, Is.EqualTo(new TagInterpolationTextToken
                     {
-                        SourceSpan = new
+                        SourceSpan = new SourceSpan
                         (
                             null,
                             new SourceLocation(1, 1),
@@ -55,7 +55,7 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(token, Is.EqualTo(new TagInterpolationTextToken
                     {
-                        SourceSpan = new
+                        SourceSpan = new SourceSpan
                         (
                             null,
                             new SourceLocation(1, 1),
@@ -83,7 +83,7 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(token, Is.EqualTo(new TagInterpolationTextToken
                     {
-                        SourceSpan = new
+                        SourceSpan = new SourceSpan
                         (
                             null,
                             new SourceLocation(1, 1),

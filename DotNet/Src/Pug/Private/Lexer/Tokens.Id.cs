@@ -26,7 +26,7 @@ namespace Pug.Lexer
             token = new IdToken
             {
                 Value = source.Read(1, nameLength).ToString(),
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

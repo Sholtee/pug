@@ -38,7 +38,7 @@ namespace Pug.Tests
         [TestCase(true)]
         public static void Filters_ShouldBeEmptyByDefault(bool useSharedDefault)
         {
-            RenderOptions options = useSharedDefault ? RenderOptions.Default : new();
+            RenderOptions options = useSharedDefault ? RenderOptions.Default : new RenderOptions();
 
             Assert.That(options.Filters, Is.Empty);
         }
@@ -56,7 +56,7 @@ namespace Pug.Tests
         [TestCase(true)]
         public static void PrettyPrint_ShouldBeDisabledByDefault(bool useSharedDefault)
         {
-            RenderOptions options = useSharedDefault ? RenderOptions.Default : new();
+            RenderOptions options = useSharedDefault ? RenderOptions.Default : new RenderOptions();
 
             Assert.That(options.PrettyPrint, Is.False);
         }
@@ -170,7 +170,7 @@ namespace Pug.Tests
         [TestCase(true)]
         public static void WithFilter_ShouldAddFilterWithoutMutatingOriginalOptions(bool useSharedDefault)
         {
-            RenderOptions options = useSharedDefault ? RenderOptions.Default : new();
+            RenderOptions options = useSharedDefault ? RenderOptions.Default : new RenderOptions();
             AsyncFilterDelegate filter = static _ => new ValueTask<string>(string.Empty);
 
             RenderOptions updatedOptions = options.WithFilter("markdown", filter);

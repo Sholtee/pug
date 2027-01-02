@@ -17,7 +17,7 @@ namespace Pug.Lexer
 
             // Recognize "#[" as a token start so it is not consumed as interpolation text.
             // This mode does not handle that token, causing nested tag interpolation to be rejected.
-            TokenizationResult result = TryReadText(state, ']', out string value, out int textEnd);
+            TokenizationResult result = TryReadText(state, ']', out TextSegment text);
             if (result is not TokenizationResult.Matched)
             {
                 token = null!;
@@ -26,12 +26,12 @@ namespace Pug.Lexer
 
             token = new TagInterpolationTextToken
             {
-                Value = value,
-                SourceSpan = new
+                Value = text.Value,
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,
-                    source.Consume(textEnd)
+                    source.Consume(text.TokenEnd)
                 )
             };
 

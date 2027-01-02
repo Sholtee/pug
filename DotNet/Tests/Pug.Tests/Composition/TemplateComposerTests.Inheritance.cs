@@ -177,7 +177,18 @@ namespace Pug.Composition.Tests
                     Assert.That(result.Tokens!.OfType<ErrorToken>().Count(), Is.EqualTo(2));
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(2));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Message), Has.All.EqualTo("The \"block\" directive requires template inheritance."));
-                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new SourceLocation?[] { new(2, 3), new(4, 3) }));
+                    Assert.That
+                    (
+                        result.Diagnostics.Select(static diagnostic => diagnostic.Location),
+                        Is.EqualTo
+                        (
+                            new SourceLocation?[]
+                            {
+                                new SourceLocation(2, 3),
+                                new SourceLocation(4, 3)
+                            }
+                        )
+                    );
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Document!.FilePath), Has.All.EqualTo(Path.GetFullPath("Partial.pug")));
                 }
             );

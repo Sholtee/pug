@@ -29,7 +29,7 @@ namespace Pug.Lexer
             token = new ClassToken
             {
                 Value = source.Read(1, nameLength).ToString(),
-                SourceSpan = new
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,

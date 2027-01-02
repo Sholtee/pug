@@ -29,7 +29,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new FilteredIncludeToken
                 {
-                    SourceSpan = new
+                    SourceSpan = new SourceSpan
                     (
                         null,
                         new SourceLocation(1, 1),

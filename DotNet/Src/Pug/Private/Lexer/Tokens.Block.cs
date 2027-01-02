@@ -84,7 +84,7 @@ namespace Pug.Lexer
                 result = new BlockToken
                 {
                     Value = name.ToString(),
-                    SourceSpan = new
+                    SourceSpan = new SourceSpan
                     (
                         source.Document,
                         source.Location,

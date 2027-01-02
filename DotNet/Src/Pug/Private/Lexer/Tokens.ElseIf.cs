@@ -5,8 +5,6 @@
 ********************************************************************************/
 using System;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Lexer
 {
     /// <summary>
@@ -27,25 +25,19 @@ namespace Pug.Lexer
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal) || c_inlineWhitespaceCharacters.AsSpan().IndexOf((char) source.Peek(c_keyword.Length)) < 0)
                 return TokenizationResult.NoMatch;
 
-            TokenizationResult result = TryReadBlockKeywordExpression
-            (
-                state,
-                c_if,
-                c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters),
-                out CSharpSyntax<ExpressionSyntax> expression,
-                out int tokenEnd
-            );
-            if (result is not TokenizationResult.Matched)
-                return result;
+            int ifStart = c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters);
+            if (!TryReadExpressionStart(source, c_if, ifStart, out int start))
+                return TokenizationResult.NoMatch;
 
+            ExpressionResult result = ReadBlockExpression(state, start);
             token = new ElseIfToken
             {
-                Expression = expression,
-                SourceSpan = new
+                Expression = result.Expression,
+                SourceSpan = new SourceSpan
                 (
                     source.Document,
                     source.Location,
-                    source.Consume(tokenEnd)
+                    source.Consume(result.TokenEnd)
                 )
             };
 

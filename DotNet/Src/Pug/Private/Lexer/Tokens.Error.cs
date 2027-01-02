@@ -72,7 +72,7 @@ namespace Pug.Lexer
 
             return new ErrorToken
             {
-                SourceSpan = new(source.Document, errorStart, source.Location)
+                SourceSpan = new SourceSpan(source.Document, errorStart, source.Location)
             };
 
             static bool HasConsistentIndentation(LexerState state, int offset, int indents)

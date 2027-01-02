@@ -22,12 +22,12 @@ namespace Pug.Lexer
         #region Private
         private const string c_keyword = "using";
 
-        private static NameSyntax ParseNamespace(LexerState state, string value, int valueStart)
+        private static NameSyntax ParseNamespace(LexerState state, KeywordValue value)
         {
             SourceReader source = state.Source;
-            NameSyntax name = SyntaxFactory.ParseName(value, offset: 0, consumeFullText: true);
+            NameSyntax name = SyntaxFactory.ParseName(value.Text, offset: 0, consumeFullText: true);
 
-            if (!ValidateKeywordValue(state, c_keyword, value, valueStart))
+            if (!ValidateKeywordValue(state, c_keyword, value))
                 return name;
 
             foreach (RoslynDiagnostic diagnostic in name.GetDiagnostics())
@@ -38,7 +38,7 @@ namespace Pug.Lexer
                 state.Diagnostics.AddLexerError
                 (
                     diagnostic,
-                    source.GetLocation(valueStart + diagnostic.GetSourceOffset(name)),
+                    source.GetLocation(value.ValueStart + diagnostic.GetSourceOffset(name)),
                     source.Document
                 );
             }
@@ -56,16 +56,16 @@ namespace Pug.Lexer
         {
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
+            if (!TryReadKeywordValue(source, c_keyword, out KeywordValue value))
             {
                 token = null!;
                 return TokenizationResult.NoMatch;
             }
 
-            NameSyntax name = ParseNamespace(state, value, valueStart);
+            NameSyntax name = ParseNamespace(state, value);
             token = new UsingToken
             {
-                Value = new CSharpSyntax<NameSyntax>(source, valueStart, name),
+                Value = new CSharpSyntax<NameSyntax>(source, value.ValueStart, name),
                 NormalizedName = name
                     .WithoutTrivia()
                     .NormalizeWhitespace()
@@ -74,7 +74,7 @@ namespace Pug.Lexer
                 (
                     source.Document,
                     source.Location,
-                    source.Consume(tokenEnd)
+                    source.Consume(value.TokenEnd)
                 )
             };
 

@@ -14,9 +14,11 @@ namespace Pug.Lexer
     /// </summary>
     internal abstract record KeywordValueToken<TValue> : ValueToken<TValue>
     {
-        protected static bool ValidateKeywordValue(LexerState state, string keyword, string value, int valueStart)
+        protected readonly record struct KeywordValue(string Text, int ValueStart, int TokenEnd);
+
+        protected static bool ValidateKeywordValue(LexerState state, string keyword, KeywordValue value)
         {
-            if (value.Length is not 0)
+            if (value.Text.Length is not 0)
                 return true;
 
             SourceReader source = state.Source;
@@ -24,43 +26,39 @@ namespace Pug.Lexer
             (
                 DiagnosticCode.MissingKeywordValue,
                 string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, keyword),
-                source.GetLocation(valueStart),
+                source.GetLocation(value.ValueStart),
                 source.Document
             );
             return false;
         }
 
-        protected static bool TryReadKeywordValue(SourceReader source, string keyword, out string value, out int tokenEnd)
-            => TryReadKeywordValue(source, keyword, out value, out _, out tokenEnd);
-
-        protected static bool TryReadKeywordValue(SourceReader source, string keyword, out string value, out int valueStart, out int tokenEnd)
+        protected static bool TryReadKeywordValue(SourceReader source, string keyword, out KeywordValue value)
         {
-            value = string.Empty;
-            valueStart = 0;
-            tokenEnd = 0;
+            value = default;
 
             if (!source.Read(0, keyword.Length).Equals(keyword, StringComparison.Ordinal))
                 return false;
 
-            if (c_inlineWhitespaceCharacters.AsSpan().IndexOf((char) source.Peek(keyword.Length)) < 0)
-            {
-                if (source.IsEndOfLine(keyword.Length))
-                {
-                    valueStart = tokenEnd = keyword.Length;
-                    return true;
-                }
-
+            if
+            (
+                c_inlineWhitespaceCharacters.IndexOf((char) source.Peek(keyword.Length)) < 0 &&
+                !source.IsEndOfLine(keyword.Length)
+            )
                 return false;
-            }
 
-            int rawValueStart = keyword.Length + source.Skip(keyword.Length, c_inlineWhitespaceCharacters);
+            ReadOnlySpan<char>
+                rawValue = source.ReadUntil(keyword.Length, c_lineBreakCharacters),
+                text = rawValue.TrimStart();
+            int tokenEnd = keyword.Length + rawValue.Length;
 
-            ReadOnlySpan<char> rawValue = source.ReadUntil(rawValueStart, c_lineBreakCharacters);
-
-            value = rawValue.Trim().ToString();
-            valueStart = rawValueStart + rawValue.Length - rawValue.TrimStart().Length;
-            tokenEnd = rawValueStart + rawValue.Length;
-
+            value = new KeywordValue
+            (
+                text
+                    .TrimEnd()
+                    .ToString(),
+                tokenEnd - text.Length,
+                tokenEnd
+            );
             return true;
         }
     }

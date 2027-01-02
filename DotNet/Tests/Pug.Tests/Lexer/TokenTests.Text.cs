@@ -33,7 +33,12 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new TextToken
                         {
-                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 7)),
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(1, 1),
+                                new SourceLocation(1, 7)
+                            ),
                             Value = "Hello "
                         })
                     );
@@ -64,7 +69,12 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new TextToken
                         {
-                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, input.Length + 1)),
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(1, 1),
+                                new SourceLocation(1, input.Length + 1)
+                            ),
                             Value = expected
                         })
                     );
@@ -126,7 +136,12 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new TextToken
                         {
-                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 10)),
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(1, 1),
+                                new SourceLocation(1, 10)
+                            ),
                             Value = $"Hello {prefix}"
                         })
                     );
@@ -153,7 +168,12 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new TextToken
                         {
-                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 10)),
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(1, 1),
+                                new SourceLocation(1, 10)
+                            ),
                             Value = $"Hello {prefix}"
                         })
                     );
@@ -199,7 +219,12 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new TextToken
                         {
-                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 6)),
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(1, 1),
+                                new SourceLocation(1, 6)
+                            ),
                             Value = "Hello"
                         })
                     );
@@ -238,7 +263,12 @@ namespace Pug.Lexer.Tests
                         token,
                         Is.EqualTo(new TextToken
                         {
-                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, input.Length + 1)),
+                            SourceSpan = new SourceSpan
+                            (
+                                null,
+                                new SourceLocation(1, 1),
+                                new SourceLocation(1, input.Length + 1)
+                            ),
                             Value = input
                         })
                     );

@@ -28,7 +28,7 @@ namespace Pug.Compilation.Tests
 
         private static CompilationOptions CreateOptions(Dictionary<string, string> sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory)
         {
-            sourceFactory = new(MockBehavior.Strict);
+            sourceFactory = new Mock<Func<SourceDocument, TextReader>>(MockBehavior.Strict);
             sourceFactory
                 .Setup
                 (

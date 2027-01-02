@@ -61,47 +61,64 @@ namespace Pug.Lexer.Tests
             Assert.That(actual.LeadingTriviaStart, Is.Null);
         }
 
-        [Test]
-        public static void WithoutOuterWhitespaceTrivia_ShouldPreserveCommentsAndSourceSpan()
+        [TestCase("  /* before */ value /* after */  ", 16, 21)]
+        [TestCase("  /* before */ value /* after */", 16, 21)]
+        [TestCase("/* before */ value /* after */  ", 14, 19)]
+        [TestCase("/* before */ value /* after */", 14, 19)]
+        public static void CreateTrimmed_ShouldPreserveCommentsAndSourceSpan(string expression, int startColumn, int endColumn)
         {
-            SourceSpan sourceSpan = new(null, new SourceLocation(2, 3), new SourceLocation(2, 8));
-            CSharpSyntax<ExpressionSyntax> syntax = new
+            using SourceReader source = new
             (
-                SyntaxFactory.ParseExpression("  /* before */ value /* after */  ", consumeFullText: true),
-                sourceSpan
+                new StringReader(expression)
             );
 
-            CSharpSyntax<ExpressionSyntax> actual = syntax.WithoutOuterWhitespaceTrivia();
+            CSharpSyntax<ExpressionSyntax> actual = CSharpSyntax<ExpressionSyntax>.CreateTrimmed
+            (
+                source,
+                0,
+                SyntaxFactory.ParseExpression(expression)
+            );
 
+            SourceSpan expected = new
+            (
+                null,
+                new SourceLocation(1, startColumn),
+                new SourceLocation(1, endColumn)
+            );
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(actual.ToFullString(), Is.EqualTo("/* before */ value /* after */"));
-                    Assert.That(actual.SourceSpan, Is.EqualTo(sourceSpan));
+                    Assert.That(actual.SourceSpan, Is.EqualTo(expected));
                 }
             );
         }
 
         [Test]
-        public static void WithoutOuterWhitespaceTrivia_ShouldKeepDirectiveAndTokenPositions()
+        public static void CreateTrimmed_ShouldKeepDirectiveAndTokenPositions()
         {
-            const string c_expression = "   #warning inline\n  1";
+            const string c_expression = "   #warning inline\n  1  ";
             using SourceReader source = new
             (
                 new StringReader("#{" + c_expression + "}")
             );
-            CSharpSyntax<ExpressionSyntax> syntax = new
+
+            CSharpSyntax<ExpressionSyntax> trimmed = CSharpSyntax<ExpressionSyntax>.CreateTrimmed
             (
                 source,
                 2,
                 SyntaxFactory.ParseExpression(c_expression)
             );
 
-            CSharpSyntax<ExpressionSyntax> trimmed = syntax.WithoutOuterWhitespaceTrivia();
-
-            Assert.That(trimmed.LeadingTriviaStart, Is.EqualTo(new SourceLocation(1, 6)));
-            Assert.That(trimmed.SourceSpan?.Start, Is.EqualTo(new SourceLocation(2, 3)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(trimmed.LeadingTriviaStart, Is.EqualTo(new SourceLocation(1, 6)));
+                    Assert.That(trimmed.SourceSpan?.Start, Is.EqualTo(new SourceLocation(2, 3)));
+                }
+            );
         }
     }
 }
